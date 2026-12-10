@@ -1,5 +1,5 @@
 /* Study site: offline cache for the subject picker and its pages. */
-var VERSION="r12-reader-port";
+var VERSION="r13-reader-port";
 var CACHE="drama-"+VERSION;
 var FILES=["./","index.html","criticism/","criticism/index.html","drama/","drama/index.html","drama/reader/reader.js","drama/reader/port-init.js","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
 self.addEventListener("install",function(e){

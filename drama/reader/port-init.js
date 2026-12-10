@@ -196,6 +196,7 @@
     }
 
     function open() {
+      if (box && !box.parentNode) box = null;
       if (box) { close(); return; }
       var cur = api && api.getPrinted ? api.getPrinted() : 1;
       box = document.createElement('div');
@@ -252,12 +253,117 @@
     }, true);
   }
 
+  /* One short Egyptian meaning per word, everywhere on the site.
+     His own popover printed every merged sense joined with slashes. */
+  var EG = {
+    'characteristic': 'صفة بتميّزه',
+    'characteristics': 'صفات بتميّزه',
+    'drama': 'فن التمثيل اللي بيحكي حكاية على المسرح',
+    'dramatic': 'درامي، فيه صراع وشد',
+    'playwright': 'كاتب المسرحيات',
+    'play': 'مسرحية',
+    'plays': 'مسرحيات',
+    'theatre': 'المسرح',
+    'theater': 'المسرح',
+    'comedy': 'كوميديا، مسرحية بتضحّك',
+    'tragedy': 'تراجيديا، نهايتها حزينة',
+    'plot': 'الأحداث اللي بتمشي ورا بعضها',
+    'character': 'شخصية في المسرحية',
+    'characters': 'شخصيات المسرحية',
+    'action': 'الحركة والأفعال على المسرح',
+    'imitation': 'محاكاة، تقليد للواقع',
+    'audience': 'الجمهور',
+    'stage': 'خشبة المسرح',
+    'act': 'فصل من المسرحية',
+    'scene': 'مشهد',
+    'dialogue': 'حوار بين الشخصيات',
+    'chorus': 'الجوقة اللي بتعلّق على الأحداث',
+    'ritual': 'طقس',
+    'performance': 'العرض',
+    'actor': 'ممثل',
+    'script': 'نص المسرحية',
+    'theme': 'الفكرة الأساسية',
+    'conflict': 'الصراع',
+    'protagonist': 'البطل',
+    'antagonist': 'اللي بيقف ضد البطل',
+    'catharsis': 'التنفيس، الجمهور يفضّي مشاعره',
+    'hamartia': 'الغلطة اللي بتوقّع البطل',
+    'satire': 'نقد بالضحك',
+    'farce': 'مسرحية هزلية مبالغ فيها',
+    'melodrama': 'دراما مشاعرها مبالغ فيها',
+    'soliloquy': 'مناجاة الشخصية لنفسها على المسرح',
+    'monologue': 'كلام طويل لشخصية واحدة',
+    'aside': 'كلام بيقوله الممثل للجمهور لوحده',
+    'climax': 'لحظة الذروة',
+    'denouement': 'الخاتمة اللي العقدة بتتحل فيها',
+    'exposition': 'المقدمة اللي بتعرّفنا بالأحداث',
+    'genre': 'نوع فني',
+    'convention': 'اتفاق متعارف عليه في المسرح',
+    'myth': 'أسطورة',
+    'legend': 'حكاية قديمة مش مؤكدة',
+    'realism': 'الواقعية',
+    'naturalism': 'الطبيعية، الحياة زي ما هي',
+    'symbolism': 'الرمزية',
+    'absurd': 'اللامعقول',
+    'epic': 'ملحمي',
+    'essential': 'أساسي',
+    'quality': 'صفة',
+    'humour': 'روح الفكاهة',
+    'humor': 'روح الفكاهة',
+    'tragic': 'مأساوي',
+    'comic': 'كوميدي',
+    'irony': 'سخرية القدر',
+    'structure': 'البناء',
+    'unity': 'وحدة العمل الفني',
+    'emotion': 'مشاعر',
+    'passion': 'انفعال قوي',
+    'moral': 'أخلاقي'
+  };
+
+  function normKey(v) {
+    return String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  }
+
+  function oneMeaning(g) {
+    var s = String(g || '');
+    var line = s.split('\n')[0] || '';
+    line = line.split(' / ')[0] || line;
+    line = line.replace(/\([^)]*\)/g, ' ');
+    line = line.replace(/\s+/g, ' ').trim();
+    line = line.replace(/[.;؛]\s*$/, '').trim();
+    return line;
+  }
+
+  function guardWordPopover() {
+    var orig = window.lookupWordInfo;
+    if (typeof orig !== 'function' || orig.__portWrapped) return;
+    var wrapped = function (raw) {
+      var info = orig.apply(this, arguments);
+      if (!info) return info;
+      var key = normKey(raw) || normKey(info.word);
+      var meaning = EG[key] || EG[normKey(info.word)] || oneMeaning(info.meaning);
+      return { word: info.word, meaning: meaning, ctx: info.ctx };
+    };
+    wrapped.__portWrapped = true;
+    window.lookupWordInfo = wrapped;
+    // and the raw table, for any other path that reads it
+    try {
+      var table = window.DICT;
+      if (table) {
+        Object.keys(table).forEach(function (k) {
+          if (Object.prototype.hasOwnProperty.call(EG, k)) table[k] = EG[k];
+        });
+      }
+    } catch (e) {}
+  }
+
   function boot() {
     if (booted || !window.ReaderPort) return;
     booted = true;
     guardSelection();
     guardSentenceTranslation();
     pagePicker();
+    guardWordPopover();
 
     window.renderBook = function (targetPage) {
       var dest = (typeof targetPage === 'number') ? targetPage : cur();
