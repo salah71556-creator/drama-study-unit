@@ -2282,7 +2282,7 @@ document.addEventListener("click",function(e){
 <script>
 (function(){
 function area(){return document.getElementById("bookWrap")||document.querySelector(".pbk-scroll")||document.querySelector(".book-wrap");}
-function canv(){var a=area();return a?a.querySelectorAll("canvas").length:0;}
+function painted(){var a=area();if(!a)return 0;var n=0;var ims=a.querySelectorAll("img");for(var i=0;i<ims.length;i++){if(ims[i].naturalWidth>0&&ims[i].getAttribute("src"))n++;}n+=a.querySelectorAll('[data-painted="1"]').length;return n;}
 function banner(t,retry){
  var a=area();if(!a)return;
  var ex=document.getElementById("loadFailBox");if(ex)ex.remove();
@@ -2295,10 +2295,11 @@ function banner(t,retry){
  document.body.appendChild(d);
 }
 var tries=0;
+document.addEventListener("load",function(e){if(e.target&&e.target.tagName==="IMG"){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;}},true);
 setInterval(function(){
  var a=area();
  if(!a||!a.children.length)return;
- if(canv()>0){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;return;}
+ if(painted()>0){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;return;}
  tries++;
  if(tries===6)banner("جاري تحميل الكتاب…",false);
  if(tries>=16)banner("الكتاب مش راضي يظهر. جرب تاني أو اتأكد من النت.",true);
