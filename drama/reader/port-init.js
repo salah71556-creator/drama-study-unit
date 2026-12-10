@@ -173,11 +173,91 @@
     window.translateSelectedEnglishText = wrapped;
   }
 
+  /* His pill is the only page control left now that the strip is gone:
+     tapping it opens a box that takes the number PRINTED on the page. */
+  function pagePicker() {
+    var pill = document.getElementById('pgPill');
+    if (!pill || pill.__portPicker) return;
+    pill.__portPicker = true;
+    pill.style.cursor = 'pointer';
+    pill.setAttribute('role', 'button');
+    var box = null;
+
+    function close() {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      box = null;
+      document.removeEventListener('pointerdown', onDoc, true);
+    }
+
+    function onDoc(e) {
+      if (!box) return;
+      if (box.contains(e.target) || e.target === pill) return;
+      close();
+    }
+
+    function open() {
+      if (box) { close(); return; }
+      var cur = api && api.getPrinted ? api.getPrinted() : 1;
+      box = document.createElement('div');
+      box.id = 'portPagePick';
+      box.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:3000;' +
+        'background:var(--pp);border:1.5px solid var(--gd);border-radius:14px;' +
+        'box-shadow:0 10px 28px rgba(19,34,56,.24);padding:10px 12px;direction:rtl;' +
+        'font:700 14px system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--tx);min-width:210px';
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px';
+      var lab = document.createElement('span');
+      lab.textContent = 'روح لصفحة';
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.inputMode = 'numeric';
+      inp.setAttribute('aria-label', 'رقم الصفحة');
+      inp.value = String(cur);
+      inp.style.cssText = 'width:78px;text-align:center;font:800 15px system-ui;padding:6px 8px;' +
+        'border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);direction:ltr';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = 'روح';
+      go.style.cssText = 'background:var(--nv);color:#fbf8f1;border:0;border-radius:9px;padding:7px 14px;font:800 13px system-ui;cursor:pointer';
+      var hint = document.createElement('div');
+      hint.style.cssText = 'margin-top:7px;font:600 11.5px system-ui;color:var(--mu);min-height:14px';
+      row.appendChild(lab); row.appendChild(inp); row.appendChild(go);
+      box.appendChild(row); box.appendChild(hint);
+
+      function submit() {
+        var raw = String(inp.value || '').replace(/[^0-9]/g, '');
+        var n = parseInt(raw, 10);
+        if (!raw || isNaN(n)) { hint.textContent = 'اكتب رقم الصفحة.'; inp.focus(); return; }
+        if (!api || !api.setPrinted) { hint.textContent = 'مش قادر أروح للصفحة دلوقتي.'; return; }
+        if (api.setPrinted(n)) { close(); return; }
+        hint.textContent = 'مفيش صفحة بالرقم ده في الكتاب.';
+        inp.select();
+      }
+
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      });
+      go.addEventListener('click', function (e) { e.preventDefault(); submit(); });
+
+      document.body.appendChild(box);
+      document.addEventListener('pointerdown', onDoc, true);
+      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+    }
+
+    pill.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      open();
+    }, true);
+  }
+
   function boot() {
     if (booted || !window.ReaderPort) return;
     booted = true;
     guardSelection();
     guardSentenceTranslation();
+    pagePicker();
 
     window.renderBook = function (targetPage) {
       var dest = (typeof targetPage === 'number') ? targetPage : cur();
