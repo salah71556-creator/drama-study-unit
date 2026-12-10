@@ -1525,7 +1525,10 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 <script>
 (function(){
 var WORKER="https://study-ai.salah-study.workers.dev";
-var ov=null,bd=null,ttl=null;
+var book=(function(){var m=location.pathname.match(/\/(drama|criticism|phonetics)\//);return m?m[1]:null;})();
+var texts=null,loadingTexts=null,ov=null,bd=null,ttl=null,lastMode="translate",lastIdx=0;
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+function msg(t,retry){return '<div class="ai-note">'+t+(retry?' <button type="button" class="ai-retry" data-ai-retry="1">جرب تاني</button>':'')+'</div>';}
 function sheet(){
  if(ov)return;
  ov=document.createElement("div");ov.id="aiSheet";
@@ -1536,38 +1539,53 @@ function sheet(){
  bd=document.getElementById("aiBody");ttl=document.getElementById("aiTtl");
 }
 function open(title,html){sheet();ttl.textContent=title;bd.innerHTML=html;ov.classList.add("on");}
-function msg(t){return '<div class="ai-note">'+t+'</div>';}
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
-function pageText(){
- return new Promise(function(res,rej){
-  if(typeof ensurePdf!=="function")return rej(new Error("nopdf"));
-  ensurePdf().then(function(doc){return doc.getPage(Math.min(S.page,doc.numPages-1)+1);}).then(function(p){return p.getTextContent();}).then(function(tc){
-   var t=tc.items.map(function(i){return i.str;}).join(" ").replace(/\s+/g," ").trim();
-   res(t);
-  }).catch(rej);
- });
+function loadTexts(){
+ if(texts)return Promise.resolve(texts);
+ if(loadingTexts)return loadingTexts;
+ loadingTexts=fetch("../books/pages/"+book+"/text.json",{cache:"force-cache"}).then(function(r){
+  if(!r.ok)throw new Error("text");return r.json();
+ }).then(function(j){texts=j;return j;}).catch(function(){loadingTexts=null;throw new Error("text");});
+ return loadingTexts;
 }
-function run(mode){
- if(!navigator.onLine){open(mode==="translate"?"الترجمة":"الملخص",msg("محتاج نت عشان دي تشتغل. الكتاب والمذاكرة شغالين عادي بدون نت."));return;}
+function visiblePage(){
+ if(book==="phonetics"){
+  var sc=document.getElementById("pbkScroll");
+  if(sc&&sc.children.length){
+   var top=sc.scrollTop+8,best=0,bd2=1e9;
+   for(var i=0;i<sc.children.length;i++){var d=Math.abs(sc.children[i].offsetTop-top);if(d<bd2){bd2=d;best=i;}}
+   return best;
+  }
+  return 0;
+ }
+ if(typeof S!=="undefined"&&S&&typeof S.page==="number")return S.page;
+ return 0;
+}
+function run(mode,idx){
+ lastMode=mode;lastIdx=(typeof idx==="number"?idx:visiblePage());
  var title=mode==="translate"?"ترجمة الصفحة":"ملخص الصفحة";
+ if(!navigator.onLine){open(title,msg("دي محتاجة نت. الكتاب والمذاكرة شغالين عادي بدون نت."));return;}
  open(title,msg("بجهّز الصفحة…"));
- pageText().then(function(text){
-  if(!text||text.length<40){bd.innerHTML=msg("الصفحة دي مفيهاش نص كفاية.");return;}
-  bd.innerHTML=msg("بشتغل على الصفحة…");
-  return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:mode,text:text})})
-   .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+ loadTexts().then(function(list){
+  var t=String(list[lastIdx]||"").replace(/\s+/g," ").trim();
+  if(t.length<60){bd.innerHTML=msg("الصفحة دي مفيهاش نص كفاية. جرّب صفحة تانية.");return;}
+  if(t.length>12000)t=t.slice(0,12000);
+  bd.innerHTML=msg(mode==="translate"?"بترجم…":"بلخص…");
+  return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:mode,text:t})})
+   .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};}).catch(function(){return {s:r.status,j:{}};});})
    .then(function(res){
-    if(res.s===200&&res.j.text){bd.innerHTML='<div class="ai-out">'+esc(res.j.text).replace(/\n/g,"<br>")+'</div>';return;}
-    var e=res.j&&res.j.error;
-    var m="حصلت مشكلة، جرّب تاني.";
-    if(e==="limit_hour"||e==="limit_day"||e==="limit_global"||e==="gemini_quota")m="وصلنا للحد المسموح دلوقتي. جرّب تاني بعد شوية أو بكرة.";
+    if(res.s===200&&res.j&&res.j.text){bd.innerHTML='<div class="ai-out">'+esc(res.j.text).replace(/\n/g,"<br>")+'</div>';return;}
+    var e=res.j&&res.j.error,m="حصلت مشكلة، جرّب تاني.";
+    if(e==="limit_hour"||e==="limit_day"||e==="limit_global"||e==="gemini_quota")m="وصلنا للحد المسموح دلوقتي. جرّب بعد شوية أو بكرة.";
     else if(e==="busy")m="الخدمة مشغولة دلوقتي، جرّب تاني بعد دقيقة.";
-    else if(e==="too_large"||e==="too_short")m="الصفحة دي طويلة أو قصيرة زيادة عن اللازم.";
-    bd.innerHTML=msg(m);
+    else if(e==="too_large"||e==="too_short")m="الصفحة دي مش مناسبة للخاصية دي.";
+    else if(e==="origin")m="الخاصية دي شغالة على الموقع بس.";
+    bd.innerHTML=msg(m,true);
    });
- }).catch(function(){bd.innerHTML=msg("حصلت مشكلة، جرّب تاني.");});
+ }).catch(function(){bd.innerHTML=msg("مش قادر أقرا نص الصفحة دي. جرّب تاني.",true);});
 }
 document.addEventListener("click",function(e){
+ var r=e.target.closest&&e.target.closest("[data-ai-retry]");
+ if(r){e.preventDefault();e.stopPropagation();run(lastMode,lastIdx);return;}
  var b=e.target.closest&&e.target.closest("[data-ai]");
  if(!b)return;
  e.preventDefault();e.stopPropagation();
