@@ -49,6 +49,20 @@
     });
   }
 
+  // the reader owns its page once mounted; his pill and progress follow it
+  function syncFromReader() {
+    if (!api || !api.getPage) return;
+    var p = api.getPage();
+    if (!window.S || S.page === p - 1) return;
+    try {
+      S.page = Math.max(0, Math.min(total() - 1, p - 1));
+      window.markPageRead(S.page);
+      window.saveProgress();
+      window.updatePill();
+      window.updateHome();
+    } catch (e) {}
+  }
+
   function show(idx) {
     if (!window.ReaderPort) return;
     if (!api) mountAt(idx); else { try { api.setPage(idx + 1); } catch (e) { mountAt(idx); } }
@@ -230,7 +244,12 @@
         var n = parseInt(raw, 10);
         if (!raw || isNaN(n)) { hint.textContent = 'اكتب رقم الصفحة.'; inp.focus(); return; }
         if (!api || !api.setPrinted) { hint.textContent = 'مش قادر أروح للصفحة دلوقتي.'; return; }
-        if (api.setPrinted(n)) { close(); return; }
+        if (api.setPrinted(n)) {
+          syncFromReader();
+          setTimeout(syncFromReader, 250);
+          close();
+          return;
+        }
         hint.textContent = 'مفيش صفحة بالرقم ده في الكتاب.';
         inp.select();
       }
