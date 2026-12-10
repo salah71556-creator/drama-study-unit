@@ -268,6 +268,8 @@
     pill.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
+      // no page on screen, no page box: outside the book tab the bar is decoration
+      if (document.body.getAttribute('data-dtab') !== 'book') return;
       open();
     }, true);
   }

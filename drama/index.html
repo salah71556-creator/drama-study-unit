@@ -2302,9 +2302,12 @@ document.addEventListener("click",function(e){
 #adobeScrub{display:none!important}
 #readerHost{display:block;width:100%}
 /* the reader bar shows only where a page is showing */
-body:not([data-dtab="book"]) .top{display:none!important}
+/* outside the book tab the bar keeps its look and loses its words */
+body:not([data-dtab="book"]) #pgPill{font-size:0;min-width:76px;min-height:34px}
+body:not([data-dtab="book"]) #langLabel{font-size:0}
+body:not([data-dtab="book"]) .lang-btn{min-width:40px}
 </style>
-<script id="reader-port-bundle" src="reader/reader.js?v=r20" defer></script>
-<script id="reader-port-init" src="reader/port-init.js?v=r20" defer></script>
+<script id="reader-port-bundle" src="reader/reader.js?v=r21" defer></script>
+<script id="reader-port-init" src="reader/port-init.js?v=r21" defer></script>
 </body>
 </html>
