@@ -533,13 +533,8 @@ function markPageRead(idx){
   updateHome();
  }
 }
-function renderBook(targetPage,smooth){
- var wrap=$("#bookWrap");
- if(!bookRendered||!wrap.children.length){
-  var html="";
-  var tot=BOOK_PAGES.length;
-  BOOK_PAGES.forEach(function(pg,pIdx){
-   html+='<article class="bk-page" id="bk-page-'+pIdx+'" data-page="'+pIdx+'">';
+function bookEst(i){var n=0,pg=BOOK_PAGES[i];pg.sections.forEach(function(s){n+=(s.h||"").length+(s.en||"").length+(s.ar||"").length+(s.enSimple||"").length+(s.focus||"").length;});return Math.round(60+n*0.5);}
+function bookPageInner(pIdx){var pg=BOOK_PAGES[pIdx];var html="";
    pg.sections.forEach(function(sec,sIdx){
     var base="book-p"+pIdx+"-s"+(sec.i!=null?sec.i:sIdx);
     html+='<div class="bk-sec">';
@@ -555,9 +550,17 @@ function renderBook(targetPage,smooth){
     html+='</div>';
    });
    html+='<div class="bk-page-foot" data-no-word="1"><span class="pg-tag"><span data-en="Page">صفحة</span> <bdi dir="ltr">'+(pIdx+1)+'</bdi></span><span><bdi dir="ltr">Drama</bdi></span></div>';
-   html+='</article>';
-  });
-  wrap.innerHTML=html;
+ return html;}
+function fillBookPage(el){if(!el||el.getAttribute("data-filled"))return;var i=+el.getAttribute("data-page");el.innerHTML=bookPageInner(i);el.style.minHeight="";el.setAttribute("data-filled","1");}
+function fillBookIdx(i){if(i<0||i>=BOOK_PAGES.length)return;fillBookPage(document.getElementById("bk-page-"+i));}
+var bookPagesEls=null;
+function renderBook(targetPage,smooth){
+ var wrap=$("#bookWrap");
+ if(!bookRendered||!wrap.children.length){
+  var ph="";
+  for(var pI=0;pI<BOOK_PAGES.length;pI++){var eh=bookEst(pI);ph+='<article class="bk-page" id="bk-page-'+pI+'" data-page="'+pI+'" style="min-height:'+eh+'px;contain-intrinsic-size:auto '+eh+'px"></article>';}
+  wrap.innerHTML=ph;
+
   bookRendered=true;
   setupBookLazyWrap();
  }
@@ -565,6 +568,7 @@ function renderBook(targetPage,smooth){
  if(dest<0)dest=0;
  if(dest>=BOOK_PAGES.length)dest=BOOK_PAGES.length-1;
  S.page=dest;
+ fillBookIdx(dest-1);fillBookIdx(dest);fillBookIdx(dest+1);
  markPageRead(S.page);
  updatePill();
  updateHome();
@@ -588,6 +592,7 @@ function scrollToBookPage(idx,smooth){
  var scroller=$("#wrap");
  var pageEl=$("#bk-page-"+idx);
  if(!scroller||!pageEl)return;
+ fillBookIdx(idx-1);fillBookPage(pageEl);fillBookIdx(idx+1);
  if(!smooth){
   aligning=1;
   var bw=$("#bookWrap");
@@ -646,8 +651,9 @@ function renderVisualBlock(vis,base){
 
 /* ===== RENDER SUMMARY ===== */
 function renderSummary(){
- var c=$("#sp-sum");var html="";
+ var c=$("#sp-sum");var html="";var cuts=[];
  SUMMARY.forEach(function(s,sIdx){
+  cuts.push(html.length);
   var base="summary-s"+sIdx;
   html+='<div class="c"><div class="bk-h" style="margin-bottom:12px" data-content-id="'+base+'-h">'+esc(s.sec)+'</div>';
   if(s.recallQ){
@@ -684,11 +690,13 @@ function renderSummary(){
   html+='<button type="button" class="goto" onclick="gotoBook('+s.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة دي في الكتاب</span><span class="en-only">Go to this part</span></button>';
   html+='</div>';
  });
- c.innerHTML=html;
-
- var d="";
+ appendProgressive(c,html,cuts,3,3);
+}
+var defsDone=false;
+function renderDefs(){
+ var d="",dcuts=[];
  DEFINITIONS.forEach(function(df,dIdx){
-  var base="definition-"+dIdx;
+  var base="definition-"+dIdx;dcuts.push(d.length);
   d+='<div class="def"><div class="term" data-content-id="'+base+'-term">'+esc(df.term)+'</div><div class="src" data-content-id="'+base+'-source">'+esc(df.src)+'</div><div class="mean ar-only" data-content-id="'+base+'-mean">'+esc(df.mean)+'</div>';
   if(df.meanEn){
    d+='<div class="mean en-only" style="direction:ltr;text-align:left" data-content-id="'+base+'-mean-en">'+esc(df.meanEn)+'</div>';
@@ -704,7 +712,7 @@ function renderSummary(){
   }
   d+='</div>';
  });
- $("#sp-def").innerHTML=d;
+ appendProgressive($("#sp-def"),d,dcuts,6,6);
 }
 
 /* ===== QUESTIONS ===== */
@@ -729,9 +737,29 @@ function qCard(q,idx,kind){
  h+='</div></div></div>';
  return h;
 }
-function renderQuestions(){
- $("#qp-book").innerHTML=BOOK_QUESTIONS.length?BOOK_QUESTIONS.map(function(q,i){return qCard(q,i,"book");}).join(""):'<div class="empty"><span class="ar-only">لم تُضف أسئلة الكتاب بعد.</span><span class="en-only">Book questions not added yet.</span></div>';
- $("#qp-train").innerHTML=TRAIN_QUESTIONS.map(function(q,i){return qCard(q,i,"train");}).join("");
+function appendProgressive(c,html,cuts,first,step){
+ var n=cuts.length;
+ if(n<=first){c.innerHTML=html;return;}
+ c.innerHTML=html.slice(0,cuts[first]);
+ var k=first;
+ (function nxt(){
+  if(k>=n)return;
+  var e=Math.min(n,k+step);
+  var seg=html.slice(cuts[k],e<n?cuts[e]:html.length);
+  k=e;
+  var before=c.children.length;
+  c.insertAdjacentHTML("beforeend",seg);
+  if(c.getAttribute("data-lz")&&lazyIO){for(var i=before;i<c.children.length;i++)lazyIO.observe(c.children[i]);}
+  setTimeout(nxt,40);
+ })();
+}
+function fillList(c,items,fn){var html="",cuts=[];items.forEach(function(q,i){cuts.push(html.length);html+=fn(q,i);});appendProgressive(c,html,cuts,6,6);}
+function renderQuestions(){}
+var qSub={};
+function ensureQSub(sub){
+ if(qSub[sub])return;qSub[sub]=true;
+ if(sub==="book"){var c=$("#qp-book");if(BOOK_QUESTIONS.length)fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});else c.innerHTML='<div class="empty"><span class="ar-only">لم تُضف أسئلة الكتاب بعد.</span><span class="en-only">Book questions not added yet.</span></div>';}
+ else if(sub==="train"){fillList($("#qp-train"),TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});}
 }
 function pickOpt(opt){
  var box=opt.parentNode;if(!box||box.getAttribute("data-done"))return;
@@ -804,10 +832,11 @@ function lazyWrapPanel(panel){
  var kids=panel.children;
  for(var i=0;i<kids.length;i++)lazyIO.observe(kids[i]);
 }
-var tabReady={summary:false,questions:false};
+var tabReady={summary:false,questions:false,review:false};
 function ensureTab(tab){
  if(tab==="summary"&&!tabReady.summary){tabReady.summary=true;renderSummary();}
  if(tab==="questions"&&!tabReady.questions){tabReady.questions=true;renderQuestions();}
+ if(tab==="review"&&!tabReady.review){tabReady.review=true;renderDeck();}
 }
 function renderTarget(tab){
  var p=$("#p-"+tab);
@@ -834,6 +863,8 @@ function setSub(panel,sub){
  closeWordPopover();
  clearSelTool();
  ensureTab(panel);
+ if(panel==="questions")ensureQSub(sub);
+ if(panel==="summary"&&sub==="def"&&!defsDone){defsDone=true;renderDefs();}
  var map={summary:{sum:"#sp-sum",def:"#sp-def"},questions:{lecture:"#qp-lecture",book:"#qp-book",train:"#qp-train"}};
  $all("#p-"+panel+" .subtab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-sub")===sub);});
  $all("#p-"+panel+" .subpanel").forEach(function(p){p.classList.remove("on");});
@@ -987,10 +1018,11 @@ function wrapBookPageLazy(pageEl){
 }
 function setupBookLazyWrap(){
  var pages=$all("#bookWrap .bk-page");
- if(!('IntersectionObserver' in window)){ pages.forEach(wrapBookPageLazy); return; }
+ bookPagesEls=pages;
+ if(!('IntersectionObserver' in window)){ pages.forEach(function(p){fillBookPage(p);wrapBookPageLazy(p);}); return; }
  if(bookWrapObserver)bookWrapObserver.disconnect();
  bookWrapObserver=new IntersectionObserver(function(entries){
-  entries.forEach(function(en){ if(en.isIntersecting){ wrapBookPageLazy(en.target); } });
+  entries.forEach(function(en){ if(en.isIntersecting){ fillBookPage(en.target); wrapBookPageLazy(en.target); } });
  },{root:$("#wrap"),rootMargin:"1400px 0px 1400px 0px"});
  pages.forEach(function(p){ bookWrapObserver.observe(p); });
 }
@@ -1882,7 +1914,7 @@ if("MutationObserver" in window){
    var added=mutations[i].addedNodes;
    for(var j=0;j<added.length;j++){
     var nd=added[j];
-    if(nd.nodeType!==1||nd.closest("#wordPopover,#selTool,#bookWrap"))continue;
+    if(nd.nodeType!==1||nd.closest("#wordPopover,#selTool,#bookWrap,#sp-sum,#sp-def,#qp-book,#qp-train"))continue;
     /* The book has its own page-level lazy observer; do not process it here. */
     /* Ignore word spans inserted by wrapEnglishWords itself. */
     if(nd.classList&&nd.classList.contains("w"))continue;
@@ -1932,7 +1964,7 @@ function syncActiveBookPageOnScroll(){
  var scroller=$("#wrap");
  if(!scroller)return;
  updateAdobeScrubber(true);
- var pages=$all(".bk-page");
+ var pages=bookPagesEls||$all(".bk-page");
  if(!pages.length)return;
  var viewTop=scroller.scrollTop;
  var maxScroll=scroller.scrollHeight-scroller.clientHeight;
@@ -2087,7 +2119,7 @@ function init(){
  document.body.classList.remove("fs-sm","fs-md","fs-lg");document.body.classList.add("fs-"+S.font);
  document.body.classList.toggle("no-motion",S.motion==="off");
  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.body.classList.add("no-motion");
- renderBook();renderDeck();
+ DECK=buildDeck();
  applyLang(true);updateHome();markSettings();
  /* applyLang already prepares the initial content; avoid a duplicate full-DOM pass. */
 }
