@@ -2273,7 +2273,9 @@ function placeBar(){
  for(var j=0;j<bars.length;j++){
   var b=bars[j];
   if(b.parentNode&&b.parentNode.id==="pbkOv")continue;
-  b.style.cssText+=";position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:88;margin:0;padding:5px 6px;width:auto;max-width:calc(100vw - 96px);background:rgba(255,255,255,.94);border-radius:999px;box-shadow:0 4px 16px rgba(19,34,56,.22)";
+  b.style.cssText+=";position:fixed;right:10px;left:auto;top:auto;bottom:78px;z-index:88;margin:0;padding:5px 6px;width:auto;max-width:calc(100vw - 76px);flex-wrap:nowrap;gap:6px;background:rgba(255,255,255,.94);border-radius:999px;box-shadow:0 4px 16px rgba(19,34,56,.22)";
+  var bs=b.querySelectorAll("button");
+  for(var k=0;k<bs.length;k++){bs[k].style.cssText+=";padding:7px 12px;font-size:12.5px;line-height:1.3;white-space:nowrap;flex:0 0 auto";}
  }
 }
 if(document.readyState!=="loading")placeBar();else document.addEventListener("DOMContentLoaded",placeBar);

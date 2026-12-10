@@ -1,5 +1,5 @@
 /* Study site: offline cache for the subject picker and its pages. */
-var VERSION="a3880f9063";
+var VERSION="ed02b936c2";
 var CACHE="drama-"+VERSION;
 var FILES=["./","index.html","criticism/","criticism/index.html","drama/","drama/index.html","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
 self.addEventListener("install",function(e){
