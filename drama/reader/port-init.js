@@ -438,6 +438,24 @@
       if (api) { try { api.setLang(S.lang); } catch (e) {} }
     };
 
+    /* His reader chrome (language pill, page arrows, page box) belongs to the book tab only:
+       on الرئيسية, الملخص, الأسئلة and المراجعة it is hidden, and it comes back as he left it. */
+    function topBar(tab) {
+      try { document.body.setAttribute('data-dtab', tab || 'home'); } catch (e) {}
+    }
+    var origGo = window.go;
+    if (typeof origGo === 'function' && !origGo.__portWrapped) {
+      var goWrapped = function (tab) {
+        var r = origGo.apply(this, arguments);
+        topBar(tab);
+        return r;
+      };
+      goWrapped.__portWrapped = true;
+      window.go = goWrapped;
+    }
+    var onPanel = document.querySelector('.panel.on');
+    topBar(((onPanel && onPanel.id) || 'p-home').replace(/^p-/, ''));
+
     var pb = q('p-book');
     if (pb && pb.classList.contains('on')) show(cur());
   }

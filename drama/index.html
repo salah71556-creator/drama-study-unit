@@ -2301,8 +2301,10 @@ document.addEventListener("click",function(e){
 #p-book .pz{display:none!important}
 #adobeScrub{display:none!important}
 #readerHost{display:block;width:100%}
+/* the reader bar shows only where a page is showing */
+body:not([data-dtab="book"]) .top{display:none!important}
 </style>
-<script id="reader-port-bundle" src="reader/reader.js?v=r16" defer></script>
-<script id="reader-port-init" src="reader/port-init.js?v=r16" defer></script>
+<script id="reader-port-bundle" src="reader/reader.js?v=r17" defer></script>
+<script id="reader-port-init" src="reader/port-init.js?v=r17" defer></script>
 </body>
 </html>

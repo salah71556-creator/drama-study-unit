@@ -1,5 +1,5 @@
 /* Study site: offline cache for the subject picker and its pages. */
-var VERSION="r17-reader-port";
+var VERSION="r18-reader-port";
 var CACHE="drama-"+VERSION;
 var FILES=["./","index.html","criticism/","criticism/index.html","drama/","drama/index.html","drama/reader/reader.js","drama/reader/port-init.js","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
 self.addEventListener("install",function(e){
@@ -23,7 +23,12 @@ self.addEventListener("fetch",function(e){
   var key=relKey(r.url);
   if(!key)return;
   if(!/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|manifest\.webmanifest|icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf|books\/pages\/[0-9]{3}\.webp|books\/pages\/[a-z]+\/text\.json|drama\/reader\/[a-z0-9.-]+\.js)$/.test(key))return;
+  var fresh=/^(index\.html|drama\/index\.html|drama\/reader\/[a-z0-9.-]+\.js)$/.test(key);
   e.respondWith(caches.open(CACHE).then(function(c){
+    if(fresh)return fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
+      if(resp&&resp.ok)c.put(key,resp.clone());
+      return resp;
+    }).catch(function(){return c.match(key,{ignoreSearch:true}).then(function(hit){return hit||new Response("offline",{status:503});});});
     return c.match(key,{ignoreSearch:true}).then(function(hit){
       var net=fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
         if(resp&&resp.ok)c.put(key,resp.clone());
