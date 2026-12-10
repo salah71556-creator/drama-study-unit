@@ -272,6 +272,19 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 .pz button,.pbk-back{background:var(--nv2);color:var(--gd);border:1px solid rgba(223,184,76,.4);border-radius:999px;width:38px;height:38px;font:800 20px inherit;cursor:pointer;box-shadow:var(--sh)}
 .pbk-back{position:fixed;right:10px;bottom:80px;z-index:86;width:auto;height:auto;padding:9px 14px;font:800 13px inherit;text-decoration:none;display:flex;align-items:center}
 </style>
+<style>
+.ai-bar{display:flex;gap:8px;padding:8px 4px 10px;justify-content:center;flex-wrap:wrap}
+.ai-bar button{background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:999px;padding:9px 16px;font:800 13.5px inherit;cursor:pointer;box-shadow:var(--sh,0 2px 10px rgba(19,34,56,.12))}
+#aiSheet{position:fixed;inset:0;z-index:2500;background:rgba(10,18,30,.55);display:none;align-items:flex-end}
+#aiSheet.on{display:flex}
+.ai-box{background:#fffdf9;color:#1c2430;width:100%;max-height:78vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.3)}
+.ai-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e6ddcb;font:800 15px inherit}
+.ai-h span{flex:1}
+.ai-h button{background:#f1ece1;border:1px solid #e6ddcb;border-radius:10px;min-width:36px;min-height:34px;font:800 15px inherit;cursor:pointer}
+.ai-b{padding:14px;overflow:auto;line-height:1.85;font-size:15.5px}
+.ai-out{white-space:normal}
+.ai-note{color:#556070;text-align:center;padding:18px 6px}
+</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -308,7 +321,8 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
       </div>
     </section>
 
-    <section class="panel" id="p-book"><div id="bookWrap"></div></section>
+    <section class="panel" id="p-book"><div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجمة الصفحة</button><button type="button" data-ai="summary">ملخص الصفحة</button></div>
+<div id="bookWrap"></div></section>
 
     <section class="panel" id="p-summary">
       <div class="subtabs" data-no-word="1">
@@ -1499,6 +1513,86 @@ init();
 <a class="pbk-back" href="../">‹ المواد</a>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}
+</script>
+<script>
+(function(){
+var WORKER="https://study-ai.salah-study.workers.dev";
+var ov=null,bd=null,ttl=null;
+function sheet(){
+ if(ov)return;
+ ov=document.createElement("div");ov.id="aiSheet";
+ ov.innerHTML='<div class="ai-box"><div class="ai-h"><span id="aiTtl">الترجمة</span><button type="button" id="aiClose" aria-label="إغلاق">✕</button></div><div class="ai-b" id="aiBody"></div></div>';
+ document.body.appendChild(ov);
+ document.getElementById("aiClose").addEventListener("click",function(){ov.classList.remove("on");});
+ ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("on");});
+ bd=document.getElementById("aiBody");ttl=document.getElementById("aiTtl");
+}
+function open(title,html){sheet();ttl.textContent=title;bd.innerHTML=html;ov.classList.add("on");}
+function msg(t){return '<div class="ai-note">'+t+'</div>';}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+function pageText(){
+ return new Promise(function(res,rej){
+  if(typeof ensurePdf!=="function")return rej(new Error("nopdf"));
+  ensurePdf().then(function(doc){return doc.getPage(Math.min(S.page,doc.numPages-1)+1);}).then(function(p){return p.getTextContent();}).then(function(tc){
+   var t=tc.items.map(function(i){return i.str;}).join(" ").replace(/\s+/g," ").trim();
+   res(t);
+  }).catch(rej);
+ });
+}
+function run(mode){
+ if(!navigator.onLine){open(mode==="translate"?"الترجمة":"الملخص",msg("محتاج نت عشان دي تشتغل. الكتاب والمذاكرة شغالين عادي بدون نت."));return;}
+ var title=mode==="translate"?"ترجمة الصفحة":"ملخص الصفحة";
+ open(title,msg("بجهّز الصفحة…"));
+ pageText().then(function(text){
+  if(!text||text.length<40){bd.innerHTML=msg("الصفحة دي مفيهاش نص كفاية.");return;}
+  bd.innerHTML=msg("بشتغل على الصفحة…");
+  return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:mode,text:text})})
+   .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+   .then(function(res){
+    if(res.s===200&&res.j.text){bd.innerHTML='<div class="ai-out">'+esc(res.j.text).replace(/\n/g,"<br>")+'</div>';return;}
+    var e=res.j&&res.j.error;
+    var m="حصلت مشكلة، جرّب تاني.";
+    if(e==="limit_hour"||e==="limit_day"||e==="limit_global"||e==="gemini_quota")m="وصلنا للحد المسموح دلوقتي. جرّب تاني بعد شوية أو بكرة.";
+    else if(e==="busy")m="الخدمة مشغولة دلوقتي، جرّب تاني بعد دقيقة.";
+    else if(e==="too_large"||e==="too_short")m="الصفحة دي طويلة أو قصيرة زيادة عن اللازم.";
+    bd.innerHTML=msg(m);
+   });
+ }).catch(function(){bd.innerHTML=msg("حصلت مشكلة، جرّب تاني.");});
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-ai]");
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ run(b.getAttribute("data-ai"));
+},true);
+})();
+
+</script>
+<script>
+(function(){
+function area(){return document.getElementById("bookWrap")||document.querySelector(".pbk-scroll")||document.querySelector(".book-wrap");}
+function canv(){var a=area();return a?a.querySelectorAll("canvas").length:0;}
+function banner(t,retry){
+ var a=area();if(!a)return;
+ var ex=document.getElementById("loadFailBox");if(ex)ex.remove();
+ var d=document.createElement("div");d.id="loadFailBox";
+ d.style.cssText="position:fixed;left:10px;right:10px;top:70px;z-index:99;padding:10px 14px;border-radius:10px;background:#8c1d18;color:#fff;font:600 13px system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.45)";
+ d.textContent=t;
+ if(retry){var b=document.createElement("button");b.type="button";b.textContent="جرب تاني";
+  b.style.cssText="margin-inline-start:10px;background:#fff;color:#8c1d18;border:0;border-radius:7px;padding:4px 13px;font:700 13px system-ui,sans-serif";
+  b.addEventListener("click",function(){location.reload();});d.appendChild(b);}
+ document.body.appendChild(d);
+}
+var tries=0;
+setInterval(function(){
+ var a=area();
+ if(!a||!a.children.length)return;
+ if(canv()>0){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;return;}
+ tries++;
+ if(tries===6)banner("جاري تحميل الكتاب…",false);
+ if(tries>=16)banner("الكتاب مش راضي يظهر. جرب تاني أو اتأكد من النت.",true);
+},1000);
+})();
 </script>
 </body>
 </html>
