@@ -384,6 +384,23 @@
     guardSentenceTranslation();
     pagePicker();
     guardWordPopover();
+    // the pill speaks printed page numbers, the way he does
+    var origPill = window.updatePill;
+    if (typeof origPill === 'function' && !origPill.__portWrapped) {
+      var pillWrapped = function () {
+        origPill.apply(this, arguments);
+        try {
+          if (!api || !api.getPrinted) return;
+          var n = api.getPrinted();
+          var el = document.getElementById('pgPill');
+          if (el) el.innerHTML = ((window.S && S.lang === 'en') ? 'Page ' : 'صفحة ') + '<bdi dir="ltr">' + n + '</bdi>';
+          var badge = document.getElementById('adobeBadge');
+          if (badge) badge.innerHTML = '<bdi dir="ltr">' + n + '</bdi>';
+        } catch (e) {}
+      };
+      pillWrapped.__portWrapped = true;
+      window.updatePill = pillWrapped;
+    }
 
     window.renderBook = function (targetPage) {
       var dest = (typeof targetPage === 'number') ? targetPage : cur();
