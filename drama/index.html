@@ -856,6 +856,14 @@ function ensureQSub(sub){
  if(sub==="book"){var c=$("#qp-book");if(BOOK_QUESTIONS.length)fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});else c.innerHTML='<div class="empty"><span class="ar-only">لم تُضف أسئلة الكتاب بعد.</span><span class="en-only">Book questions not added yet.</span></div>';}
  else if(sub==="train"){fillList($("#qp-train"),TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});}
 }
+/* the questions tab opens on المحاضرة, so its quiz list must build when the tab opens */
+(function(){
+ var og=window.go;
+ if(typeof og==="function"&&!og.__quizWrapped){
+  var w=function(t){var r=og.apply(this,arguments);if(t==="questions"){try{ensureQSub("lecture");}catch(e){}}return r;};
+  w.__quizWrapped=true;window.go=w;
+ }
+})();
 function pickOpt(opt){
  var box=opt.parentNode;if(!box||box.getAttribute("data-done"))return;
  box.setAttribute("data-done","1");
@@ -2327,7 +2335,7 @@ body:not([data-dtab="book"]) .pg-step{display:none!important}
 .qgroup{margin:16px 2px 8px;padding:9px 12px;border-radius:12px;background:rgba(19,34,56,.06);border-inline-start:4px solid var(--gd);font:800 14px inherit;color:var(--nv)}
 .qgroup-body{margin-bottom:6px}
 </style>
-<script id="reader-port-bundle" src="reader/reader.js?v=r24" defer></script>
-<script id="reader-port-init" src="reader/port-init.js?v=r24" defer></script>
+<script id="reader-port-bundle" src="reader/reader.js?v=r25" defer></script>
+<script id="reader-port-init" src="reader/port-init.js?v=r25" defer></script>
 </body>
 </html>
