@@ -3958,7 +3958,7 @@
 </div>
 <script>
 (function(){
-var PDF="../books/phonetics.pdf",doc=null,loading=null,zoom=1,N=0,AR=792/612;
+var PDF="../books/phonetics.pdf",doc=null,loading=null,zoom=1,N=194,AR=1651/1275;
 var ov=document.getElementById("pbkOv"),sc=document.getElementById("pbkScroll");
 var msg=document.createElement("div");
 msg.style.cssText="position:absolute;left:8px;right:8px;top:52px;z-index:9;display:none;padding:10px 14px;border-radius:10px;background:#8c1d18;color:#fff;font:600 13px system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.45)";
@@ -4019,37 +4019,19 @@ function paint(el){
  if(el.getAttribute("data-f")==="1")return;
  el.setAttribute("data-f","1");
  var i=+el.getAttribute("data-p");
- ensure().then(function(d){return d.getPage(i+1);}).then(function(p){
-  if(el.getAttribute("data-f")!=="1")return;
-  var v1=p.getViewport({scale:1});
-  var cssW=el.clientWidth||Math.max(180,Math.round(baseWidth()));
-  var dpr=Math.min(window.devicePixelRatio||1,1.5);
-  var scale=cssW/v1.width*dpr;
-  if(v1.width*scale>1600)scale=1600/v1.width;
-  if(v1.height*scale>2400)scale=2400/v1.height;
-  var vp=p.getViewport({scale:scale});
-  var cv=el.querySelector("canvas");
-  if(!cv){cv=document.createElement("canvas");el.appendChild(cv);}
-  if(el._rt){try{el._rt.cancel();}catch(e){}}
-  cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
-  el.style.height=Math.round(cssW*v1.height/v1.width)+"px";
-  var rt=p.render({canvasContext:cv.getContext("2d",{alpha:false}),viewport:vp});
-  el._rt=rt;
-  rt.promise.then(function(){el.setAttribute("data-painted","1");}).catch(function(err){
-   if(err&&err.name==="RenderingCancelledException")return;
-   if(el.getAttribute("data-f")!=="1")return;
-   var c2=el.querySelector("canvas");if(c2){c2.width=0;c2.height=0;}
-   pageError(el,"الصفحة مش راضية تظهر");
-  });
- }).catch(function(){
-  if(el.getAttribute("data-f")==="1")pageError(el,"الصفحة مش راضية تظهر");
- });
+ var w=el.clientWidth||Math.max(180,Math.round(baseWidth()));
+ el.style.height=Math.round(w*AR)+"px";
+ var im=el.querySelector("img.pgimg");
+ if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";
+  im.style.cssText="display:block;width:100%;height:auto";el.appendChild(im);}
+ im.onload=function(){if(el.getAttribute("data-f")==="1"){el.setAttribute("data-painted","1");var f=el.querySelector(".pberr");if(f)f.remove();}};
+ im.onerror=function(){if(el.getAttribute("data-f")==="1")pageError(el,"الصفحة مش راضية تظهر");};
+ im.src="../books/pages/phonetics/"+("00"+(i+1)).slice(-3)+".webp";
 }
 function free(el){
  if(el.getAttribute("data-f")!=="1")return;
  el.removeAttribute("data-f");el.removeAttribute("data-painted");
- if(el._rt){try{el._rt.cancel();}catch(e){}el._rt=null;}
- var cv=el.querySelector("canvas");if(cv){cv.width=0;cv.height=0;cv.remove();}
+ var im=el.querySelector("img.pgimg");if(im)im.removeAttribute("src");
 }
 function open(){ov.classList.add("on");document.body.style.overflow="hidden";if(!sc.children.length)build();else paintVisible();}
 function close(){ov.classList.remove("on");document.body.style.overflow="";}
