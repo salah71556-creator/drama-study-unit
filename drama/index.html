@@ -2294,32 +2294,5 @@ document.addEventListener("click",function(e){
 })();
 
 </script>
-<script>
-(function(){
-function area(){return document.getElementById("bookWrap")||document.querySelector(".pbk-scroll")||document.querySelector(".book-wrap");}
-function painted(){var a=area();if(!a)return 0;var n=0;var ims=a.querySelectorAll("img");for(var i=0;i<ims.length;i++){if(ims[i].naturalWidth>0&&ims[i].getAttribute("src"))n++;}n+=a.querySelectorAll('[data-painted="1"]').length;return n;}
-function banner(t,retry){
- var a=area();if(!a)return;
- var ex=document.getElementById("loadFailBox");if(ex)ex.remove();
- var d=document.createElement("div");d.id="loadFailBox";
- d.style.cssText="position:fixed;left:10px;right:10px;top:70px;z-index:99;padding:10px 14px;border-radius:10px;background:#8c1d18;color:#fff;font:600 13px system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.45)";
- d.textContent=t;
- if(retry){var b=document.createElement("button");b.type="button";b.textContent="جرب تاني";
-  b.style.cssText="margin-inline-start:10px;background:#fff;color:#8c1d18;border:0;border-radius:7px;padding:4px 13px;font:700 13px system-ui,sans-serif";
-  b.addEventListener("click",function(){location.reload();});d.appendChild(b);}
- document.body.appendChild(d);
-}
-var tries=0;
-document.addEventListener("load",function(e){if(e.target&&e.target.tagName==="IMG"){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;}},true);
-setInterval(function(){
- var a=area();
- if(!a||!a.children.length)return;
- if(painted()>0){var ex=document.getElementById("loadFailBox");if(ex)ex.remove();tries=0;return;}
- tries++;
- if(tries===6)banner("جاري تحميل الكتاب…",false);
- if(tries>=16)banner("الكتاب مش راضي يظهر. جرب تاني أو اتأكد من النت.",true);
-},1000);
-})();
-</script>
 </body>
 </html>
