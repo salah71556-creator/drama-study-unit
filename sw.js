@@ -1,7 +1,7 @@
-/* Drama study: offline cache for the subject picker and its pages. */
-var VERSION="9dcc4068f4";
+/* Study site: offline cache for the subject picker and its pages. */
+var VERSION="c58cab632d";
 var CACHE="drama-"+VERSION;
-var FILES=["./","index.html","drama/","drama/index.html","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/drama.pdf"];
+var FILES=["./","index.html","criticism/","criticism/index.html","drama/","drama/index.html","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
@@ -22,7 +22,7 @@ self.addEventListener("fetch",function(e){
   if(r.method!=="GET")return;
   var key=relKey(r.url);
   if(!key)return;
-  if(!/^(index\.html|drama\/index\.html|phonetics\/index\.html|manifest\.webmanifest|icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key))return;
+  if(!/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|manifest\.webmanifest|icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key))return;
   e.respondWith(caches.open(CACHE).then(function(c){
     return c.match(key,{ignoreSearch:true}).then(function(hit){
       var net=fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
