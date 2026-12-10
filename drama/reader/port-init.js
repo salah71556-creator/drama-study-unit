@@ -335,6 +335,7 @@
   }
 
   function guardWordPopover() {
+    try { window.__readerEg = EG; } catch (e) {}
     var orig = window.lookupWordInfo;
     if (typeof orig !== 'function' || orig.__portWrapped) return;
     var wrapped = function (raw) {
