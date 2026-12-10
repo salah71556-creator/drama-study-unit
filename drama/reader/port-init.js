@@ -88,10 +88,87 @@
     window.isSelectionInAppContent = wrapped;
   }
 
+  /* His sentence translation falls back to joining per-word dictionary glosses with " / "
+     when it finds no stored sentence: that is not a translation and must never be shown.
+     For two words or more we answer from stored Arabic only, or say there is none. */
+  function normText(v) {
+    return String(v || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function collectPairs(node, out, depth) {
+    if (!node || depth > 6 || out.length > 4000) return;
+    if (Array.isArray(node)) {
+      node.forEach(function (x) { collectPairs(x, out, depth + 1); });
+      return;
+    }
+    if (typeof node !== 'object') return;
+    var keys = Object.keys(node), ens = [], ars = [];
+    keys.forEach(function (k) {
+      var v = node[k];
+      if (typeof v === 'string') {
+        var lat = (v.match(/[A-Za-z]{2,}/g) || []).length;
+        if (/[\u0600-\u06FF]/.test(v) && lat < 2) ars.push(v);
+        else if (!/[\u0600-\u06FF]/.test(v) && lat >= 4) ens.push(v);
+      } else collectPairs(v, out, depth + 1);
+    });
+    if (ars.length === 1) ens.forEach(function (e) { out.push([e, ars[0]]); });
+  }
+
+  var PAIRS = null;
+  function storedPairs() {
+    if (PAIRS) return PAIRS;
+    PAIRS = [];
+    try { collectPairs(window.SUMMARY, PAIRS, 0); } catch (e) {}
+    return PAIRS;
+  }
+
+  function guardSentenceTranslation() {
+    var orig = window.translateSelectedEnglishText;
+    if (typeof orig !== 'function' || orig.__portWrapped) return;
+    var wrapped = function (raw, ctx) {
+      var text = String(raw || '').replace(/\s+/g, ' ').trim();
+      var words = text.split(' ').filter(Boolean);
+      if (words.length < 2) {
+        var one = orig.apply(this, arguments);
+        if (typeof one === 'string' && one.indexOf(' / ') >= 0) one = one.split(' / ')[0].replace(/[.؛;]\s*$/, '').trim();
+        return one;
+      }
+      var n = normText(text);
+      var dict = window.PHRASE_DICT || {};
+      if (n && Object.prototype.hasOwnProperty.call(dict, n)) return dict[n];
+      var sent = window.SENTENCE_TRANSLATIONS || [];
+      var i, sn;
+      for (i = 0; i < sent.length; i++) {
+        sn = normText(sent[i][0]);
+        if (sn && n.indexOf(sn) >= 0 && sn.length / Math.max(1, n.length) >= 0.85) return sent[i][1];
+      }
+      for (i = 0; i < sent.length; i++) {
+        sn = normText(sent[i][0]);
+        if (sn && sn.indexOf(n) >= 0 && n.length / Math.max(1, sn.length) >= 0.85) return sent[i][1];
+      }
+      var pairs = storedPairs();
+      for (i = 0; i < pairs.length; i++) {
+        var en = normText(pairs[i][0]);
+        if (!en) continue;
+        if (en === n || (n.length >= 12 && en.indexOf(n) >= 0 && n.length / en.length >= 0.6) || (en.indexOf(n) >= 0 && en.length / n.length >= 0.85)) {
+          return pairs[i][1];
+        }
+      }
+      return 'مفيش ترجمة مخزّنة للجملة دي.';
+    };
+    wrapped.__portWrapped = true;
+    window.translateSelectedEnglishText = wrapped;
+  }
+
   function boot() {
     if (booted || !window.ReaderPort) return;
     booted = true;
     guardSelection();
+    guardSentenceTranslation();
 
     window.renderBook = function (targetPage) {
       var dest = (typeof targetPage === 'number') ? targetPage : cur();
