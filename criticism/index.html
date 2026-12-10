@@ -1583,6 +1583,26 @@ function run(mode,idx){
    });
  }).catch(function(){bd.innerHTML=msg("مش قادر أقرا نص الصفحة دي. جرّب تاني.",true);});
 }
+function placeBar(){
+ var bars=document.querySelectorAll(".ai-bar");
+ for(var j=0;j<bars.length;j++){
+  var b=bars[j];
+  if(b.parentNode&&b.parentNode.id==="pbkOv")continue;
+  var topH=0,els=document.querySelectorAll("header,.top,.hdr,.topbar,.top-bar");
+  for(var i=0;i<els.length;i++){
+   var cs=getComputedStyle(els[i]);
+   if(cs.position!=="sticky"&&cs.position!=="fixed")continue;
+   var h=els[i].offsetHeight,r=els[i].getBoundingClientRect();
+   if(h>20&&h<180&&r.top<=14)topH=Math.max(topH,h);
+  }
+  b.style.marginTop=(topH+8)+"px";
+ }
+}
+if(document.readyState!=="loading")placeBar();else document.addEventListener("DOMContentLoaded",placeBar);
+window.addEventListener("resize",placeBar);
+setTimeout(placeBar,700);
+setTimeout(placeBar,1800);
+
 document.addEventListener("click",function(e){
  var r=e.target.closest&&e.target.closest("[data-ai-retry]");
  if(r){e.preventDefault();e.stopPropagation();run(lastMode,lastIdx);return;}
