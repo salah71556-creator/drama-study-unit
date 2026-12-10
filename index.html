@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
 <title>Drama</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#132238">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الدراما">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
 <style>
 :root{
   --nv:#132238;--nv2:#1e3557;--bg:#f7f3ea;--pp:#fffdf9;--bd:#e6ddcb;--gd:#b8891e;--gs:rgba(184,137,30,.12);
@@ -106,7 +114,7 @@ body.dk .focus{border-inline-start-color:var(--gd)}
 .bk-page:last-child{margin-bottom:8px}
 .bk-page{content-visibility:auto;contain-intrinsic-size:auto 4900px}
 .mbar{display:block;height:7px;border-radius:99px;background:var(--bd);overflow:hidden}
-.mbar i{display:block;height:100%;width:0;background:var(--gd);border-radius:99px;transition:width .45s ease}
+.mbar i{display:block;height:100%;width:0;background:var(--gd);border-radius:99px}
 .prog.bars{flex-direction:column;gap:10px}
 .prog.bars>div{text-align:start;padding:12px 14px}
 .prog.bars small{margin:0 0 8px;font-size:.8em}
@@ -737,6 +745,7 @@ function qCard(q,idx,kind){
  h+='</div></div></div>';
  return h;
 }
+var lastTouch=0;window.addEventListener('touchstart',function(){lastTouch=performance.now()},{capture:true,passive:true});window.addEventListener('pointerdown',function(){lastTouch=performance.now()},{capture:true,passive:true});
 function appendProgressive(c,html,cuts,first,step){
  var n=cuts.length;
  if(n<=first){c.innerHTML=html;return;}
@@ -744,6 +753,7 @@ function appendProgressive(c,html,cuts,first,step){
  var k=first;
  (function nxt(){
   if(k>=n)return;
+  if(!c.offsetParent||(performance.now()-lastTouch)<350){setTimeout(nxt,250);return;}
   var e=Math.min(n,k+step);
   var seg=html.slice(cuts[k],e<n?cuts[e]:html.length);
   k=e;
@@ -2124,6 +2134,9 @@ function init(){
  /* applyLang already prepares the initial content; avoid a duplicate full-DOM pass. */
 }
 init();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 </body>
 </html>
