@@ -100,22 +100,30 @@
   }
 
   function collectPairs(node, out, depth) {
-    if (!node || depth > 6 || out.length > 4000) return;
+    if (!node || depth > 8 || out.length > 6000) return;
     if (Array.isArray(node)) {
       node.forEach(function (x) { collectPairs(x, out, depth + 1); });
       return;
     }
     if (typeof node !== 'object') return;
-    var keys = Object.keys(node), ens = [], ars = [];
-    keys.forEach(function (k) {
-      var v = node[k];
-      if (typeof v === 'string') {
-        var lat = (v.match(/[A-Za-z]{2,}/g) || []).length;
-        if (/[\u0600-\u06FF]/.test(v) && lat < 2) ars.push(v);
-        else if (!/[\u0600-\u06FF]/.test(v) && lat >= 4) ens.push(v);
-      } else collectPairs(v, out, depth + 1);
+    // explicit pairs his summary data uses: ideaEn <-> idea, en <-> ar, textEn <-> textAr
+    var named = [['ideaEn', 'idea'], ['ideaEn', 'ideaAr'], ['en', 'ar'], ['textEn', 'textAr'], ['meanEn', 'mean']];
+    named.forEach(function (k) {
+      if (typeof node[k[0]] === 'string' && typeof node[k[1]] === 'string' && /[\u0600-\u06FF]/.test(node[k[1]])) {
+        out.push([node[k[0]], node[k[1]]]);
+      }
     });
-    if (ars.length === 1) ens.forEach(function (e) { out.push([e, ars[0]]); });
+    Object.keys(node).forEach(function (k) {
+      var v = node[k];
+      if (v && typeof v === 'object') collectPairs(v, out, depth + 1);
+      else if (typeof v === 'string' && /En$/.test(k)) {
+        var base = k.slice(0, -2);
+        var cands = [node[base], node[base + 'Ar'], node[base + 'AR']];
+        for (var i = 0; i < cands.length; i++) {
+          if (typeof cands[i] === 'string' && /[\u0600-\u06FF]/.test(cands[i])) { out.push([v, cands[i]]); break; }
+        }
+      }
+    });
   }
 
   var PAIRS = null;
