@@ -2294,5 +2294,15 @@ document.addEventListener("click",function(e){
 })();
 
 </script>
+<!-- reader port: bundled reading view, mounted into his book panel -->
+<style id="reader-port-css">
+#bookWrap>article{display:none!important}
+#p-book .ai-bar{display:none!important}
+#p-book .pz{display:none!important}
+#adobeScrub{display:none!important}
+#readerHost{display:block;width:100%}
+</style>
+<script id="reader-port-bundle" src="reader/reader.js" defer></script>
+<script id="reader-port-init" src="reader/port-init.js" defer></script>
 </body>
 </html>
