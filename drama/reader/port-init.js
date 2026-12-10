@@ -65,8 +65,9 @@
       var node = sel.getRangeAt(0).commonAncestorContainer;
       var el = node.nodeType === 1 ? node : node.parentElement;
       if (el && el.closest && el.closest('#readerHost')) return true;
+      // the reader lives in a shadow root: any shadow selection on this page is the reader's
       var root = node.getRootNode ? node.getRootNode() : null;
-      if (root && root.host && root.host.id === 'readerHost') return true;
+      if (root && root.host) return true;
       return false;
     } catch (e) {
       return false;
