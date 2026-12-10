@@ -1525,7 +1525,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 <script>
 (function(){
 var WORKER="https://study-ai.salah-study.workers.dev";
-var book=(function(){var m=location.pathname.match(/\/(drama|criticism|phonetics)\//);return m?m[1]:null;})();
+var book=(function(){var m=location.pathname.match(/\/(drama|criticism|phonetics|skills)\//);return m?m[1]:null;})();
 var texts=null,loadingTexts=null,ov=null,bd=null,ttl=null,lastMode="translate",lastIdx=0;
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 function msg(t,retry){return '<div class="ai-note">'+t+(retry?' <button type="button" class="ai-retry" data-ai-retry="1">جرب تاني</button>':'')+'</div>';}
