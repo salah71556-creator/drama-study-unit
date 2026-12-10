@@ -1,29 +1,32 @@
-/* Drama study: offline cache. Version changes with every deploy. */
-var VERSION="db0e63d7b8";
+/* Drama study: offline cache for the subject picker and its pages. */
+var VERSION="2fc906c2e4";
 var CACHE="drama-"+VERSION;
-var FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/drama.pdf"];
+var FILES=["./","index.html","drama/","drama/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/drama.pdf"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("drama-")===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
-function isOurs(url){
-  var u=new URL(url);
-  if(u.origin!==self.location.origin)return false;
-  var base=new URL("./",self.location).pathname;
-  var p=u.pathname;
-  if(p.indexOf(base+"vendor/")===0||p.indexOf(base+"books/")===0)return true;
-  return p===base||p===base+"index.html"||p===base+"manifest.webmanifest"||/\/icon-[a-z0-9-]+\.png$/.test(p)&&p.indexOf(base)===0;
+function base(){return new URL("./",self.location).pathname;}
+function relKey(url){
+  var u=new URL(url),b=base(),p=u.pathname;
+  if(u.origin!==self.location.origin||p.indexOf(b)!==0)return null;
+  var r=p.slice(b.length);
+  if(r==="")r="index.html";
+  if(r.slice(-1)==="/")r+="index.html";
+  return r;
 }
 self.addEventListener("fetch",function(e){
   var r=e.request;
-  if(r.method!=="GET"||!isOurs(r.url))return;
-  var key=(r.mode==="navigate")?"index.html":r;
+  if(r.method!=="GET")return;
+  var key=relKey(r.url);
+  if(!key)return;
+  if(!/^(index\.html|drama\/index\.html|manifest\.webmanifest|icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key))return;
   e.respondWith(caches.open(CACHE).then(function(c){
     return c.match(key,{ignoreSearch:true}).then(function(hit){
-      var net=fetch(r.mode==="navigate"?new Request("index.html",{cache:"no-cache"}):r).then(function(resp){
-        if(resp&&resp.ok){c.put(key,resp.clone());}
+      var net=fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
+        if(resp&&resp.ok)c.put(key,resp.clone());
         return resp;
       }).catch(function(){return null;});
       if(hit){e.waitUntil(net);return hit;}
