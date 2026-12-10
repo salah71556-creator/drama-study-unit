@@ -1588,14 +1588,7 @@ function placeBar(){
  for(var j=0;j<bars.length;j++){
   var b=bars[j];
   if(b.parentNode&&b.parentNode.id==="pbkOv")continue;
-  var topH=0,els=document.querySelectorAll("header,.top,.hdr,.topbar,.top-bar");
-  for(var i=0;i<els.length;i++){
-   var cs=getComputedStyle(els[i]);
-   if(cs.position!=="sticky"&&cs.position!=="fixed")continue;
-   var h=els[i].offsetHeight,r=els[i].getBoundingClientRect();
-   if(h>20&&h<180&&r.top<=14)topH=Math.max(topH,h);
-  }
-  b.style.marginTop=(topH+8)+"px";
+  b.style.cssText+=";position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:88;margin:0;padding:5px 6px;width:auto;max-width:calc(100vw - 96px);background:rgba(255,255,255,.94);border-radius:999px;box-shadow:0 4px 16px rgba(19,34,56,.22)";
  }
 }
 if(document.readyState!=="loading")placeBar();else document.addEventListener("DOMContentLoaded",placeBar);
