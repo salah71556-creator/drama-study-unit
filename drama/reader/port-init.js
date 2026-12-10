@@ -56,9 +56,42 @@
     if (sc) sc.scrollTop = 0;
   }
 
+  /* His own selection toolbar must not open on a selection inside the reader:
+     it sends the text to his worker, which answers with a word-by-word gloss pile
+     instead of the stored Arabic sentence. The reader brings its own toolbar. */
+  function insideReader(sel) {
+    try {
+      if (!sel || !sel.rangeCount) return false;
+      var node = sel.getRangeAt(0).commonAncestorContainer;
+      var el = node.nodeType === 1 ? node : node.parentElement;
+      if (el && el.closest && el.closest('#readerHost')) return true;
+      var root = node.getRootNode ? node.getRootNode() : null;
+      if (root && root.host && root.host.id === 'readerHost') return true;
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function guardSelection() {
+    var orig = window.isSelectionInAppContent;
+    if (typeof orig !== 'function' || orig.__portWrapped) return;
+    var wrapped = function (sel) {
+      if (insideReader(sel)) {
+        var t = document.getElementById('selTool');
+        if (t) t.classList.remove('on');
+        return false;
+      }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__portWrapped = true;
+    window.isSelectionInAppContent = wrapped;
+  }
+
   function boot() {
     if (booted || !window.ReaderPort) return;
     booted = true;
+    guardSelection();
 
     window.renderBook = function (targetPage) {
       var dest = (typeof targetPage === 'number') ? targetPage : cur();
