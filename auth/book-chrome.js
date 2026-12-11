@@ -528,7 +528,7 @@
     }
   }
 
-  /* contact rows from the approved bundle */
+  /* contact rows in the drawer, opening in a new tab */
   var CONTACTS = [
     { id: 'instagram', label: '\u{1F4F7} انستجرام', href: 'https://www.instagram.com/salaheldein.ahmed/' },
     { id: 'whatsapp', label: '\u{1F4AC} واتساب', href: 'https://wa.me/201024206263' }
@@ -603,7 +603,6 @@
     setTimeout(addDrawerLink, 900);
     setTimeout(addSectionRows, 1000);
     setTimeout(addSectionRows, 2200);
-    setTimeout(addContactLinks, 600);
     document.addEventListener('click', function () {
       setTimeout(addDrawerLink, 120);
       setTimeout(addDrawerLink, 600);
@@ -612,6 +611,7 @@
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
+    setTimeout(function () { addDrawerLink(); addContactLinks(); }, 600);
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);
     window.addEventListener('orientationchange', function () { setTimeout(padClearOfFloats, 300); });
