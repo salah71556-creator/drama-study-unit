@@ -885,7 +885,7 @@ function gotoBook(p){S.page=(PAGEMAP[p]!=null?PAGEMAP[p]:Math.min(p,BOOK_PAGES.l
 function resumeReading(){go("book");}
 
 function updatePill(){
- var tot=BOOK_PAGES.length||1,cur=Math.max(1,Math.min(S.page+1,tot));
+ var tot=BOOK_PAGES.length,cur=tot?Math.min(S.page+1,tot):0;   /* no book: 0 / 0, never a fake page */
  $("#pgPill").innerHTML='<bdi dir="ltr">'+cur+' / '+tot+'</bdi>';
  var pb=$("#prevPgBtn"),nb=$("#nextPgBtn");
  if(pb)pb.disabled=(S.page<=0);

@@ -1989,13 +1989,7 @@
     if (savedHtml) {
       bookPage.innerHTML = savedHtml;
     } else {
-      bookPage.innerHTML = PAGES[state.page] + `
-        <div class="page-foot-nav">
-          <button type="button" class="foot-nav-btn" id="footPrevBtn" ${state.page === 0 ? "disabled" : ""}>⬅️ الصفحة السابقة</button>
-          <span class="foot-page-badge">صفحة ${state.page + 1} من ${PAGES.length}</span>
-          <button type="button" class="foot-nav-btn" id="footNextBtn" ${state.page === PAGES.length - 1 ? "disabled" : ""}>الصفحة التالية ➡️</button>
-        </div>
-      `;
+      bookPage.innerHTML = PAGES[state.page];   /* no page nav: there are no pages */
     }
 
     wrapInteractiveEnglish(bookPage);
