@@ -62,7 +62,7 @@
       "@media(min-width:1100px){.sa-wrap{max-width:900px}}" +
       ".sa-body #asst{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none}" +
       ".sa-body #asst .asst-modes{margin-bottom:8px}" +
-      ".sa-airow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #e6ddcb}" +
+      ".sa-airow{display:flex!important;gap:8px;flex-wrap:wrap;margin:14px 0 0!important;padding:12px 0 0!important;border-top:1px solid #e6ddcb;position:static!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:auto!important;background:none!important;box-shadow:none!important}" +
       ".sa-airow button{font:inherit;font-size:.85em;padding:8px 14px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#132238;cursor:pointer}";
     document.head.appendChild(s);
   }
