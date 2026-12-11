@@ -646,8 +646,18 @@
     var d = vLoad();
     var mine = d.words.filter(function (w) { return w.group === subject; });
     if (mine.length) { try { localStorage.setItem(flag, "1"); } catch (e) {} return Promise.resolve(); }
-    return fetch("../books/pages/" + subject + "/words.json")
-      .then(function (r) { return r.ok ? r.json() : null; })
+    function grab(tries) {
+      return fetch("../books/pages/" + subject + "/words.json", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (j) {
+          /* the first fetch can lose a race with the worker installing on a fresh phone;
+             one quiet retry fills the group instead of leaving him with an empty list */
+          if (!j && tries > 0) return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return grab(tries - 1); });
+          return j;
+        });
+    }
+    return grab(2)
       .then(function (j) {
         if (!j || !j.words || !j.words.length) return;
         var dd = vLoad();
@@ -1136,7 +1146,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
+    document.addEventListener("DOMContentLoaded", function () { start(); setTimeout(function () { vSeed(); }, 1200); }, { once: true });
   } else {
     start();
   }
