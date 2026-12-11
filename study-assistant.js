@@ -144,19 +144,18 @@
       var holder = el("div");
       build(holder, BOOK_LABELS, "مساعد الكتاب");
       if (book) book.appendChild(holder);
-      var moved = false;
       function move() {
-        if (moved || !book) return;
+        if (!book || !holder.parentNode) return;
         var anchor = book.querySelector("#bookWrap") || book.querySelector(".ai-bar");
-        if (anchor && anchor.parentNode && holder.parentNode) {
-          anchor.parentNode.insertBefore(holder, anchor);
-          moved = true;
-        }
+        if (!anchor || !anchor.parentNode) return;
+        if (holder.nextElementSibling === anchor) return;
+        anchor.parentNode.insertBefore(holder, anchor);
       }
       document.addEventListener("click", function (e) {
         var t = e.target;
         if (!t || !t.closest || !t.closest("[data-tab]")) return;
-        window.setTimeout(move, 250);
+        window.setTimeout(move, 200);
+        window.setTimeout(move, 900);
       }, true);
       return;
     }
