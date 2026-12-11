@@ -1,8 +1,8 @@
 /* الترجمة: offline shell for this subject. Data and page images under
    books/pages/translation/ are cached by the root service worker. */
-var VERSION="r158-drive-folders";
+var VERSION="r167-all-drawers";
 var CACHE="sub-"+VERSION;
-var FILES=["index.html","study-assistant.js","study-audio.js","study-tap.js"];
+var FILES=["index.html"];   /* the assistant scripts are gone from these pages */
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
