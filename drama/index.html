@@ -118,7 +118,13 @@ body.dk .focus{border-inline-start-color:var(--gd)}
 /* the scans carry a wide blank notes margin on one side. Each page is drawn cropped to its printed text block
    (PAGE_CROP) at the screen width, so the type is about twice the size it was when the whole page had to fit.
    Never scale the page on one axis: a horizontal stretch distorts every glyph and pulls the letters apart. */
-.bk-page.pdfp{position:relative}
+.bk-page.pdfp{position:relative;overflow:visible}
+.bk-page.pdfp .pgframe{position:relative;display:block;overflow:hidden;background:#fff}
+.bk-page.pdfp .pgtext{display:block;padding:14px 14px 4px}
+.bk-page.pdfp .pgtext p{margin:0 0 7px}
+.bk-page.pdfp .pgtext .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.7;direction:ltr;text-align:left}
+.bk-page.pdfp .pgtext .pg-ar{font-size:15px;line-height:1.8;color:var(--tx);direction:rtl;text-align:right;margin-bottom:13px}
+.bk-page.pdfp .pgtext .pg-h{font:800 .78em inherit;color:var(--gd);margin-bottom:10px}
 .bk-page.pdfp canvas,.bk-page.pdfp img.pgimg{transform:none;max-width:none}
 body[data-dtab="book"] #wrap{padding-left:0;padding-right:0}
 .pdfp canvas{display:block;width:100%;height:auto}
@@ -673,10 +679,7 @@ function ensurePdf(){
 function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,1,1];}
 function pageAspect(i){var c=pageCrop(i);return (PDF_H/PDF_W)*((c[3]-c[1])/Math.max(0.0001,(c[2]-c[0])));}
 function bookFrameH(w,i){
- var need=Math.round((w||360)*pageAspect(i||0));
- var sc=$("#wrap");
- var avail=(sc&&sc.clientHeight)?sc.clientHeight:0;
- return avail>need?avail:need;
+ return Math.round((w||360)*pageAspect(i||0));
 }
 function bookEst(i){var w=($("#bookWrap")&&$("#bookWrap").clientWidth)||360;return bookFrameH(w,i);}
 function pageCssHeight(el){return bookFrameH(el.clientWidth,+el.getAttribute("data-page")||0);}
@@ -695,9 +698,12 @@ function paintPdfPage(el){
  var i=+el.getAttribute("data-page");
  var w=el.clientWidth||($("#bookWrap")&&$("#bookWrap").clientWidth)||360;
  var fh=bookFrameH(w,i);
- el.style.height=fh+"px";
+ var fr=el.querySelector(".pgframe");
+ if(!fr){fr=document.createElement("div");fr.className="pgframe";el.insertBefore(fr,el.firstChild);}
+ fr.style.height=fh+"px";
  var im=el.querySelector("img.pgimg");
- if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";el.appendChild(im);}
+ if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";fr.appendChild(im);}
+ fillPageText(el,i);
  var place=function(){
   var nw=im.naturalWidth||PDF_W,nh=im.naturalHeight||PDF_H,c=pageCrop(i);
   if(c[0]<=0.004||c[1]<=0.004||c[2]>=0.996||c[3]>=0.996)c=[0,0,1,1];
@@ -711,6 +717,49 @@ function paintPdfPage(el){
  var src="../books/pages/drama/"+("00"+(i+1)).slice(-3)+".webp";
  if(im.getAttribute("src")!==src)im.src=src;else{place();if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");}
  if(im.complete&&im.naturalWidth)place();
+}
+var pgTexts=null,pgTextsLoading=null;
+function pgLoadTexts(){
+ if(pgTexts)return Promise.resolve(pgTexts);
+ if(pgTextsLoading)return pgTextsLoading;
+ pgTextsLoading=fetch("../books/pages/drama/text.json",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("text");return r.json();}).then(function(j){pgTexts=j;return j;}).catch(function(){pgTextsLoading=null;throw new Error("text");});
+ return pgTextsLoading;
+}
+function pgNorm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g," ").replace(/\s+/g," ").trim();}
+function pgArabic(sentence){
+ var n=pgNorm(sentence);if(!n)return "";
+ if(typeof SENTENCE_TRANSLATIONS==="undefined"||!SENTENCE_TRANSLATIONS)return "";
+ for(var i=0;i<SENTENCE_TRANSLATIONS.length;i++){
+  var en=pgNorm(SENTENCE_TRANSLATIONS[i][0]);
+  if(en&&(en===n||(en.length>20&&n.indexOf(en)>=0)||(n.length>20&&en.indexOf(n)>=0)))return SENTENCE_TRANSLATIONS[i][1]||"";
+ }
+ return "";
+}
+function fillPageText(el,i){
+ var box=el.querySelector(".pgtext");
+ if(box&&box.getAttribute("data-filled")==="1")return;
+ if(!box){box=document.createElement("div");box.className="pgtext";el.appendChild(box);}
+ pgLoadTexts().then(function(list){
+  var t=String(list[i]||"")
+   .replace(/\bNOTES\b/g," ")
+   .replace(/\bDrama and its Forms\b/g," ")
+   .replace(/\s+/g," ").trim();
+  if(t.length<80){box.style.display="none";box.setAttribute("data-filled","1");return;}
+  t=t.replace(/^Introduction\s*/i,"");            /* the running head the extractor repeats */
+  t=t.replace(/([a-z])([A-Z][a-z])/g,"$1 $2");      /* a head glued to the first word */
+  if(t.length>9000)t=t.slice(0,9000);
+  var parts=t.split(/(?<=[.!?])\s+/);
+  var html='';
+  for(var k=0;k<parts.length;k++){
+   var en=parts[k].trim();if(!en)continue;
+   var ar=pgArabic(en);
+   html+='<p class="pg-en">'+esc(en)+'</p>';
+   if(ar)html+='<p class="pg-ar">'+esc(ar)+'</p>';
+  }
+  box.innerHTML=html;
+  box.style.display="block";
+  box.setAttribute("data-filled","1");
+ }).catch(function(){box.style.display="none";});
 }
 function fillBookPage(el){
  if(!el||el.getAttribute("data-filled")==="1")return;
@@ -727,7 +776,7 @@ function relayoutBook(){
  var h=null;
  $all("#bookWrap .bk-page").forEach(function(el){
   if(h===null)h=pageCssHeight(el);
-  el.style.height=h+"px";
+  var fr=el.querySelector(".pgframe");if(fr)fr.style.height=h+"px";
   if(el.getAttribute("data-filled")==="1"){el.removeAttribute("data-filled");var im2=el.querySelector("img.pgimg");if(im2)im2.removeAttribute("src");fillBookPage(el);}
  });
 }
@@ -748,7 +797,7 @@ function renderBook(targetPage,smooth){
  var wrap=$("#bookWrap");
  if(!bookRendered||!wrap.children.length){
   var ph="";
-  for(var pI=0;pI<BOOK_PAGES.length;pI++){var eh=bookEst(pI);ph+='<article class="bk-page pdfp" id="bk-page-'+pI+'" data-page="'+pI+'" style="height:'+eh+'px"></article>';}
+  for(var pI=0;pI<BOOK_PAGES.length;pI++){var eh=bookEst(pI);ph+='<article class="bk-page pdfp" id="bk-page-'+pI+'" data-page="'+pI+'"><div class="pgframe" style="height:'+eh+'px"></div></article>';}
   wrap.innerHTML=ph;
 
   bookRendered=true;

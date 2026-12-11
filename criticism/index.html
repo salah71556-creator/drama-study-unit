@@ -274,6 +274,11 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 .prog.bars>div{text-align:start;padding:12px 14px}
 .prog.bars small{margin:0 0 8px;font-size:.8em;display:block}
 #bookWrap{overflow-x:auto}
+#bookText{padding:14px 14px 4px}
+#bookText p{margin:0 0 7px}
+#bookText .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.7;direction:ltr;text-align:left}
+#bookText .pg-ar{font-size:15px;line-height:1.8;color:var(--tx);direction:rtl;text-align:right;margin-bottom:13px}
+#bookText .pg-h{font:800 .78em inherit;color:var(--gd);margin-bottom:10px}
 #bookWrap canvas{display:block;margin:0 auto;border-radius:6px;background:#fff;box-shadow:var(--sh)}
 .pz{position:fixed;left:10px;bottom:80px;z-index:86;display:flex;flex-direction:column;gap:8px}
 .pz button,.pbk-back{background:var(--nv2);color:var(--gd);border:1px solid rgba(223,184,76,.4);border-radius:999px;width:38px;height:38px;font:800 20px inherit;cursor:pointer;box-shadow:var(--sh)}
@@ -508,7 +513,7 @@ body.dk .st-phsubject{color:var(--gd)}
     </section>
 
     <section class="panel" id="p-book"><div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div>
-<div id="bookWrap"></div></section>
+<div id="bookWrap"></div><div id="bookText"></div></section>
 
     <section class="panel" id="p-summary">
       <div class="subtabs" data-no-word="1">
@@ -642,6 +647,45 @@ function ensurePdf(){
 function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,PDF_W,PDF_H];}
 var PDF_W=1000,PDF_H=1414;
 var PAGE_CROP=[[7,18,778,1080],[97,116,716,926],[97,116,688,920],[99,113,686,924],[97,113,731,867],[99,113,731,226],[98,154,553,848],[99,212,678,921],[99,117,679,624],[99,154,678,865],[98,188,679,419],[98,190,679,843],[107,117,679,445],[99,190,679,924],[107,116,679,408],[99,190,679,883],[99,116,677,392],[99,188,678,902],[98,116,679,510],[99,188,679,898],[98,116,678,440],[98,190,678,844],[99,117,679,438],[99,190,678,883],[99,117,680,365],[98,190,680,919],[99,117,678,388],[99,190,679,931],[106,116,678,366],[96,154,679,904],[99,117,617,304],[98,190,678,900],[99,154,678,915],[106,116,678,366],[99,190,678,908],[104,116,678,355],[99,190,678,843],[99,224,671,921],[99,117,678,397],[99,190,679,908],[99,116,678,350],[98,190,679,924],[99,116,678,391],[98,190,679,929],[99,116,678,427],[98,190,680,919],[99,117,679,459],[98,190,678,914],[99,117,678,398],[98,226,679,929],[99,117,679,401],[98,226,679,919],[99,117,679,417],[99,190,679,904],[99,117,670,376],[99,190,663,920],[136,116,678,402],[99,190,678,908],[98,116,680,350],[98,190,679,882],[99,117,678,476],[92,190,679,908],[99,116,678,427],[92,190,679,900],[99,116,678,339],[99,190,678,910],[136,116,679,319],[99,154,679,919],[99,117,600,304],[99,154,677,874],[106,117,677,329],[106,190,678,881],[100,117,677,416],[99,154,671,900],[99,117,636,340],[99,154,679,919],[99,117,680,334],[98,190,678,919],[99,117,680,365],[97,190,679,908],[98,117,678,401],[98,190,679,924],[98,117,678,438],[98,190,679,898],[99,117,678,454],[106,190,679,900],[99,117,661,376],[52,132,725,955],[52,133,724,740],[52,60,725,649],[50,60,725,623],[52,60,728,636],[52,60,724,587],[52,60,724,636],[52,60,724,613],[52,60,725,623],[52,60,725,649],[52,60,725,641],[52,60,725,623],[52,60,725,681],[34,0,772,530],[35,0,772,1060],[35,0,772,575],[35,0,772,980],[35,0,772,1049],[35,0,772,996],[39,0,772,1100],[39,0,772,1100],[39,0,772,991],[0,0,778,1100]];
+var pgTexts=null,pgTextsLoading=null;
+function pgLoadTexts(){
+ if(pgTexts)return Promise.resolve(pgTexts);
+ if(pgTextsLoading)return pgTextsLoading;
+ pgTextsLoading=fetch("../books/pages/criticism/text.json",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("text");return r.json();}).then(function(j){pgTexts=j;return j;}).catch(function(){pgTextsLoading=null;throw new Error("text");});
+ return pgTextsLoading;
+}
+function pgNorm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g," ").replace(/\s+/g," ").trim();}
+function pgArabic(sentence){
+ var n=pgNorm(sentence);if(!n)return "";
+ if(typeof SENTENCE_TRANSLATIONS==="undefined"||!SENTENCE_TRANSLATIONS)return "";
+ for(var i=0;i<SENTENCE_TRANSLATIONS.length;i++){
+  var en=pgNorm(SENTENCE_TRANSLATIONS[i][0]);
+  if(en&&(en===n||(en.length>20&&n.indexOf(en)>=0)||(n.length>20&&en.indexOf(n)>=0)))return SENTENCE_TRANSLATIONS[i][1]||"";
+ }
+ return "";
+}
+function fillBookText(pg){
+ var box=document.getElementById("bookText");
+ if(!box)return;
+ if(box.getAttribute("data-pg")===String(pg))return;
+ box.setAttribute("data-pg",String(pg));
+ pgLoadTexts().then(function(list){
+  var t=String(list[pg]||"")
+   .replace(/\bNOTES\b/g," ")
+   .replace(/\s+/g," ").trim();
+  if(t.length<80){box.innerHTML="";return;}
+  if(t.length>9000)t=t.slice(0,9000);
+  var parts=t.split(/(?<=[.!?])\s+/);
+  var html='';
+  for(var k=0;k<parts.length;k++){
+   var en=parts[k].trim();if(!en)continue;
+   var ar=pgArabic(en);
+   html+='<p class="pg-en">'+esc(en)+'</p>';
+   if(ar)html+='<p class="pg-ar">'+esc(ar)+'</p>';
+  }
+  box.innerHTML=html;
+ }).catch(function(){box.innerHTML="";});
+}
 function paintPage(){
  var wrap=$("#bookWrap");
  if(!wrap)return;
@@ -664,6 +708,7 @@ function paintPage(){
  im.style.cssText="display:block;position:absolute;margin:0;max-width:none;width:"+Math.round(IW*k)+"px;height:"+Math.round(IH*k)+"px;left:"+(-Math.round(c[0]*k))+"px;top:"+(-Math.round(c[1]*k))+"px";
  wrap.style.height=Math.round(ch*k)+"px";
  im.onload=function(){var f=document.getElementById("pgfail");if(f)f.remove();if(pz===1)paintPage();};
+ fillBookText(pg);
  im.onerror=function(){
   if(document.getElementById("pgfail"))return;
   var d=document.createElement("div");d.id="pgfail";
