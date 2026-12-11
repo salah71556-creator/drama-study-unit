@@ -157,6 +157,18 @@
     return storeLoading;
   }
 
+  /* phonetics lesson pages read their own question file, keyed by the lesson number he sees */
+  var lessons = null, lessonsLoading = null;
+  function loadLessons() {
+    if (lessons) return Promise.resolve(lessons);
+    if (lessonsLoading) return lessonsLoading;
+    lessonsLoading = fetch("../books/pages/phonetics/lessons.json", { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("lessons"); return r.json(); })
+      .then(function (j) { lessons = j || {}; return lessons; })
+      .catch(function () { lessonsLoading = null; lessons = {}; return lessons; });
+    return lessonsLoading;
+  }
+
   var pairsCache = null, pairsLoading = null;
   function loadPairs() {
     if (pairsCache) return Promise.resolve(pairsCache);
@@ -462,8 +474,9 @@
     ui.qsOut.hidden = false;
     ui.qsOut.textContent = "";
     ui.qsOut.appendChild(waiting);
-    loadStore().then(function (st) {
-      var k = storeKey();
+    var lk = book === "phonetics" && storeKey() === null ? String(pageIndex() + 1) : null;
+    (lk !== null ? loadLessons() : loadStore()).then(function (st) {
+      var k = lk !== null ? lk : storeKey();
       var e = k !== null && st && st[k];
       if (e && e.questions && e.questions.questions && e.questions.questions.length) return e.questions;
       if (!navigator.onLine) throw new Error("offline");
