@@ -53,15 +53,40 @@
       ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}" +
       ".sa-mic{font:inherit;font-size:1em;padding:8px 10px;border:1px solid #d8cdb5;border-radius:10px;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
       ".sa-mic.on{background:#132238;color:#f7f3ea;border-color:#132238}" +
-      ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}";
+      ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}" +
+      ".sa-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font:inherit;font-size:.88em;font-weight:700;color:#132238;background:none;border:0;padding:0;cursor:pointer;text-align:start}" +
+      ".sa-toggle .sa-arrow{font-size:.9em;color:#b8891e}" +
+      ".sa-wrap.sa-closed{margin:8px 12px;padding:9px 12px;border-radius:12px}" +
+      ".sa-wrap.sa-closed .sa-body{display:none}" +
+      "@media(min-width:600px){.sa-wrap{max-width:760px;margin-inline:auto}.sa-chip{font-size:.86em;padding:8px 14px}.sa-in,.sa-go{font-size:.9em;padding:10px 12px}}" +
+      "@media(min-width:1100px){.sa-wrap{max-width:900px}}";
     document.head.appendChild(s);
   }
 
-  function build(host, labels, heading) {
+  function build(host, labels, heading, collapse) {
     if (!host || host.querySelector(".sa-wrap")) return;
     style();
-    var wrap = el("div", "sa-wrap");
-    wrap.appendChild(el("p", "sa-t", heading));
+    var wrap = el("div", "sa-wrap" + (collapse ? " sa-closed" : ""));
+    var body = el("div", "sa-body");
+    if (collapse) {
+      var tg = el("button", "sa-toggle", heading);
+      tg.type = "button";
+      tg.setAttribute("aria-expanded", "false");
+      var ar = el("span", "sa-arrow", "\u25be");
+      tg.appendChild(ar);
+      tg.addEventListener("click", function () {
+        var closed = wrap.classList.toggle("sa-closed");
+        tg.setAttribute("aria-expanded", closed ? "false" : "true");
+        ar.textContent = closed ? "\u25be" : "\u25b4";
+      }, false);
+      wrap.appendChild(tg);
+    } else {
+      body.appendChild(el("p", "sa-t", heading));
+    }
+    var out = el("div", "sa-out");
+    var input = el("input", "sa-in");
+    input.type = "text";
+    input.setAttribute("placeholder", "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u0644\u064a \u0642\u062f\u0627\u0645\u0643\u2026");
     var chips = el("div", "sa-chips");
     labels.forEach(function (label) {
       var b = el("button", "sa-chip", label);
@@ -69,9 +94,9 @@
       b.addEventListener("click", function () { ask(label, out, input); }, false);
       chips.appendChild(b);
     });
-    wrap.appendChild(chips);
+    body.appendChild(chips);
     if (labels === BOOK_LABELS) {
-      wrap.appendChild(el("div", "sa-sub", "لو إجابتك غلط:"));
+      body.appendChild(el("div", "sa-sub", "\u0644\u0648 \u0625\u062c\u0627\u0628\u062a\u0643 \u063a\u0644\u0637:"));
       var chips2 = el("div", "sa-chips");
       WRONG_LABELS.forEach(function (label) {
         var b = el("button", "sa-chip", label);
@@ -79,31 +104,28 @@
         b.addEventListener("click", function () { ask(label, out, input); }, false);
         chips2.appendChild(b);
       });
-      wrap.appendChild(chips2);
+      body.appendChild(chips2);
     }
     var row = el("div", "sa-row");
-    var input = el("input", "sa-in");
-    input.type = "text";
-    input.setAttribute("placeholder", "اسأل عن اللي قدامك…");
-    var go = el("button", "sa-go", "اسأل");
+    var go = el("button", "sa-go", "\u0627\u0633\u0623\u0644");
     go.type = "button";
     row.appendChild(input);
     row.appendChild(go);
     if (SR) {
-      var mic = el("button", "sa-mic", "🎤");
+      var mic = el("button", "sa-mic", "\ud83c\udfa4");
       mic.type = "button";
-      mic.setAttribute("aria-label", "اسأل بصوتك");
-      mic.title = "اسأل بصوتك";
+      mic.setAttribute("aria-label", "\u0627\u0633\u0623\u0644 \u0628\u0635\u0648\u062a\u0643");
+      mic.title = "\u0627\u0633\u0623\u0644 \u0628\u0635\u0648\u062a\u0643";
       mic.addEventListener("click", function () { listen(mic, input, out); }, false);
       row.appendChild(mic);
     }
-    wrap.appendChild(row);
-    var out = el("div", "sa-out");
-    wrap.appendChild(out);
+    body.appendChild(row);
+    body.appendChild(out);
     go.addEventListener("click", function () { ask(input.value.trim(), out, input); }, false);
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); ask(input.value.trim(), out, input); }
     }, false);
+    wrap.appendChild(body);
     host.appendChild(wrap);
   }
 
@@ -234,7 +256,7 @@
       ctxHost = book || home;
       build(home, HOME_LABELS, "مساعد المادة");
       var holder = el("div");
-      build(holder, BOOK_LABELS, "مساعد الكتاب");
+      build(holder, BOOK_LABELS, "مساعد الكتاب", true);
       if (book) book.appendChild(holder);
       function move() {
         if (!book || !holder.parentNode) return;
@@ -256,7 +278,7 @@
       ctxHost = m;
       var host = el("div");
       if (m && m.parentNode) m.parentNode.insertBefore(host, m);
-      build(host, BOOK_LABELS, "مساعد الكتاب");
+      build(host, BOOK_LABELS, "مساعد الكتاب", true);
       return;
     }
     var main = document.querySelector("main");

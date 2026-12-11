@@ -374,6 +374,15 @@ body.focus-mode #readerHost{height:100%!important}
 body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000}
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
 </style>
+<style>
+/* wider page scan on the book screen: the words stay exactly as they are, only the frame gets out of the way */
+#p-book #bookWrap{width:auto;margin-inline:-12px}
+#p-book .bk-page.pdfp{border-radius:0;border-left:0;border-right:0}
+@media(min-width:700px){
+  #p-book #bookWrap{max-width:760px;margin-inline:auto}
+  #p-book .bk-page.pdfp{border-radius:10px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
+}
+</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -2462,6 +2471,6 @@ body:not([data-dtab="book"]) .pg-step{display:none!important}
 </style>
 <script id="reader-port-bundle" src="reader/reader.js?v=r25" defer></script>
 <script id="reader-port-init" src="reader/port-init.js?v=r25" defer></script>
-<script src="../study-assistant.js?v=3" defer></script>
+<script src="../study-assistant.js?v=4" defer></script>
 </body>
 </html>
