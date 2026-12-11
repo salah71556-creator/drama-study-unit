@@ -1,0 +1,124 @@
+{
+ "id": "skills-e14",
+ "subject": "skills",
+ "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي",
+ "bookPage": 24,
+ "source": {
+  "kind": "exercise",
+  "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي",
+  "page": 24,
+  "note": "تمرين 14: أسماء تجارية وإيحاءاتها"
+ },
+ "srcNote": "تمرين 14: أسماء تجارية وإيحاءاتها",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "أسماء تجارية وإيحاءاتها",
+ "words": [
+  {
+   "en": "Cushionaire"
+  },
+  {
+   "en": "Magic Margin"
+  },
+  {
+   "en": "Glide-Ride"
+  },
+  {
+   "en": "Gardol"
+  },
+  {
+   "en": "Supersorb"
+  },
+  {
+   "en": "Lustre-Creme"
+  }
+ ],
+ "situation": "الأسماء التجارية مش أسماء عادية: كل واحد فيها حاطط إيحاء يخليك تحس بالفخامة أو السهولة أو اللمعان.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "Cushionaire",
+   "ar": "*Cushion* + air: كأنه وسادة وهواء",
+   "ex": "زي إطار مريح"
+  },
+  {
+   "en": "Magic Margin",
+   "ar": "*سحر* في الهامش: بيفكر بدالك",
+   "ex": "زي الآلة بتظبط نفسها"
+  },
+  {
+   "en": "Glide-Ride",
+   "ar": "*انزلاق* في الركوب: نعومة",
+   "ex": "زي سواقة ناعمة"
+  },
+  {
+   "en": "Gardol",
+   "ar": "*حماية* من التسوس",
+   "ex": "زي درع للسن"
+  },
+  {
+   "en": "Supersorb",
+   "ar": "*امتصاص* خارق",
+   "ex": "زي فوطة بتشرب"
+  },
+  {
+   "en": "Lustre-Creme",
+   "ar": "*لمعان* وكريم: نعومة وبريق",
+   "ex": "زي شعر لامع"
+  }
+ ],
+ "exam": [
+  {
+   "en": "Cushionaire",
+   "line": "suggests *cushion comfort* and soft air."
+  },
+  {
+   "en": "Magic Margin",
+   "line": "suggests the machine does it *like magic*."
+  },
+  {
+   "en": "Glide-Ride",
+   "line": "suggests a *smooth, gliding* ride."
+  },
+  {
+   "en": "Gardol",
+   "line": "suggests *protection* against decay."
+  },
+  {
+   "en": "Supersorb",
+   "line": "suggests *super absorption*."
+  },
+  {
+   "en": "Lustre-Creme",
+   "line": "suggests *shine and softness*."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "Cushionaire",
+   "ar": "وسادة وهوا"
+  },
+  {
+   "en": "Magic Margin",
+   "ar": "سحر الهامش"
+  },
+  {
+   "en": "Glide-Ride",
+   "ar": "انزلاق"
+  },
+  {
+   "en": "Gardol",
+   "ar": "حماية"
+  },
+  {
+   "en": "Supersorb",
+   "ar": "امتصاص خارق"
+  },
+  {
+   "en": "Lustre-Creme",
+   "ar": "لمعان وكريم"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
