@@ -61,3 +61,12 @@
 
 /* the shelves pill steps back while the course drawer is open */
 body.drama-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:none !important}
+
+/* the two contact rows: the mark, then the words only when the switch is on */
+#drama-drawer .contact-nav{gap:10px}
+#drama-drawer .contact-brand{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:inline-flex;
+  align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(19,34,56,.12)}
+#drama-drawer .contact-brand svg{width:16px;height:16px;display:block}
+#drama-drawer .contact-brand.ig{background:radial-gradient(circle at 28% 108%,#FFD776 0%,#FF8A3D 20%,#F52E6E 48%,#C32AAE 72%,#6A34C8 100%)}
+#drama-drawer .contact-brand.wa{background:#25D366}
+#drama-drawer .contact-label{font-weight:600}
