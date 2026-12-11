@@ -1,0 +1,108 @@
+{
+ "id": "phon-13",
+ "subject": "phonetics",
+ "book": "كتاب الصوتيات",
+ "bookPage": 88,
+ "source": {
+  "kind": "prose",
+  "book": "كتاب الصوتيات",
+  "page": 88,
+  "note": "الفصل العاشر: النبر في الكلمات"
+ },
+ "srcNote": "الفصل العاشر: النبر في الكلمات",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "النبر",
+ "words": [
+  {
+   "en": "stress"
+  },
+  {
+   "en": "prominence"
+  },
+  {
+   "en": "primary stress"
+  },
+  {
+   "en": "secondary stress"
+  },
+  {
+   "en": "stress placement"
+  }
+ ],
+ "situation": "النبر هو القوة على مقطع معين في الكلمة، وبيبان في الصوت الأعلى والحركة الكاملة.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "stress",
+   "ar": "*قوة المقطع* في الكلمة",
+   "ex": "زي aROUND"
+  },
+  {
+   "en": "prominence",
+   "ar": "*بروز المقطع* للمستمع",
+   "ex": "زي الصوت الأعلى"
+  },
+  {
+   "en": "primary stress",
+   "ar": "*النبر الأساسي* في الكلمة",
+   "ex": "زي CONtract"
+  },
+  {
+   "en": "secondary stress",
+   "ar": "*نبر أضعف* من الأساسي",
+   "ex": "زي العلامة ˌ"
+  },
+  {
+   "en": "stress placement",
+   "ar": "*مكان النبر* في الكلمة",
+   "ex": "زي CONtract و conTRACT"
+  }
+ ],
+ "exam": [
+  {
+   "en": "stress",
+   "line": "the *relative strength* of a syllable."
+  },
+  {
+   "en": "prominence",
+   "line": "how a syllable *stands out* to the listener."
+  },
+  {
+   "en": "primary stress",
+   "line": "the *strongest* stress in a word."
+  },
+  {
+   "en": "secondary stress",
+   "line": "a *weaker* stress than the primary one."
+  },
+  {
+   "en": "stress placement",
+   "line": "*where the stress falls* in a word."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "stress",
+   "ar": "النبر"
+  },
+  {
+   "en": "prominence",
+   "ar": "البروز"
+  },
+  {
+   "en": "primary stress",
+   "ar": "النبر الأساسي"
+  },
+  {
+   "en": "secondary stress",
+   "ar": "النبر الثانوي"
+  },
+  {
+   "en": "stress placement",
+   "ar": "مكان النبر"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
