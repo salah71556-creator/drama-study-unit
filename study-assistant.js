@@ -66,6 +66,24 @@
       ".sa-fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;display:block}" +
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
+      /* the assistant shortcut: his CSS, verbatim */
+      ".ai-shortcut-wrapper{position:fixed;bottom:20px;right:20px;z-index:1100;font-family:system-ui,-apple-system,\"Segoe UI\",Tahoma,sans-serif}" +
+      ".ai-fab{width:56px;height:56px;border-radius:50%;background-color:#13213C;border:2px solid #9A7B3E;box-shadow:0 6px 18px rgba(15,30,54,.28);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;margin-right:auto;position:relative}" +
+      ".ai-fab:active{transform:scale(.94)}" +
+      ".ai-menu{position:absolute;bottom:70px;right:0;width:245px;background-color:#FAF8F5;border:1px solid #EAE6DF;border-radius:18px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);opacity:0;visibility:hidden;transform:translateY(10px) scale(.95);transform-origin:bottom right;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}" +
+      ".ai-menu.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}" +
+      ".ai-menu::after{content:\"\";position:absolute;bottom:-7px;right:21px;width:13px;height:13px;background-color:#FAF8F5;border-right:1px solid #EAE6DF;border-bottom:1px solid #EAE6DF;transform:rotate(45deg)}" +
+      ".ai-menu-item{width:100%;background:transparent;border:none;padding:10px 8px;border-radius:10px;display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:14px;font-weight:500;color:#1E293B;cursor:pointer;transition:background-color .15s ease}" +
+      ".ai-menu-item:hover{background-color:#EFECE6}" +
+      ".ai-icon{color:#9A7B3E;display:flex;align-items:center;justify-content:center;flex-shrink:0}" +
+      ".ai-menu-divider{border:none;border-top:1px solid #E6E2DA;margin:8px 0 10px}" +
+      ".ai-external-row{display:flex;align-items:center;gap:8px}" +
+      ".ai-pill-btn{flex:1;background-color:#FFFFFF;border:1px solid #E2DFD7;border-radius:999px;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;color:#1E293B;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}" +
+      ".ai-pill-btn:hover{background-color:#F4F1EA;border-color:#C5B89B}" +
+      /* hosting only: the shortcut steps aside while the ask panel is open, and the swipe-lock dot
+         that used to sit on the old round button now sits on his */
+      ".ai-shortcut-wrapper.sa-hidden{opacity:0;pointer-events:none;transition:opacity .18s ease}" +
+      ".ai-fab .sa-lockdot{position:absolute;top:2px;inset-inline-start:2px;width:10px;height:10px;border-radius:50%;background:#2e7d4f;box-shadow:0 0 0 2px #13213C;display:block}" +
       ".sa-contents{display:flex;padding:8px 12px 2px}" +
       ".sa-contents-btn{flex:1;font:inherit;font-size:.9em;padding:10px 14px;border:1px solid #d8cdb5;border-radius:12px;" +
       "background:#f7f3ea;color:#132238;cursor:pointer;text-align:center}" +
@@ -383,6 +401,8 @@
     if (s) s.classList.remove("on");
     if (b) b.classList.remove("on");
     if (f) f.classList.remove("on");
+    var w = document.querySelector(".ai-shortcut-wrapper");
+    if (w) w.classList.remove("sa-hidden");
   }
 
   function goToPage() {
@@ -933,7 +953,7 @@
   var LKEY = "salah-swipe-lock";
   function lockOn() { try { return localStorage.getItem(LKEY) === "1"; } catch (e) { return false; } }
   function lockPaint() {
-    var f = document.querySelector(".sa-fab");
+    var f = document.querySelector(".ai-fab, .sa-fab");
     if (!f) return;
     var dot = f.querySelector(".sa-lockdot");
     if (lockOn()) {

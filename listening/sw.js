@@ -1,6 +1,6 @@
 /* الاستماع والتحدث: offline shell for this subject. Data and page images under
    books/pages/listening/ are cached by the root service worker. */
-var VERSION="listening-v1";
+var VERSION="r129-ai-sheet";
 var CACHE="sub-"+VERSION;
 var FILES=["index.html","study-assistant.js","study-audio.js","study-tap.js"];
 self.addEventListener("install",function(e){
