@@ -167,7 +167,7 @@
     document.body.appendChild(scrim);
     document.body.appendChild(sheet);
 
-    sheet.__parts = { av: av, name: name, mail: mail, dot: dot, stText: stText, syncRow: syncRow, outRow: outRow };
+    sheet.__parts = { av: av, name: name, mail: mail, st: st, dot: dot, stText: stText, syncRow: syncRow, outRow: outRow };
 
     function close() {
       sheet.classList.remove('is-open');
@@ -201,14 +201,14 @@
 
   function openSheet() {
     buildSheet();
-    paintSheet(lastInfo);
     scrim.hidden = false;
     sheet.hidden = false;
-    // next frame so the transition runs
-    requestAnimationFrame(function () {
-      scrim.classList.add('is-open');
-      sheet.classList.add('is-open');
-    });
+    paintSheet(lastInfo);
+    // force a layout read so the slide-up transition still runs, without
+    // depending on requestAnimationFrame (which some browsers throttle away)
+    void sheet.offsetHeight;
+    scrim.classList.add('is-open');
+    sheet.classList.add('is-open');
   }
 
   /* -------------------------------------------------------------- paint */
@@ -302,7 +302,7 @@
   }
 
   function paintSheet(info) {
-    if (!sheet || sheet.hidden) return;
+    if (!sheet || sheet.hidden || !info) return;
     var p = sheet.__parts;
     p.av.textContent = initialOf(info);
     p.name.textContent = info.name || '';
