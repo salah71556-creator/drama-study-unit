@@ -104,6 +104,13 @@
     setTimeout(function () { try { window.StudySync._setStatus('pending', 'auth/operation-not-allowed'); } catch (e) {} }, 300);
   }
 
+  if (new URLSearchParams(location.search).get('sheet') === '1') {
+    setTimeout(function () {
+      var r = document.querySelector('[data-study-account] .acct__row');
+      if (r) r.click();
+    }, 900);
+  }
+
   setTimeout(function () {
     var el = document.querySelector('[data-study-account]');
     var keys = [];

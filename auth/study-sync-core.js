@@ -112,6 +112,45 @@
     return local;
   }
 
+  /* True when taking `remote` would throw away something this device recorded:
+     a list that loses entries, or an object that loses a non-empty list/object.
+     Used to stop a partial or default remote value from erasing real progress. */
+  function losesData(local, remote) {
+    if (local === undefined || local === null) return false;
+    if (Array.isArray(local)) {
+      if (!Array.isArray(remote)) return false;
+      if (!local.length) return false;
+      if (!remote.length) return true;
+      var set = {};
+      for (var i = 0; i < remote.length; i++) set[stable(remote[i])] = 1;
+      for (var j = 0; j < local.length; j++) if (!set[stable(local[j])]) return true;
+      return false;
+    }
+    if (typeof local === 'object' && remote && typeof remote === 'object' && !Array.isArray(remote)) {
+      if (!Object.keys(remote).length && Object.keys(local).length) return true;
+      for (var k in local) {
+        if (!has(remote, k)) {
+          var lv = local[k];
+          var size = Array.isArray(lv) ? lv.length : (lv && typeof lv === 'object' ? Object.keys(lv).length : 0);
+          if (size) return true;
+          continue;
+        }
+        if (losesData(local[k], remote[k])) return true;
+      }
+    }
+    return false;
+  }
+
+  /* A real reset looks like {page: 0, pagesRead: [], cards: {}}. That one is
+     allowed to propagate; a value that is empty but still parked deep in the
+     book is not a reset, it is the shape that made the shelf read 100%. */
+  function isCoherentReset(v) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+    if (typeof v.page === 'number' && v.page !== 0) return false;
+    if (typeof v.current === 'number' && v.current !== 0) return false;
+    return true;
+  }
+
   /* One key. Returns {action, value?, raw?, reason}. */
   function decideKey(o) {
     var localParsed = parse(o.localRaw);
@@ -139,8 +178,13 @@
                          : { action: 'delete-remote' };
     }
     if (!localChanged && remoteChanged) {
-      return remoteExists ? { action: 'pull', value: remote.v, ok: remote.enc !== 'raw' }
-                          : { action: 'delete-local' };
+      if (!remoteExists) return { action: 'delete-local' };
+      if (localExists && losesData(localParsed.value, remote.v) && !isCoherentReset(remote.v)) {
+        // The account copy would erase progress this device recorded, and it is
+        // not a deliberate reset. Keep the device's copy and push it back.
+        return { action: 'push', raw: o.localRaw, value: localParsed.value, ok: localParsed.ok, guarded: true };
+      }
+      return { action: 'pull', value: remote.v, ok: remote.enc !== 'raw' };
     }
     // both sides changed
     if (localExists && remoteExists) {
@@ -234,6 +278,8 @@
     parse: parse,
     stable: stable,
     mergeValue: mergeValue,
+    losesData: losesData,
+    isCoherentReset: isCoherentReset,
     decideKey: decideKey,
     planSync: planSync
   };

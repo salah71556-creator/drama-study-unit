@@ -142,14 +142,14 @@ function pct(s){
   var done=0;
   if(s.id==="phonetics"){
     if(p.pagesRead && p.pagesRead.length) done=p.pagesRead.length;
-    else if(typeof p.page==="number") done=p.page;
+    else if(typeof p.page==="number" && p.page>0) done=1; /* a bookmark is one page, not a count */
     if(p.examProgress && typeof p.examProgress==="object"){
       var keys=Object.keys(p.examProgress);
       if(keys.length){ var solved=0; for(var i=0;i<keys.length;i++){ if(p.examProgress[keys[i]]===true||p.examProgress[keys[i]]==="solved") solved++; } if(solved>done) done=solved; }
     }
   } else {
     if(p.pagesRead && p.pagesRead.length) done=p.pagesRead.length;
-    else if(typeof p.page==="number") done=p.page;
+    else if(typeof p.page==="number" && p.page>0) done=1; /* a bookmark is one page, not a count */
   }
   if(!done) return 0;
   var v=Math.round(done/Math.max(1,s.total)*100);

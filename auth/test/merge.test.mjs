@@ -181,3 +181,47 @@ test('own bookkeeping keys never sync', () => {
   assert.equal(core.isSyncedKey('other_key', { prefixes: ['drama_'] }), false);
   assert.equal(core.isSyncedKey('drama_x', { prefixes: ['drama_'] }), true);
 });
+
+/* --- the 100% incident: an empty or partial account copy must not erase progress --- */
+
+test('an empty pagesRead from the account never replaces a fuller one', () => {
+  const local = { drama_full_progress: j({ page: 88, pagesRead: [0, 4, 20], cards: {} }) };
+  const p = plan({
+    local,
+    base: { drama_full_progress: j({ page: 88, pagesRead: [0, 4, 20], cards: {} }) },
+    remote: { drama_full_progress: { v: { page: 88, pagesRead: [], cards: {} }, t: NOW - 10, d: 'b' } }
+  });
+  assert.deepEqual(p.writes, {}, 'nothing local was overwritten');
+  assert.equal(p.pushes.length, 1, 'the device pushed its own record back');
+  assert.deepEqual(p.pushes[0].doc.v, { page: 88, pagesRead: [0, 4, 20], cards: {} });
+});
+
+test('a shorter pagesRead from the account does not drop entries', () => {
+  const p = plan({
+    local: { k: j({ page: 3, pagesRead: [0, 1, 2], cards: {} }) },
+    base: { k: j({ page: 3, pagesRead: [0, 1, 2], cards: {} }) },
+    remote: { k: { v: { page: 3, pagesRead: [0], cards: {} }, t: NOW - 10, d: 'b' } }
+  });
+  assert.deepEqual(p.writes, {});
+  assert.equal(p.pushes.length, 1);
+});
+
+test('a real reset still propagates', () => {
+  const p = plan({
+    local: { k: j({ page: 5, pagesRead: [0, 1, 2], cards: { c1: 'easy' } }) },
+    base: { k: j({ page: 5, pagesRead: [0, 1, 2], cards: { c1: 'easy' } }) },
+    remote: { k: { v: { page: 0, pagesRead: [], cards: {} }, t: NOW - 10, d: 'b' } }
+  });
+  assert.deepEqual(p.writes, { k: j({ page: 0, pagesRead: [], cards: {} }) });
+  assert.equal(p.pushes.length, 0);
+});
+
+test('an empty cards map from the account does not wipe graded cards', () => {
+  const p = plan({
+    local: { k: j({ page: 5, pagesRead: [0], cards: { c1: 'easy', c2: 'hard' } }) },
+    base: { k: j({ page: 5, pagesRead: [0], cards: { c1: 'easy', c2: 'hard' } }) },
+    remote: { k: { v: { page: 5, pagesRead: [0], cards: {} }, t: NOW - 10, d: 'b' } }
+  });
+  assert.deepEqual(p.writes, {});
+  assert.equal(p.pushes.length, 1);
+});
