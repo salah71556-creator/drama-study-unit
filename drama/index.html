@@ -778,7 +778,7 @@ function fillPageText(el,i){
   if(typeof relayoutBook==="function")relayoutBook();
   var w=document.getElementById("wrap");
   if(w){ if(v==="txt"){ w.scrollTop=0; } else { var f=document.querySelector("#bookWrap .bk-page"); if(f){ w.scrollTop=f.offsetTop-8; } } }
-  
+
  }
  if(seg){seg.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-v]");if(!b)return;e.preventDefault();e.stopPropagation();apply(b.getAttribute("data-v"),true);},true);}
  var saved="img";try{saved=localStorage.getItem(KEY)||"img";}catch(e){}

@@ -1220,7 +1220,7 @@ function normText(s){
 function gatherAllSourceSentences(){
  var list=[];
  BOOK_PAGES.forEach(function(p){p.sections.forEach(function(s){list.push(s.en);if(s.focus)list.push(s.focus);});});
- 
+
  DEFINITIONS.forEach(function(d){list.push(d.src);});
  BASE_CARDS.forEach(function(c){list.push(c.q);list.push(c.a);});
  return list;
