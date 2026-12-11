@@ -153,7 +153,10 @@ body.dk .def .term{color:var(--gd)}
 .q-num{width:30px;height:30px;border-radius:50%;background:var(--gd);color:#132238;font:800 14px inherit;
 display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .q-type{font:800 10.5px inherit;color:#132238;background:var(--gd);border-radius:999px;padding:3px 9px}
-.q-sec{font:600 11px inherit;color:#d7e0ee;margin-inline-start:auto;direction:ltr}
+.q-head{flex-wrap:wrap}
+.q-type{white-space:nowrap;flex:0 0 auto}
+.q-sec{font:600 11px inherit;color:#d7e0ee;flex:1 1 100%;margin-inline-start:0;direction:ltr}
+body.lm-ar .q-sec{direction:rtl;text-align:start}
 .q-body{padding:14px}
 .q-txt{font-family:Georgia,serif;direction:ltr;text-align:left;color:var(--en);font-size:1em;line-height:1.7;margin-bottom:6px}
 .q-tr{font-size:.88em;color:var(--mu);line-height:1.6;margin-bottom:12px}
@@ -1725,7 +1728,7 @@ function secLabel(sec){
  var s=String(sec||"");
  if(typeof S==="undefined"||!S||S.lang!=="ar")return s;
  var m=s.match(/^Lecture (\d+) • Q(\d+) \((.*)\)$/);
- if(m)return "محاضرة "+m[1]+" • سؤال "+m[2]+" ("+arPageRef(m[3])+")";
+ if(m)return "سؤال "+m[2]+" ("+arPageRef(m[3])+")";
  var s2=s.replace(/^Lecture (\d+)/,"محاضرة "+"$1");
  var m2=s2.match(/^(.+?) • (.+)$/);
  if(m2)return m2[1]+" • "+arPageRef(m2[2]);
