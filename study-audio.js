@@ -708,6 +708,13 @@
       window.setTimeout(place, 900);
     }, true);
     window.addEventListener("scroll", function () { if (ui) sync(); }, { passive: true });
+    /* the phonetics reader scrolls its own container and swaps the page in place, so a page
+       change can happen with no window scroll: follow it, so questions never lag the page */
+    var bv = document.getElementById("bookViewport");
+    if (bv) {
+      bv.addEventListener("scroll", function () { if (ui) sync(); }, { passive: true });
+      if (window.MutationObserver) new MutationObserver(function () { if (ui) sync(); }).observe(bv, { childList: true, subtree: true });
+    }
     window.addEventListener("pagehide", function () { sayStop(); stopAudio(); }, false);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { sayStop(); if (S.playing) { S.token++; stopAudio(); S.playing = false; } }
