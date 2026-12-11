@@ -43,7 +43,7 @@
       ".sa-wrap{margin:14px 12px;padding:12px;border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;font-family:inherit}" +
       ".sa-t{font-weight:700;font-size:.95em;color:#132238;margin:0 0 8px}" +
       ".sa-chips{display:flex;flex-wrap:wrap;gap:6px}" +
-      ".sa-chip{font:inherit;font-size:.82em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1.2}" +
+      ".sa-chip{font:inherit;font-size:.8em;padding:6px 11px;border-radius:999px;border:1px solid #e2d9c8;background:#fffdf9;color:#1e3557;cursor:pointer;line-height:1.2}" +
       ".sa-chip:active{background:#efe7d6}" +
       ".sa-row{display:flex;align-items:center;gap:4px;margin-top:10px;padding:4px 5px;border:1px solid #d8cdb5;border-radius:999px;background:#fff}" +
       ".sa-in{flex:1;min-width:0;font:inherit;font-size:.85em;padding:8px 6px;border:0;background:transparent;color:#1d2733;outline:none}" +
@@ -57,10 +57,11 @@
       ".sa-mic{font:inherit;font-size:1em;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
       ".sa-mic.on{background:#132238;color:#f7f3ea;border-color:#132238}" +
       ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}" +
-      ".sa-fab{position:fixed;right:0;top:52%;transform:translateY(-50%);width:42px;height:46px;border-radius:20px 0 0 20px;" +
-      "border:1px solid #d8cdb5;border-right:0;background:#fffdf9;color:#132238;font-size:18px;line-height:1;cursor:pointer;" +
-      "box-shadow:0 2px 10px rgba(19,34,56,.12);z-index:900;display:flex;align-items:center;justify-content:center;" +
+      ".sa-fab{position:fixed;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;" +
+      "border:1px solid #e6ddcb;background:rgba(255,253,249,.96);color:#b8891e;font-size:0;line-height:1;cursor:pointer;" +
+      "box-shadow:0 2px 10px rgba(19,34,56,.14);z-index:900;display:flex;align-items:center;justify-content:center;" +
       "transition:opacity .16s ease,transform .22s ease}" +
+      ".sa-fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;display:block}" +
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
       /* the button itself becomes the panel: it grows out of the same edge spot it sits in */
@@ -85,9 +86,9 @@
       ".sa-hand-btns{display:flex;gap:8px}" +
       ".sa-hand-btn{flex:1;font:inherit;font-size:.84em;padding:9px 10px;border-radius:12px;border:1px solid #d8cdb5;background:#fffdf9;color:#132238;cursor:pointer;line-height:1.2}" +
       ".sa-hand-btn:active{background:#efe7d6}" +
-      ".sa-foot{display:flex;align-items:center;justify-content:center;margin:14px 16px 0}" +
-      ".sa-jump{font:inherit;font-size:.82em;padding:9px 14px;border-radius:999px;border:1px solid #d8cdb5;background:#fffdf9;color:#132238;cursor:pointer}" +
-      ".sa-close{display:block;margin:12px auto 0;width:34px;height:34px;border:1px solid #d8cdb5;border-radius:50%;background:#efe7d6;color:#132238;font-size:15px;line-height:1;cursor:pointer}" +
+      ".sa-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin:0;padding:10px 16px 12px;background:#fbf7ef;border-top:1px solid #e6ddcb}" +
+      ".sa-jump{flex:1;font:inherit;font-size:.82em;padding:9px 12px;border-radius:999px;border:1px solid #d8cdb5;background:#fffdf9;color:#132238;cursor:pointer}" +
+      ".sa-close{flex:0 0 auto;margin:0;width:34px;height:34px;border:1px solid #d8cdb5;border-radius:50%;background:#efe7d6;color:#132238;font-size:15px;line-height:1;cursor:pointer}" +
       ".sa-back{position:fixed;inset:0;background:transparent;pointer-events:none;z-index:940}" +
       ".sa-back.on{pointer-events:auto}" +
       ".sa-sheet{z-index:950}";
@@ -180,20 +181,21 @@
     if (!document.querySelector('[data-tab="book"]')) jump.style.display = "none";
     jump.addEventListener("click", function () { goToPage(); }, false);
     foot.appendChild(jump);
-    sheet.appendChild(foot);
 
     var close = el("button", "sa-close", "✕");
     close.type = "button";
     close.setAttribute("aria-label", "اقفل المساعد");
     close.addEventListener("click", function () { shut(); }, false);
-    sheet.appendChild(close);
+    foot.appendChild(close);
+    sheet.appendChild(foot);
 
     var back = el("div", "sa-back");
     back.addEventListener("click", function () { shut(); }, false);
     document.body.appendChild(back);
     document.body.appendChild(sheet);
 
-    var fab = el("button", "sa-fab", "؟");
+    var fab = el("button", "sa-fab", "");
+    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 4.2L17 10l-4.3 1.8L11 16l-1.7-4.2L5 10l4.3-1.8z"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
     fab.type = "button";
     fab.setAttribute("aria-label", "افتح المساعد");
     fab.title = "المساعد";
