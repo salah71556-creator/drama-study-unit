@@ -114,8 +114,11 @@ body.dk .focus{border-inline-start-color:var(--gd)}
 .bk-page:last-child{margin-bottom:8px}
 .bk-page{content-visibility:auto;contain-intrinsic-size:auto 4900px}
 .bk-page.pdfp{padding:0;border:0;border-radius:0;overflow:hidden;background:#fff;content-visibility:visible;margin-bottom:8px}
-/* the scans carry 2.9-3.0% blank on each side; scale the page into a clipped frame so the text reaches the screen edge without touching the image files */
-.bk-page.pdfp canvas,.bk-page.pdfp img.pgimg{transform:scaleX(1.063);transform-origin:center center}
+/* the scans carry a wide blank notes margin on one side. Each page is drawn cropped to its printed text block
+   (PAGE_CROP) at the screen width, so the type is about twice the size it was when the whole page had to fit.
+   Never scale the page on one axis: a horizontal stretch distorts every glyph and pulls the letters apart. */
+.bk-page.pdfp{position:relative}
+.bk-page.pdfp canvas,.bk-page.pdfp img.pgimg{transform:none;max-width:none}
 body[data-dtab="book"] #wrap{padding-left:0;padding-right:0}
 .pdfp canvas{display:block;width:100%;height:auto}
 #bookWrap{margin:0 auto}
@@ -421,7 +424,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     </section>
 
     <section class="panel" id="p-book">
-      <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم الصفحة</button><button type="button" data-ai="summary">لخّص الصفحة</button></div>
+      <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div>
       <div class="asst" id="asst" data-no-word="1">
         <div class="asst-modes" role="group" aria-label="وضع المساعد">
           <button type="button" class="asst-m on" data-am="maqrar">من المقرر</button>
@@ -646,6 +649,11 @@ function markPageRead(idx){
  }
 }
 var PDF_URL="../books/drama.pdf",pdfDoc=null,pdfLoading=null,PDF_AR=853.52/669.92,pz=1;
+/* the printed text block of each scan, in image pixels: [x0,y0,x1,y1]. The blank notes margin and the
+   outer margins are cropped away and the page is drawn at the screen width, so the type is about twice the
+   size it was when the whole page had to fit, and the page is never stretched on one axis. */
+var PDF_W=1000,PDF_H=1295;
+var PAGE_CROP=[[90,116,686,789],[90,116,686,1133],[312,117,908,1140],[91,117,686,1134],[312,117,910,1152],[90,117,686,1143],[312,117,910,1120],[91,117,686,1121],[312,117,909,1135],[91,117,686,1131],[312,117,910,1095],[91,117,686,1108],[312,117,910,1125],[91,117,686,1146],[312,117,909,1134],[91,117,686,1117],[312,117,909,1117],[91,117,686,1118],[312,117,908,1118],[91,117,686,1111],[312,117,908,1090],[91,117,686,1103],[312,116,909,1116],[91,117,686,1130],[312,117,909,1103],[91,117,686,1099],[312,117,910,1133],[91,117,686,1130],[312,117,908,1120],[91,117,686,1134],[312,117,908,1140],[91,117,686,1103],[312,117,910,1103],[91,117,686,1128],[312,117,909,1076],[91,117,686,1120],[312,117,908,1109],[91,117,686,1094],[312,117,910,1118],[91,117,686,1125],[312,117,908,1100],[91,117,686,1127],[312,117,908,1143],[91,117,686,1125],[312,117,908,1140],[90,117,686,1146],[312,117,910,1094],[91,117,686,1112],[312,117,909,1131],[90,117,686,1144],[312,117,910,1120],[119,117,686,1136],[312,117,909,1130],[90,117,686,1123],[312,117,907,239],[95,271,904,1184],[95,225,904,1184],[95,231,905,1184],[95,225,906,1184],[95,229,905,1184],[95,229,905,1184],[95,230,904,1184],[95,230,904,1184],[95,230,905,1184],[95,229,907,1184],[95,230,905,1184],[95,230,905,1184],[95,230,907,1184],[95,229,905,1184],[95,229,905,1184],[95,229,905,1184],[95,229,908,1184],[95,229,909,1184],[95,229,904,1184],[95,230,908,1184],[95,229,904,1184],[95,229,904,1184],[77,111,868,1090],[248,74,863,1090],[79,74,693,1090],[248,74,863,1090],[79,74,693,1090],[248,74,863,1090],[79,74,693,1090],[248,74,863,1090],[79,74,693,1090],[243,74,863,1090],[79,74,693,1090],[248,74,863,1090]];
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 function ensurePdf(){
  if(pdfDoc)return Promise.resolve(pdfDoc);
@@ -658,14 +666,16 @@ function ensurePdf(){
 }
 /* one page on screen at a time: a frame is never shorter than the reading viewport, so the next page
    cannot show under the current one, and never shorter than the scan itself, so tall pages never clip */
-function bookFrameH(w){
- var need=Math.round((w||360)*PDF_AR);
+function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,PDF_W,PDF_H];}
+function pageAspect(i){var c=pageCrop(i);return (c[3]-c[1])/Math.max(1,(c[2]-c[0]));}
+function bookFrameH(w,i){
+ var need=Math.round((w||360)*pageAspect(i||0));
  var sc=$("#wrap");
  var avail=(sc&&sc.clientHeight)?sc.clientHeight:0;
  return avail>need?avail:need;
 }
-function bookEst(i){var w=($("#bookWrap")&&$("#bookWrap").clientWidth)||360;return bookFrameH(w);}
-function pageCssHeight(el){return bookFrameH(el.clientWidth);}
+function bookEst(i){var w=($("#bookWrap")&&$("#bookWrap").clientWidth)||360;return bookFrameH(w,i);}
+function pageCssHeight(el){return bookFrameH(el.clientWidth,+el.getAttribute("data-page")||0);}
 function showPageFail(el){
  if(el.querySelector(".pgfail"))return;
  var d=document.createElement("div");d.className="pgfail";
@@ -680,10 +690,14 @@ function paintPdfPage(el){
  if(!el)return;
  var i=+el.getAttribute("data-page");
  var w=el.clientWidth||($("#bookWrap")&&$("#bookWrap").clientWidth)||360;
- el.style.height=bookFrameH(w)+"px";
+ var fh=bookFrameH(w,i);
+ el.style.height=fh+"px";
+ var c=pageCrop(i),cw=Math.max(1,c[2]-c[0]),ch=Math.max(1,c[3]-c[1]);
+ var sc=w/cw,iw=Math.round(PDF_W*sc),ih=Math.round(PDF_H*sc);
+ var left=-Math.round(c[0]*sc),top=Math.round((fh-ch*sc)/2)-Math.round(c[1]*sc);
  var im=el.querySelector("img.pgimg");
- if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";
-  im.style.cssText="display:block;width:100%;height:auto;margin:0";el.appendChild(im);}
+ if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";el.appendChild(im);}
+ im.style.cssText="display:block;position:absolute;margin:0;max-width:none;width:"+iw+"px;height:"+ih+"px;left:"+left+"px;top:"+top+"px";
  im.onload=function(){im.style.display="block";var f=el.querySelector(".pgfail");if(f)f.remove();if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");};
  im.onerror=function(){im.style.display="none";if(el.getAttribute("data-filled")==="1")showPageFail(el);};
  var src="../books/pages/drama/"+("00"+(i+1)).slice(-3)+".webp";
@@ -2794,7 +2808,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   entry.className = "asst-entry";
   entry.id = "asstEntry";
   entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل عن الصفحة</span>';
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل</span>';
   bar.appendChild(entry);
 
   var pageNo = function () {
@@ -2965,7 +2979,7 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
   entry.className = "asst-entry";
   entry.id = "recEntry";
   entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>اسمع الصفحة</span>';
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>اسمع</span>';
   bar.appendChild(entry);
 
   function pageNo() {

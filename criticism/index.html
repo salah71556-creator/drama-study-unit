@@ -277,6 +277,7 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 </style>
 <style>
 .ai-bar{display:flex;gap:8px;padding:8px 4px 10px;justify-content:center;flex-wrap:wrap}
+#p-book .ai-bar button{min-width:101px}
 .ai-bar button{background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:999px;padding:9px 16px;font:800 13.5px inherit;cursor:pointer;box-shadow:var(--sh,0 2px 10px rgba(19,34,56,.12))}
 #aiSheet{position:fixed;inset:0;z-index:2500;background:rgba(10,18,30,.55);display:none;align-items:flex-end}
 #aiSheet.on{display:flex}
@@ -337,7 +338,7 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
       </div>
     </section>
 
-    <section class="panel" id="p-book"><div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجمة الصفحة</button><button type="button" data-ai="summary">ملخص الصفحة</button></div>
+    <section class="panel" id="p-book"><div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div>
 <div id="bookWrap"></div></section>
 
     <section class="panel" id="p-summary">
@@ -468,6 +469,9 @@ function ensurePdf(){
  }).then(function(d){pdfDoc=d;return d;}).catch(function(e){pdfLoading=null;throw e;});
  return pdfLoading;
 }
+function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,PDF_W,PDF_H];}
+var PDF_W=1000,PDF_H=1414;
+var PAGE_CROP=[[0,30,1000,1383],[82,150,965,1191],[82,150,926,1183],[203,145,926,1187],[82,145,983,1114],[82,145,983,290],[83,198,755,1089],[83,273,915,1183],[83,151,915,802],[84,198,915,1111],[82,244,916,538],[83,244,916,1083],[94,151,915,571],[83,244,916,1187],[93,151,915,522],[83,244,915,1134],[83,151,914,503],[84,244,915,1158],[83,152,916,655],[83,244,916,1154],[83,151,915,564],[83,244,915,1084],[83,151,915,561],[83,244,915,1134],[83,151,915,469],[83,244,915,1180],[84,151,915,498],[84,244,916,1196],[94,150,915,468],[83,198,916,1161],[83,151,836,389],[82,244,915,1155],[83,198,915,1175],[94,151,915,468],[83,244,915,1164],[93,151,914,456],[84,244,915,1082],[83,291,906,1183],[83,152,914,509],[83,244,915,1167],[83,151,915,449],[83,244,916,1187],[83,151,915,502],[83,244,916,1194],[83,151,915,549],[83,244,916,1180],[83,151,915,589],[83,244,915,1174],[83,151,915,511],[83,291,916,1194],[83,152,915,515],[83,291,916,1180],[84,151,916,535],[83,244,916,1160],[84,151,905,482],[84,244,896,1182],[131,152,914,516],[83,244,915,1167],[83,151,915,449],[82,244,916,1133],[83,151,915,611],[75,244,916,1167],[83,151,915,549],[75,244,916,1154],[83,151,915,435],[84,244,915,1169],[131,152,916,409],[83,198,916,1181],[83,152,811,389],[84,198,914,1122],[93,151,914,422],[93,244,915,1131],[85,151,914,534],[83,198,906,1153],[83,152,861,436],[83,198,916,1181],[84,151,918,428],[83,244,915,1180],[84,151,915,469],[83,244,916,1167],[83,152,915,515],[83,244,916,1187],[83,151,915,561],[83,244,916,1154],[84,151,915,582],[94,244,915,1155],[83,152,892,482],[23,171,975,1227],[24,172,974,947],[23,77,975,834],[21,77,975,801],[24,77,976,816],[24,77,974,754],[24,77,974,816],[24,77,974,787],[23,77,975,801],[24,77,975,834],[24,77,975,823],[24,77,975,801],[23,77,975,874],[1,37,1000,680],[1,90,1000,1362],[1,36,1000,739],[1,44,1000,1259],[1,44,1000,1348],[1,44,1000,1280],[63,76,948,583],[0,0,1000,1414],[67,1220,1000,1273],[0,0,1000,1414]];
 function paintPage(){
  var wrap=$("#bookWrap");
  if(!wrap)return;
@@ -477,7 +481,12 @@ function paintPage(){
  var im=document.getElementById("pdfim");
  if(!im){wrap.innerHTML="";im=document.createElement("img");im.id="pdfim";im.alt="";im.decoding="async";
   im.style.cssText="display:block;margin:0 auto;max-width:none";wrap.appendChild(im);}
- im.style.width=cssW+"px";im.style.height="auto";
+ wrap.style.overflow="hidden";wrap.style.position="relative";
+ var c=(pz===1)?pageCrop(pg):[0,0,PDF_W,PDF_H],cw=Math.max(1,c[2]-c[0]),ch=Math.max(1,c[3]-c[1]);
+ var k=cssW/cw;
+ im.style.width=Math.round(PDF_W*k)+"px";im.style.height=Math.round(PDF_H*k)+"px";
+ im.style.marginLeft=Math.round(-c[0]*k)+"px";
+ wrap.style.height=Math.round(ch*k)+"px";
  im.onload=function(){var f=document.getElementById("pgfail");if(f)f.remove();};
  im.onerror=function(){
   if(document.getElementById("pgfail"))return;
