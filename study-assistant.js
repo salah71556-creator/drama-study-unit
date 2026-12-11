@@ -646,7 +646,7 @@
     var d = vLoad();
     var mine = d.words.filter(function (w) { return w.group === subject; });
     if (mine.length) { try { localStorage.setItem(flag, "1"); } catch (e) {} return Promise.resolve(); }
-    return fetch("../books/pages/" + subject + "/words.json", { cache: "force-cache" })
+    return fetch("../books/pages/" + subject + "/words.json")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.words || !j.words.length) return;
