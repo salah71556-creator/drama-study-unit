@@ -112,9 +112,17 @@
   function loadAudioSizes() {
     if (asize) return Promise.resolve(asize);
     if (asizeLoading) return asizeLoading;
-    asizeLoading = fetch("../books/audio/" + book + "/sizes.json", { cache: "force-cache" })
-      .then(function (r) { if (!r.ok) throw new Error("sizes"); return r.json(); })
-      .then(function (j) { asize = j || {}; return asize; })
+    var url = new URL("../books/audio/" + book + "/sizes.json", location.href).href;
+    asizeLoading = getCached(url).then(function (blob) {
+      if (blob) return blob.text();
+      return fetch(url, { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("sizes");
+        return r.text().then(function (txt) {
+          putCached(url, new Blob([txt], { type: "application/json" })).catch(function () {});
+          return txt;
+        });
+      });
+    }).then(function (txt) { asize = JSON.parse(txt) || {}; return asize; })
       .catch(function () { asizeLoading = null; asize = {}; return asize; });
     return asizeLoading;
   }
@@ -1043,7 +1051,8 @@
       });
     }
     S.page = pageIndex();
-    loadStore().then(function () { if (ui) dlRefresh(); }).catch(function () {});
+    /* only the tiny sizes manifest is fetched up front: study.json is hundreds of KB and
+       must not be pulled just to put a number on a button */
     loadAudioSizes().then(function () { if (ui) dlRefresh(); }).catch(function () {});
   }
 
