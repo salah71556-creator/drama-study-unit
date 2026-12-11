@@ -770,8 +770,11 @@ function fillPageText(el,i){
   document.body.setAttribute("data-bookview",v);
   if(save){try{localStorage.setItem(KEY,v);}catch(e){}}
   if(typeof relayoutBook==="function")relayoutBook();
+  /* the flip keeps him on the page he was reading: image and text are the same page */
   var w=document.getElementById("wrap");
-  if(w){ if(v==="txt"){ w.scrollTop=0; } else { var f=document.querySelector("#bookWrap .bk-page"); if(f){ w.scrollTop=f.offsetTop-8; } } }
+  var idx=(typeof S!=="undefined"&&typeof S.page==="number")?S.page:0;
+  var el=document.querySelectorAll("#bookWrap .bk-page")[idx];
+  if(w&&el){ w.scrollTop=el.offsetTop-8; }
  }
  var saved="img";try{saved=localStorage.getItem(KEY)||"img";}catch(e){}
  apply(saved,false);
