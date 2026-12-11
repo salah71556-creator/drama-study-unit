@@ -58,7 +58,11 @@
           { label: '🔤 الوحدة 4: المتحركات الطويلة والمزدوجة والثلاثي', arrow: true, page: 14 },
           { label: '🔤 الوحدة 5: الأصوات الاحتكاكية والمركبة وجدول ال', arrow: true, page: 21 },
           { label: '🔤 الوحدة 6: الأصوات الأنفية والجانبية وشبه الصائ', arrow: true, page: 26 },
-          { label: '🔤 الوحدة 7: الفونيمات والألوفونات والنسخ الصوتي ', arrow: true, page: 32 }
+          { label: '🔤 الوحدة 7: الفونيمات والألوفونات والنسخ الصوتي ', arrow: true, page: 32 },
+          { label: '🎓 نظام التعلم (7)', sec: 'system' },
+          { label: '🔤 لوحة الأصوات', sec: 'ipa' },
+          { label: '⚡ شفرات البصمجة', sec: 'rules' },
+          { label: '🧪 المعمل (100)', sec: 'lab' }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
           { label: '❓ أسئلة الكتاب (Exercises)', swap: 'phonetics-questions.html' }
@@ -266,6 +270,16 @@
     }, 120);
     return true;
   }
+  /* some books carry their own extra views (phonetics: the learning system,
+     the IPA chart, the 25 rules, the 100-exercise lab) behind their own buttons */
+  function openSection(sec) {
+    var d = book();
+    if (!d) return false;
+    var b = d.querySelector('[data-sec="' + sec + '"]');
+    if (!b) return false;
+    b.click();
+    return true;
+  }
   function setLang(mode) {
     var d = book();
     var b = d && d.querySelector('#langMenu .menu-item[data-lang="' + mode + '"]');
@@ -464,6 +478,7 @@
 
   function rowAction(row) {
     if (row.swap) { swapFile(row.swap); close(); return; }
+    if (row.sec) { openSection(row.sec); close(); return; }
     if (row.click) {
       openView(row.click, row.click === 'quizzesBtn' ? 'quizzes' : 'questions');
       if (row.click === 'questionsBtn') {          /* «الشامل» means the whole bank */
