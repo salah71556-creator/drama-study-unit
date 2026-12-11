@@ -187,6 +187,21 @@
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { mic.style.display = "none"; return; }
+  var SUBJECTS = [
+    ["الدراما", "drama/"],
+    ["دراما", "drama/"],
+    ["الصوتيات", "phonetics/"],
+    ["صوتيات", "phonetics/"],
+    ["النقد", "criticism/"],
+    ["نقد", "criticism/"]
+  ];
+  function pickSubject(text) {
+    var s = String(text || "").replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/[\u064B-\u0652]/g, "").trim();
+    for (var i = 0; i < SUBJECTS.length; i++) {
+      if (s.indexOf(SUBJECTS[i][0]) !== -1) return SUBJECTS[i][1];
+    }
+    return "";
+  }
   var rec = null;
   mic.addEventListener("click", function (e) {
     e.stopPropagation();
@@ -199,7 +214,12 @@
     rec.onresult = function (ev) {
       var t = "";
       try { t = ev.results[0][0].transcript || ""; } catch (err) { t = ""; }
-      if (t) { hint.textContent = t; hint.classList.add("said"); open(); }
+      if (t) {
+        hint.textContent = t; hint.classList.add("said");
+        var go = pickSubject(t);
+        if (go) { window.setTimeout(function () { location.href = go; }, 450); }
+        else { open(); }
+      }
       else { hint.textContent = "مسعتش حاجة، جرّب تاني"; }
     };
     rec.onerror = function (ev) {
