@@ -62,6 +62,7 @@
       "box-shadow:0 2px 10px rgba(19,34,56,.14);z-index:900;display:flex;align-items:center;justify-content:center;" +
       "transition:opacity .16s ease,transform .22s ease;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}" +
       ".sa-fab.dragging{box-shadow:0 6px 18px rgba(19,34,56,.28)}" +
+      ".sa-lockdot{position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:50%;background:#b8891e;box-shadow:0 0 0 2px rgba(255,253,249,.9)}" +
       ".sa-fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;display:block}" +
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
@@ -260,6 +261,18 @@
       }, false);
       more.appendChild(capBtn);
     }
+    var lockBtn = el("button", "voc-open", lockOn() ? "قفل التقليب: شغال" : "اقفل تقليب الصفحات");
+    lockBtn.type = "button";
+    lockBtn.style.width = "100%";
+    lockBtn.style.marginTop = "8px";
+    lockBtn.addEventListener("click", function () {
+      var on = !lockOn();
+      lockSet(on);
+      lockBtn.textContent = on ? "قفل التقليب: شغال" : "اقفل تقليب الصفحات";
+      vToast(on ? "التقليب مقفول. القراءة والتمرير شغالين." : "التقليب رجع عادي.");
+    }, false);
+    more.appendChild(lockBtn);
+
     var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");
     vocabBtn.type = "button";
     vocabBtn.style.width = "100%";
@@ -851,6 +864,42 @@
     window.saCapture = function () { row.classList.add("on"); inp.focus(); };
   }
 
+  /* ===== swipe lock: stops the page turning by accident, keeps scrolling ===== */
+  var LKEY = "salah-swipe-lock";
+  function lockOn() { try { return localStorage.getItem(LKEY) === "1"; } catch (e) { return false; } }
+  function lockPaint() {
+    var f = document.querySelector(".sa-fab");
+    if (!f) return;
+    var dot = f.querySelector(".sa-lockdot");
+    if (lockOn()) {
+      if (!dot) { dot = el("i", "sa-lockdot"); f.appendChild(dot); }
+    } else if (dot) { dot.remove(); }
+  }
+  function lockSet(on) {
+    try { localStorage.setItem(LKEY, on ? "1" : "0"); } catch (e) {}
+    lockPaint();
+  }
+  var lockBound = false;
+  function lockBind() {
+    if (lockBound) return;
+    lockBound = true;
+    var host = document.getElementById("p-book") || document.body;
+    var sx = 0, sy = 0, active = false;
+    host.addEventListener("touchstart", function (e) {
+      if (!lockOn() || !e.touches || e.touches.length !== 1) { active = false; return; }
+      active = true;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, true);
+    host.addEventListener("touchmove", function (e) {
+      if (!active || !lockOn() || !e.touches || e.touches.length !== 1) return;
+      var dx = Math.abs(e.touches[0].clientX - sx);
+      var dy = Math.abs(e.touches[0].clientY - sy);
+      /* a sideways swipe is what turns the page; a vertical one keeps scrolling */
+      if (dx > 10 && dx > dy) { e.stopPropagation(); }
+    }, true);
+    host.addEventListener("touchend", function () { active = false; }, true);
+  }
+
   function contextText() {
     if (ctxCache !== null) return ctxCache;
     var src = ctxHost || document.querySelector("main") || document.body;
@@ -1049,7 +1098,7 @@
       ctxHost = main;
     }
     build();
-    if (subject) vCaptureSetup();
+    if (subject) { vCaptureSetup(); lockBind(); lockPaint(); }
   }
 
   if (document.readyState === "loading") {
