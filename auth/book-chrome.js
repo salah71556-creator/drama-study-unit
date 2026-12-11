@@ -89,6 +89,18 @@
   }
   function click(id) { var b = document.getElementById(id); if (b) { b.click(); return true; } return false; }
 
+  /* ── the study assistant is not part of a book page ──────────────────
+     He wants the page to be the book: no floating assistant, no sheet, no
+     caption bar. The library itself stays, because the drawer's المفردات row
+     is StudyAssistant.vocab(); only its page furniture is taken away. */
+  function stripAssistant() {
+    var kill = ['.sa-fab', '#saCapRow', '#saSheet', '#saToast', '#openAiBtn', '#aiSheetHost'];
+    for (var i = 0; i < kill.length; i++) {
+      var els = document.querySelectorAll(kill[i]);
+      for (var j = 0; j < els.length; j++) if (els[j].parentNode) els[j].parentNode.removeChild(els[j]);
+    }
+  }
+
   /* ── the cluster becomes one docked bar at the bottom ──────────────── */
   function buildDock() {
     if (document.getElementById('bkDock')) return;
@@ -434,13 +446,32 @@
     return m ? m[1] : '';
   }
 
+  /* the order he asked for: «رفوف الكتب», then the account block, then the book
+     link under it. The account block lives further down the drawer by default,
+     so it is moved up here once its rows exist. */
+  function orderDrawer() {
+    var d = document.getElementById('sideDrawer');
+    if (!d) return;
+    var prof = d.querySelector('.drawer-profile');
+    if (!prof) return;
+    var first = null, rows = d.querySelectorAll('.drawer-item');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].id === 'bookOnDriveRow') continue;
+      first = rows[i]; break;
+    }
+    if (!first) return;
+    if (first.nextElementSibling !== prof) first.insertAdjacentElement('afterend', prof);
+    var link = document.getElementById('bookOnDriveRow');
+    if (link && prof.nextElementSibling !== link) prof.insertAdjacentElement('afterend', link);
+  }
+
   /* one row in the drawer, right under «رفوف الكتب», same shape as the others */
   function addDrawerLink() {
     var href = BOOK_LINKS[subjectId()];
     if (!href || document.getElementById('bookOnDriveRow')) return;
     var d = document.getElementById('sideDrawer');
     if (!d) return;
-    var shelf = document.getElementById('drawerProfileBlock') || d.querySelector('.drawer-item');
+    var shelf = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
     if (!shelf) return;
     var a = document.createElement('a');
     a.id = 'bookOnDriveRow';
@@ -524,20 +555,6 @@
         if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
         setTimeout(function () { runSection(a); }, 180);
       });
-      var x = document.createElement('span');
-      x.className = 'row-x';
-      x.textContent = '\u00d7';
-      x.setAttribute('role', 'button');
-      x.setAttribute('tabindex', '0');
-      x.setAttribute('aria-label', 'إخفاء السطر');
-      x.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var hidden = b.classList.toggle('row-hidden');
-        x.textContent = hidden ? '\u21ba' : '\u00d7';
-        x.setAttribute('aria-label', hidden ? 'إظهار السطر' : 'إخفاء السطر');
-      });
-      b.appendChild(x);
       prev.insertAdjacentElement('afterend', b);
       prev = b;
     }
@@ -581,10 +598,45 @@
     }
   }
 
+  /* a tap on the page itself is focus: every piece of chrome fades out and the
+     page takes the screen; another tap brings it back. Selection, scrolling,
+     links and the page's own word taps are left alone. */
+  var tapStart = null;
+  function isChrome(el) {
+    return !!(el.closest && el.closest('.bk-header,.bk-dock,.back-shelves-fab,#openAiBtn,.sa-fab,#sideDrawer,.drawer-backdrop,.dialogue-player-bar'));
+  }
+  function isInteractive(el) {
+    return !!(el.closest && el.closest('a,button,input,select,textarea,label,[contenteditable],[role=button],[role=link],[data-word],.w,.word,.st-word,.hl,.word-popover,#wordToast,.seltool'));
+  }
+  function hasSelection() {
+    try { var sel = window.getSelection(); return !!(sel && String(sel).length); } catch (e) { return false; }
+  }
+  function popoverOpen() {
+    var ids = ['wordPopover', 'wordToast', 'selTool'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && (el.classList.contains('on') || el.classList.contains('show') || getComputedStyle(el).display === 'block')) return true;
+    }
+    return false;
+  }
+  function bindFocus() {
+    var host = document.querySelector('#bookViewport') || document.querySelector('#bookWrap') || document.querySelector('#wrap');
+    if (!host) return;
+    host.addEventListener('pointerdown', function (e) { tapStart = { x: e.clientX, y: e.clientY }; }, true);
+    host.addEventListener('click', function (e) {
+      if (e.target === document.documentElement || isChrome(e.target) || isInteractive(e.target)) return;
+      if (tapStart && (Math.abs(e.clientX - tapStart.x) > 8 || Math.abs(e.clientY - tapStart.y) > 8)) return;
+      if (hasSelection() || popoverOpen()) return;
+      document.body.classList.toggle('bk-focus');
+    }, false);
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
-    pad: padClearOfFloats, dock: buildDock,
+    pad: padClearOfFloats, dock: buildDock, focus: function (v) {
+      document.body.classList.toggle('bk-focus', v === undefined ? undefined : !!v);
+    },
     flip: flipView, view: bookView, canFlip: canFlip
   };
 
@@ -629,14 +681,18 @@
     setTimeout(addSectionRows, 1000);
     setTimeout(addSectionRows, 2200);
     document.addEventListener('click', function () {
-      setTimeout(addDrawerLink, 120);
+      setTimeout(function () { addDrawerLink(); orderDrawer(); }, 120);
       setTimeout(addDrawerLink, 600);
       setTimeout(addSectionRows, 150);
       setTimeout(addSectionRows, 700);
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
-    setTimeout(function () { addDrawerLink(); addContactLinks(); }, 600);
+    bindFocus();
+    stripAssistant();
+    [80, 400, 1200, 2500].forEach(function (t) { setTimeout(stripAssistant, t); });
+    setTimeout(function () { addDrawerLink(); addContactLinks(); orderDrawer(); }, 600);
+    setTimeout(orderDrawer, 1500);
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);
     window.addEventListener('orientationchange', function () { setTimeout(padClearOfFloats, 300); });

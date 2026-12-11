@@ -395,7 +395,6 @@ body.focus-mode #readerHost{height:100%!important}
 body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000}
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
 </style>
-<link rel="stylesheet" href="../ai-sheet.css">
 </head>
 <body class="lm-bi fs-md">
 
@@ -438,20 +437,6 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     </section>
 
     <section class="panel" id="p-book">
-      <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div>
-      <div class="asst" id="asst" data-no-word="1">
-        <div class="asst-modes" role="group" aria-label="وضع المساعد">
-          <button type="button" class="asst-m on" data-am="maqrar">من المقرر</button>
-          <button type="button" class="asst-m" data-am="teacher">مدرّس عام</button>
-          <button type="button" class="asst-m" data-am="platform">مساعد المنصة</button>
-        </div>
-        <div class="asst-row">
-          <input id="asstQ" type="text" placeholder="اسأل عن الصفحة…" autocomplete="off" data-no-word="1">
-          <button type="button" id="asstSend">اسأل</button>
-        </div>
-        <div class="asst-out" id="asstOut" hidden></div>
-      </div>
-      <button type="button" id="fmBtn" aria-label="وضع التركيز" data-no-word="1">تركيز</button>
 <div id="bookWrap"></div>
       <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
       <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
@@ -3016,21 +3001,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
 })();
 </script>
 
-<div id="recView" role="dialog" aria-label="تسميع الصفحة" data-no-word="1">
-  <div class="rv-hd">
-    <button class="rv-back" type="button" aria-label="رجوع">›</button>
-    <span class="rv-tt"><b>تسميع الصفحة</b><span class="rv-sub" id="rvSub">الكتاب مقفول. اشرح اللي فهمته من ذاكرتك.</span></span>
-  </div>
-  <div class="rv-mid">
-    <button class="rv-mic" id="rvMic" type="button" aria-label="ابدأ التسميع">🎙</button>
-    <p class="rv-hint" id="rvHint">اضغط واشرح الصفحة بصوتك</p>
-  </div>
-  <div class="rv-out" id="rvOut" hidden></div>
-  <div class="rv-row">
-    <input id="rvText" type="text" placeholder="أو اكتب اللي فاكره…" autocomplete="off" data-no-word="1">
-    <button id="rvGo" type="button">صحّح لي</button>
-  </div>
-</div>
+
 <style id="rec-view-css">
 #recView{position:fixed;inset:0;z-index:4100;display:none;flex-direction:column;background:var(--bg,#fbf7ef);color:var(--tx,#1c2430)}
 body.dk #recView,body.dark-mode #recView{background:#101824;color:#ebe5d8}
@@ -3075,164 +3046,7 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
 .qtile .ico svg{width:19px;height:19px}
 .qtile small{font-size:.76em;color:#5f6b78}
 </style>
-<script id="rec-view-js">
-(function () {
-  var WORKER = "https://study-ai.salah-study.workers.dev";
-  var view = document.getElementById("recView");
-  var bar = document.querySelector("#p-book .ai-bar");
-  if (!view || !bar) return;
 
-  var entry = document.createElement("button");
-  entry.type = "button";
-  entry.className = "asst-entry";
-  entry.id = "recEntry";
-  entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>اسمع</span>';
-  bar.appendChild(entry);
-
-  function pageNo() {
-    var b = document.querySelector("#pgPill bdi");
-    var n = b ? parseInt(b.textContent, 10) : 0;
-    return isNaN(n) ? 0 : n;
-  }
-  var texts = null, textsP = null;
-  function ensureTexts() {
-    if (texts) return Promise.resolve(texts);
-    if (textsP) return textsP;
-    textsP = fetch("../books/pages/drama/text.json", { cache: "force-cache" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { texts = j; return j; })
-      .catch(function () { textsP = null; return null; });
-    return textsP;
-  }
-  function pageText() {
-    if (!texts) { ensureTexts(); return ""; }
-    var n = pageNo();
-    return String(texts[n - 1] || texts[n] || "").slice(0, 9000);
-  }
-
-  var sub = document.getElementById("rvSub");
-  var hint = document.getElementById("rvHint");
-  var out = document.getElementById("rvOut");
-  var txt = document.getElementById("rvText");
-  var mic = document.getElementById("rvMic");
-  var busy = false;
-
-  function open() {
-    var n = pageNo();
-    if (sub) sub.textContent = "صفحة " + n + " · الكتاب مقفول. اشرح اللي فهمته من ذاكرتك.";
-    out.hidden = true;
-    out.textContent = "";
-    hint.textContent = "اضغط واشرح الصفحة بصوتك";
-    view.classList.add("on");
-  }
-  function close() { view.classList.remove("on"); }
-  entry.addEventListener("click", open);
-  view.querySelector(".rv-back").addEventListener("click", close);
-
-  function clean(s) {
-    var t = String(s || "");
-    t = t.replace(/من المقرر[\s\S]*?المقتطف\s*:\s*["\u201c\u00ab][\s\S]*?["\u201d\u00bb]\s*/g, "");
-    t = t.replace(/المقتطف\s*:\s*["\u201c\u00ab][\s\S]*?["\u201d\u00bb]\s*/g, "");
-    t = t.replace(/(?:^|\n)\s*(?:المقرر|المادة|الموضوع|القسم|المصدر|المقتطف|رقم الصفحة|رقم صفحة الكتاب المطبوع|صفحة الكتاب المطبوع|Check Your Progress)[^\n]*/gi, "\n");
-    t = t.replace(/[ \t]{2,}/g, " ");
-    return t.replace(/^[\s،.:؛\-]+/, "").trim();
-  }
-  function render(raw) {
-    var lines = clean(raw).split(/\n/);
-    var html = "";
-    var current = null, cls = "", buf = [];
-    function flush() {
-      if (!current) return;
-      var items = buf.map(function (x) { return clean(x).replace(/^[•\-*·]\s*/, "").trim(); })
-                     .filter(function (x) { return !!x; });
-      if (items.length) {
-        html += '<div class="rv-sec ' + cls + '"><b>' + current + "</b>" +
-          items.map(function (x) { return '<div class="rv-li">' + x.replace(/</g, "&lt;") + "</div>"; }).join("") +
-          "</div>";
-      }
-      buf = [];
-    }
-    lines.forEach(function (line) {
-      var t = line.trim();
-      if (!t) return;
-      var head = null;
-      if (/^(✅|✔️|عرفت|اللي عرفت|حاجات افتكرتها)/.test(t)) { head = "✅ حاجات افتكرتها صح"; cls = "ok"; }
-      else if (/^(📌|❌|✖️|نسيت|اللي نسيت|حاجات محتاجة)/.test(t)) { head = "📌 حاجات محتاجة تراجعها"; cls = "miss"; }
-      else if (/^(📖|📕|ارجع|محتاج ترجع|راجع)/.test(t)) { head = "📖 ارجع للنقط دي"; cls = "back"; }
-      else if (/^(⚠️|⚠|قلت|حاجات مش في|معلومة محتاجة)/.test(t)) { head = "⚠️ معلومة محتاجة مراجعة"; cls = "warn"; }
-      if (head) { flush(); current = head; buf.push(t.replace(/^[^:：]*[:：]?/, "")); }
-      else { buf.push(t); }
-    });
-    flush();
-    if (!html) html = '<div class="rv-sec">' + clean(raw).replace(/</g, "&lt;") + "</div>";
-    out.innerHTML = html;
-    out.hidden = false;
-    out.scrollTop = 0;
-  }
-
-  function grade(said) {
-    if (busy) return;
-    var q = String(said || "").trim();
-    if (q.length < 10) { hint.textContent = "اشرح شوية أكتر عشان أقدر أساعدك"; return; }
-    busy = true;
-    hint.textContent = "بسمع شرحك وبقارنه بالصفحة…";
-    var ctx = pageText();
-    var instr = "الطالب اسمع الصفحة من ذاكرته. قارن كلامه بنص الصفحة الأصلية فقط. اكتب أربع خانات بالظبط وبنفس الترتيب، وكل عنوان في سطر لوحده:\n✅ حاجات افتكرتها صح:\n📌 حاجات محتاجة تراجعها:\n📖 ارجع للنقط دي:\n⚠️ معلومة محتاجة مراجعة:\nقواعد:\n- تحت كل عنوان اكتب نقط قصيرة، كل نقطة في سطر لوحدها وتبدأ بـ\"• \".\n- في ✅ اكتب اللي قاله فعلًا، وبعده سبب مختصر إنه صح.\n- في 📌 اكتب النقط اللي مذكرهاش، كل نقطة لوحدها، مش جملة طويلة.\n- في 📖 سمّي النقط اللي يرجع لها في الكتاب، مش رقم صفحة ولا 12 إجابة كاملة.\n- في ⚠️ اكتب جملته كاملة زي ما قالها بين علامتين تنصيص، وبعدها سطر يوضّح ليه مش موجودة في الصفحة. لو مفيش، اكتب: مفيش.\n- فرّق بين «مذكرش المعلومة» (دي تتحط في 📌) و«ذكر معلومة غلط» (دي تتحط في ⚠️). الاتنين مش نفس الحاجة.\n- ممنوع أي بيانات عن الصفحة أو المصدر (المقرر، الموضوع، رقم الصفحة، المقتطف، عناوين الأقسام).\n- لو كلامه مش كفاية، اكتب في أول سطر: محتاج تشرح أكتر.\nكلام الطالب:\n" + q;
-    fetch(WORKER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "assistant", m: "maqrar", q: instr, ctx: ctx })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.text) { render(j.text); hint.textContent = "خلصت. ارجع للصفحة وقت ما تحب."; return; }
-      var e = (j && j.error) || "";
-      out.hidden = false;
-      out.textContent = (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota")
-        ? "وصلنا للحد المسموح دلوقتي. جرّب بعد شوية."
-        : (e === "busy" ? "المساعد مشغول دلوقتي، جرّب بعد دقيقة." : "حصلت مشكلة، جرّب تاني.");
-      hint.textContent = "مش عارف أقيّم دلوقتي";
-    }).catch(function () {
-      out.hidden = false;
-      out.textContent = "مش قادر أوصل للمساعد دلوقتي. اتأكد من الاتصال وجرب تاني.";
-      hint.textContent = "مش عارف أقيّم دلوقتي";
-    }).then(function () { busy = false; });
-  }
-
-  document.getElementById("rvGo").addEventListener("click", function () { grade(txt.value); });
-  txt.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); grade(txt.value); } });
-
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { mic.style.display = "none"; return; }
-  var rec = null;
-  mic.addEventListener("click", function () {
-    if (rec) { try { rec.stop(); } catch (e) {} return; }
-    try { rec = new SR(); } catch (e) { mic.style.display = "none"; return; }
-    rec.lang = "ar-EG";
-    rec.continuous = true;
-    rec.interimResults = false;
-    var said = "";
-    rec.onstart = function () { mic.classList.add("rec"); hint.textContent = "بسمعك… اضغط تاني لما تخلص"; };
-    rec.onresult = function (ev) {
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        if (ev.results[i].isFinal) said += " " + ev.results[i][0].transcript;
-      }
-      txt.value = said.trim();
-    };
-    rec.onerror = function (ev) {
-      var c = ev && ev.error;
-      hint.textContent = (c === "not-allowed" || c === "service-not-allowed") ? "المايك مش مسموح من إعدادات المتصفح" : "مسعتش حاجة، جرّب تاني";
-      mic.classList.remove("rec"); rec = null;
-    };
-    rec.onend = function () {
-      mic.classList.remove("rec");
-      rec = null;
-      if (said.trim()) grade(said.trim());
-      else hint.textContent = "مسعتش حاجة، اكتب اللي فاكره تحت";
-    };
-    try { rec.start(); } catch (e) { rec = null; mic.classList.remove("rec"); }
-  });
-})();
-</script>
 
 <script>
 /* What a subject holds is one short list by kind, not a second home page and not a row of tabs.
@@ -3399,6 +3213,5 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
   };
 })();
 </script>
-<script src="../ai-sheet.js" defer></script>
 </body>
 </html>

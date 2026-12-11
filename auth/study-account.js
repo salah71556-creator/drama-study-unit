@@ -266,20 +266,7 @@
       close();                       // never leave the drawer over a page we moved to
       try { fn(); } catch (e) {}
     });
-    if (noX) return b;
-    var x = el('span', 'row-x', '\u00d7');
-    x.setAttribute('role', 'button');
-    x.setAttribute('tabindex', '0');
-    x.setAttribute('aria-label', 'إخفاء السطر');
-    x.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var hidden = b.classList.toggle('row-hidden');
-      x.textContent = hidden ? '\u21ba' : '\u00d7';
-      x.setAttribute('aria-label', hidden ? 'إظهار السطر' : 'إخفاء السطر');
-    });
-    b.appendChild(x);
-    return b;
+    return b;                       // no × on any row: he cancelled it
   }
 
   function toggle() {
