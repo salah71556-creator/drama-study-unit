@@ -4,7 +4,7 @@
 var VERSION="r82-crit-questions-final";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=6*60*60*1000; /* 6 hours: revalidate HTML/JS/text at most this often */
-var FILES=["index.html","study-assistant.js","study-audio.js","criticism/index.html","drama/index.html","drama/study-tools.js","drama/index-data.json","phonetics/index.html","books/pages/phonetics/lessons.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
+var FILES=["index.html","study-assistant.js","study-audio.js","study-tap.js","criticism/index.html","drama/index.html","drama/study-tools.js","drama/index-data.json","phonetics/index.html","books/pages/phonetics/lessons.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
@@ -26,7 +26,7 @@ self.addEventListener("fetch",function(e){
   var key=relKey(r.url);
   if(!key)return;
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|study-assistant\.js|study-audio\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons)\.json)$/.test(key);
+  var isDoc=/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|study-assistant\.js|study-audio\.js|study-tap\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons)\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){
