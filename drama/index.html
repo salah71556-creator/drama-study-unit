@@ -2598,7 +2598,7 @@ body.dk .st-phsubject{color:var(--gd)}
 <style id="asst-view-css">
 /* assistant space: the book first, the assistant on request */
 #p-book .asst{display:none!important}
-#p-book .ai-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 6px 8px;justify-content:stretch}
+#p-book .ai-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px 6px 8px;justify-content:stretch}
 #p-book .ai-bar button{width:100%;padding:8px 4px;font-size:12px;white-space:normal;line-height:1.25;justify-self:stretch}
 .asst-entry{display:inline-flex;align-items:center;gap:7px;background:#1e3557;color:#dfb84c;border:1px solid rgba(223,184,76,.5);border-radius:999px;padding:9px 16px;font:800 13.5px inherit;cursor:pointer}
 .asst-entry svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -2765,5 +2765,182 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   });
 })();
 </script>
+
+<div id="recView" role="dialog" aria-label="تسميع الصفحة" data-no-word="1">
+  <div class="rv-hd">
+    <button class="rv-back" type="button" aria-label="رجوع">›</button>
+    <span class="rv-tt"><b>تسميع الصفحة</b><span class="rv-sub" id="rvSub">الكتاب مقفول. اشرح اللي فهمته من ذاكرتك.</span></span>
+  </div>
+  <div class="rv-mid">
+    <button class="rv-mic" id="rvMic" type="button" aria-label="ابدأ التسميع">🎙</button>
+    <p class="rv-hint" id="rvHint">اضغط واشرح الصفحة بصوتك</p>
+  </div>
+  <div class="rv-out" id="rvOut" hidden></div>
+  <div class="rv-row">
+    <input id="rvText" type="text" placeholder="أو اكتب اللي فاكره…" autocomplete="off" data-no-word="1">
+    <button id="rvGo" type="button">صحّح لي</button>
+  </div>
+</div>
+<style id="rec-view-css">
+#recView{position:fixed;inset:0;z-index:4100;display:none;flex-direction:column;background:var(--bg,#fbf7ef);color:var(--tx,#1c2430)}
+body.dk #recView,body.dark-mode #recView{background:#101824;color:#ebe5d8}
+#recView.on{display:flex}
+.rv-hd{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid rgba(19,34,56,.12)}
+.rv-back{flex:0 0 auto;width:38px;height:36px;border-radius:11px;border:1px solid rgba(19,34,56,.2);background:transparent;color:inherit;font:800 17px inherit;cursor:pointer}
+.rv-tt{flex:1;min-width:0}
+.rv-tt b{display:block;font:800 16px inherit}
+.rv-tt span{display:block;font:600 11.5px inherit;opacity:.62;margin-top:2px}
+.rv-mid{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px 10px}
+.rv-mic{width:92px;height:92px;border-radius:50%;border:0;background:#1e3557;color:#dfb84c;font-size:34px;cursor:pointer;box-shadow:0 8px 22px rgba(19,34,56,.25)}
+.rv-mic.rec{background:#c0392b;color:#fff}
+.rv-hint{margin:0;font:700 13px inherit;opacity:.65;text-align:center}
+.rv-out{flex:1;overflow:auto;margin:8px 14px 0;padding:14px;border-radius:14px;background:rgba(19,34,56,.05);font-size:14.5px;line-height:2;white-space:pre-wrap}
+.rv-row{display:flex;gap:8px;padding:10px 14px 16px}
+.rv-row input{flex:1;min-width:0;border:1px solid rgba(19,34,56,.2);border-radius:13px;padding:12px 13px;font:600 14px inherit;background:#fffdf9;color:#1c2430;direction:rtl}
+.rv-row button{border:0;border-radius:13px;padding:0 16px;height:44px;background:#1e3557;color:#dfb84c;font:800 13.5px inherit;cursor:pointer}
+.rv-sec{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid rgba(19,34,56,.1)}
+.rv-sec:last-child{border-bottom:0}
+.rv-sec b{display:block;font:800 13.5px inherit;margin-bottom:4px}
+</style>
+<script id="rec-view-js">
+(function () {
+  var WORKER = "https://study-ai.salah-study.workers.dev";
+  var view = document.getElementById("recView");
+  var bar = document.querySelector("#p-book .ai-bar");
+  if (!view || !bar) return;
+
+  var entry = document.createElement("button");
+  entry.type = "button";
+  entry.className = "asst-entry";
+  entry.id = "recEntry";
+  entry.setAttribute("data-no-word", "1");
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>سمّع الصفحة</span>';
+  bar.appendChild(entry);
+
+  function pageNo() {
+    var b = document.querySelector("#pgPill bdi");
+    var n = b ? parseInt(b.textContent, 10) : 0;
+    return isNaN(n) ? 0 : n;
+  }
+  var texts = null;
+  fetch("../books/pages/drama/text.json", { cache: "force-cache" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { texts = j; })
+    .catch(function () { texts = null; });
+  function pageText() {
+    if (!texts) return "";
+    var n = pageNo();
+    return String(texts[n - 1] || texts[n] || "").slice(0, 9000);
+  }
+
+  var sub = document.getElementById("rvSub");
+  var hint = document.getElementById("rvHint");
+  var out = document.getElementById("rvOut");
+  var txt = document.getElementById("rvText");
+  var mic = document.getElementById("rvMic");
+  var busy = false;
+
+  function open() {
+    var n = pageNo();
+    if (sub) sub.textContent = "صفحة " + n + " · الكتاب مقفول. اشرح اللي فهمته من ذاكرتك.";
+    out.hidden = true;
+    out.textContent = "";
+    hint.textContent = "اضغط واشرح الصفحة بصوتك";
+    view.classList.add("on");
+  }
+  function close() { view.classList.remove("on"); }
+  entry.addEventListener("click", open);
+  view.querySelector(".rv-back").addEventListener("click", close);
+
+  function render(raw) {
+    var lines = String(raw || "").split(/\n/);
+    var html = "";
+    var current = null, buf = [];
+    function flush() {
+      if (!current) return;
+      var body = buf.join(" ").trim();
+      if (body) html += '<div class="rv-sec"><b>' + current + "</b>" + body.replace(/</g, "&lt;") + "</div>";
+      buf = [];
+    }
+    lines.forEach(function (line) {
+      var t = line.trim();
+      if (!t) return;
+      var head = null;
+      if (/^(✅|✔️|عرفت|اللي عرفت)/.test(t)) head = "✅ اللي عرفت تشرحه";
+      else if (/^(❌|✖️|نسيت|اللي نسيت)/.test(t)) head = "❌ اللي نسيت";
+      else if (/^(📖|📕|ارجع|محتاج ترجع|راجع)/.test(t)) head = "📖 ارجع تقرأ";
+      else if (/^(⚠️|قلت|حاجات مش في)/.test(t)) head = "⚠️ قلت حاجات مش في الصفحة";
+      if (head) { flush(); current = head; buf.push(t.replace(/^[^:：]*[:：]?/, "")); }
+      else { buf.push(t); }
+    });
+    flush();
+    if (!html) html = '<div class="rv-sec">' + String(raw || "").replace(/</g, "&lt;") + "</div>";
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  function grade(said) {
+    if (busy) return;
+    var q = String(said || "").trim();
+    if (q.length < 10) { hint.textContent = "اشرح شوية أكتر عشان أقدر أساعدك"; return; }
+    busy = true;
+    hint.textContent = "بسمع شرحك وبقارنه بالصفحة…";
+    var ctx = "المادة: الدراما" + "\n" + "القسم: الكتاب" + "\n" + "رقم الصفحة: " + pageNo() + "\n" + "نص الصفحة الأصلية:" + "\n" + pageText();
+    var instr = "الطالب سمّع الصفحة من ذاكرته. قارن كلامه بنص الصفحة الأصلية فقط. اكتب أربع خانات بالظبط وبنفس الترتيب، وكل خانة في سطر لوحدها:\n✅ عرفت تشرح: ...\n❌ نسيت: ...\n📖 ارجع تقرا: ...\n⚠️ قلت حاجات مش في الصفحة: ...\nلو خانة ملهاش محتوى اكتب فيها: مفيش. متخترعش معلومات مش موجودة في الصفحة.\nكلام الطالب:\n" + q;
+    fetch(WORKER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "assistant", m: "maqrar", q: instr, ctx: ctx })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.text) { render(j.text); hint.textContent = "خلصت. ارجع للصفحة وقت ما تحب."; return; }
+      var e = (j && j.error) || "";
+      out.hidden = false;
+      out.textContent = (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota")
+        ? "وصلنا للحد المسموح دلوقتي. جرّب بعد شوية."
+        : (e === "busy" ? "المساعد مشغول دلوقتي، جرّب بعد دقيقة." : "حصلت مشكلة، جرّب تاني.");
+      hint.textContent = "مش عارف أقيّم دلوقتي";
+    }).catch(function () {
+      out.hidden = false;
+      out.textContent = "مش قادر أوصل للمساعد دلوقتي. اتأكد من الاتصال وجرب تاني.";
+      hint.textContent = "مش عارف أقيّم دلوقتي";
+    }).then(function () { busy = false; });
+  }
+
+  document.getElementById("rvGo").addEventListener("click", function () { grade(txt.value); });
+  txt.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); grade(txt.value); } });
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { mic.style.display = "none"; return; }
+  var rec = null;
+  mic.addEventListener("click", function () {
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    try { rec = new SR(); } catch (e) { mic.style.display = "none"; return; }
+    rec.lang = "ar-EG";
+    rec.continuous = true;
+    rec.interimResults = false;
+    var said = "";
+    rec.onstart = function () { mic.classList.add("rec"); hint.textContent = "بسمعك… اضغط تاني لما تخلص"; };
+    rec.onresult = function (ev) {
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) said += " " + ev.results[i][0].transcript;
+      }
+      txt.value = said.trim();
+    };
+    rec.onerror = function (ev) {
+      var c = ev && ev.error;
+      hint.textContent = (c === "not-allowed" || c === "service-not-allowed") ? "المايك مش مسموح من إعدادات المتصفح" : "مسعتش حاجة، جرّب تاني";
+      mic.classList.remove("rec"); rec = null;
+    };
+    rec.onend = function () {
+      mic.classList.remove("rec");
+      rec = null;
+      if (said.trim()) grade(said.trim());
+      else hint.textContent = "مسعتش حاجة، اكتب اللي فاكره تحت";
+    };
+    try { rec.start(); } catch (e) { rec = null; mic.classList.remove("rec"); }
+  });
+})();
+</script>
+
 </body>
 </html>
