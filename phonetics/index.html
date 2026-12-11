@@ -1883,6 +1883,8 @@
     gap: 10px;
   }
 
+
+.back-subj{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(223,184,76,.5);background:transparent;color:#dfb84c;font:800 12px inherit;text-decoration:none;white-space:nowrap;flex:0 0 auto}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#132238">
@@ -1923,6 +1925,7 @@
 <body class="mode-bilingual">
 
   <header class="top-bar">
+    <a class="back-subj" href="../" aria-label="رجوع للمواد">‹ المواد</a>
     <div class="bar-group">
       <div class="page-combo-wrap" id="pageComboWrap">
         <input type="text" id="pageInput" class="page-input" inputmode="numeric" value="صفحة 1" aria-label="رقم الصفحة أو التمرين" title="اكتب الرقم واضغط Enter أو افتح القائمة ▾">
@@ -3965,7 +3968,7 @@
   switchSection(state.section || "book");
 })();
 </script>
-<a class="pbk-back" href="../">‹ المواد</a>
+
 <div class="pbk-fab"><button type="button" id="pbkOpen">الكتاب الأصلي</button></div>
 <div id="pbkOv" role="dialog" aria-modal="true" aria-label="الكتاب الأصلي">
  <div class="pbk-top"><button type="button" id="pbkClose" aria-label="إغلاق">✕</button><span class="ttl">الكتاب</span><button type="button" id="pbkZout" aria-label="تصغير">−</button><button type="button" id="pbkZin" aria-label="تكبير">+</button></div>
@@ -4153,7 +4156,7 @@ document.addEventListener("click",function(e){
 })();
 
 </script>
-<script src="../study-assistant.js?v=18" defer></script>
+<script src="../study-assistant.js?v=19" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 </body>

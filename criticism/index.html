@@ -252,6 +252,9 @@ body.dk .toast span{background:var(--gd);color:#132238}
 .toast.show span{opacity:.96}
 
 body:not(.show-book-counter) .pg-nav{display:none!important}
+
+.back-subj{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(223,184,76,.5);background:transparent;color:#dfb84c;font:800 12px inherit;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.back-subj:active{opacity:.8}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#132238">
@@ -301,6 +304,7 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 <body class="lm-bi fs-md">
 
 <div class="top" data-no-word="1">
+  <a class="back-subj" href="../" aria-label="رجوع للمواد">‹ المواد</a>
   <button type="button" class="lang-btn" onclick="cycleLang()"><span class="ico sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></span><span id="langLabel">ثنائي</span></button>
   <div class="pg-nav">
     
@@ -1602,7 +1606,7 @@ init();
 (function(){var obs=new MutationObserver(function(){var book=document.getElementById("p-book");document.body.classList.toggle("show-book-counter",!!book&&book.classList.contains("on"));});var nav=document.querySelector(".nav");if(nav)obs.observe(nav.parentNode,{subtree:true,attributes:true,attributeFilter:["class"]});var book=document.getElementById("p-book");document.body.classList.toggle("show-book-counter",!!book&&book.classList.contains("on"));})();
 </script>
 <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
-<a class="pbk-back" href="../">‹ المواد</a>
+
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"}).catch(function(){});});}
 </script>
@@ -1720,7 +1724,7 @@ setInterval(function(){
 },1000);
 })();
 </script>
-<script src="../study-assistant.js?v=18" defer></script>
+<script src="../study-assistant.js?v=19" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 </body>

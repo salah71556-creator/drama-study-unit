@@ -56,7 +56,16 @@
       ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}" +
       ".sa-mic{font:inherit;font-size:1em;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
       ".sa-mic.on{background:#132238;color:#f7f3ea;border-color:#132238}" +
-      ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}";
+      ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}" +
+      ".sa-fab{position:fixed;right:0;top:52%;transform:translateY(-50%);width:42px;height:46px;border-radius:20px 0 0 20px;"
+      "border:1px solid #d8cdb5;border-right:0;background:#fffdf9;color:#132238;font-size:18px;line-height:1;cursor:pointer;"
+      "box-shadow:0 2px 10px rgba(19,34,56,.12);z-index:900;display:flex;align-items:center;justify-content:center}" +
+      ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
+      ".sa-sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#fbf7ef;border-radius:18px 18px 0 0;"
+      "box-shadow:0 -8px 30px rgba(19,34,56,.18);transform:translateY(106%);transition:transform .22s ease;z-index:950;padding:6px 4px 10px}" +
+      ".sa-sheet.on{transform:translateY(0)}" +
+      ".sa-sheet .sa-wrap{margin:0;border:0;border-radius:0;background:transparent}" +
+      ".sa-sheet .sa-close{position:absolute;top:8px;left:10px;width:32px;height:32px;border:0;border-radius:50%;background:#efe7d6;color:#132238;font-size:17px;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -124,7 +133,24 @@
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); ask(input.value.trim(), out, input); }
     }, false);
-    host.appendChild(wrap);
+    if (document.querySelector(".sa-sheet")) { host.appendChild(wrap); return; }
+    var sheet = el("div", "sa-sheet");
+    var close = el("button", "sa-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "إغلاق المساعد");
+    close.addEventListener("click", function () { sheet.classList.remove("on"); }, false);
+    sheet.appendChild(close);
+    sheet.appendChild(wrap);
+    document.body.appendChild(sheet);
+    var fab = el("button", "sa-fab", "؟");
+    fab.type = "button";
+    fab.setAttribute("aria-label", "افتح المساعد");
+    fab.title = "المساعد";
+    fab.addEventListener("click", function () {
+      sheet.classList.add("on");
+      setTimeout(function () { try { input.focus(); } catch (e) {} }, 260);
+    }, false);
+    document.body.appendChild(fab);
   }
 
   function contextText() {
@@ -252,7 +278,7 @@
       var home = document.getElementById("p-home");
       var book = document.getElementById("p-book");
       ctxHost = book || home;
-      build(home, HOME_LABELS, "مساعد المادة");
+      build(home, HOME_LABELS, "اسأل عن المادة");
       var holder = el("div");
       build(holder, BOOK_LABELS, "مساعد الكتاب");
       if (book) book.appendChild(holder);

@@ -345,6 +345,9 @@ body.dk .v-tl-lbl{color:var(--gd)}
 body.dk .wp-spk{color:var(--gd)}
 .wp-spk svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+
+.back-subj{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(223,184,76,.5);background:transparent;color:#dfb84c;font:800 12px inherit;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.back-subj:active{opacity:.8}
 </style>
 <style>
 .ai-bar{display:flex;gap:8px;padding:8px 4px 10px;justify-content:center;flex-wrap:wrap}
@@ -381,6 +384,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 <body class="lm-bi fs-md">
 
 <div class="top" data-no-word="1">
+  <a class="back-subj" href="../" aria-label="رجوع للمواد">‹ المواد</a>
   <button type="button" class="lang-btn" onclick="cycleLang()"><span class="ico sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></span><span id="langLabel">ثنائي</span></button>
   <div class="pg-nav">
     <button type="button" class="pg-step" id="prevPgBtn" onclick="changePage(-1)" aria-label="الصفحة السابقة">‹</button>
@@ -404,20 +408,20 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
       </div>
       <div class="qtile" onclick="openReviewTab()">
         <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M7 20h12a2 2 0 0 0 2-2V8"/></svg></span>
-        <div class="qt-txt"><span data-en="Review today">مراجعة النهاردة</span><small data-en="Flashcards for recall">فلاش كاردز للاسترجاع</small></div>
+        <div class="qt-txt"><span data-en="Review today">راجع اللي ذاكرته</span><small data-en="Flashcards for recall">فلاش كاردز للاسترجاع</small></div>
       </div>
       <div class="qtile" onclick="setQTab('train')">
         <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 1 1 4 2.8c-.8.4-1.2.9-1.2 1.7M12 17h.01"/></svg></span>
-        <div class="qt-txt"><span data-en="Practice questions">أسئلة التدريب</span><small data-en="Interactive exam exercises">تدريبات تفاعلية على الوحدة</small></div>
+        <div class="qt-txt"><span data-en="Practice questions">اختبر نفسك</span><small data-en="Interactive exam exercises">تدريبات تفاعلية على الوحدة</small></div>
       </div>
       <div class="qtile" onclick="openSettings()">
         <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
-        <div class="qt-txt"><span data-en="Settings">الإعدادات</span><small data-en="Theme, font, language">المظهر، الخط، اللغة</small></div>
+        <div class="qt-txt"><span data-en="Settings">إعدادات المادة</span><small data-en="Theme, font, language">المظهر، الخط، اللغة</small></div>
       </div>
     </section>
 
     <section class="panel" id="p-book">
-      <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجمة الصفحة</button><button type="button" data-ai="summary">ملخص الصفحة</button></div>
+      <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم الصفحة</button><button type="button" data-ai="summary">لخّص الصفحة</button></div>
       <div class="asst" id="asst" data-no-word="1">
         <div class="asst-modes" role="group" aria-label="وضع المساعد">
           <button type="button" class="asst-m on" data-am="maqrar">من المقرر</button>
@@ -425,7 +429,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
           <button type="button" class="asst-m" data-am="platform">مساعد المنصة</button>
         </div>
         <div class="asst-row">
-          <input id="asstQ" type="text" placeholder="اسأل المساعد…" autocomplete="off" data-no-word="1">
+          <input id="asstQ" type="text" placeholder="اسأل عن الصفحة…" autocomplete="off" data-no-word="1">
           <button type="button" id="asstSend">اسأل</button>
         </div>
         <div class="asst-out" id="asstOut" hidden></div>
@@ -452,8 +456,8 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 
     <section class="panel" id="p-questions">
       <div class="subtabs" data-no-word="1">
-        <button type="button" class="subtab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Quizzes">الكويزات</span></button>
-        <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book">الكتاب</span></button>
+        <button type="button" class="subtab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Quizzes">اختبارات</span></button>
+        <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book">أسئلة الكتاب</span></button>
         <button type="button" class="subtab" data-sub="train" onclick="setSub('questions','train')"><span data-en="Practice">تدريب</span></button>
       </div>
       <div class="subpanel on" id="qp-lecture"><div class="empty" data-content-id="questions-lecture-empty"><span class="ar-only">جاري تحميل الكويزات…</span><span class="en-only">Loading the quizzes…</span></div></div>
@@ -474,7 +478,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 
 <nav class="nav" data-no-word="1">
   <button type="button" class="on" data-tab="home" onclick="go('home')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span data-en="Home">الرئيسية</span></button>
-  <button type="button" data-tab="book" onclick="go('book')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span><span data-en="Book">الكتاب</span></button>
+  <button type="button" data-tab="book" onclick="go('book')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span><span data-en="Book">أسئلة الكتاب</span></button>
   <button type="button" data-tab="summary" onclick="go('summary')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span data-en="Summary">الملخص</span></button>
   <button type="button" data-tab="questions" onclick="go('questions')"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 1 1 4 2.8c-.8.4-1.2.9-1.2 1.7M12 17h.01"/></svg></span><span data-en="Questions">الأسئلة</span></button>
   <button type="button" data-tab="review" onclick="go('review')"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M7 20h12a2 2 0 0 0 2-2V8"/></svg></span><span data-en="Review">المراجعة</span></button>
@@ -519,7 +523,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 
 <div class="modal" id="setModal" data-no-word="1" onclick="if(event.target===this)closeSettings()">
   <div class="sheet">
-    <h2><span data-en="Settings">الإعدادات</span><button type="button" class="x-btn" onclick="closeSettings()">×</button></h2>
+    <h2><span data-en="Settings">إعدادات المادة</span><button type="button" class="x-btn" onclick="closeSettings()">×</button></h2>
     <div class="set-row"><span class="sl" data-en="Theme">المظهر</span>
       <div class="seg"><button type="button" data-set="theme" data-val="light" onclick="setTheme('light')"><span data-en="Light">فاتح</span></button><button type="button" data-set="theme" data-val="dark" onclick="setTheme('dark')"><span data-en="Dark">ليلي</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Font size">حجم الخط</span>
@@ -889,7 +893,7 @@ function qCard(q,idx,kind){
   });
   h+='</div>';
  }
- h+='<button type="button" class="reveal" onclick="tog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">إظهار الإجابة</span><span class="en-only">Show answer</span></button>';
+ h+='<button type="button" class="reveal" onclick="tog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">اعرف الإجابة</span><span class="en-only">Show answer</span></button>';
  h+='<div class="q-ans"><span class="al ar-only" data-no-word="1">الإجابة من المصدر</span><span class="al en-only" data-no-word="1">From the source</span><div class="src-sent" data-content-id="'+base+'-src">'+esc(q.src)+'</div><div class="ar-ex ar-only" style="margin-top:7px" data-content-id="'+base+'-ex">'+esc(q.ex)+'</div>';
  if(q.exEn){
   h+='<div class="ar-ex en-only" style="direction:ltr;text-align:left;margin-top:7px" data-content-id="'+base+'-ex-en">'+esc(q.exEn)+'</div>';
@@ -950,8 +954,8 @@ function ensureQSub(sub){
  else if(sub==="train"){
   var ct=$("#qp-train");
   if(TRAIN_QUESTIONS.length){fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});}
-  else{ct.innerHTML='<div class="empty"><span class="ar-only">بجهّز أسئلة التدريب…</span><span class="en-only">Loading…</span></div>';
-   loadPart("train").then(function(ok){if(ok&&TRAIN_QUESTIONS.length)fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});else ct.innerHTML=retryBox("setSub('questions','train')","مش قادر أجيب أسئلة التدريب.");});}
+  else{ct.innerHTML='<div class="empty"><span class="ar-only">بجهّز اختبر نفسك…</span><span class="en-only">Loading…</span></div>';
+   loadPart("train").then(function(ok){if(ok&&TRAIN_QUESTIONS.length)fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});else ct.innerHTML=retryBox("setSub('questions','train')","مش قادر أجيب اختبر نفسك.");});}
  }
 }
 /* the questions tab opens on المحاضرة, so its quiz list must build when the tab opens */
@@ -1018,7 +1022,7 @@ function showCard(){
  setDeckBar((deckIdx+1)/DECK.length);
  var tagHtml=(c.tag||c.tagEn)?'<span class="card-tag" data-no-word="1"><span class="ar-only">'+esc(c.tag)+'</span><span class="en-only">'+esc(c.tagEn)+'</span></span>':"";
  var enNoteHtml=c.enNote?'<div class="ar-ex en-only" style="text-align:center;margin-top:8px;direction:ltr" data-content-id="'+base+'-ennote">'+esc(c.enNote)+'</div>':"";
- w.innerHTML='<div class="flash" id="flash" data-act="flip-card">'+tagHtml+'<div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div>'+enNoteHtml+'</div><div class="flash-tip ar-only" data-no-word="1">اضغط لقلب البطاقة</div><div class="flash-tip en-only" data-no-word="1">Tap to flip</div></div>'
+ w.innerHTML='<div class="flash" id="flash" data-act="flip-card">'+tagHtml+'<div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div>'+enNoteHtml+'</div><div class="flash-tip ar-only" data-no-word="1">حاول تجاوب السؤال، وبعدها اضغط عشان تشوف الإجابة</div><div class="flash-tip en-only" data-no-word="1">Tap to flip</div></div>'
  +'<div class="flash-btns" id="flashBtns" data-no-word="1"><button type="button" class="fb hard" onclick="markCard(\'hard\')"><span class="ar-only">محتاجة مراجعة</span><span class="en-only">Needs review</span></button><button type="button" class="fb easy" onclick="markCard(\'easy\')"><span class="ar-only">عرفتها</span><span class="en-only">Got it</span></button></div>'
  +'<div class="flash-nav" data-no-word="1"><button type="button" onclick="prevCard()">‹</button><button type="button" onclick="nextCard()">›</button></div>';
  postRender(w);
@@ -2415,7 +2419,7 @@ function visiblePage(){
 }
 function run(mode,idx){
  lastMode=mode;lastIdx=(typeof idx==="number"?idx:visiblePage());
- var title=mode==="translate"?"ترجمة الصفحة":"ملخص الصفحة";
+ var title=mode==="translate"?"ترجم الصفحة":"لخّص الصفحة";
  if(!navigator.onLine){open(title,msg("دي محتاجة نت. الكتاب والمذاكرة شغالين عادي بدون نت."));return;}
  open(title,msg("بجهّز الصفحة…"));
  loadTexts().then(function(list){
@@ -2707,7 +2711,7 @@ body.dk .st-phsubject{color:var(--gd)}
 
 <script src="study-tools.js?v=1" defer></script>
 
-<script src="../study-assistant.js?v=18" defer></script>
+<script src="../study-assistant.js?v=19" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 
@@ -2782,7 +2786,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   entry.className = "asst-entry";
   entry.id = "asstEntry";
   entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل المساعد</span>';
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل عن الصفحة</span>';
   bar.appendChild(entry);
 
   var pageNo = function () {
@@ -2942,7 +2946,7 @@ body.dk .rv-sec.warn,body.dark-mode .rv-sec.warn{background:#241f16;border-right
   entry.className = "asst-entry";
   entry.id = "recEntry";
   entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>سمّع الصفحة</span>';
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 12a6 6 0 0 0 12 0"/><path d="M12 18v3"/></svg><span>اسمع الصفحة</span>';
   bar.appendChild(entry);
 
   function pageNo() {
@@ -3028,7 +3032,7 @@ body.dk .rv-sec.warn,body.dark-mode .rv-sec.warn{background:#241f16;border-right
     busy = true;
     hint.textContent = "بسمع شرحك وبقارنه بالصفحة…";
     var ctx = pageText();
-    var instr = "الطالب سمّع الصفحة من ذاكرته. قارن كلامه بنص الصفحة الأصلية فقط. اكتب أربع خانات بالظبط وبنفس الترتيب، وكل عنوان في سطر لوحده:\n✅ حاجات افتكرتها صح:\n📌 حاجات محتاجة تراجعها:\n📖 ارجع للنقط دي:\n⚠️ معلومة محتاجة مراجعة:\nقواعد:\n- تحت كل عنوان اكتب نقط قصيرة، كل نقطة في سطر لوحدها وتبدأ بـ\"• \".\n- في ✅ اكتب اللي قاله فعلًا، وبعده سبب مختصر إنه صح.\n- في 📌 اكتب النقط اللي مذكرهاش، كل نقطة لوحدها، مش جملة طويلة.\n- في 📖 سمّي النقط اللي يرجع لها في الكتاب، مش رقم صفحة ولا 12 إجابة كاملة.\n- في ⚠️ اكتب جملته كاملة زي ما قالها بين علامتين تنصيص، وبعدها سطر يوضّح ليه مش موجودة في الصفحة. لو مفيش، اكتب: مفيش.\n- فرّق بين «مذكرش المعلومة» (دي تتحط في 📌) و«ذكر معلومة غلط» (دي تتحط في ⚠️). الاتنين مش نفس الحاجة.\n- ممنوع أي بيانات عن الصفحة أو المصدر (المقرر، الموضوع، رقم الصفحة، المقتطف، عناوين الأقسام).\n- لو كلامه مش كفاية، اكتب في أول سطر: محتاج تشرح أكتر.\nكلام الطالب:\n" + q;
+    var instr = "الطالب اسمع الصفحة من ذاكرته. قارن كلامه بنص الصفحة الأصلية فقط. اكتب أربع خانات بالظبط وبنفس الترتيب، وكل عنوان في سطر لوحده:\n✅ حاجات افتكرتها صح:\n📌 حاجات محتاجة تراجعها:\n📖 ارجع للنقط دي:\n⚠️ معلومة محتاجة مراجعة:\nقواعد:\n- تحت كل عنوان اكتب نقط قصيرة، كل نقطة في سطر لوحدها وتبدأ بـ\"• \".\n- في ✅ اكتب اللي قاله فعلًا، وبعده سبب مختصر إنه صح.\n- في 📌 اكتب النقط اللي مذكرهاش، كل نقطة لوحدها، مش جملة طويلة.\n- في 📖 سمّي النقط اللي يرجع لها في الكتاب، مش رقم صفحة ولا 12 إجابة كاملة.\n- في ⚠️ اكتب جملته كاملة زي ما قالها بين علامتين تنصيص، وبعدها سطر يوضّح ليه مش موجودة في الصفحة. لو مفيش، اكتب: مفيش.\n- فرّق بين «مذكرش المعلومة» (دي تتحط في 📌) و«ذكر معلومة غلط» (دي تتحط في ⚠️). الاتنين مش نفس الحاجة.\n- ممنوع أي بيانات عن الصفحة أو المصدر (المقرر، الموضوع، رقم الصفحة، المقتطف، عناوين الأقسام).\n- لو كلامه مش كفاية، اكتب في أول سطر: محتاج تشرح أكتر.\nكلام الطالب:\n" + q;
     fetch(WORKER, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
