@@ -62,11 +62,13 @@ body{
 .grp-no{font-family:var(--serif);font-weight:700;color:#2b2a27;margin-inline-end:4px}
 .w{
   background:linear-gradient(180deg,transparent 46%,var(--hl) 46%,var(--hl) 92%,transparent 92%);
+  padding:0 1px;
+}
+.w .st{
   text-decoration:underline;
   text-decoration-color:#c0392b;
   text-decoration-thickness:1.6px;
   text-underline-offset:4px;
-  padding:0 1px;
 }
 .w-note{font-family:var(--serif);font-weight:400;font-size:14px;color:#4a4740}
 .grp-theme{

@@ -19,7 +19,17 @@
   function renderSheet(s) {
     var words = s.words.map(function (w) {
       var note = w.note ? ' <span class="w-note">(' + esc(w.note) + ')</span>' : '';
-      return '<span class="w">' + esc(w.en) + '</span>' + note;
+      var label = esc(w.en);
+      if (w.stress && w.stress.length) {
+        var out = '', last = 0;
+        w.stress.forEach(function (r) {
+          out += esc(w.en.slice(last, r[0])) +
+                 '<span class="st">' + esc(w.en.slice(r[0], r[1])) + '</span>';
+          last = r[1];
+        });
+        label = out + esc(w.en.slice(last));
+      }
+      return '<span class="w">' + label + '</span>' + note;
     }).join(', ');
 
     var diff = s.diff.map(function (d) {
@@ -55,13 +65,13 @@
         '</section>' +
 
         '<section class="sec">' +
-          '<h2><span class="dot">•</span>' + esc(s.diffTitle || 'الفروق في المعنى') +
+          '<h2><span class="dot">•</span>' + esc(s.diffTitle || 'الفروق في الإيحاء') +
             ' <span class="en-label">(' + esc(s.diffEn || 'Connotations') + '):</span></h2>' +
           '<ul class="diff">' + diff + '</ul>' +
         '</section>' +
 
         '<section class="exam"><div class="exam-inner">' +
-          '<h3>ULTRA-CONCISE EXAM Answer): <bdi class="hl">(إجابة الامتحان)</bdi></h3>' +
+          '<h3>ULTRA-CONCISE EXAM Answer: <bdi class="hl">(إجابة الامتحان)</bdi></h3>' +
           '<ul class="ex">' + exam + '</ul>' +
           '<div class="ztona"><b>الزتونة:</b><div class="grid">' + ztona + '</div></div>' +
           (s.drill && s.drill.length ? '<div class="drill"><b>الإجابة في الدريل:</b> ' +
