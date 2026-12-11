@@ -284,6 +284,18 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 .ai-b{padding:14px;overflow:auto;line-height:1.85;font-size:15.5px}
 .ai-out{white-space:normal}
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
+
+/* ===== أسئلة النقد (سؤال وجواب) ===== */
+#p-questions .q-ar-text{line-height:1.85;color:var(--tx);margin:0 0 6px}
+#p-questions .q-en-text{font-family:Georgia,serif;direction:ltr;text-align:left;color:var(--mu);font-size:.92em;line-height:1.6;margin:0 0 8px}
+#p-questions .q-body ul{margin:4px 0 10px;padding-inline-start:18px}
+#p-questions .q-body li{margin-bottom:5px;line-height:1.7}
+#p-questions .q-btn{width:100%;min-height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--pp);color:var(--gd);font:800 13px inherit;cursor:pointer}
+#p-questions .q-btn:active{background:var(--gs)}
+#p-questions .q-a-ar{line-height:1.85;color:var(--tx);margin:0}
+#p-questions .q-a-en{font-family:Georgia,serif;direction:ltr;text-align:left;color:var(--mu);font-size:.9em;line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(184,137,30,.35)}
+#p-questions .q-ans ul{margin:4px 0 6px;padding-inline-start:18px}
+#p-questions .q-ans li{margin-bottom:5px;line-height:1.75}
 </style>
 </head>
 <body class="lm-bi fs-md">
@@ -333,6 +345,15 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
       <div class="subpanel" id="sp-def"></div>
     </section>
 
+    <section class="panel" id="p-questions">
+      <div class="subtabs" data-no-word="1">
+        <button type="button" class="subtab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Lecture questions">أسئلة المحاضرات</span></button>
+        <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span></button>
+      </div>
+      <div class="subpanel on" id="qp-lecture"></div>
+      <div class="subpanel" id="qp-book"></div>
+    </section>
+
     <section class="panel" id="p-review">
       <div class="deck-top">
         <span class="deck-count" id="deckCount">0 / 0</span>
@@ -348,6 +369,7 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
   <button type="button" class="on" data-tab="home" onclick="go('home')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span data-en="Home">الرئيسية</span></button>
   <button type="button" data-tab="book" onclick="go('book')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></span><span data-en="Book">الكتاب</span></button>
   <button type="button" data-tab="summary" onclick="go('summary')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span data-en="Summary">الملخص</span></button>
+  <button type="button" data-tab="questions" onclick="go('questions')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9.2 9a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.1 1-1.1 1.9"/><circle cx="12" cy="17.6" r=".9"/></svg></span><span data-en="Questions">الأسئلة</span></button>
 
   <button type="button" data-tab="review" onclick="go('review')"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M7 20h12a2 2 0 0 0 2-2V8"/></svg></span><span data-en="Review">المراجعة</span></button>
 </nav>
@@ -568,15 +590,17 @@ function go(tab){
  $all(".nav button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===tab);});
  $("#wrap").scrollTop=0;updatePill();
  if(tab==="book")renderBook();
+ if(tab==="questions")ensureQSub(qCurSub());
 }
 function setSub(panel,sub){
  closeWordPopover();
  clearSelTool();
- var map={summary:{sum:"#sp-sum",def:"#sp-def"},questions:{lecture:"#qp-lecture",book:"#qp-book",train:"#qp-train"}};
+ var map={summary:{sum:"#sp-sum",def:"#sp-def"},questions:{lecture:"#qp-lecture",book:"#qp-book"}};
  $all("#p-"+panel+" .subtab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-sub")===sub);});
  $all("#p-"+panel+" .subpanel").forEach(function(p){p.classList.remove("on");});
  var target=$(map[panel][sub]);
  target.classList.add("on");
+ if(panel==="questions")ensureQSub(sub);
 }
 function openReviewTab(){go("review");}
 function gotoBook(p){S.page=(PAGEMAP[p]!=null?PAGEMAP[p]:Math.min(p,BOOK_PAGES.length-1));saveProgress();go("book");}
@@ -1498,6 +1522,41 @@ function auditDictionaryCoverage(){
   covered:Object.keys(seen).length-uncovered.length,
   uncovered:uncovered
  };
+}
+
+/* ===== QUESTIONS (Dr. Raghda) ===== */
+var CRIT_Q=[{"n":1,"c":"lecture","t":"سؤال محاضرات #1","p":"Lecture 1 • Q1 (Book p. 5)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما أصل كلمة Criticism؟ وماذا تعني؟</p> <div class=\"en-block q-en-text\">What is the origin of the word Criticism? And what does it mean?</div>","a":"<p class=\"ar-para q-a-ar\">مشتقة من الكلمة اليونانية &#x27;kritikos&#x27; (استخدمت في القرن الرابع ق.م)، وتعني &#x27;قاضي الأدب&#x27; (<bdi dir=\"ltr\" lang=\"en\">a judge of literature</bdi>).</p> <div class=\"en-block q-a-en\">It is derived from the Greek word &#x27;kritikos&#x27; (used in the 4th century B.C.), which means &#x27;a judge of literature&#x27;.</div>"},{"n":2,"c":"lecture","t":"سؤال محاضرات #2","p":"Lecture 1 • Q2 (Book p. 6)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">من أول من استخدم كلمة Criticism؟ وفي أي عمل أدبي ذكرها؟</p> <div class=\"en-block q-en-text\">Who first used the word Criticism? And in what literary work did he mention it?</div>","a":"<p class=\"ar-para q-a-ar\">جون درايدن أول من استخدمها مطبوعة بمعنى أي مناقشة رسمية للأدب، وذلك في مقدمة مسرحية &#x27;The State of Innocence&#x27;.</p> <div class=\"en-block q-a-en\">John Dryden first used it in print in the familiar sense of any formal discussion of literature, in the preface of &#x27;The State of Innocence&#x27;.</div>"},{"n":3,"c":"lecture","t":"سؤال محاضرات #3","p":"Lecture 1 • Q3 (Book p. 2, 5, 13)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما وظيفة النقد الأدبي؟</p> <div class=\"en-block q-en-text\">What is the function of Criticism?</div>","a":"<p class=\"ar-para q-a-ar\">وظيفتاه الأساسيتان هما التفسير والحكم: تقييم القيمة الفنية للعمل الأدبي، وكشف جماله الخفي، وإثراء فهم القارئ.</p> <div class=\"en-block q-a-en\">Its two main functions are interpretation and judgment—evaluating the artistic worth of literature, disclosing its hidden beauty, and enriching the reader&#x27;s understanding.</div>"},{"n":4,"c":"lecture","t":"سؤال محاضرات #4","p":"Lecture 1 • Q4 (Book p. 7, 9, 14)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">اذكر 3 تعريفات لكلمة النقد (<bdi dir=\"ltr\" lang=\"en\">Criticism</bdi>).</p> <div class=\"en-block q-en-text\">Mention 3 definitions of the word Criticism.</div>","a":"<p class=\"ar-para q-a-ar\">1) بي ورسفولد: ممارسة الحكم في مجال الفن والأدب. 2) والتر بيتر: فن تفسير الفن. 3) ماثيو أرنولد: مسعى نزيه لتعلم ونشر أفضل ما عرف وفكر به في العالم.</p> <div class=\"en-block q-a-en\">1) B. Worsfold: &#x27;Criticism is the exercise of judgment in the province of art and literature.&#x27; 2) Walter Pater: &#x27;Criticism is the art of interpreting art.&#x27; 3) Matthew Arnold: &#x27;Criticism is a disinterested endeavor to learn and propagate the best that is known and thought in the world.&#x27;</div>"},{"n":5,"c":"lecture","t":"سؤال محاضرات #5","p":"Lecture 2 • Q1 (Book p. 18)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما هو النقد وفقا لماثيو أرنولد؟</p> <div class=\"en-block q-en-text\">What is Criticism according to Matthew Arnold?</div>","a":"<p class=\"ar-para q-a-ar\">يعرفه أرنولد بأنه: &#x27;مسعى نزيه لتعلم ونشر أفضل ما عرف وفكر به في العالم، وبالتالي ترسيخ تيار من الأفكار الجديدة والصادقة&#x27;.</p> <div class=\"en-block q-a-en\">Arnold defines criticism as &#x27;a disinterested endeavor to learn and propagate the best that is known and thought in the world, and thus to determine a current of fresh and true ideas.&#x27;</div>"},{"n":6,"c":"lecture","t":"سؤال محاضرات #6","p":"Lecture 2 • Q2 (Book p. 18, 20)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما المقومات الأساسية للناقد الكفء وفقا لماثيو أرنولد؟</p> <div class=\"en-block q-en-text\">What are the essentials of a competent critic according to Matthew Arnold?</div>","a":"<p class=\"ar-para q-a-ar\">أن يكون نزيها (خالية أحكامه من التحيزات)، ويرى الأشياء على حقيقتها، وينشر أفضل الأفكار للارتقاء بالثقافة، ويهيئ مناخا ملائما لكتاب المستقبل.</p> <div class=\"en-block q-a-en\">He must be disinterested (free from personal prejudices), see things as they really are, propagate the best ideas to promote culture, and create a favorable atmosphere for future writers.</div>"},{"n":7,"c":"lecture","t":"سؤال محاضرات #7","p":"Lecture 3 • Q1 (Book p. 20)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">كيف يعرف إليوت وظيفة النقد؟</p> <div class=\"en-block q-en-text\">How does Eliot define the function of Criticism?</div>","a":"<p class=\"ar-para q-a-ar\">يعرفها إليوت بأنها &#x27;إيضاح الأعمال الفنية وتصحيح الذوق&#x27;، باستخدام المقارنة والتحليل كأداتين رئيسيتين مع ضبط التحيزات الشخصية.</p> <div class=\"en-block q-a-en\">Eliot defines it as &#x27;the elucidation of works of art and the correction of taste,&#x27; using comparison and analysis as its chief tools while disciplining personal prejudices.</div>"},{"n":8,"c":"lecture","t":"سؤال محاضرات #8","p":"Lecture 4 • Q1 (Book p. 33–34, 44, 46)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما آراء أفلاطون حول الشعر؟</p> <div class=\"en-block q-en-text\">What are Plato’s views on poetry?</div>","a":"<p class=\"ar-para q-a-ar\">في &#x27;The Ion&#x27; دافع عنه كأدب تخيلي أصيل، أما في &#x27;The Republic&#x27; فرفضه لأسباب أخلاقية وفلسفية معتبرا إياه تقليدا أعمى يغذي الأهواء والعواطف.</p> <div class=\"en-block q-a-en\">In &#x27;The Ion&#x27;, Plato praised poetry as genuine imaginative literature, but in &#x27;The Republic&#x27;, he rejected it on moral and philosophical grounds as a blind imitation that nourishes passions.</div>"},{"n":9,"c":"lecture","t":"سؤال محاضرات #9","p":"Lecture 4 • Q2 (Book p. 34, 44)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما تعريف أرسطو للشعر؟</p> <div class=\"en-block q-en-text\">What is Aristotle&#x27;s definition of poetry?</div>","a":"<p class=\"ar-para q-a-ar\">في كتاب &#x27;فن الشعر&#x27;، يعرفه أرسطو بأنه محاكاة (<bdi dir=\"ltr\" lang=\"en\">mimesis</bdi>) للأفعال الإنسانية عبر وسيط الكلمات، وهو فعل رؤية إبداعية وليس نسخا أعمى.</p> <div class=\"en-block q-a-en\">In &#x27;The Poetics&#x27;, Aristotle defines poetry as an imitation (mimesis) of human actions in the medium of words—an act of creative vision rather than blind copying.</div>"},{"n":10,"c":"lecture","t":"سؤال محاضرات #10","p":"Lecture 4 • Q3 (Book p. 35–36)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما تعريف أرسطو للتراجيديا (المأساة)؟</p> <div class=\"en-block q-en-text\">What is Aristotle&#x27;s definition of tragedy?</div>","a":"<p class=\"ar-para q-a-ar\">&#x27;التراجيديا هي محاكاة لفعل جاد وكامل وذي حجم معين، بلغة مزينة بمختلف الزخارف الفنية، في شكل فعل مسرحي لا سرد، تثير الشفقة والخوف فتحدث التطهير (<bdi dir=\"ltr\" lang=\"en\">Catharsis</bdi>) المناسب لهذه المشاعر.&#x27;</p> <div class=\"en-block q-a-en\">&#x27;Tragedy, then, is an imitation of an action that is serious, complete and of a certain magnitude; in language embellished with each kind of artistic ornament... in the form of action, not of narrative; through pity and fear effecting the proper catharsis of these emotions.&#x27;</div>"},{"n":11,"c":"lecture","t":"سؤال محاضرات #11","p":"Lecture 5 • Q1 (Book p. 37)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">كيف فسر أرسطو أصل ونشأة الشعر؟</p> <div class=\"en-block q-en-text\">How did Aristotle explain the origin of poetry?</div>","a":"<p class=\"ar-para q-a-ar\">نشأ الشعر من غريزتين طبيعيتين في الإنسان: 1) الدافع الفطري لمحاكاة الأشياء (والاستمتاع بالتعرف على المحاكاة الجيدة)، 2) غريزة الاستمتاع بالتناغم والإيقاع.</p> <div class=\"en-block q-a-en\">Poetry grew out of two natural human instincts: 1) the natural impulse to imitate things (and delight in recognizing good imitation), and 2) the instinct for pleasure in harmony and rhythm.</div>"},{"n":12,"c":"lecture","t":"سؤال محاضرات #12","p":"Lecture 5 • Q2 (Book p. 38)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما الذي يميز التراجيديا عن أشكال الشعر الأخرى وفقا لأرسطو؟</p> <div class=\"en-block q-en-text\">What distinguishes tragedy from other forms of poetry according to Aristotle?</div>","a":"<p class=\"ar-para q-a-ar\">تتميز عن الكوميديا بمحاكاة الأفعال الجادة، وعن الملحمة بالتمثيل المسرحي لا السرد، وعن الشعر الغنائي باللغة المزينة (الشعر في الحوار والغناء في الجوقة).</p> <div class=\"en-block q-a-en\">Unlike comedy, it imitates serious actions; unlike the epic, it represents through dramatic action rather than narration; and unlike the lyric, it uses embellished language (verse in dialogue and song in chorus).</div>"},{"n":13,"c":"lecture","t":"سؤال محاضرات #13","p":"Lecture 5 • Q3 (Book p. 38–39)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ماذا يقصد أرسطو بكلمة &#x27;complete&#x27; (كامل) في تعريفه للتراجيديا؟</p> <div class=\"en-block q-en-text\">What does Aristotle mean by the word &#x27;complete&#x27; in his definition of tragedy?</div>","a":"<p class=\"ar-para q-a-ar\">تشير إلى الوحدة العضوية للحبكة (<bdi dir=\"ltr\" lang=\"en\">organic unity of the plot</bdi>)، أي أن يكون الفعل كلا متكاملا له بداية ووسط ونهاية وفق قوانين الاحتمال والضرورة.</p> <div class=\"en-block q-a-en\">&#x27;Complete&#x27; refers to the organic unity of the plot—meaning it must be a whole with a clear beginning, middle, and end governed by probability and necessity.</div>"},{"n":14,"c":"lecture","t":"سؤال محاضرات #14","p":"Lecture 6 • Q1 (Book p. 39–40)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ماذا يقصد أرسطو بعبارة &#x27;فعل ذي حجم معين&#x27; (<bdi dir=\"ltr\" lang=\"en\">an action of a certain magnitude</bdi>)؟</p> <div class=\"en-block q-en-text\">What does Aristotle mean by &#x27;an action of a certain magnitude&#x27;?</div>","a":"<p class=\"ar-para q-a-ar\">تعني الحجم والطول المناسبين: طويلة بما يسمح بتطور الأحداث وتحول المصير (من الخير للشر أو العكس)، وليست طويلة جدا بحيث تعجز الذاكرة عن استيعابها ككل فني.</p> <div class=\"en-block q-a-en\">&#x27;Magnitude&#x27; means proper size and length—long enough to permit an orderly change of fortune (from good to bad or bad to good), yet not too long to be grasped as an artistic whole by the memory.</div>"},{"n":15,"c":"lecture","t":"سؤال محاضرات #15","p":"Lecture 6 • Q2 (Book p. 40, 44)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما هي المحاكاة (<bdi dir=\"ltr\" lang=\"en\">Mimesis</bdi>) وفقا لأرسطو؟</p> <div class=\"en-block q-en-text\">What is Mimesis according to Aristotle?</div>","a":"<p class=\"ar-para q-a-ar\">المحاكاة هي المبدأ المشترك لجميع الفنون الجميلة، وهي ليست تقليدا أو نسخا أعمى، بل عملية إعادة خلق إبداعية تصور الطبيعة البشرية والمشاعر الداخلية والحقائق الكلية.</p> <div class=\"en-block q-a-en\">Mimesis is the common principle of all fine arts; it is not a servile or blind copy, but a creative process of re-creation that reproduces human nature, inner feelings, and universal truths.</div>"},{"n":16,"c":"lecture","t":"سؤال محاضرات #16","p":"Lecture 6 • Q3 (Book p. 41–42)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">كيف تختلف الفنون الجميلة في موضوعات المحاكاة وفقا لأرسطو؟</p> <div class=\"en-block q-en-text\">How do fine arts differ in their objects of imitation according to Aristotle?</div>","a":"<p class=\"ar-para q-a-ar\">موضوع المحاكاة هو البشر أثناء الفعل، وتختلف الفنون في تصويرهم إما أفضل من الواقع (كما في التراجيديا)، أو كما هم في الواقع، أو أدنى/أسوأ من الواقع (كما في الكوميديا).</p> <div class=\"en-block q-a-en\">Fine arts imitate human beings in action and represent them either better than reality (as in tragedy), as they are, or worse/lower than reality (as in comedy).</div>"},{"n":17,"c":"lecture","t":"سؤال محاضرات #17","p":"Lecture 9 • Four Essentials of Characterization (Book p. 18)","g":"✅ الإجابة النموذجية","q":"<p class=\"ar-para q-ar-text\">ما المقومات الأربعة الأساسية لرسم الشخصيات في التراجيديا وفقًا لأرسطو؟</p> <div class=\"en-block q-en-text\">What are the four essentials of characterization according to Aristotle?</div>","a":"<p class=\"ar-para q-a-ar\">حدد أرسطو أربع صفات أساسية يجب توفرها في شخصيات التراجيديا: 1) الطِّيب والخُلُق (<bdi dir=\"ltr\" lang=\"en\">Good</bdi>): أن يكونوا طيبين وأصحاب خُلُق نبيل. 2) الملاءمة (<bdi dir=\"ltr\" lang=\"en\">Appropriate</bdi>): أن تكون تصرفاتهم مناسبة لطبيعتهم ومكانتهم. 3) الشبه بالواقع (<bdi dir=\"ltr\" lang=\"en\">Likeness</bdi>): أن يكون فيهم شبه بالطبيعة البشرية الحقيقية. 4) الثبات والاتساق (<bdi dir=\"ltr\" lang=\"en\">Consistency</bdi>): أن يكون لديهم ثبات واتساق في تصرفاتهم طوال المسرحية.</p> <div class=\"en-block q-a-en\">According to Aristotle, the characters in a tragedy must satisfy four essentials: 1) Good (morally good and possessing noble character), 2) Appropriate (suitable to their nature, age, gender, and social status), 3) Likeness (true to life and resembling real human nature), and 4) Consistency (consistent in their behavior and traits throughout the play).</div>"}];
+var qSub={};
+function qCurSub(){
+ var on=null;
+ $all("#p-questions .subtab").forEach(function(b){if(b.classList.contains("on"))on=b;});
+ return on?on.getAttribute("data-sub"):"lecture";
+}
+function qCardHTML(o){
+ var lab=(o.c==="lecture")?"محاضرات":"كتاب";
+ return '<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+o.n+'</span><span class="q-type" data-no-word="1">'+lab+'</span><span class="q-sec">'+o.p+'</span></div><div class="q-body">'+o.q+'<button type="button" class="q-btn" onclick="qToggle(this)">إظهار الإجابة</button><div class="q-ans"><span class="al">'+o.g+'</span>'+o.a+'</div></div></div>';
+}
+function qToggle(b){
+ var box=b.parentNode.querySelector(".q-ans");
+ box.classList.toggle("show");
+ b.textContent=box.classList.contains("show")?"إخفاء الإجابة":"إظهار الإجابة";
+ if(box.classList.contains("show"))postRender(box);
+}
+function ensureQSub(sub){
+ if(qSub[sub])return;
+ var box=$("#qp-"+sub);
+ if(!box)return;
+ qSub[sub]=true;
+ var list=CRIT_Q.filter(function(o){return o.c===sub;});
+ box.innerHTML="";
+ var i=0;
+ (function step(){
+  var html="";
+  for(var k=0;k<8&&i<list.length;k++,i++)html+=qCardHTML(list[i]);
+  if(html){var d=document.createElement("div");d.innerHTML=html;while(d.firstChild)box.appendChild(d.firstChild);}
+  if(i<list.length)setTimeout(step,0);
+  else postRender(box);
+ })();
 }
 
 /* ===== INIT ===== */
