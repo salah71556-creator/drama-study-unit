@@ -114,9 +114,12 @@
 
   Sheets.index().then(function (list) {
     all = list || [];
+    var params = new URLSearchParams(location.search);
+    var subj = params.get('subject');
+    if (subj && (subj === 'all' || ORDER.indexOf(subj) > -1)) current = subj;
     paintTabs();
     paint();
-    var want = new URLSearchParams(location.search).get('id');
+    var want = params.get('id');
     if (want && all.some(function (s) { return s.id === want; })) show(want);
   }).catch(function () {
     listEl.innerHTML = '';

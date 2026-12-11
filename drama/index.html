@@ -3154,6 +3154,8 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
     {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",              go:function(){go("questions");}},
     {k:"تدريبات",  t:"اختبر نفسك",    s:"تدريبات تفاعلية على الوحدة",      go:function(){setQTab("train");}},
     {k:"المراجعة", t:"المراجعة",      s:"بطاقات الاسترجاع",                go:function(){go("review");}},
+    {k:"شيتات",   t:"الشيتات",       s:"ورقة لكل صفحة: كلمات، الفرق بالبلدي، وإجابة الامتحان", go:function(){location.href="../sheets/?subject=drama";}},
+    {k:"اللغة",    t:"اللغة",         s:function(){var l=document.getElementById("langLabel");return l?("دلوقتي: "+l.textContent):"ثنائي / عربي / إنجليزي";}, go:function(){cycleLang();}},
     {k:"إعدادات",  t:"إعدادات المادة", s:"المظهر، الخط، اللغة",             go:function(){openSettings();}},
     {k:"نظرة عامة",t:"التقدّم",       s:"القراءة والبطاقات اللي عرفتها",   go:function(){go("home");}}
   ];
@@ -3183,7 +3185,7 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
       var box=document.createElement("span"); box.style.cssText="flex:1 1 auto;min-width:0";
       var t=document.createElement("span"); t.textContent=it.t;
       t.style.cssText="display:block;font-weight:800;font-size:.95em";
-      var s=document.createElement("span"); s.textContent=it.s;
+      var s=document.createElement("span"); s.textContent=(typeof it.s==="function")?it.s():it.s;
       s.style.cssText="display:block;color:#7b8794;font-size:.78em;margin-top:2px";
       box.appendChild(t); box.appendChild(s);
       b.appendChild(chip); b.appendChild(box);
@@ -3210,7 +3212,7 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
     if(back && back.nextSibling) bar.insertBefore(b, back.nextSibling); else bar.appendChild(b);
   }
   var st=document.createElement("style");
-  st.textContent=".nav{display:none !important}";
+  st.textContent=".nav{display:none !important}.top .lang-btn{display:none !important}";
   document.head.appendChild(st);
   function boot(){
     var m=/[?&]tab=([a-z]+)/.exec(location.search);
