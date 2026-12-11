@@ -650,6 +650,8 @@ function paintPage(){
  /* the crop table is in the page image's own pixels, so scale by the image, not by the PDF page box */
  var IW=im.naturalWidth||778, IH=im.naturalHeight||1100;
  var c=(pz===1)?pageCrop(pg):[0,0,IW,IH];
+ /* a crop that touches an edge is a full-bleed page (cover, artwork): show the whole page, never cut it */
+ if(c[0]<=2||c[1]<=2||c[2]>=IW-2||c[3]>=IH-2)c=[0,0,IW,IH];
  var cw=Math.max(1,c[2]-c[0]),ch=Math.max(1,c[3]-c[1]);
  var cssW=Math.max(240,(wrap.clientWidth||360)-2)*pz;
  var k=cssW/cw;

@@ -696,6 +696,7 @@ function paintPdfPage(el){
  if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";el.appendChild(im);}
  var place=function(){
   var nw=im.naturalWidth||PDF_W,nh=im.naturalHeight||PDF_H,c=pageCrop(i);
+  if(c[0]<=0.004||c[1]<=0.004||c[2]>=0.996||c[3]>=0.996)c=[0,0,1,1];
   var x0=c[0]*nw,y0=c[1]*nh,x1=c[2]*nw,y1=c[3]*nh;
   var cw=Math.max(1,x1-x0),ch=Math.max(1,y1-y0),k=w/cw;
   im.style.cssText="display:block;position:absolute;margin:0;max-width:none;width:"+Math.round(nw*k)+"px;height:"+Math.round(nh*k)+"px;left:"+Math.round(-x0*k)+"px;top:"+Math.round((fh-ch*k)/2-y0*k)+"px";
