@@ -1838,7 +1838,7 @@
       if (state.view === "questions") {
         pageInput.value = "سؤال " + state.qNum;
       } else {
-        pageInput.value = "صفحة " + (state.page + 1);
+        pageInput.value = (state.page + 1) + " / " + PAGES.length;
       }
     }
     const activeVal = state.view === "questions" ? String(state.qNum) : String(state.page);
