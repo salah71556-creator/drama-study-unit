@@ -1,0 +1,635 @@
+/* The course drawer, for the subjects that have one. Drama and criticism share
+   the same panel and the same bar; each page brings its own sections, and every
+   row lands on something real inside the book file that is actually served.
+   Nothing in a book file is edited: its own controls are clicked. */
+(function () {
+  var DRW = null, BD = null, ready = false;
+
+  var CONFIG = {
+    drama: {
+      book: 'drama.html',
+      tag: 'مرحباً بك • مقرر الدراما',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر الدراما (المعتمد)', rows: [
+          { label: '📋 دليل وتنظيم المنهج', arrow: true, page: 0 },
+          { label: '🎭 الوحدة 1: مدخل إلى الدراما', arrow: true, page: 2 },
+          { label: '🏛️ الوحدة 2: نشأة وتطور الدراما', arrow: true, page: 40 },
+          { label: '🦊 الوحدة 4: مسرحية فولبوني', arrow: true, page: 61 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' },
+          { label: '✏️ الكويزات الأربعة', badge: '124 سؤال', click: 'quizzesBtn' },
+          { label: '📖 قاموس المصطلحات المسرحية', page: 69 }
+        ] },
+        { title: '🗂️ ملحقات (غير مقررة)', rows: [
+          { label: '📁 الوحدات غير المقررة (ماكبث، بيت الدمية...)', muted: true, page: 80 }
+        ] }
+      ]
+    },
+    essay: {
+      book: 'essay.html',
+      tag: 'مرحباً بك • مقرر كتابة المقال',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر كتابة المقال (المعتمد)', rows: [
+          { label: '📘 المحاضرة الأولى (Lecture 1)', arrow: true, page: 0 },
+          { label: '📘 المحاضرة الثانية (Lecture 2)', arrow: true, page: 11 },
+          { label: '📘 المحاضرة الثالثة (Lecture 3)', arrow: true, page: 18 },
+          { label: '📘 المحاضرة الرابعة (Lecture 4)', arrow: true, page: 25 },
+          { label: '📘 المحاضرة الخامسة (Lecture 5)', arrow: true, page: 31 },
+          { label: '📘 المحاضرة الثامنة (Lecture 8)', arrow: true, page: 40 },
+          { label: '📘 المحاضرة التاسعة (Lecture 9)', arrow: true, page: 49 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ بنك الأسئلة الشامل', badge: '463 سؤال', click: 'questionsBtn' }
+        ] }
+      ]
+    },
+    phonetics: {
+      book: 'phonetics.html',
+      tag: 'مرحباً بك • مقرر الصوتيات',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر الصوتيات (المعتمد)', rows: [
+          { label: '🔤 الوحدة 1: علم الصوتيات والفونولوجيا واللكنات و', arrow: true, page: 0 },
+          { label: '🔤 الوحدة 2: أعضاء النطق ومخارج الأصوات السبعة (ص', arrow: true, page: 5 },
+          { label: '🔤 الوحدة 3: الأصوات المتحركة والأصوات المعيارية ', arrow: true, page: 8 },
+          { label: '🔤 الوحدة 4: المتحركات الطويلة والمزدوجة والثلاثي', arrow: true, page: 14 },
+          { label: '🔤 الوحدة 5: الأصوات الاحتكاكية والمركبة وجدول ال', arrow: true, page: 21 },
+          { label: '🔤 الوحدة 6: الأصوات الأنفية والجانبية وشبه الصائ', arrow: true, page: 26 },
+          { label: '🔤 الوحدة 7: الفونيمات والألوفونات والنسخ الصوتي ', arrow: true, page: 32 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ أسئلة الكتاب (Exercises)', swap: 'phonetics-questions.html' }
+        ] }
+      ]
+    },
+    listening: {
+      book: 'listening.html',
+      tag: 'مرحباً بك • مقرر الاستماع والتحدث',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر الاستماع والتحدث (المعتمد)', rows: [
+          { label: '🎧 📌 خريطة المقرر (حد المقرر: نهاية Have to (PDF ', arrow: true, page: 0 },
+          { label: '🎧 مدخل إلى الاستماع والتحدث (Introduction)', arrow: true, page: 1 },
+          { label: '🎧 الوحدة الأولى: التحيات (Unit One: Greetings)', arrow: true, page: 7 },
+          { label: '🎧 ⚠️ الجزء الناقص (ملف 2 — ص 19–21)', arrow: true, page: 8 },
+          { label: '🎧 الوحدة الأولى: تابع المجاملات والتدريبات (pp. ', arrow: true, page: 9 },
+          { label: '🎧 الوحدة الثانية: الشكر والأسف والاعتذار والردود', arrow: true, page: 14 },
+          { label: '🎧 أولاً: التعبير عن الشكر والامتنان (Gratitude ·', arrow: true, page: 19 },
+          { label: '🎧 ثانيًا: الندم والاعتذار والرد عليها (Apologizi', arrow: true, page: 22 },
+          { label: '🎧 نهاية الوحدة الثانية (Unit Two Closing · pp. 4', arrow: true, page: 29 },
+          { label: '🎧 الوحدة الثالثة: تقديم الطلبات وطلب المساعدة (U', arrow: true, page: 31 },
+          { label: '🎧 أولاً: طلب المساعدة (Asking for Help — ص 53–55', arrow: true, page: 39 },
+          { label: '🎧 ثانياً: إعطاء النصيحة (Giving Advice — ص 56–61', arrow: true, page: 42 },
+          { label: '🎧 ثالثاً: مسرد المصطلحات (Glossary — ص 62)', arrow: true, page: 46 },
+          { label: '🎧 تمهيد ومراجع الكتاب (Pages 63–64)', arrow: true, page: 47 },
+          { label: '🎧 التعبير عن الآراء والمشاعر (Pages 14–18)', arrow: true, page: 48 },
+          { label: '🎧 المحادثة وحروف الجر (Conversation & Prepositio', arrow: true, page: 55 },
+          { label: '🎧 الأفعال الناقصة (Modal Auxiliaries & Obligatio', arrow: true, page: 57 },
+          { label: '🎧 تعبيرات المحادثة (Conversational Expressions)', arrow: true, page: 60 },
+          { label: '🎧 الجزء الأول: الطلب وتقديم المساعدة (Making Req', arrow: true, page: 62 },
+          { label: '🎧 الجزء الثاني: أهم المفردات والتعبيرات (Vocabul', arrow: true, page: 67 },
+          { label: '🎧 المحادثة: نصيحة لصديق (Conversation)', arrow: true, page: 71 },
+          { label: '🎧 طوّر محادثتك (Improving your conversation)', arrow: true, page: 73 },
+          { label: '🎧 المراجعة النهائية (Review)', arrow: true, page: 80 },
+          { label: '🎧 الوحدة الثامنة: التعبير عن الشك وعدم اليقين (C', arrow: true, page: 81 },
+          { label: '🎧 الوحدة التاسعة: الحديث عن أحداث المستقبل (Chap', arrow: true, page: 87 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ بنك الأسئلة الشامل', badge: '251 سؤال', click: 'questionsBtn' }
+        ] }
+      ]
+    },
+    skills: {
+      book: 'skills.html',
+      tag: 'مرحباً بك • مقرر المهارات',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر المهارات (المعتمد)', rows: [
+          { label: '📖 الفصل الأول: المعنى الحرفي والإيحائي (Chapter ', arrow: true, page: 0 },
+          { label: '📖 الدلالات الإيحائية والحسية (ص 11 – 12)', arrow: true, page: 8 },
+          { label: '📖 الدلالة الإيحائية في الصحافة والشعر (ص 13 – 15', arrow: true, page: 10 },
+          { label: '📖 تمارين الدلالات الإيحائية (Exercises 6 – 10)', arrow: true, page: 13 },
+          { label: '📖 الدلالات الإيحائية في الإعلانات (ص 19 – 20)', arrow: true, page: 13 },
+          { label: '📖 أولاً: الإيحاءات في الإعلانات (Connotations in', arrow: true, page: 15 },
+          { label: '📖 ثانيًا: الإيحاءات في الإقناع السياسي (Politica', arrow: true, page: 17 },
+          { label: '📖 أولاً: الإيحاءات في الإقناع السياسي (Political', arrow: true, page: 22 },
+          { label: '📖 الشرح: ص 35 – 45', arrow: true, page: 25 },
+          { label: '📖 الشرح: ص 46 – 55', arrow: true, page: 32 },
+          { label: '📖 الشرح: ص 56 – 65 (مع ص 60–61 من النسخة السابقة', arrow: true, page: 42 },
+          { label: '📖 الشرح: ص 66 – 73', arrow: true, page: 51 },
+          { label: '📖 الشرح: ص 78 – 85', arrow: true, page: 59 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ بنك الأسئلة الشامل', badge: '201 سؤال', click: 'questionsBtn' }
+        ] }
+      ]
+    },
+    translation: {
+      book: 'translation.html',
+      tag: 'مرحباً بك • مقرر الترجمة',
+      picker: 'toc',
+      sections: [
+        { title: '📚 مقرر الترجمة (المعتمد)', rows: [
+          { label: '🌐 أولاً: خطاب السادات في الكنيست ونصوص الترجمة ا', arrow: true, page: 0 },
+          { label: '🌐 ثانياً: محاضرة يوم 24 نوفمبر 2026 (المفاهيم ال', arrow: true, page: 2 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ أسئلة المنهج', click: 'questionsBtn' }
+        ] }
+      ]
+    },
+    criticism: {
+      book: 'criticism.html',
+      tag: 'مرحباً بك • مقرر النقد الأدبي',
+      picker: 'custom',
+      pickerRows: [
+        { label: 'دليل المادة وتنظيم المنهج', page: 0 },
+        { label: 'الموديول الأول: مدخل إلى النقد الأدبي', page: 1 },
+        { label: 'الموديول الثاني: النقد الكلاسيكي', page: 2 },
+        { label: 'بنك الأسئلة (55)', filter: 'all' }
+      ],
+      sections: [
+        { title: '📚 مقرر النقد الأدبي (المعتمد)', rows: [
+          { label: '📋 دليل المادة وتنظيم المنهج', arrow: true, page: 0 },
+          { label: '📘 الموديول الأول: مدخل إلى النقد الأدبي', arrow: true, page: 1 },
+          { label: '🏛️ الموديول الثاني: النقد الكلاسيكي', arrow: true, page: 2 }
+        ] },
+        { title: '📝 المذاكرة والتقييم', rows: [
+          { label: '❓ بنك الأسئلة الشامل', badge: '55 سؤال', click: 'questionsBtn' },
+          { label: '🎓 أسئلة المحاضرات', badge: '17 سؤال', filter: 'lecture' },
+          { label: '📖 أسئلة الكتاب', badge: '38 سؤال', filter: 'book' }
+        ] }
+      ]
+    }
+  };
+  var FILTERS = [['all', 'الكل', '55'], ['lecture', 'أسئلة المحاضرات', '17'], ['book', 'أسئلة الكتاب', '38']];
+
+  function cfg() {
+    var m = /\/([a-z]+)\/(index\.html)?$/.exec(location.pathname);
+    return CONFIG[m ? m[1] : ''] || null;
+  }
+  function book() {
+    var f = document.getElementById('bkLiveBook');
+    if (!f) return null;
+    try { return f.contentDocument || (f.contentWindow && f.contentWindow.document); } catch (e) { return null; }
+  }
+  function bookWin() {
+    var f = document.getElementById('bkLiveBook');
+    try { return f ? f.contentWindow : null; } catch (e) { return null; }
+  }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  /* ── the book, through its own controls ─────────────────────────────── */
+  function clickIn(id) {
+    var d = book();
+    var e = d && d.getElementById(id);
+    if (!e) return false;
+    e.click();
+    return true;
+  }
+  /* the book's own buttons toggle: remember which view is open so tapping the
+     same row twice never closes it */
+  function markView(v) {
+    var d = book();
+    if (d) d.documentElement.setAttribute('data-course-view', v);
+  }
+  function currentView() {
+    var d = book();
+    if (!d) return '';
+    var bp = d.getElementById('bookPage');
+    if (!bp) return '';
+    if (bp.classList.contains('quizzes-mode-page')) return 'quizzes';
+    if (bp.classList.contains('questions-mode-page')) return 'questions';
+    if (bp.querySelector('.q-card')) return 'questions';
+    return 'book';
+  }
+  function openView(id, view) {
+    if (currentView() === view) return true;      /* already there: never toggle it away */
+    return clickIn(id);
+  }
+  /* each book names its table of contents a little differently */
+  function pageOf(el) {
+    if (!el) return null;
+    var attrs = ['data-page', 'data-toc-page', 'data-tocpg', 'data-val', 'data-jump'];
+    for (var i = 0; i < attrs.length; i++) {
+      var v = el.getAttribute(attrs[i]);
+      if (v != null && v !== '') return parseInt(v, 10);
+    }
+    return null;
+  }
+  function tocNodes(d) {
+    var nodes = d.querySelectorAll('#tocMenu .toc-group-header, #tocMenu .menu-item');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.classList.contains('toc-group-header')) out.push({ group: n.textContent });
+      else {
+        var pg = pageOf(n);
+        if (pg != null) out.push({ el: n, page: pg, label: (n.querySelector('span') ? n.querySelector('span').textContent : n.textContent) });
+      }
+    }
+    return out;
+  }
+  function goPage(n) {
+    var d = book();
+    if (!d) return false;
+    var found = null, list = tocNodes(d);
+    for (var i = 0; i < list.length; i++) if (list[i].page === n) { found = list[i].el; break; }
+    if (found) { found.click(); markView('book'); return true; }
+    var sel = d.getElementById('pageSelect');
+    if (sel) {
+      sel.value = String(n);
+      var w = bookWin();
+      sel.dispatchEvent(new (w && w.Event || Event)('change'));
+      markView('book');
+      return true;
+    }
+    return false;
+  }
+  function setFilter(kind) {
+    var d = book();
+    if (!d) return false;
+    /* only open the bank when it is not already open: its button toggles */
+    if (!openView('questionsBtn', 'questions')) return false;
+    setTimeout(function () {
+      var d2 = book();
+      var chip = d2 && d2.querySelector('.q-cat-filter[data-filter="' + kind + '"]');
+      if (chip) chip.click();
+    }, 120);
+    return true;
+  }
+  function setLang(mode) {
+    var d = book();
+    var b = d && d.querySelector('#langMenu .menu-item[data-lang="' + mode + '"]');
+    if (b) { b.click(); return true; }
+    return false;
+  }
+  function bookState() {
+    var d = book();
+    if (!d) return { dark: false, lang: 'ar-only' };
+    var dark = d.body.classList.contains('dark-mode');
+    var on = d.querySelector('#langMenu .menu-item.active');
+    return { dark: dark, lang: on ? on.getAttribute('data-lang') : 'ar-only' };
+  }
+  function accountRow(word) {
+    var rows = document.querySelectorAll('#sideDrawer .drawer-item');
+    for (var i = 0; i < rows.length; i++) if (rows[i].textContent.indexOf(word) >= 0) { rows[i].click(); return true; }
+    return false;
+  }
+
+  /* ── the book's own top bar steps aside ─────────────────────────────── */
+  function clearBookBar() {
+    var d = book();
+    if (!d || !d.body || d.documentElement.getAttribute('data-course-clean') === '1') return;
+    var w = bookWin(), vw = d.documentElement.clientWidth;
+    var all = d.body.querySelectorAll('*'), bars = [], i, e, cs, r;
+    for (i = 0; i < all.length; i++) {
+      e = all[i]; cs = w.getComputedStyle(e); r = e.getBoundingClientRect();
+      if (cs.position === 'fixed' && r.top <= 2 && r.height > 0 && r.height < 140 && r.width >= vw * 0.7) bars.push({ el: e, h: Math.round(r.height) });
+    }
+    if (!bars.length) return;
+    var h = 0;
+    for (i = 0; i < bars.length; i++) h = Math.max(h, bars[i].h);
+    for (i = 0; i < bars.length; i++) bars[i].el.style.display = 'none';
+    for (i = 0; i < all.length; i++) {
+      e = all[i]; cs = w.getComputedStyle(e);
+      if (cs.position === 'fixed' && Math.abs(parseFloat(cs.top) - h) < 2) e.style.top = '0px';
+    }
+    d.documentElement.setAttribute('data-course-clean', '1');
+  }
+
+  /* ── the account, and the bar's own face ────────────────────────────── */
+  function accountName() {
+    try {
+      var s = window.StudySync && window.StudySync.status && window.StudySync.status();
+      if (s && s.name) return s.name;
+      if (s && s.email) return String(s.email).split('@')[0];
+    } catch (e) {}
+    try { if (window.StudyAccount && !window.StudyAccount.signedIn()) return 'حسابك'; } catch (e) {}
+    return 'حسابك';
+  }
+  function initial(name) {
+    var t = String(name || '').trim();
+    return t ? t.charAt(0) : 'S';
+  }
+  function buildBar() {
+    var h = document.querySelector('.bk-header');
+    if (!h || document.getElementById('courseBar')) return;
+    var i, kids = h.children;
+    for (i = 0; i < kids.length; i++) kids[i].style.display = 'none';
+
+    var wrap = el('div', 'drama-bar');
+    wrap.id = 'courseBar';
+
+    var menu = el('button', 'drama-icon-btn drama-menu-btn', '\u22EE');
+    menu.type = 'button';
+    menu.setAttribute('aria-label', 'القائمة');
+    menu.addEventListener('click', function () { open(); });
+
+    var pick = el('button', 'drama-picker');
+    pick.type = 'button';
+    pick.id = 'coursePickerBtn';
+    pick.innerHTML = '<span>اختر الوحدة أو الفصل</span><span class="caret">\u02C7</span>';
+    pick.addEventListener('click', openPicker);
+
+    var acts = el('div', 'drama-acts');
+    var bell = el('button', 'drama-icon-btn');
+    bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 15h14l-1.4-2.1c-.4-.5-.6-1.1-.6-1.7V8a5 5 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 18a2.4 2.4 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    bell.type = 'button';
+    bell.setAttribute('aria-label', 'الإشعارات');
+    bell.addEventListener('click', function () { toast('مفيش إشعارات جديدة'); });
+    var av = el('button', 'drama-avatar');
+    av.type = 'button';
+    av.setAttribute('aria-label', 'الحساب');
+    var ini = el('span', 'ini', 'S');
+    ini.id = 'courseAvatarIni';
+    ini.style.lineHeight = '1';
+    av.appendChild(ini);
+    av.appendChild(el('span', 'dot'));
+    av.addEventListener('click', function () { open(); });
+    acts.appendChild(bell); acts.appendChild(av);
+
+    wrap.appendChild(menu); wrap.appendChild(pick); wrap.appendChild(acts);
+    h.appendChild(wrap);
+
+    var nm = accountName();
+    ini.textContent = initial(nm);
+    var nmEl = document.getElementById('courseUserName');
+    if (nmEl) nmEl.textContent = nm;
+  }
+
+  function toast(text) {
+    var t = document.getElementById('courseToast');
+    if (!t) {
+      t = el('div', 'drama-toast');
+      t.id = 'courseToast';
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add('on');
+    clearTimeout(t.__t);
+    t.__t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  /* ── the picker ─────────────────────────────────────────────────────── */
+  function openPicker() {
+    var d = book(), c = cfg();
+    if (!d || !c) return;
+    var sheet = document.getElementById('coursePicker');
+    if (sheet) { sheet.classList.add('open'); return; }
+    sheet = el('div', 'drama-sheet');
+    sheet.id = 'coursePicker';
+    var card = el('div', 'drama-sheet-card');
+    var hd = el('div', 'drama-sheet-hd');
+    hd.appendChild(el('strong', '', 'اختر الوحدة أو الفصل'));
+    var x = el('button', 'drama-sheet-x', '\u2715');
+    x.type = 'button';
+    x.addEventListener('click', function () { sheet.classList.remove('open'); });
+    hd.appendChild(x);
+    card.appendChild(hd);
+    var list = el('div', 'drama-sheet-list');
+
+    if (c.picker === 'toc') {
+      var nodes = tocNodes(d);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.group != null) {
+          list.appendChild(el('div', 'drama-sheet-group', n.group));
+        } else {
+          var b = el('button', 'drama-sheet-row');
+          b.type = 'button';
+          b.textContent = n.label;
+          (function (page) {
+            b.addEventListener('click', function () { goPage(page); sheet.classList.remove('open'); });
+          })(n.page);
+          list.appendChild(b);
+        }
+      }
+    } else if (c.picker === 'custom' && c.pickerRows) {
+      c.pickerRows.forEach(function (r) {
+        var b = el('button', 'drama-sheet-row');
+        b.type = 'button';
+        b.textContent = r.label;
+        b.addEventListener('click', function () {
+          if (typeof r.page === 'number') goPage(r.page); else if (r.filter) setFilter(r.filter);
+          sheet.classList.remove('open');
+        });
+        list.appendChild(b);
+      });
+    } else {
+      list.appendChild(el('div', 'drama-sheet-group', 'بنك الأسئلة'));
+      FILTERS.forEach(function (f) {
+        var b = el('button', 'drama-sheet-row');
+        b.type = 'button';
+        b.textContent = f[1] + ' (' + f[2] + ')';
+        b.addEventListener('click', function () { setFilter(f[0]); sheet.classList.remove('open'); });
+        list.appendChild(b);
+      });
+    }
+    card.appendChild(list);
+    sheet.appendChild(card);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('open'); });
+    document.body.appendChild(sheet);
+    sheet.classList.add('open');
+  }
+
+  /* ── the panel ──────────────────────────────────────────────────────── */
+  function nav(label, opts) {
+    opts = opts || {};
+    var b = el('button', 'nav-item' + (opts.muted ? ' muted' : ''), label);
+    b.type = 'button';
+    if (opts.arrow) b.appendChild(el('span', 'arrow', '\u203A'));
+    if (opts.badge) b.appendChild(el('span', 'badge-count', opts.badge));
+    if (opts.act) b.addEventListener('click', function () { opts.act(); });
+    return b;
+  }
+  function swapFile(name) {
+    var f = document.getElementById('bkLiveBook');
+    var c = cfg();
+    if (!f) return false;
+    var cur = f.getAttribute('src') || '';
+    var target = cur.indexOf(name) >= 0 ? (c && c.book) : name;
+    if (!target) return false;
+    f.setAttribute('src', new URL('../books/live/' + target, location.href).href);
+    return true;
+  }
+
+  function rowAction(row) {
+    if (row.swap) { swapFile(row.swap); close(); return; }
+    if (row.click) {
+      openView(row.click, row.click === 'quizzesBtn' ? 'quizzes' : 'questions');
+      if (row.click === 'questionsBtn') {          /* «الشامل» means the whole bank */
+        setTimeout(function () {
+          var d = book();
+          var chip = d && d.querySelector('.q-cat-filter[data-filter="all"]');
+          if (chip) chip.click();
+        }, 150);
+      }
+      close();
+      return;
+    }
+    if (typeof row.page === 'number') { goPage(row.page); close(); return; }
+    if (row.filter) { setFilter(row.filter); close(); }
+  }
+
+  function build() {
+    if (DRW) return;
+    var c = cfg();
+    DRW = el('aside', 'drawer-panel course-drawer');
+    DRW.id = 'courseDrawer';
+    DRW.setAttribute('dir', 'rtl');
+    DRW.setAttribute('aria-label', 'قائمة المادة');
+
+    var x = el('button', 'drama-close', '\u2715');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'إغلاق القائمة');
+    x.addEventListener('click', close);
+    DRW.appendChild(x);
+
+    var hd = el('div', 'drawer-header');
+    var av = el('div', 'avatar-circle', 'S');
+    av.id = 'courseDrawerInitial';
+    hd.appendChild(av);
+    var meta = el('div', 'user-meta');
+    var nm = el('strong', 'user-name', '');
+    nm.id = 'courseUserName';
+    meta.appendChild(nm);
+    meta.appendChild(el('span', 'course-tag', (c && c.tag) || 'مرحباً بك'));
+    hd.appendChild(meta);
+    DRW.appendChild(hd);
+
+    if (c) {
+      c.sections.forEach(function (sec) {
+        var box = el('div', 'drawer-section');
+        box.appendChild(el('div', 'section-label', sec.title));
+        sec.rows.forEach(function (r) {
+          box.appendChild(nav(r.label, {
+            arrow: r.arrow, badge: r.badge, muted: r.muted,
+            act: function () { rowAction(r); }
+          }));
+        });
+        DRW.appendChild(box);
+      });
+    }
+
+    /* reading settings: they drive the book's own theme, language and font */
+    var set = el('div', 'drawer-section settings-area');
+    set.appendChild(el('div', 'section-label', '⚙️ إعدادات القراءة'));
+    var darkRow = el('div', 'setting-row');
+    darkRow.appendChild(el('span', '', '🌙 الوضع الليلي'));
+    var dark = document.createElement('input');
+    dark.type = 'checkbox';
+    dark.id = 'dark-mode-toggle';
+    dark.addEventListener('change', function () { clickIn('themeBtn'); });
+    darkRow.appendChild(dark);
+    set.appendChild(darkRow);
+
+    var langRow = el('div', 'setting-row');
+    langRow.appendChild(el('span', '', '🌐 لغة العرض'));
+    var sel = document.createElement('select');
+    sel.id = 'lang-select';
+    [['ar-only', 'عربي فقط'], ['bilingual', 'ثنائي (عربي/EN)'], ['en-only', 'English']].forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o[0]; op.textContent = o[1];
+      sel.appendChild(op);
+    });
+    sel.addEventListener('change', function () { setLang(sel.value); });
+    langRow.appendChild(sel);
+    set.appendChild(langRow);
+
+    var fontRow = el('div', 'setting-row');
+    fontRow.appendChild(el('span', '', 'Aa حجم الخط'));
+    var fc = el('div', 'font-controls');
+    var dec = el('button', '', '-'); dec.type = 'button';
+    dec.setAttribute('aria-label', 'تصغير الخط');
+    dec.addEventListener('click', function () { clickIn('fontDecBtn'); });
+    var inc = el('button', '', '+'); inc.type = 'button';
+    inc.setAttribute('aria-label', 'تكبير الخط');
+    inc.addEventListener('click', function () { clickIn('fontIncBtn'); });
+    fc.appendChild(dec); fc.appendChild(el('span', '', 'A')); fc.appendChild(inc);
+    fontRow.appendChild(fc);
+    set.appendChild(fontRow);
+    DRW.appendChild(set);
+
+    var foot = el('div', 'drawer-footer');
+    var syncBtn = nav('🔄 زامن دلوقتي', { act: function () { accountRow('زامن'); } });
+    syncBtn.id = 'course-sync';
+    var outBtn = nav('🚪 تسجيل الخروج', { act: function () { accountRow('تسجيل الخروج'); } });
+    outBtn.id = 'course-logout';
+    var inBtn = nav('↪ سجّل بجوجل', { act: function () { accountRow('سجّل بجوجل'); } });
+    inBtn.id = 'course-signin';
+    foot.appendChild(syncBtn); foot.appendChild(outBtn); foot.appendChild(inBtn);
+    DRW.appendChild(foot);
+
+    document.body.appendChild(DRW);
+
+    BD = el('div', 'drawer-backdrop');
+    BD.id = 'courseDrawerBackdrop';
+    BD.addEventListener('click', close);
+    document.body.appendChild(BD);
+  }
+
+  /* the account rows only appear when they can do their job */
+  function accountState() {
+    var signed = false;
+    try { signed = !!(window.StudyAccount && window.StudyAccount.signedIn && window.StudyAccount.signedIn()); } catch (e) {}
+    var a = document.getElementById('course-sync'), b = document.getElementById('course-logout'), c = document.getElementById('course-signin');
+    if (a) a.hidden = !signed;
+    if (b) b.hidden = !signed;
+    if (c) c.hidden = signed;
+  }
+
+  function sync() {
+    accountState();
+    var nm = accountName();
+    var nmEl = document.getElementById('courseUserName');
+    if (nmEl) nmEl.textContent = nm;
+    var ini = document.getElementById('courseAvatarIni');
+    if (ini) ini.textContent = initial(nm);
+    var din = document.getElementById('courseDrawerInitial');
+    if (din) din.textContent = initial(nm);
+    var s = bookState();
+    var t = document.getElementById('dark-mode-toggle');
+    if (t) t.checked = !!s.dark;
+    var l = document.getElementById('lang-select');
+    if (l) l.value = s.lang;
+  }
+
+  function open() {
+    build();
+    clearBookBar();
+    sync();
+    BD.classList.add('open');
+    DRW.classList.add('open');
+    document.body.classList.add('course-drawer-open');
+  }
+  function close() {
+    if (BD) BD.classList.remove('open');
+    if (DRW) DRW.classList.remove('open');
+    document.body.classList.remove('course-drawer-open');
+  }
+
+  function boot() {
+    if (ready) return;
+    ready = true;
+    buildBar();
+    clearBookBar();
+    var f = document.getElementById('bkLiveBook');
+    if (f) f.addEventListener('load', function () { clearBookBar(); sync(); });
+    setTimeout(buildBar, 800);
+    setTimeout(clearBookBar, 800);
+    setTimeout(buildBar, 2000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  [400, 1200, 2400].forEach(function (t) { setTimeout(boot, t); });
+})();
