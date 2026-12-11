@@ -253,12 +253,71 @@
     }).catch(function () { /* this subject has no per-page audio: no button */ });
   }
 
+  /* the text must be able to scroll clear of the floating controls: the pill,
+     the assistant, the word tools, the zoom pair. Their positions are his;
+     only the reading column's bottom padding moves. */
+  function reallyVisible(el) {
+    for (var p = el; p && p.nodeType === 1; p = p.parentElement) {
+      var c = getComputedStyle(p);
+      if (c.display === 'none' || c.visibility === 'hidden' || parseFloat(c.opacity) === 0) return false;
+      if (p === document.body) break;
+    }
+    return true;
+  }
+
+  function paintedTop(el) {
+    if (!el || el.hidden) return null;
+    if (!reallyVisible(el)) return null;
+    var cs = getComputedStyle(el);
+    var b = el.getBoundingClientRect();
+    if (b.width < 4 || b.height < 4) return null;
+    /* only the controls that sit near the bottom block the end of the text;
+       the assistant's circle floats mid-edge and the text scrolls past it */
+    if (b.bottom < window.innerHeight - 240) return null;
+    var bg = cs.backgroundColor;
+    var painted = bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)';
+    if (painted && b.height <= 220) return b.top;
+    var best = null;
+    for (var i = 0; i < el.children.length; i++) {
+      var t = paintedTop(el.children[i]);
+      if (t !== null && (best === null || t < best)) best = t;
+    }
+    return best;
+  }
+
+  function padClearOfFloats() {
+    var host = document.querySelector('#bookWrap') || document.querySelector('#bookPage') ||
+               document.querySelector('#bookViewport') || document.querySelector('#wrap');
+    if (!host) return;
+    var vh = window.innerHeight, top = vh;
+    var sels = ['.ai-bar', '.asst', '.pz', '.seltool', '#fmBtn', '.adobe-scrub', '.sa-fab',
+                '#backToShelvesBtn', '.foot-nav', '.page-foot-nav', '#audioBar'];
+    for (var i = 0; i < sels.length; i++) {
+      var els = document.querySelectorAll(sels[i]);
+      for (var j = 0; j < els.length; j++) {
+        var el = els[j];
+        if (getComputedStyle(el).position !== 'fixed') continue;
+        var t = paintedTop(el);
+        if (t !== null && t < vh && t > vh * 0.4 && t < top) top = t;
+      }
+    }
+    var need = Math.max(0, Math.min(300, Math.round(vh - top) + 24));
+    if (need > 0) host.style.paddingBottom = need + 'px';
+  }
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
-    openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel
+    openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
+    pad: padClearOfFloats
   };
 
-  function boot() { build(); loadAudioManifest(); }
+  function boot() {
+    build();
+    loadAudioManifest();
+    padClearOfFloats();
+    window.addEventListener('resize', padClearOfFloats);
+    window.addEventListener('orientationchange', function () { setTimeout(padClearOfFloats, 300); });
+    setInterval(padClearOfFloats, 1000);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
