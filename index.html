@@ -85,9 +85,12 @@
     background:#0e1218;border-top:1px solid var(--hair);
     border-radius:22px 22px 0 0;padding:10px 0 26px;
     max-height:82vh;overflow:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;-ms-overflow-style:none;
   }
+  .panel::-webkit-scrollbar{width:0;height:0;display:none}
   .grab{width:38px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);margin:0 auto 14px}
-  .panel h2{font-size:15px;font-weight:500;color:var(--dim);margin:0;padding:0 20px 10px}
+  .panel h2{font-size:15px;font-weight:500;color:var(--dim);margin:0;padding:0 20px 12px;position:sticky;top:0;background:#0e1218;z-index:2;padding-top:2px}
   .row{
     display:flex;align-items:center;gap:12px;padding:15px 20px;
     border-top:1px solid rgba(255,255,255,.045);
@@ -237,12 +240,31 @@
   var mic = document.getElementById("mic");
 
   var SHEETS = ["sheet", "menuSheet", "setSheet", "asstSheet"];
+  var openNow = "";
   function show(id) {
     for (var i = 0; i < SHEETS.length; i++) {
       var el = document.getElementById(SHEETS[i]);
       if (el) el.classList.toggle("on", SHEETS[i] === id);
     }
     document.body.classList.toggle("open", id === "sheet");
+    if (id && !openNow) { try { history.pushState({ sheet: id }, ""); } catch (err) {} }
+    openNow = id || "";
+  }
+  window.addEventListener("popstate", function () {
+    if (openNow) { openNow = ""; show(""); }
+  });
+  var panels = document.querySelectorAll(".panel");
+  for (var pn = 0; pn < panels.length; pn++) {
+    (function (panel) {
+      var y0 = null;
+      panel.addEventListener("touchstart", function (e) {
+        y0 = (panel.scrollTop <= 0 && e.touches && e.touches[0]) ? e.touches[0].clientY : null;
+      }, { passive: true });
+      panel.addEventListener("touchmove", function (e) {
+        if (y0 === null || !e.touches || !e.touches[0]) return;
+        if (e.touches[0].clientY - y0 > 80) { y0 = null; openNow = ""; show(""); }
+      }, { passive: true });
+    })(panels[pn]);
   }
   function hideAll() { show(""); }
   function on(id, fn) {
