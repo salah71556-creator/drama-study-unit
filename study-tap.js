@@ -50,10 +50,10 @@
         /* three soft rising notes, then a quiet sparkle on top */
         var up = [[523.25, 0], [659.25, 0.075], [783.99, 0.15]];
         for (var i = 0; i < up.length; i++) {
-          note(c, t + up[i][1], up[i][0], 0.30, "sine", 0.13);
-          note(c, t + up[i][1], up[i][0] * 2, 0.16, "sine", 0.04);
+          note(c, t + up[i][1], up[i][0], 0.30, "sine", 0.16);
+          note(c, t + up[i][1], up[i][0] * 2, 0.16, "sine", 0.05);
         }
-        note(c, t + 0.15, 1046.5, 0.40, "triangle", 0.05);
+        note(c, t + 0.15, 1046.5, 0.40, "triangle", 0.06);
       } else {
         /* two low falling notes: soft, never a buzzer */
         note(c, t, 233.08, 0.16, "sine", 0.12);
@@ -257,7 +257,7 @@
   }
 
   /* ---------------- 4. words become tappable in every tab ---------------- */
-  var PANELS = "#p-summary,#p-questions,#p-review";
+  var PANEL_IDS = ["p-summary", "p-questions", "p-review"];
   var io = null;
   var scanTimer = null;
   function wrapBlock(b) {
@@ -269,12 +269,16 @@
   }
   function scan() {
     if (typeof window.postRender !== "function") return;
-    var blocks = document.querySelectorAll(PANELS + " [data-content-id]");
-    for (var i = 0; i < blocks.length; i++) {
-      var b = blocks[i];
-      if (b.getAttribute("data-wr") === "1" || b.__stapQueued) continue;
-      b.__stapQueued = 1;
-      if (io) io.observe(b); else wrapBlock(b);
+    for (var p = 0; p < PANEL_IDS.length; p++) {
+      var panel = document.getElementById(PANEL_IDS[p]);
+      if (!panel) continue;
+      var blocks = panel.querySelectorAll("[data-content-id]");
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        if (b.getAttribute("data-wr") === "1" || b.__stapQueued) continue;
+        b.__stapQueued = 1;
+        if (io) io.observe(b); else wrapBlock(b);
+      }
     }
   }
   function queueScan() {
