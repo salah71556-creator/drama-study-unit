@@ -148,6 +148,7 @@
         if (it.p <= p && (!best || it.p >= best.p)) best = it;
       });
     });
+    if (!best && DATA.units.length && DATA.units[0].items.length) best = DATA.units[0].items[0];
     return best;
   }
 
@@ -445,15 +446,18 @@
     if (box) return box;
     box = el("div", "st-voice");
     var row0 = el("div", "st-vrow");
-    var btn = el("button", "st-vbtn");
+    var btn = el("button", "st-round st-mic");
     btn.type = "button";
     btn.id = "stVoiceBtn";
-    btn.innerHTML = '<span class="st-vic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="st-vtx">اشرح بصوتك</span>';
+    btn.setAttribute("aria-label", "اشرح الصفحة بصوتك");
+    btn.title = "اشرح الصفحة بصوتك";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5M8.5 21.5h7"/></svg><span class="st-stop" aria-hidden="true"></span>';
     btn.addEventListener("click", function () { recOn ? stopRec() : startRec(); });
     row0.appendChild(btn);
     var pbtn = el("button", "st-vbtn st-vbtn2");
     pbtn.type = "button";
     pbtn.id = "stPhotoBtn";
+    pbtn.setAttribute("aria-label", "صوّر صفحة وأنا أشرحها");
     pbtn.innerHTML = '<span class="st-vic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.2"/></svg></span><span class="st-vtx">صوّر صفحة</span>';
     pbtn.addEventListener("click", function () { photoIntro(); });
     row0.appendChild(pbtn);
@@ -478,8 +482,7 @@
     if (!b) return;
     b.classList.toggle("on", state === "rec");
     b.classList.toggle("busy", state === "busy");
-    var tx = b.querySelector(".st-vtx");
-    if (tx) tx.textContent = label;
+    b.setAttribute("aria-label", label || (state === "rec" ? "وقّف التسجيل" : "اشرح الصفحة بصوتك"));
   }
   function live(t) {
     var l = document.getElementById("stVoiceLive");
@@ -517,7 +520,8 @@
       clearInterval(tick);
       tick = setInterval(function () {
         var s = Math.floor((Date.now() - recT0) / 1000);
-        setBtn("rec", "وقّف التسجيل · " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2));
+        var clock = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        live((heard + interim).trim() ? ((heard + interim).trim() + "  ·  " + clock) : ("بسمعك… " + clock));
       }, 500);
     };
     rec.onresult = function (ev) {
@@ -556,7 +560,7 @@
   function stopRec(silent) {
     recOn = false;
     clearInterval(tick);
-    setBtn("idle", "اشرح بصوتك");
+    setBtn("idle");
     try { if (rec) rec.stop(); } catch (e) {}
     rec = null;
     if (silent) return;
@@ -597,7 +601,7 @@
         "شرح الطالب: " + text;
       return postWorker({ mode: "assistant", m: "maqrar", q: prompt, ctx: t });
     }).then(function (res) {
-      setBtn("idle", "اشرح بصوتك");
+      setBtn("idle");
       if (res.s === 200 && res.j && res.j.text) { renderGrade(res.j.text, text); return; }
       var e = res.j && res.j.error, m = "حصلت مشكلة، جرّب تاني.";
       if (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota") {
@@ -607,7 +611,7 @@
       }
       vout('<div class="st-note">' + m + '</div>');
     }).catch(function () {
-      setBtn("idle", "اشرح بصوتك");
+      setBtn("idle");
       vout('<div class="st-note">مش قادر أقيّم دلوقتي. جرّب تاني.</div>');
     });
   }

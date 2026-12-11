@@ -2571,8 +2571,16 @@ body.dk .st-score{color:var(--gd)}
 .st-g.st-bad .st-g-i{background:#b03a2e;color:#fff}
 .st-g-b{font:600 13.5px inherit;line-height:1.8;color:var(--tx)}
 .st-speak{align-self:flex-start;margin-top:2px;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:800 12.5px inherit;cursor:pointer}
-.st-vrow{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
-.st-vbtn2{background:var(--pp);color:var(--nv);border-color:var(--bd)}
+.st-vrow{display:flex;align-items:center;gap:10px}
+.st-mic{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#25d366;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(37,211,102,.38);position:relative}
+.st-mic svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.st-mic .st-stop{display:none;width:16px;height:16px;border-radius:3px;background:#fff}
+.st-mic.on{background:#c0392b;box-shadow:0 0 0 7px rgba(192,57,43,.16);animation:stPulse 1.6s ease-out infinite}
+.st-mic.on svg{display:none}
+.st-mic.on .st-stop{display:block}
+.st-mic.busy{background:#8a9099;box-shadow:none;cursor:default}
+@keyframes stPulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.28)}70%{box-shadow:0 0 0 12px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+.st-vbtn2{flex:1 1 auto;background:var(--pp);color:var(--nv);border-color:var(--bd)}
 body.dk .st-vbtn2{color:var(--gd)}
 .st-phbody{padding:14px 16px 4px}
 .st-phintro .st-pht{font:800 15.5px inherit;color:var(--nv);margin-bottom:6px}
