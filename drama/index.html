@@ -387,6 +387,11 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 /* the focus control moves up into the bar instead of floating over the page */
 #fmBtn.sa-fm{position:static!important;left:auto!important;bottom:auto!important;margin:0;padding:6px 12px;font-size:12.5px;border-radius:999px;background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);box-shadow:none}
 </style>
+<style>
+/* reader controls live in the bar and in settings, never over the page */
+.top .sa-zoom{position:static!important;inset:auto!important;margin:0!important;transform:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:6px}
+.top .sa-zoom *{position:static!important}
+</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -2475,6 +2480,6 @@ body:not([data-dtab="book"]) .pg-step{display:none!important}
 </style>
 <script id="reader-port-bundle" src="reader/reader.js?v=r25" defer></script>
 <script id="reader-port-init" src="reader/port-init.js?v=r25" defer></script>
-<script src="../study-assistant.js?v=8" defer></script>
+<script src="../study-assistant.js?v=9" defer></script>
 </body>
 </html>

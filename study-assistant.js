@@ -262,7 +262,37 @@
       var holder = el("div");
       build(holder, BOOK_LABELS, "مساعد الكتاب", true);
       if (book) book.appendChild(holder);
-      function adopt() {
+      function adoptShadow(sheet) {
+    var i, j, sr, els;
+    var all = document.querySelectorAll("*");
+    for (i = 0; i < all.length; i++) {
+      sr = all[i].shadowRoot;
+      if (!sr) continue;
+      els = sr.querySelectorAll("button");
+      var tools = null, zoom = null;
+      for (j = 0; j < els.length; j++) {
+        var t = (els[j].textContent || "").trim();
+        if (!tools && t.indexOf("\u0645\u0644\u062e\u0635 \u0627\u0644\u0635\u0641\u062d\u0629") > -1) tools = els[j].parentNode;
+        if (!zoom && (t === "+" || t === "\uff0b")) {
+          var par = els[j].parentNode;
+          if (par && par.querySelectorAll("button").length >= 2 && (par.textContent || "").indexOf("%") > -1) zoom = par;
+        }
+      }
+      if (tools && tools.parentNode && sheet && tools.parentNode !== sheet) {
+        tools.classList.add("sa-airow");
+        sheet.appendChild(tools);
+      }
+      if (zoom) {
+        var bar = document.querySelector(".top .bar-group") || document.querySelector(".top");
+        if (bar && zoom.parentNode !== bar) {
+          zoom.classList.add("sa-zoom");
+          bar.appendChild(zoom);
+        }
+      }
+    }
+  }
+
+  function adopt() {
         var body = holder.querySelector(".sa-body");
         if (!body) return;
         var app = document.getElementById("asst");
@@ -277,6 +307,7 @@
             sheet.appendChild(ai);
           }
         }
+        adoptShadow(sheet);
         var fm = document.getElementById("fmBtn");
         var bar = document.querySelector(".top-bar .bar-group") || document.querySelector(".top .bar-group") || document.querySelector(".top");
         if (fm && bar && fm.parentNode !== bar) {
