@@ -1151,7 +1151,7 @@ function resumeReading(){go("book");}
 
 function updatePill(){
  var cur=S.page+1,tot=BOOK_PAGES.length;
- $("#pgPill").innerHTML=(S.lang==="en"?"Page ":"صفحة ")+'<bdi dir="ltr">'+cur+'</bdi>';
+ $("#pgPill").innerHTML='<bdi dir="ltr">'+cur+' / '+tot+'</bdi>';
  var pb=$("#prevPgBtn"),nb=$("#nextPgBtn");
  if(pb)pb.disabled=(S.page<=0);
  if(nb)nb.disabled=(S.page>=tot-1);
