@@ -1,10 +1,10 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r73-part-retry";
+var VERSION="r74-audio-offline";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=6*60*60*1000; /* 6 hours: revalidate HTML/JS/text at most this often */
-var FILES=["index.html","study-assistant.js","criticism/index.html","drama/index.html","drama/study-tools.js","drama/index-data.json","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
+var FILES=["index.html","study-assistant.js","study-audio.js","criticism/index.html","drama/index.html","drama/study-tools.js","drama/index-data.json","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
@@ -26,7 +26,7 @@ self.addEventListener("fetch",function(e){
   var key=relKey(r.url);
   if(!key)return;
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|books\/pages\/[a-z]+\/(text|summary|q-train|q-book|definitions|cards)\.json)$/.test(key);
+  var isDoc=/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|study-assistant\.js|study-audio\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards)\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){

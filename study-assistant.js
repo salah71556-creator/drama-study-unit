@@ -255,7 +255,11 @@
       var m = document.querySelector("main");
       ctxHost = m;
       var host = el("div");
-      if (m && m.parentNode) m.parentNode.insertBefore(host, m);
+      /* the reader is a fixed, scrollable viewport, so a card outside it is painted underneath it
+         and can never be tapped. Keep the card in the reader's own scroll flow, after the page,
+         so it never covers the text he is reading. */
+      host.style.cssText = "flex:0 0 100%;max-width:780px";
+      if (m) m.appendChild(host); else document.body.appendChild(host);
       build(host, BOOK_LABELS, "مساعد الكتاب");
       return;
     }
