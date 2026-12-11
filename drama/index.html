@@ -652,8 +652,8 @@ var PDF_URL="../books/drama.pdf",pdfDoc=null,pdfLoading=null,PDF_AR=853.52/669.9
 /* the printed text block of each scan, in image pixels: [x0,y0,x1,y1]. The blank notes margin and the
    outer margins are cropped away and the page is drawn at the screen width, so the type is about twice the
    size it was when the whole page had to fit, and the page is never stretched on one axis. */
-var PDF_W=1000,PDF_H=1295;
-var PAGE_CROP=[[21,143,502,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,143,757,958],[21,143,502,958],[276,144,757,958],[48,183,646,826],[48,152,646,826],[48,156,646,826],[48,152,647,826],[48,154,646,826],[48,154,646,826],[48,155,646,826],[48,155,646,826],[48,155,646,826],[48,154,648,826],[48,155,645,826],[48,155,646,826],[48,155,646,826],[48,154,645,826],[48,154,646,826],[48,154,646,826],[48,154,648,826],[48,154,649,826],[48,154,646,826],[48,155,649,826],[48,154,646,826],[48,153,646,826],[38,75,636,782],[160,47,633,782],[40,47,511,782],[160,48,633,782],[40,47,511,782],[160,47,633,782],[39,47,511,782],[160,48,633,782],[39,47,511,782],[157,47,633,782],[39,47,511,782],[160,47,633,782]];
+var PDF_W=780,PDF_H=1102;
+var PAGE_CROP=[[0.0900,0.0911,0.6860,0.6193],[0.0900,0.0911,0.6860,0.8893],[0.3120,0.0918,0.9080,0.8948],[0.0910,0.0918,0.6860,0.8901],[0.3120,0.0918,0.9100,0.9042],[0.0900,0.0918,0.6860,0.8972],[0.3120,0.0918,0.9100,0.8791],[0.0910,0.0918,0.6860,0.8799],[0.3120,0.0918,0.9090,0.8909],[0.0910,0.0918,0.6860,0.8878],[0.3120,0.0918,0.9100,0.8595],[0.0910,0.0918,0.6860,0.8697],[0.3120,0.0918,0.9100,0.8830],[0.0910,0.0918,0.6860,0.8995],[0.3120,0.0918,0.9090,0.8901],[0.0910,0.0918,0.6860,0.8768],[0.3120,0.0918,0.9090,0.8768],[0.0910,0.0918,0.6860,0.8776],[0.3120,0.0918,0.9080,0.8776],[0.0910,0.0918,0.6860,0.8721],[0.3120,0.0918,0.9080,0.8556],[0.0910,0.0918,0.6860,0.8658],[0.3120,0.0911,0.9090,0.8760],[0.0910,0.0918,0.6860,0.8870],[0.3120,0.0918,0.9090,0.8658],[0.0910,0.0918,0.6860,0.8626],[0.3120,0.0918,0.9100,0.8893],[0.0910,0.0918,0.6860,0.8870],[0.3120,0.0918,0.9080,0.8791],[0.0910,0.0918,0.6860,0.8901],[0.3120,0.0918,0.9080,0.8948],[0.0910,0.0918,0.6860,0.8658],[0.3120,0.0918,0.9100,0.8658],[0.0910,0.0918,0.6860,0.8854],[0.3120,0.0918,0.9090,0.8446],[0.0910,0.0918,0.6860,0.8791],[0.3120,0.0918,0.9080,0.8705],[0.0910,0.0918,0.6860,0.8587],[0.3120,0.0918,0.9100,0.8776],[0.0910,0.0918,0.6860,0.8830],[0.3120,0.0918,0.9080,0.8634],[0.0910,0.0918,0.6860,0.8846],[0.3120,0.0918,0.9080,0.8972],[0.0910,0.0918,0.6860,0.8830],[0.3120,0.0918,0.9080,0.8948],[0.0900,0.0918,0.6860,0.8995],[0.3120,0.0918,0.9100,0.8587],[0.0910,0.0918,0.6860,0.8728],[0.3120,0.0918,0.9090,0.8878],[0.0900,0.0918,0.6860,0.8980],[0.3120,0.0918,0.9100,0.8791],[0.1190,0.0918,0.6860,0.8917],[0.3120,0.0918,0.9090,0.8870],[0.0900,0.0918,0.6860,0.8815],[0.3120,0.0918,0.9070,0.1876],[0.0950,0.2127,0.9040,0.9294],[0.0950,0.1766,0.9040,0.9294],[0.0950,0.1813,0.9050,0.9294],[0.0950,0.1766,0.9060,0.9294],[0.0950,0.1797,0.9050,0.9294],[0.0950,0.1797,0.9050,0.9294],[0.0950,0.1805,0.9040,0.9294],[0.0950,0.1805,0.9040,0.9294],[0.0950,0.1805,0.9050,0.9294],[0.0950,0.1797,0.9070,0.9294],[0.0950,0.1805,0.9050,0.9294],[0.0950,0.1805,0.9050,0.9294],[0.0950,0.1805,0.9070,0.9294],[0.0950,0.1797,0.9050,0.9294],[0.0950,0.1797,0.9050,0.9294],[0.0950,0.1797,0.9050,0.9294],[0.0950,0.1797,0.9080,0.9294],[0.0950,0.1797,0.9090,0.9294],[0.0950,0.1797,0.9040,0.9294],[0.0950,0.1805,0.9080,0.9294],[0.0950,0.1797,0.9040,0.9294],[0.0950,0.1797,0.9040,0.9294],[0.0770,0.0871,0.8680,0.8556],[0.2480,0.0581,0.8630,0.8556],[0.0790,0.0581,0.6930,0.8556],[0.2480,0.0581,0.8630,0.8556],[0.0790,0.0581,0.6930,0.8556],[0.2480,0.0581,0.8630,0.8556],[0.0790,0.0581,0.6930,0.8556],[0.2480,0.0581,0.8630,0.8556],[0.0790,0.0581,0.6930,0.8556],[0.2430,0.0581,0.8630,0.8556],[0.0790,0.0581,0.6930,0.8556],[0.2480,0.0581,0.8630,0.8556]];
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 function ensurePdf(){
  if(pdfDoc)return Promise.resolve(pdfDoc);
@@ -666,8 +666,8 @@ function ensurePdf(){
 }
 /* one page on screen at a time: a frame is never shorter than the reading viewport, so the next page
    cannot show under the current one, and never shorter than the scan itself, so tall pages never clip */
-function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,PDF_W,PDF_H];}
-function pageAspect(i){var c=pageCrop(i);return (c[3]-c[1])/Math.max(1,(c[2]-c[0]));}
+function pageCrop(i){var c=(typeof PAGE_CROP!=="undefined"&&PAGE_CROP)?PAGE_CROP[i]:null;return (c&&c.length===4)?c:[0,0,1,1];}
+function pageAspect(i){var c=pageCrop(i);return (PDF_H/PDF_W)*((c[3]-c[1])/Math.max(0.0001,(c[2]-c[0])));}
 function bookFrameH(w,i){
  var need=Math.round((w||360)*pageAspect(i||0));
  var sc=$("#wrap");
@@ -692,16 +692,19 @@ function paintPdfPage(el){
  var w=el.clientWidth||($("#bookWrap")&&$("#bookWrap").clientWidth)||360;
  var fh=bookFrameH(w,i);
  el.style.height=fh+"px";
- var c=pageCrop(i),cw=Math.max(1,c[2]-c[0]),ch=Math.max(1,c[3]-c[1]);
- var sc=w/cw,iw=Math.round(PDF_W*sc),ih=Math.round(PDF_H*sc);
- var left=-Math.round(c[0]*sc),top=Math.round((fh-ch*sc)/2)-Math.round(c[1]*sc);
  var im=el.querySelector("img.pgimg");
  if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";el.appendChild(im);}
- im.style.cssText="display:block;position:absolute;margin:0;max-width:none;width:"+iw+"px;height:"+ih+"px;left:"+left+"px;top:"+top+"px";
- im.onload=function(){im.style.display="block";var f=el.querySelector(".pgfail");if(f)f.remove();if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");};
+ var place=function(){
+  var nw=im.naturalWidth||PDF_W,nh=im.naturalHeight||PDF_H,c=pageCrop(i);
+  var x0=c[0]*nw,y0=c[1]*nh,x1=c[2]*nw,y1=c[3]*nh;
+  var cw=Math.max(1,x1-x0),ch=Math.max(1,y1-y0),k=w/cw;
+  im.style.cssText="display:block;position:absolute;margin:0;max-width:none;width:"+Math.round(nw*k)+"px;height:"+Math.round(nh*k)+"px;left:"+Math.round(-x0*k)+"px;top:"+Math.round((fh-ch*k)/2-y0*k)+"px";
+ };
+ im.onload=function(){place();im.style.display="block";var f=el.querySelector(".pgfail");if(f)f.remove();if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");};
  im.onerror=function(){im.style.display="none";if(el.getAttribute("data-filled")==="1")showPageFail(el);};
  var src="../books/pages/drama/"+("00"+(i+1)).slice(-3)+".webp";
- if(im.getAttribute("src")!==src)im.src=src;else if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");
+ if(im.getAttribute("src")!==src)im.src=src;else{place();if(el.getAttribute("data-filled")==="1")el.setAttribute("data-painted","1");}
+ if(im.complete&&im.naturalWidth)place();
 }
 function fillBookPage(el){
  if(!el||el.getAttribute("data-filled")==="1")return;
