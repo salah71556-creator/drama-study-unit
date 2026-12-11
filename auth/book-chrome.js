@@ -454,12 +454,12 @@
   /* the subject's sections, the way الصوتيات has them: a section appears only
      when that subject's own material has it and the page already has the view */
   var SECTIONS = {
-    drama: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
-    criticism: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F9EA} المعمل', 'questions']],
-    listening: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
-    skills: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
+    drama: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
+    criticism: [['\u{1F4D6} الكتاب', 'book']],
+    listening: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
+    skills: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
     translation: [['\u{1F4D6} الكتاب', 'book']],
-    essay: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F9EA} المعمل', 'questions']]
+    essay: [['\u{1F4D6} الكتاب', 'book']]
   };
 
   function drawerRowByText(word) {
