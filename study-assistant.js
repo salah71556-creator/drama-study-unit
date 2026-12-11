@@ -66,6 +66,10 @@
       ".sa-fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;display:block}" +
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
+      ".sa-contents{display:flex;padding:8px 12px 2px}" +
+      ".sa-contents-btn{flex:1;font:inherit;font-size:.9em;padding:10px 14px;border:1px solid #d8cdb5;border-radius:12px;" +
+      "background:#f7f3ea;color:#132238;cursor:pointer;text-align:center}" +
+      ".sa-contents-btn:active{transform:scale(.99)}" +
       /* the button itself becomes the panel: it grows out of the same edge spot it sits in */
       ".sa-sheet{position:fixed;right:0;top:52%;left:auto;bottom:auto;width:min(300px,calc(100vw - 46px));max-height:min(56vh,380px);overflow:auto;" +
       "background:#fbf7ef;border:1px solid #d8cdb5;border-right:0;border-radius:18px 0 0 18px;box-shadow:-6px 10px 34px rgba(19,34,56,.2);" +
@@ -251,11 +255,11 @@
       more.appendChild(origBtn);
     }
     /* what the subject contains opens from here now: the page's own tabs are gone, and the panel that
-       replaces them belongs to the shelf, not to this circle. One call, no second list. */
-    var contentsBtn = el("button", "voc-open", "محتويات المادة");
+       replaces them belongs to the shelf, not to this circle. One call, no second list, and it sits in
+       the open so he does not have to hunt for it behind المزيد. */
+    var contentsRow = el("div", "sa-contents");
+    var contentsBtn = el("button", "sa-contents-btn", "محتويات المادة");
     contentsBtn.type = "button";
-    contentsBtn.style.width = "100%";
-    contentsBtn.style.marginTop = "8px";
     contentsBtn.addEventListener("click", function () {
       if (typeof window.openSubjectContents === "function") {
         shut();
@@ -264,7 +268,8 @@
       }
       vToast("المحتويات لسه بتتجهز.");
     }, false);
-    more.insertBefore(contentsBtn, more.firstChild);
+    contentsRow.appendChild(contentsBtn);
+    sheet.insertBefore(contentsRow, strip.nextSibling);
 
     if (subject) {
       var capBtn = el("button", "voc-open", "ضيف كلمة من الصفحة");
