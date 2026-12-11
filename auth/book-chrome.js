@@ -528,6 +528,34 @@
     }
   }
 
+  /* contact rows from the approved bundle */
+  var CONTACTS = [
+    { id: 'instagram', label: '\u{1F4F7} انستجرام', href: 'https://www.instagram.com/salaheldein.ahmed/' },
+    { id: 'whatsapp', label: '\u{1F4AC} واتساب', href: 'https://wa.me/201024206263' }
+  ];
+
+  function addContactLinks() {
+    var d = document.getElementById('sideDrawer');
+    if (!d || document.getElementById('contactRow-instagram')) return;
+    var last = document.getElementById('bookOnDriveRow') || d.querySelector('.drawer-item');
+    if (!last) return;
+    for (var i = 0; i < CONTACTS.length; i++) {
+      var c = CONTACTS[i];
+      if (!c.href) continue;
+      var a = document.createElement('a');
+      a.className = 'drawer-item';
+      a.id = 'contactRow-' + c.id;
+      a.href = c.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.style.textDecoration = 'none';
+      a.textContent = c.label + ' \u2197';
+      a.setAttribute('aria-label', c.label + ' — يفتح في تاب جديد');
+      last.insertAdjacentElement('afterend', a);
+      last = a;
+    }
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
@@ -575,6 +603,7 @@
     setTimeout(addDrawerLink, 900);
     setTimeout(addSectionRows, 1000);
     setTimeout(addSectionRows, 2200);
+    setTimeout(addContactLinks, 600);
     document.addEventListener('click', function () {
       setTimeout(addDrawerLink, 120);
       setTimeout(addDrawerLink, 600);
