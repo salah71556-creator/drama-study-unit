@@ -358,7 +358,12 @@
     d.inRow.hidden = signedIn;
   }
 
-  window.StudyAccount = { reload: renderAll, open: open, close: close };
+  window.StudyAccount = {
+    reload: renderAll, open: open, close: close,
+    /* the page's own Google sign-in, and whether it is already done */
+    signIn: function () { if (sync && sync.signIn) { try { return sync.signIn(); } catch (e) {} } return null; },
+    signedIn: function () { try { var i = sync && sync.status && sync.status(); return !!(i && i.email); } catch (e) { return false; } }
+  };
 
   ready(function () {
     if (!slots().length) return;

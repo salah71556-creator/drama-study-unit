@@ -448,6 +448,15 @@
     a.style.textDecoration = 'none';
     a.textContent = '\u{1F4D5} الكتاب على الدرايف \u2197';
     a.setAttribute('aria-label', 'كتاب المادة على الدرايف — يفتح في تاب جديد');
+    /* the book opens for a signed-in account only; otherwise the same Google
+       sign-in the site uses asks for it instead of the file */
+    a.addEventListener('click', function (e) {
+      var acc = window.StudyAccount;
+      if (acc && acc.signedIn && acc.signedIn()) return;
+      e.preventDefault();
+      if (acc && acc.open) acc.open();
+      if (acc && acc.signIn) acc.signIn();
+    });
     shelf.insertAdjacentElement('afterend', a);
   }
 
