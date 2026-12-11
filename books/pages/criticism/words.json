@@ -1,431 +1,1187 @@
 {
- "v": 1,
- "subject": "criticism",
- "words": [
-  {
-   "en": "criticism",
-   "ar": "النقد: الحكم على الأعمال الأدبية وتقييمها",
-   "ex": "In fact, to evaluate the artistic worth of literature is the function of criticism.",
-   "page": 11,
-   "group": "criticism"
-  },
-  {
-   "en": "literary criticism",
-   "ar": "النقد الأدبي: دراسة الأدب وتفسيره وتقييمه",
-   "ex": "It is considered that the Literary criticism is an extension of the social activity of interpreting.",
-   "page": 8,
-   "group": "criticism"
-  },
-  {
-   "en": "critic",
-   "ar": "الناقد: من يفسر العمل الأدبي ويحكم على قيمته",
-   "ex": "Generally, to make value judgments on a work, to explain his or her interpretation of the work, or to provide other readers with relevant historical or biographical information, is specific purpose of a critic.",
-   "page": 8,
-   "group": "criticism"
-  },
-  {
-   "en": "interpretation",
-   "ar": "التفسير: بيان معنى العمل الأدبي",
-   "ex": "The reader of literature writes down his or her views on what a particular work of literature means so that others can respond to that interpretation.",
-   "page": 8,
-   "group": "criticism"
-  },
-  {
-   "en": "evaluation",
-   "ar": "التقييم: تقدير قيمة العمل الفني",
-   "ex": "Summing up, evaluation, interpretation and explanation, judging are now considered as the chief functions of literary criticism.",
-   "page": 22,
-   "group": "criticism"
-  },
-  {
-   "en": "judgment",
-   "ar": "الحكم: إصدار رأي في قيمة العمل",
-   "ex": "The critic rationally and intellectually examines a work of art or literature and, then, passes his own judgment about its worth and merit, works of art or literature.",
-   "page": 12,
-   "group": "criticism",
-   "extra": [
-    "الرأي النقدي"
-   ]
-  },
-  {
-   "en": "elucidation",
-   "ar": "التوضيح: شرح العمل الفني وجلاء معناه",
-   "ex": "He states, \"Criticism must always profess an end in view, which roughly speaking, appears to be the elucidation of the works of art and the correction of taste.\"",
-   "page": 26,
-   "group": "criticism"
-  },
-  {
-   "en": "taste",
-   "ar": "الذوق: القدرة على تمييز الجيد من الرديء",
-   "ex": "Literary criticism, says Rene Wellek, \"is judgment of books, reviewing and finally the definition of taste, of the tradition, of what is a classic.\"",
-   "page": 20,
-   "group": "criticism"
-  },
-  {
-   "en": "aesthetic",
-   "ar": "جمالي: متعلق بالجمال وتقديره",
-   "ex": "Atkins says that 'Criticism is that the play of the mind on the aesthetic qualities of literature, having for its object an interpretation of literary values'.",
-   "page": 20,
-   "group": "criticism"
-  },
-  {
-   "en": "normative",
-   "ar": "معياري: يحكم وفق قواعد ومعايير",
-   "ex": "Evaluative, judicial, or normative criticism attempts to judge the merits of the literature in relation to a literary, social, moral, or other, value system.",
-   "page": 20,
-   "group": "criticism"
-  },
-  {
-   "en": "unbiased",
-   "ar": "غير متحيز: يحكم بعدل دون هوى",
-   "ex": "In other words to interpret, and to judge literary works in an unbiased and dispassionate manner is function of criticism.",
-   "page": 12,
-   "group": "criticism"
-  },
-  {
-   "en": "rational",
-   "ar": "عقلاني: قائم على العقل والمنطق",
-   "ex": "Criticism is, thus, distinct from creation and enjoyment and consists in asking and answering rational questions about literature.",
-   "page": 12,
-   "group": "criticism"
-  },
-  {
-   "en": "impressionistic",
-   "ar": "انطباعي: قائم على الانطباع الشخصي",
-   "ex": "Thus neo-classical criticism is built upon neo-classical theory of literature and romantic emphasis on individualism accounts for the romantic impressionistic view of criticism.",
-   "page": 16,
-   "group": "criticism"
-  },
-  {
-   "en": "unanimity",
-   "ar": "الإجماع: الاتفاق التام",
-   "ex": "Thus the scope of criticism has widened so much, and there is lack of unanimity regarding the nature and function of literary criticism.",
-   "page": 16,
-   "group": "criticism"
-  },
-  {
-   "en": "propagate",
-   "ar": "ينشر: يروّج فكرة أو معرفة على نطاق واسع",
-   "ex": "Arnold defines criticism as 'a disinterested endeavor to learn and propagate the best that is known and thought in the world, and thus to determine a current of fresh and true ideas'.",
-   "page": 24,
-   "group": "criticism"
-  },
-  {
-   "en": "insight",
-   "ar": "البصيرة: الفهم العميق",
-   "ex": "With the influence of Platonic Dialogues, Dryden had designed the group that further discusses the Playwrights such as Ben Jonson, Molière, and Shakespeare with deeper insight.",
-   "page": 99,
-   "group": "criticism"
-  },
-  {
-   "en": "genius",
-   "ar": "العبقرية: الموهبة الفذة",
-   "ex": "Each character, from the king to the clown, from the most highly intellectual to the simpleton, judges life from his own point of view and says something that is so deep and appropriate at the playwright's versatility of genius.",
-   "page": 103,
-   "group": "criticism"
-  },
-  {
-   "en": "sublime",
-   "ar": "السامي: الرفيع في معناه وأسلوبه",
-   "ex": "In epic, the sublime subjects are presented with the sublimest expression.",
-   "page": 100,
-   "group": "criticism",
-   "extra": [
-    "الجليل"
-   ]
-  },
-  {
-   "en": "imagination",
-   "ar": "الخيال: القدرة على التصور والإبداع",
-   "ex": "Dryden felt the necessity of fancy, or what Coleridge later would call \"the shaping spirit of imagination\".",
-   "page": 97,
-   "group": "criticism"
-  },
-  {
-   "en": "fancy",
-   "ar": "الخيال الجامح: تصور بلا ضبط",
-   "ex": "The corruptors of criticism are those who supply opinion or fancy.",
-   "page": 27,
-   "group": "criticism",
-   "extra": [
-    "الوهم"
-   ]
-  },
-  {
-   "en": "treatise",
-   "ar": "الرسالة العلمية: بحث مكتوب منهجي",
-   "ex": "The title of the treatise is significant, for Gosson seems to attack not poetry and drama as such but rather their 'abuse' as in his day.",
-   "page": 90,
-   "group": "criticism"
-  },
-  {
-   "en": "disciple",
-   "ar": "التلميذ: من يتبع أستاذًا في فكره",
-   "ex": "On the other hand, Aristotle, the most distinguished disciple of Plato, was a critic, scholar, logician and practical philosopher.",
-   "page": 40,
-   "group": "criticism"
-  },
-  {
-   "en": "magnitude",
-   "ar": "الحجم: الطول المناسب للعمل",
-   "ex": "Further, Aristotle says that the action of a tragedy must be of a certain magnitude.",
-   "page": 45,
-   "group": "criticism",
-   "extra": [
-    "الضخامة"
-   ]
-  },
-  {
-   "en": "anarchy",
-   "ar": "الفوضى: انعدام النظام",
-   "ex": "The hero is such a significant figure that when they die, there is widespread unrest, disturbance, and anarchy all across the place.",
-   "page": 105,
-   "group": "criticism"
-  },
-  {
-   "en": "mimesis",
-   "ar": "المحاكاة: تقليد أفعال البشر في الأدب",
-   "ex": "In his Poetics (fourth century B.C.), Aristotle defines poetry as an imitation (in Greek, mimesis) of human actions.",
-   "page": 40,
-   "group": "criticism"
-  },
-  {
-   "en": "imitation",
-   "ar": "المحاكاة: تمثيل الواقع في العمل الأدبي",
-   "ex": "Classical criticism views the literary work as an imitation, or reflection, or representation of the world and human life.",
-   "page": 40,
-   "group": "criticism",
-   "extra": [
-    "التقليد"
-   ]
-  },
-  {
-   "en": "catharsis",
-   "ar": "التطهير: تفريغ المشاعر بالشفقة والخوف",
-   "ex": "Aristotle has used the word 'Catharsis' in his definition of tragedy in order to explain the function and the emotional effects of tragedy.",
-   "page": 52,
-   "group": "criticism",
-   "extra": [
-    "التنفيس"
-   ]
-  },
-  {
-   "en": "hamartia",
-   "ar": "الزلّة: خطأ الحكم الذي يُسقِط البطل",
-   "ex": "The root meaning of hamartia is \"missing the mark\".",
-   "page": 60,
-   "group": "criticism",
-   "extra": [
-    "الخطأ التراجيدي"
-   ]
-  },
-  {
-   "en": "anagnorisis",
-   "ar": "الاعتراف: تحوّل من الجهل إلى المعرفة",
-   "ex": "Aristotle argues that some kinds of anagnorisis are better than others.",
-   "page": 104,
-   "group": "criticism"
-  },
-  {
-   "en": "tragic hero",
-   "ar": "البطل التراجيدي: شخصية بين الخير والشر تسقط بخطئها",
-   "ex": "Aristotle further says that the tragic hero will evoke both pity and fear if he is neither thoroughly good nor thoroughly evil but a mixture of both; and also that the tragic effect will be stronger if the hero is of higher than ordinary moral worth.",
-   "page": 41,
-   "group": "criticism"
-  },
-  {
-   "en": "plot",
-   "ar": "الحبكة: ترتيب الأحداث في العمل",
-   "ex": "The word 'complete' refers to the organic unity of the plot, i.e. it must have a beginning, middle, and an end.",
-   "page": 44,
-   "group": "criticism"
-  },
-  {
-   "en": "probability",
-   "ar": "الاحتمال: ما يمكن وقوعه منطقيًا",
-   "ex": "Aristotle asserts: \"It is not the function of the poet to relate what has happened but what is possible according to the law of probability or necessity\".",
-   "page": 50,
-   "group": "criticism"
-  },
-  {
-   "en": "characterization",
-   "ar": "رسم الشخصيات: بناء الشخصية الأدبية",
-   "ex": "In Chapter XV of the Poetics, Aristotle deals with the art of characterization on an extended scale.",
-   "page": 62,
-   "group": "criticism"
-  },
-  {
-   "en": "diction",
-   "ar": "الصياغة اللغوية: اختيار الألفاظ وأسلوب التعبير",
-   "ex": "The speech brings out the importance of language or diction in a tragedy.",
-   "page": 52,
-   "group": "criticism"
-  },
-  {
-   "en": "thought",
-   "ar": "الفكر: العنصر الذهني في المسرحية",
-   "ex": "Thought is the intellectual element in a tragedy and it is expressed through the speech of a character.",
-   "page": 52,
-   "group": "criticism"
-  },
-  {
-   "en": "spectacle",
-   "ar": "المشهد المنظري: الجانب البصري من العرض",
-   "ex": "The spectacle has more to do with stage-craft than with the writing.",
-   "page": 52,
-   "group": "criticism"
-  },
-  {
-   "en": "song",
-   "ar": "الغناء: العنصر الغنائي في أجزاء الجوقة",
-   "ex": "Song or the lyrical element is to be found in the choric parts of a tragedy.",
-   "page": 52,
-   "group": "criticism"
-  },
-  {
-   "en": "chorus",
-   "ar": "الجوقة: مجموعة تعلّق على الأحداث",
-   "ex": "Aristotle says that the chorus should have importance like the actor.",
-   "page": 105,
-   "group": "criticism"
-  },
-  {
-   "en": "unity of action",
-   "ar": "وحدة الحدث: وحدة الفعل الدرامي",
-   "ex": "Unity of action alone is essential; the other two unities of time and place arise from false assumption and circumscribe the drama and lessen as variety.",
-   "page": 82,
-   "group": "criticism"
-  },
-  {
-   "en": "poetic justice",
-   "ar": "العدالة الشعرية: مكافأة الخير ومعاقبة الشر في العمل",
-   "ex": "First there is no poetic justice and no moral purpose.",
-   "page": 81,
-   "group": "criticism"
-  },
-  {
-   "en": "catastrophe",
-   "ar": "الكارثة: نهاية المأساة وحلّ العقدة",
-   "ex": "His catastrophes often seem forced and improbable.",
-   "page": 81,
-   "group": "criticism"
-  },
-  {
-   "en": "neo-classical",
-   "ar": "الكلاسيكي الجديد: مدرسة تحاكي قواعد الإغريق والرومان",
-   "ex": "Thus neo-classical criticism is built upon neo-classical theory of literature and romantic emphasis on individualism accounts for the romantic impressionistic view of criticism.",
-   "page": 16,
-   "group": "criticism"
-  },
-  {
-   "en": "classicism",
-   "ar": "الكلاسيكية: الالتزام بقواعد القدماء",
-   "ex": "In his justification of Shakespeare's violation of the unities of Time, Place, Action and the mixing of the tragedy with comedy, Johnson breaks free from the shackles of classicism and becomes almost a romantic.",
-   "page": 88,
-   "group": "criticism"
-  },
-  {
-   "en": "humanism",
-   "ar": "الإنسانية: حركة إحياء الثقافة الكلاسيكية وتمجيد الإنسان",
-   "ex": "The influence of Italian criticism meanwhile spread swiftly across Europe along with the other resources of humanism, in the establishment of vernacular traditions of literature and criticism.",
-   "page": 89,
-   "group": "criticism"
-  },
-  {
-   "en": "renaissance",
-   "ar": "عصر النهضة: إحياء الآداب الكلاسيكية في أوروبا",
-   "ex": "Fundamentally classical, Renaissance criticism showcases its debts to Horace, Aristotle, and Plato, roughly in that order.",
-   "page": 89,
-   "group": "criticism"
-  },
-  {
-   "en": "verisimilitude",
-   "ar": "الواقعية الفنية: مطابقة العمل للواقع",
-   "ex": "While Dryden has no problem with the prevalent neo-classical bias in favour of verisimilitude (likeness/fidelity to reality) he would also allow in more liberties and flexibilities for poetry.",
-   "page": 98,
-   "group": "criticism"
-  },
-  {
-   "en": "irony",
-   "ar": "المفارقة: التضاد بين الظاهر والواقع",
-   "ex": "The tragic irony lies in the fact that the hero may err innocently, unknowingly, without any evil intention at all, yet he is doomed no less than those who are depraved and sin consciously.",
-   "page": 62,
-   "group": "criticism",
-   "extra": [
-    "السخرية"
-   ]
-  },
-  {
-   "en": "myth",
-   "ar": "الأسطورة: حكاية تراثية رمزية",
-   "ex": "If the characters are taken from some known myth or story, say the story of King Oedipus, and then they must be true to tradition.",
-   "page": 64,
-   "group": "criticism"
-  },
-  {
-   "en": "epic",
-   "ar": "الملحمة: شعر قصصي طويل",
-   "ex": "It means that tragedy is acted on the stage and not merely told by one voice as in the epic.",
-   "page": 44,
-   "group": "criticism"
-  },
-  {
-   "en": "tragedy",
-   "ar": "المأساة (التراجيديا)",
-   "ex": "Aristotle states in the beginning that tragedy is an imitation of action.",
-   "page": 44,
-   "group": "criticism"
-  },
-  {
-   "en": "comedy",
-   "ar": "الكوميديا: المسرحية الهزلية",
-   "ex": "This action should be serious, not trivial or ludicrous as in the case of comedy.",
-   "page": 44,
-   "group": "criticism"
-  },
-  {
-   "en": "verse",
-   "ar": "الشعر: الكلام الموزون",
-   "ex": "He goes on to discuss the importance of verse, however, he is quick to clarify that while verse can be an attribute it is not a necessity.",
-   "page": 93,
-   "group": "criticism",
-   "extra": [
-    "النظم"
-   ]
-  },
-  {
-   "en": "anachronism",
-   "ar": "الخطأ الزمني: إخلال بترتيب الزمن التاريخي",
-   "ex": "Thirdly Johnson objects to his anachronisms or violations of chronology.",
-   "page": 81,
-   "group": "criticism"
-  },
-  {
-   "en": "apology",
-   "ar": "الدفاع: نص في الدفاع عن الشعر",
-   "ex": "In 1580 Sidney wrote 'The Defense of Poesy' also known as 'An Apology for Poetry'.",
-   "page": 91,
-   "group": "criticism"
-  },
-  {
-   "en": "instruction",
-   "ar": "التعليم: الفائدة التعليمية في العمل",
-   "ex": "His tragi comedy is nearer to life than either tragedy or comedy and so it combines within itself the pleasure as well as the instruction.",
-   "page": 80,
-   "group": "criticism",
-   "extra": [
-    "العبرة"
-   ]
-  },
-  {
-   "en": "delight",
-   "ar": "المتعة: البهجة التي يمنحها العمل",
-   "ex": "Secondly, it is in the delight in recognizing and appreciating a good imitation.",
-   "page": 43,
-   "group": "criticism",
-   "extra": [
-    "اللذة"
-   ]
-  }
- ]
+"v": 1,
+"subject": "criticism",
+"words": [
+{
+"en": "criticism",
+"ar": "النقد: الحكم على الأعمال الأدبية وتقييمها",
+"ex": "In fact, to evaluate the artistic worth of literature is the function of criticism.",
+"page": 11,
+"group": "criticism"
+},
+{
+"en": "literary criticism",
+"ar": "النقد الأدبي: دراسة الأدب وتفسيره وتقييمه",
+"ex": "It is considered that the Literary criticism is an extension of the social activity of interpreting.",
+"page": 8,
+"group": "criticism"
+},
+{
+"en": "critic",
+"ar": "الناقد: من يفسر العمل الأدبي ويحكم على قيمته",
+"ex": "Generally, to make value judgments on a work, to explain his or her interpretation of the work, or to provide other readers with relevant historical or biographical information, is specific purpose of a critic.",
+"page": 8,
+"group": "criticism"
+},
+{
+"en": "interpretation",
+"ar": "التفسير: بيان معنى العمل الأدبي",
+"ex": "The reader of literature writes down his or her views on what a particular work of literature means so that others can respond to that interpretation.",
+"page": 8,
+"group": "criticism"
+},
+{
+"en": "evaluation",
+"ar": "التقييم: تقدير قيمة العمل الفني",
+"ex": "Summing up, evaluation, interpretation and explanation, judging are now considered as the chief functions of literary criticism.",
+"page": 22,
+"group": "criticism"
+},
+{
+"en": "judgment",
+"ar": "الحكم: إصدار رأي في قيمة العمل",
+"ex": "The critic rationally and intellectually examines a work of art or literature and, then, passes his own judgment about its worth and merit, works of art or literature.",
+"page": 12,
+"group": "criticism",
+"extra": [
+"الرأي النقدي"
+]
+},
+{
+"en": "elucidation",
+"ar": "التوضيح: شرح العمل الفني وجلاء معناه",
+"ex": "He states, \"Criticism must always profess an end in view, which roughly speaking, appears to be the elucidation of the works of art and the correction of taste.\"",
+"page": 26,
+"group": "criticism"
+},
+{
+"en": "taste",
+"ar": "الذوق: القدرة على تمييز الجيد من الرديء",
+"ex": "Literary criticism, says Rene Wellek, \"is judgment of books, reviewing and finally the definition of taste, of the tradition, of what is a classic.\"",
+"page": 20,
+"group": "criticism"
+},
+{
+"en": "aesthetic",
+"ar": "جمالي: متعلق بالجمال وتقديره",
+"ex": "Atkins says that 'Criticism is that the play of the mind on the aesthetic qualities of literature, having for its object an interpretation of literary values'.",
+"page": 20,
+"group": "criticism"
+},
+{
+"en": "normative",
+"ar": "معياري: يحكم وفق قواعد ومعايير",
+"ex": "Evaluative, judicial, or normative criticism attempts to judge the merits of the literature in relation to a literary, social, moral, or other, value system.",
+"page": 20,
+"group": "criticism"
+},
+{
+"en": "unbiased",
+"ar": "غير متحيز: يحكم بعدل دون هوى",
+"ex": "In other words to interpret, and to judge literary works in an unbiased and dispassionate manner is function of criticism.",
+"page": 12,
+"group": "criticism"
+},
+{
+"en": "rational",
+"ar": "عقلاني: قائم على العقل والمنطق",
+"ex": "Criticism is, thus, distinct from creation and enjoyment and consists in asking and answering rational questions about literature.",
+"page": 12,
+"group": "criticism"
+},
+{
+"en": "impressionistic",
+"ar": "انطباعي: قائم على الانطباع الشخصي",
+"ex": "Thus neo-classical criticism is built upon neo-classical theory of literature and romantic emphasis on individualism accounts for the romantic impressionistic view of criticism.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "unanimity",
+"ar": "الإجماع: الاتفاق التام",
+"ex": "Thus the scope of criticism has widened so much, and there is lack of unanimity regarding the nature and function of literary criticism.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "propagate",
+"ar": "ينشر: يروّج فكرة أو معرفة على نطاق واسع",
+"ex": "Arnold defines criticism as 'a disinterested endeavor to learn and propagate the best that is known and thought in the world, and thus to determine a current of fresh and true ideas'.",
+"page": 24,
+"group": "criticism"
+},
+{
+"en": "insight",
+"ar": "البصيرة: الفهم العميق",
+"ex": "With the influence of Platonic Dialogues, Dryden had designed the group that further discusses the Playwrights such as Ben Jonson, Molière, and Shakespeare with deeper insight.",
+"page": 99,
+"group": "criticism"
+},
+{
+"en": "genius",
+"ar": "العبقرية: الموهبة الفذة",
+"ex": "Each character, from the king to the clown, from the most highly intellectual to the simpleton, judges life from his own point of view and says something that is so deep and appropriate at the playwright's versatility of genius.",
+"page": 103,
+"group": "criticism"
+},
+{
+"en": "sublime",
+"ar": "السامي: الرفيع في معناه وأسلوبه",
+"ex": "In epic, the sublime subjects are presented with the sublimest expression.",
+"page": 100,
+"group": "criticism",
+"extra": [
+"الجليل"
+]
+},
+{
+"en": "imagination",
+"ar": "الخيال: القدرة على التصور والإبداع",
+"ex": "Dryden felt the necessity of fancy, or what Coleridge later would call \"the shaping spirit of imagination\".",
+"page": 97,
+"group": "criticism"
+},
+{
+"en": "fancy",
+"ar": "الخيال الجامح: تصور بلا ضبط",
+"ex": "The corruptors of criticism are those who supply opinion or fancy.",
+"page": 27,
+"group": "criticism",
+"extra": [
+"الوهم"
+]
+},
+{
+"en": "treatise",
+"ar": "الرسالة العلمية: بحث مكتوب منهجي",
+"ex": "The title of the treatise is significant, for Gosson seems to attack not poetry and drama as such but rather their 'abuse' as in his day.",
+"page": 90,
+"group": "criticism"
+},
+{
+"en": "disciple",
+"ar": "التلميذ: من يتبع أستاذًا في فكره",
+"ex": "On the other hand, Aristotle, the most distinguished disciple of Plato, was a critic, scholar, logician and practical philosopher.",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "magnitude",
+"ar": "الحجم: الطول المناسب للعمل",
+"ex": "Further, Aristotle says that the action of a tragedy must be of a certain magnitude.",
+"page": 45,
+"group": "criticism",
+"extra": [
+"الضخامة"
+]
+},
+{
+"en": "anarchy",
+"ar": "الفوضى: انعدام النظام",
+"ex": "The hero is such a significant figure that when they die, there is widespread unrest, disturbance, and anarchy all across the place.",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "mimesis",
+"ar": "المحاكاة: تقليد أفعال البشر في الأدب",
+"ex": "In his Poetics (fourth century B.C.), Aristotle defines poetry as an imitation (in Greek, mimesis) of human actions.",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "imitation",
+"ar": "المحاكاة: تمثيل الواقع في العمل الأدبي",
+"ex": "Classical criticism views the literary work as an imitation, or reflection, or representation of the world and human life.",
+"page": 40,
+"group": "criticism",
+"extra": [
+"التقليد"
+]
+},
+{
+"en": "catharsis",
+"ar": "التطهير: تفريغ المشاعر بالشفقة والخوف",
+"ex": "Aristotle has used the word 'Catharsis' in his definition of tragedy in order to explain the function and the emotional effects of tragedy.",
+"page": 52,
+"group": "criticism",
+"extra": [
+"التنفيس"
+]
+},
+{
+"en": "hamartia",
+"ar": "الزلّة: خطأ الحكم الذي يُسقِط البطل",
+"ex": "The root meaning of hamartia is \"missing the mark\".",
+"page": 60,
+"group": "criticism",
+"extra": [
+"الخطأ التراجيدي"
+]
+},
+{
+"en": "anagnorisis",
+"ar": "الاعتراف: تحوّل من الجهل إلى المعرفة",
+"ex": "Aristotle argues that some kinds of anagnorisis are better than others.",
+"page": 104,
+"group": "criticism"
+},
+{
+"en": "tragic hero",
+"ar": "البطل التراجيدي: شخصية بين الخير والشر تسقط بخطئها",
+"ex": "Aristotle further says that the tragic hero will evoke both pity and fear if he is neither thoroughly good nor thoroughly evil but a mixture of both; and also that the tragic effect will be stronger if the hero is of higher than ordinary moral worth.",
+"page": 41,
+"group": "criticism"
+},
+{
+"en": "plot",
+"ar": "الحبكة: ترتيب الأحداث في العمل",
+"ex": "The word 'complete' refers to the organic unity of the plot, i.e. it must have a beginning, middle, and an end.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "probability",
+"ar": "الاحتمال: ما يمكن وقوعه منطقيًا",
+"ex": "Aristotle asserts: \"It is not the function of the poet to relate what has happened but what is possible according to the law of probability or necessity\".",
+"page": 50,
+"group": "criticism"
+},
+{
+"en": "characterization",
+"ar": "رسم الشخصيات: بناء الشخصية الأدبية",
+"ex": "In Chapter XV of the Poetics, Aristotle deals with the art of characterization on an extended scale.",
+"page": 62,
+"group": "criticism"
+},
+{
+"en": "diction",
+"ar": "الصياغة اللغوية: اختيار الألفاظ وأسلوب التعبير",
+"ex": "The speech brings out the importance of language or diction in a tragedy.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "thought",
+"ar": "الفكر: العنصر الذهني في المسرحية",
+"ex": "Thought is the intellectual element in a tragedy and it is expressed through the speech of a character.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "spectacle",
+"ar": "المشهد المنظري: الجانب البصري من العرض",
+"ex": "The spectacle has more to do with stage-craft than with the writing.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "song",
+"ar": "الغناء: العنصر الغنائي في أجزاء الجوقة",
+"ex": "Song or the lyrical element is to be found in the choric parts of a tragedy.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "chorus",
+"ar": "الجوقة: مجموعة تعلّق على الأحداث",
+"ex": "Aristotle says that the chorus should have importance like the actor.",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "unity of action",
+"ar": "وحدة الحدث: وحدة الفعل الدرامي",
+"ex": "Unity of action alone is essential; the other two unities of time and place arise from false assumption and circumscribe the drama and lessen as variety.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "poetic justice",
+"ar": "العدالة الشعرية: مكافأة الخير ومعاقبة الشر في العمل",
+"ex": "First there is no poetic justice and no moral purpose.",
+"page": 81,
+"group": "criticism"
+},
+{
+"en": "catastrophe",
+"ar": "الكارثة: نهاية المأساة وحلّ العقدة",
+"ex": "His catastrophes often seem forced and improbable.",
+"page": 81,
+"group": "criticism"
+},
+{
+"en": "neo-classical",
+"ar": "الكلاسيكي الجديد: مدرسة تحاكي قواعد الإغريق والرومان",
+"ex": "Thus neo-classical criticism is built upon neo-classical theory of literature and romantic emphasis on individualism accounts for the romantic impressionistic view of criticism.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "classicism",
+"ar": "الكلاسيكية: الالتزام بقواعد القدماء",
+"ex": "In his justification of Shakespeare's violation of the unities of Time, Place, Action and the mixing of the tragedy with comedy, Johnson breaks free from the shackles of classicism and becomes almost a romantic.",
+"page": 88,
+"group": "criticism"
+},
+{
+"en": "humanism",
+"ar": "الإنسانية: حركة إحياء الثقافة الكلاسيكية وتمجيد الإنسان",
+"ex": "The influence of Italian criticism meanwhile spread swiftly across Europe along with the other resources of humanism, in the establishment of vernacular traditions of literature and criticism.",
+"page": 89,
+"group": "criticism"
+},
+{
+"en": "renaissance",
+"ar": "عصر النهضة: إحياء الآداب الكلاسيكية في أوروبا",
+"ex": "Fundamentally classical, Renaissance criticism showcases its debts to Horace, Aristotle, and Plato, roughly in that order.",
+"page": 89,
+"group": "criticism"
+},
+{
+"en": "verisimilitude",
+"ar": "الواقعية الفنية: مطابقة العمل للواقع",
+"ex": "While Dryden has no problem with the prevalent neo-classical bias in favour of verisimilitude (likeness/fidelity to reality) he would also allow in more liberties and flexibilities for poetry.",
+"page": 98,
+"group": "criticism"
+},
+{
+"en": "irony",
+"ar": "المفارقة: التضاد بين الظاهر والواقع",
+"ex": "The tragic irony lies in the fact that the hero may err innocently, unknowingly, without any evil intention at all, yet he is doomed no less than those who are depraved and sin consciously.",
+"page": 62,
+"group": "criticism",
+"extra": [
+"السخرية"
+]
+},
+{
+"en": "myth",
+"ar": "الأسطورة: حكاية تراثية رمزية",
+"ex": "If the characters are taken from some known myth or story, say the story of King Oedipus, and then they must be true to tradition.",
+"page": 64,
+"group": "criticism"
+},
+{
+"en": "epic",
+"ar": "الملحمة: شعر قصصي طويل",
+"ex": "It means that tragedy is acted on the stage and not merely told by one voice as in the epic.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "tragedy",
+"ar": "المأساة (التراجيديا)",
+"ex": "Aristotle states in the beginning that tragedy is an imitation of action.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "comedy",
+"ar": "الكوميديا: المسرحية الهزلية",
+"ex": "This action should be serious, not trivial or ludicrous as in the case of comedy.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "verse",
+"ar": "الشعر: الكلام الموزون",
+"ex": "He goes on to discuss the importance of verse, however, he is quick to clarify that while verse can be an attribute it is not a necessity.",
+"page": 93,
+"group": "criticism",
+"extra": [
+"النظم"
+]
+},
+{
+"en": "anachronism",
+"ar": "الخطأ الزمني: إخلال بترتيب الزمن التاريخي",
+"ex": "Thirdly Johnson objects to his anachronisms or violations of chronology.",
+"page": 81,
+"group": "criticism"
+},
+{
+"en": "apology",
+"ar": "الدفاع: نص في الدفاع عن الشعر",
+"ex": "In 1580 Sidney wrote 'The Defense of Poesy' also known as 'An Apology for Poetry'.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "instruction",
+"ar": "التعليم: الفائدة التعليمية في العمل",
+"ex": "His tragi comedy is nearer to life than either tragedy or comedy and so it combines within itself the pleasure as well as the instruction.",
+"page": 80,
+"group": "criticism",
+"extra": [
+"العبرة"
+]
+},
+{
+"en": "delight",
+"ar": "المتعة: البهجة التي يمنحها العمل",
+"ex": "Secondly, it is in the delight in recognizing and appreciating a good imitation.",
+"page": 43,
+"group": "criticism",
+"extra": [
+"اللذة"
+]
+},
+{
+"en": "particular",
+"ar": "معيّن / محدّد: عمل بعينه أو تفصيل بعينه",
+"ex": "The reader of literature writes down his or her views on what a particular work of literature means so that others can respond to that interpretation.",
+"page": 8,
+"group": "criticism"
+},
+{
+"en": "dictionary",
+"ar": "قاموس / معجم: كتاب بيجمع معاني الكلمات",
+"ex": "Criticism, as The Random House Dictionary of the English language defines, is \"the act or art of analyzing and judging the quality of something, specially a literary or artistic work\".",
+"page": 13,
+"group": "criticism"
+},
+{
+"en": "poet",
+"ar": "الشاعر",
+"ex": "To feel the virtue of the poet or the painter, to disengage it, to set it forth, are the three stages of the critics duty - (Walter Pater).",
+"page": 15,
+"group": "criticism"
+},
+{
+"en": "classical",
+"ar": "كلاسيكي: نسبة للتراث اليوناني والروماني وقواعده",
+"ex": "Thus neo-classical criticism is built upon neo-classical theory of literature and romantic emphasis on individualism accounts for the romantic impressionistic view of criticism.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "moral",
+"ar": "أخلاقي: متعلق بالخير والشر والسلوك",
+"ex": "The intellectual and moral environment in which a critic and poet, a live will have effect on their attitude and personality.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "poetry",
+"ar": "الشعر: فن الكلام الموزون اللي بيعبّر عن المشاعر والخيال",
+"ex": "There is close connection between the theory of poetry and the theory of criticism.",
+"page": 16,
+"group": "criticism"
+},
+{
+"en": "appreciation",
+"ar": "التقدير: إدراك قيمة العمل والاستمتاع بيه",
+"ex": "The purpose is better understanding and appreciation of the pleasure.",
+"page": 21,
+"group": "criticism"
+},
+{
+"en": "convey",
+"ar": "ينقل / يوصّل: يوصّل فكرة أو معنى لحد تاني",
+"ex": "He must convey his ideas to others and try to make the best ideas prevail iii) He must create an atmosphere favorable for the writer of the future by promoting 'a current of fresh and true ideas in the highest degree.",
+"page": 24,
+"group": "criticism"
+},
+{
+"en": "biography",
+"ar": "سيرة ذاتية: كتاب عن حياة شخص",
+"ex": "The fact cannot corrupt taste, it can at the worst gratify one taste - a taste for history or biography under the illusion that it is assisting another.",
+"page": 27,
+"group": "criticism"
+},
+{
+"en": "debate",
+"ar": "جدال / مناظرة: نقاش بين رأيين",
+"ex": "But this whole debate leads to conclude that one cannot define the exact nature of literary criticism as it is subject to critic and his age.",
+"page": 30,
+"group": "criticism"
+},
+{
+"en": "sincere",
+"ar": "صادق / مخلص: بيشتغل بجدية ومن غير تظاهر",
+"ex": "However, the sincere attempts made in this domain contributed to promote the idea of literary criticism.",
+"page": 30,
+"group": "criticism"
+},
+{
+"en": "criterion",
+"ar": "المعيار: المقياس اللي بنحكم بيه",
+"ex": "The primary criterion applied to a work is that of the \"truth\" of its representation to the subject matter that it represents, or should represent.",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "narrative",
+"ar": "سردي: نقل الأحداث عن طريق الراوي",
+"ex": "Aristotle distinguishes poetry from other arts in terms of the artistic media, the kind of actions imitated, and in the manner of imitation (for example, dramatic or narrative).",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "rhetoric",
+"ar": "البلاغة / فن الخطابة: فن الكلام المقنع",
+"ex": "He is known for his critical treatises: (i) The Poetics and (ii) The Rhetoric, dealing with art of poetry and art of speaking, respectively.",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "scholar",
+"ar": "عالم / باحث: صاحب علم ودراسة متعمقة",
+"ex": "On the other hand, Aristotle, the most distinguished disciple of Plato, was a critic, scholar, logician and practical philosopher.",
+"page": 40,
+"group": "criticism"
+},
+{
+"en": "imitate",
+"ar": "يحاكي: يعيد إنتاج شيء زي أصله",
+"ex": "First, it is the natural human impulse to imitate things.",
+"page": 43,
+"group": "criticism"
+},
+{
+"en": "natural",
+"ar": "طبيعي / فطري: جاي من طبيعة الإنسان من غير تكلّف",
+"ex": "Aristotle considers that the origin of poetry lies in two natural instincts.",
+"page": 43,
+"group": "criticism"
+},
+{
+"en": "dialogue",
+"ar": "الحوار: كلام متبادل بين شخصيات",
+"ex": "For example, verse in dialogue and song in the chorus parts.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "lyric",
+"ar": "الشعر الغنائي: شعر بيعبّر عن مشاعر الشاعر الشخصية",
+"ex": "Thirdly, on the basis of its medium, it is different from the lyric.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "music",
+"ar": "الموسيقى: عنصر إيقاعي في التراجيديا",
+"ex": "He does not exclude music and diction for these are also the medium of imitation.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "stage",
+"ar": "المسرح / خشبة المسرح",
+"ex": "It means that tragedy is acted on the stage and not merely told by one voice as in the epic.",
+"page": 44,
+"group": "criticism"
+},
+{
+"en": "universal",
+"ar": "كلي / عام: بيشمل الإنسان في كل زمان ومكان",
+"ex": "He transforms them into some universal and permanent characteristics of human life.",
+"page": 50,
+"group": "criticism"
+},
+{
+"en": "fear",
+"ar": "الخوف / الرهبة: انفعال بيصحب التراجيديا",
+"ex": "He uses it while discussing the end of tragedy as - \"tragedy effects, through pity and fear, a 'Catharsis' of such emotions.\" This theory of Catharsis is taken as Aristotle's answer to Plato.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "pity",
+"ar": "الشفقة: إحساس بالأسف على مصاب البطل",
+"ex": "He uses it while discussing the end of tragedy as - \"tragedy effects, through pity and fear, a 'Catharsis' of such emotions.\" This theory of Catharsis is taken as Aristotle's answer to Plato.",
+"page": 52,
+"group": "criticism"
+},
+{
+"en": "purgation",
+"ar": "تنقية / تفريغ: تخليص النفس من الانفعالات الزايدة",
+"ex": "Bywater understands the term in the sense of Purgation.",
+"page": 54,
+"group": "criticism"
+},
+{
+"en": "theatre",
+"ar": "المسرح: المكان اللي بيتعرض فيه العرض",
+"ex": "Hence, tragedy excites our pity and fear and enables us to leave the theatre in calm of mind and all passion spent.",
+"page": 53,
+"group": "criticism"
+},
+{
+"en": "canon",
+"ar": "قاعدة / قانون: القواعد أو الأعمال المعتمدة",
+"ex": "Similarly, according to Aristotelian canon, a saint—a character perfectly good would be unsuitable as a tragic hero.",
+"page": 58,
+"group": "criticism"
+},
+{
+"en": "justice",
+"ar": "العدالة: إن الخير يكافأ والشر يتعاقب",
+"ex": "Such a person is not like us, and his fall is felt to be well-deserved and in accordance with the requirement of justice.",
+"page": 58,
+"group": "criticism"
+},
+{
+"en": "passage",
+"ar": "مقطع / فقرة من نص",
+"ex": "No passage in the Poetics, with the exception of the phrase catharsis, has attracted so much critical attention as his ideal of the tragic hero.",
+"page": 58,
+"group": "criticism"
+},
+{
+"en": "suffering",
+"ar": "المعاناة: ألم البطل نتيجة فعله",
+"ex": "However, his martyrdom is a spiritual victory and the sense of moral triumph drowns the feeling of pity for his physical suffering.",
+"page": 58,
+"group": "criticism"
+},
+{
+"en": "depravity",
+"ar": "انحلال / فساد أخلاقي",
+"ex": "Having rejected perfection as well as utter depravity and villainy, Aristotle points out that the ideal tragic hero, \"must be an intermediate kind of person, a man not pre-eminently virtuous and just, whose misfortune, however, is brought upon him not by vice or depravity but by some error of judgment.\" The ideal tragic hero is a man who stands midway between the two extremes.",
+"page": 60,
+"group": "criticism"
+},
+{
+"en": "flaw",
+"ar": "عيب / نقطة ضعف: العيب اللي بيوقّع البطل",
+"ex": "Hamartia is not a moral falling, and hence it is unfortunate that it has been translated rather loosely as \"tragic flaw\", as has been done by Bradley.",
+"page": 60,
+"group": "criticism"
+},
+{
+"en": "vice",
+"ar": "رذيلة / عيب أخلاقي",
+"ex": "Having rejected perfection as well as utter depravity and villainy, Aristotle points out that the ideal tragic hero, \"must be an intermediate kind of person, a man not pre-eminently virtuous and just, whose misfortune, however, is brought upon him not by vice or depravity but by some error of judgment.\" The ideal tragic hero is a man who stands midway between the two extremes.",
+"page": 60,
+"group": "criticism"
+},
+{
+"en": "consistent",
+"ar": "متّسق / ثابت على طبعه: أفعاله متسقة مع شخصيته",
+"ex": "The characters must be consistent - They must be true to their own natures, and their actions must be in character.",
+"page": 64,
+"group": "criticism"
+},
+{
+"en": "dramatist",
+"ar": "كاتب مسرحي / مؤلف الدراما",
+"ex": "If the dramatist has to represent an inconsistent person, then he must be 'consistently inconsistent'.",
+"page": 64,
+"group": "criticism"
+},
+{
+"en": "essential",
+"ar": "أساسي / جوهري: شرط لازم",
+"ex": "Characters must have likeness – The third essential of successful characterization is that characters must have likeness i.e.",
+"page": 64,
+"group": "criticism"
+},
+{
+"en": "inconsistent",
+"ar": "متناقض / مش ثابت: بيتصرف على غير طبعه",
+"ex": "If the dramatist has to represent an inconsistent person, then he must be 'consistently inconsistent'.",
+"page": 64,
+"group": "criticism"
+},
+{
+"en": "impartial",
+"ar": "محايد / غير متحيّز",
+"ex": "He rises above all such narrow – mindedness and is fair as well as impartial in his judgment.",
+"page": 76,
+"group": "criticism"
+},
+{
+"en": "obscure",
+"ar": "مغمور / غامض: مش معروف أو مش واضح",
+"ex": "Samuel Johnson was born at Litchfield in 1709 in a poor and obscure family.",
+"page": 76,
+"group": "criticism"
+},
+{
+"en": "style",
+"ar": "الأسلوب: طريقة الكاتب في التعبير",
+"ex": "His lucidity, style and massive knowledge of English language and literature are reflected while dealing with Shakespeare.",
+"page": 76,
+"group": "criticism"
+},
+{
+"en": "wit",
+"ar": "الذكاء الحاضر / سرعة البديهة",
+"ex": "He was educated in Pembroke College and then studied in Oxford University where he enjoyed a certain reputation for wit and scholarship but he left without a degree in December 1729.",
+"page": 76,
+"group": "criticism"
+},
+{
+"en": "edition",
+"ar": "طبعة: نسخة منشورة من كتاب",
+"ex": "Then his proposal for an edition of the works of Shakespeare are published in 1756 which",
+"page": 77,
+"group": "criticism"
+},
+{
+"en": "defence",
+"ar": "دفاع: رد بيحمي وجهة نظر",
+"ex": "It is divided into seven parts – Shakespeare as a poet of nature, defence of his tragi - comedy, his central style, his defects, attack upon the unities, the historical background and editorial method.",
+"page": 78,
+"group": "criticism"
+},
+{
+"en": "editor",
+"ar": "محرّر النص: اللي بيجهّزه للطباعة",
+"ex": "He explains the entire duty of an editor and critic of Shakespeare: the complete collection of the early editions the elucidations of obscurities, the comparison of Shakespeare's woks with those of other dramatists, both ancient and modern etc.",
+"page": 78,
+"group": "criticism"
+},
+{
+"en": "wisdom",
+"ar": "حكمة: عمق في الفهم والحكم",
+"ex": "John Baily praises it by saying that the world cannot show any sixty pages about Shakespeare exhibiting so much wisdom and truth as these.",
+"page": 78,
+"group": "criticism"
+},
+{
+"en": "depict",
+"ar": "يصوّر / يرسم بالكلام",
+"ex": "He does not merely depict the particular meanness and customs of any country or age.",
+"page": 79,
+"group": "criticism"
+},
+{
+"en": "individual",
+"ar": "فردي / خاص بالفرد: شخصية بعينها",
+"ex": "But this does not mean that they do not have any individual qualities.",
+"page": 79,
+"group": "criticism"
+},
+{
+"en": "chronology",
+"ar": "التسلسل الزمني: ترتيب الأحداث حسب الزمن",
+"ex": "Thirdly Johnson objects to his anachronisms or violations of chronology.",
+"page": 81,
+"group": "criticism"
+},
+{
+"en": "instruct",
+"ar": "يعلّم / يرشد: يقدّم درسًا أخلاقيًا",
+"ex": "He sacrifices virtue to convenience and is much more careful to please than to instruct, that he seems to write without any moral purpose.",
+"page": 81,
+"group": "criticism"
+},
+{
+"en": "audience",
+"ar": "الجمهور: اللي بيتفرج أو بيقرأ",
+"ex": "He shows no regard for the unities of time and place and in the opinion of Johnson, these unities have been more trouble to the poet than pleasure to the audience.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "circumlocution",
+"ar": "اللف والدوران في الكلام: يقول المعنى بكلام كتير",
+"ex": "His diction is spoiled by disproportionate point of diction and a wearisome train circumlocution and tells the incident imperfectly in many words which have been more plainly delivered in a few.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "declamation",
+"ar": "خطابة / كلام منمّق من غير روح",
+"ex": "His declamation or set of speeches are commonly cold and weak.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "denouement",
+"ar": "الخاتمة / حل العقدة في النهاية",
+"ex": "But his plots have a beginning , a middle and an end, one event is logically connected with another and the plot makes gradual advance towards the denouement.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "licentious",
+"ar": "منحل / متجاوز للحدود الأخلاقية",
+"ex": "He decries all wanton and licentious emendations, urges that conjectures were more safely based on a knowledge not only of manners and traditions, but also of literature of Shakespeare's day.",
+"page": 84,
+"group": "criticism"
+},
+{
+"en": "sarcasm",
+"ar": "سخرية لاذعة / تهكم: كلام بيجرح وبيضحّك",
+"ex": "when he engages his characters in reciprocation of smartness and contacts of sarcasm their jests are commonly gross and their pleasantry licentious, neither his gentlemen nor his ladies have much delicacy nor are sufficiently distinguished from his clowns by any appearance of refined manners.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "superfluous",
+"ar": "زائد عن الحاجة: مش لازم",
+"ex": "His plots have complexity and variety of nature, which might also be certain superfluous incidents.",
+"page": 82,
+"group": "criticism"
+},
+{
+"en": "acumen",
+"ar": "فطنة / حدة نظر في الحكم",
+"ex": "Johnson shows a rare critical acumen by judging Shakespeare with reference to his age.",
+"page": 83,
+"group": "criticism"
+},
+{
+"en": "supernatural",
+"ar": "خارق للطبيعة: زي الأشباح والسحر",
+"ex": "He believed in the magic and the supernatural and hence Shakespeare amply uses the supernatural machinery in his plays.",
+"page": 83,
+"group": "criticism"
+},
+{
+"en": "emendation",
+"ar": "تصحيح النص / تعديل القراءة",
+"ex": "Johnson's opinion about The Editorial Method: Johnsons remark on the emendation of the texts of Shakespeare's plays also reveal his sound common sense.",
+"page": 84,
+"group": "criticism"
+},
+{
+"en": "prose",
+"ar": "النثر: كلام عادي مش موزون",
+"ex": "Shakespeare also perfected the English blank verseimparted to it diversity and flexibility and brought it nearer to language of prose and that of everyday conversation.",
+"page": 84,
+"group": "criticism"
+},
+{
+"en": "rude",
+"ar": "خشن / غير مهذّب: بسيط في الذوق",
+"ex": "attention of rude people was more easily caught than by sentiment or argumentation.",
+"page": 84,
+"group": "criticism"
+},
+{
+"en": "sentiment",
+"ar": "شعور / عاطفة",
+"ex": "attention of rude people was more easily caught than by sentiment or argumentation.",
+"page": 84,
+"group": "criticism"
+},
+{
+"en": "masterly",
+"ar": "بارع / بحرفية عالية",
+"ex": "His analysis of the dramatist's performance and popularity is shrewd and masterly.",
+"page": 88,
+"group": "criticism"
+},
+{
+"en": "performance",
+"ar": "الأداء: طريقة تقديم العمل",
+"ex": "His analysis of the dramatist's performance and popularity is shrewd and masterly.",
+"page": 88,
+"group": "criticism"
+},
+{
+"en": "prejudice",
+"ar": "تحيّز / حكم مسبق",
+"ex": "It is if contact with the immortal dramatist inspired the critic and made him rise above his usual prejudice.",
+"page": 88,
+"group": "criticism"
+},
+{
+"en": "shrewd",
+"ar": "فطِن / حاد الذكاء في التقييم",
+"ex": "His analysis of the dramatist's performance and popularity is shrewd and masterly.",
+"page": 88,
+"group": "criticism"
+},
+{
+"en": "hexameter",
+"ar": "الهكساميتر: وزن كلاسيكي من ست تفعيلات",
+"ex": "They advocated for a classical system of verification based on the exact quantity of syllables; and in place of rhyme, common English verse, they advocated unrhymed classical metres, particularly the hexameter.",
+"page": 90,
+"group": "criticism"
+},
+{
+"en": "prosody",
+"ar": "علم العروض: نظام الأوزان والمقاطع",
+"ex": "reform English verse by substituting the Greek and Latin system of prosody for the English.",
+"page": 90,
+"group": "criticism"
+},
+{
+"en": "rhyme",
+"ar": "القافية: تطابق الأصوات في آخر الأبيات",
+"ex": "They advocated for a classical system of verification based on the exact quantity of syllables; and in place of rhyme, common English verse, they advocated unrhymed classical metres, particularly the hexameter.",
+"page": 90,
+"group": "criticism"
+},
+{
+"en": "advocate",
+"ar": "يدافع / يناصر: ياخد جانب حد",
+"ex": "In this battle over the role of literature in society, with his magnanimous work, The Defense of Poetry or An Apology for Poetry, Sir Philip Sidney stood as an advocate for all creative writers.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "courtier",
+"ar": "رجل بلاط: من حاشية الملك",
+"ex": "Philip Sidney (1554 -1586) Elizabethan courtier, statesman, soldier, poet, and patron of scholars and poets considered the ideal gentleman of his day.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "critique",
+"ar": "نقد / مراجعة نقدية",
+"ex": "It was a powerful response to Stephen's harsh critique of imaginative poetry.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "debauchery",
+"ar": "انحلال / فجور: سلوك ماجن",
+"ex": "undermines virtue and drama incites \"popular debauchery\".",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "harsh",
+"ar": "قاسٍ / عنيف في نقده",
+"ex": "It was a powerful response to Stephen's harsh critique of imaginative poetry.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "magnanimous",
+"ar": "شهم / كبير النفس",
+"ex": "In this battle over the role of literature in society, with his magnanimous work, The Defense of Poetry or An Apology for Poetry, Sir Philip Sidney stood as an advocate for all creative writers.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "patron",
+"ar": "راعٍ / داعم مالي للفنانين والعلماء",
+"ex": "Philip Sidney (1554 -1586) Elizabethan courtier, statesman, soldier, poet, and patron of scholars and poets considered the ideal gentleman of his day.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "sonnet",
+"ar": "السونيتة: قصيدة من 14 بيتًا",
+"ex": "After Shakespeare's sonnets, Sidney's 'Astrophel and Stella' is considered the finest Elizabethan sonnet cycle.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "statesman",
+"ar": "رجل دولة: سياسي كبير",
+"ex": "Philip Sidney (1554 -1586) Elizabethan courtier, statesman, soldier, poet, and patron of scholars and poets considered the ideal gentleman of his day.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "vulgar",
+"ar": "مبتذل / سوقي: قليل الذوق",
+"ex": "He also points out that tragedy and comedy weaken moral fibre as tragedy is full of cruelty, bloodshed, and murder and comedy, of vulgar and degrading love.",
+"page": 91,
+"group": "criticism"
+},
+{
+"en": "fiction",
+"ar": "الخيال / العمل الخيالي: حكاية مش واقعة حقيقية",
+"ex": "served as one of the first arguments in favour of fiction- making.",
+"page": 92,
+"group": "criticism"
+},
+{
+"en": "learning",
+"ar": "العلم / المعرفة المكتسبة",
+"ex": "In his opening paragraph, he questions why poetry has fallen from the highest estimation of learning to what he calls \"the laughingstock of children\".",
+"page": 92,
+"group": "criticism"
+},
+{
+"en": "vates",
+"ar": "الشاعر المُلهم عند الرومان: نبي أو كاهن بيشوف المستقبل",
+"ex": "The Romans called poets vates and defined them as a diviner, foreseer, or a prophet.",
+"page": 92,
+"group": "criticism"
+},
+{
+"en": "astronomy",
+"ar": "علم الفلك",
+"ex": "Those who believed the most important discoveries could be made through the stars gave themselves to the study of Astronomy while others found enlightenment through mathematics, philosophy, and music.",
+"page": 94,
+"group": "criticism"
+},
+{
+"en": "conceit",
+"ar": "التصوّر الذهني / الفكرة المبدعة (وفي النقد: تشبيه متكلّف)",
+"ex": "Sidney discusses the notion of learning which he defines as a purifying of wit, enrichment of memory, and enlarging of conceit.",
+"page": 94,
+"group": "criticism"
+},
+{
+"en": "mathematics",
+"ar": "الرياضيات",
+"ex": "Those who believed the most important discoveries could be made through the stars gave themselves to the study of Astronomy while others found enlightenment through mathematics, philosophy, and music.",
+"page": 94,
+"group": "criticism"
+},
+{
+"en": "humour",
+"ar": "روح الدعابة / الفكاهة",
+"ex": "This essay has stood the test of time because while he makes valid arguments in a methodical and well-organized way, he also infuses the piece with humour that makes it an easy read.",
+"page": 96,
+"group": "criticism"
+},
+{
+"en": "playwright",
+"ar": "كاتب مسرحي",
+"ex": "John Dryden (1631 -1700) John Dryden was an English poet, literary critic, translator, and playwright who was appointed England's first Poet Laureate in 1668.",
+"page": 96,
+"group": "criticism"
+},
+{
+"en": "objection",
+"ar": "اعتراض: سبب للرفض",
+"ex": "Crites offers an objection specifically to the use of rhyme as he privileges the verisimilitude of the scene while citing Aristotle.",
+"page": 99,
+"group": "criticism"
+},
+{
+"en": "satire",
+"ar": "الهجاء: نقد لاذع بالضحك للعيوب",
+"ex": "Dryden considers satire a species of heroic poetry.",
+"page": 100,
+"group": "criticism"
+},
+{
+"en": "folly",
+"ar": "الحماقة",
+"ex": "The satirist should choose only one folly or vice.",
+"page": 101,
+"group": "criticism"
+},
+{
+"en": "satirist",
+"ar": "الهجّاء: اللي بيكتب هجاء",
+"ex": "The satirist should choose only one folly or vice.",
+"page": 101,
+"group": "criticism"
+},
+{
+"en": "invoke",
+"ar": "يستدعي / يستحضر: ينادي على معنى أو يبعثه",
+"ex": "That tradition has been multiple and discontinuous, yet the term has often been used to invoke a powerful effect of cultural identity and historical continuity.",
+"page": 103,
+"group": "criticism"
+},
+{
+"en": "harmonious",
+"ar": "متناغم / منظّم بانسجام",
+"ex": "\"Plot is the 'First principal 'and He defines Plot as \"The Harmonious arrangement of the incidents.",
+"page": 104,
+"group": "criticism"
+},
+{
+"en": "defect",
+"ar": "عيب / نقص",
+"ex": "The protagonist, who might be either male or female, must endure suffering due to a defect in their character, an unavoidable twist of fate, or both.",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "portray",
+"ar": "يصوّر / يمثّل",
+"ex": "Shakespeare's plays portray evil in a way that implies its presence is a necessary and eternal reality.",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "protagonist",
+"ar": "البطل / الشخصية الرئيسية",
+"ex": "The protagonist, who might be either male or female, must endure suffering due to a defect in their character, an unavoidable twist of fate, or both.",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "revenge",
+"ar": "الانتقام",
+"ex": "When Hamlet exacts revenge on his uncle for the death of his father, he also invites his own death at the hands",
+"page": 105,
+"group": "criticism"
+},
+{
+"en": "conflict",
+"ar": "الصراع: تعارض بين قوى أو قيم",
+"ex": "Shakespeare's tragedies depict the conflict between right and wrong.",
+"page": 106,
+"group": "criticism"
+},
+{
+"en": "explicit",
+"ar": "صريح / واضح بشكل مباشر",
+"ex": "Conclusion In comparison with some of his contemporaries, most notably Shakespeare has often been seen as a writer who was largely unconcerned – at least on an explicit level – with dramatic theory.",
+"page": 106,
+"group": "criticism"
+},
+{
+"en": "retribution",
+"ar": "العقاب / الجزاء العادل",
+"ex": "The ghost informs Hamlet that his father was murdered by his uncle Claudius and charges him with exacting retribution.",
+"page": 106,
+"group": "criticism"
+},
+{
+"en": "faculty",
+"ar": "ملكة / قدرة ذهنية: القوة اللي بيها العقل بيعمل حاجة",
+"ex": "Arnold said that the creative faculty was superior to the critical faculty.",
+"page": 23,
+"group": "criticism"
+},
+{
+"en": "comparative",
+"ar": "مقارن: دراسة عمل جنب أعمال تانية",
+"ex": "Another function of criticism is to make a comparative study of a work of art with reference to similar other works of art produced in other languages of the world.",
+"page": 22,
+"group": "criticism"
+},
+{
+"en": "fortune",
+"ar": "الحظ / تغيّر الحظ: تحوّل حال البطل من سعادة لشقاء أو العكس",
+"ex": "On Drama Dryden defines drama as: \"Just and lively image of human nature, representing its passions and humours, and the changes of fortune to which it is subject, for the delight and instruction of mankind.\" According to the definition, drama is an 'image' of 'human nature', and the image is 'just' and 'lively'.",
+"page": 98,
+"group": "criticism"
+},
+{
+"en": "outlet",
+"ar": "متنفّس / مخرج: مكان بيخرج منه الانفعال",
+"ex": "Its function, in this view, is clearly to provide an outlet for pity and fear, but to provide for thom a distinctively aesthetic satisfaction, to purify and clarify them passing them through the medium of art.",
+"page": 54,
+"group": "criticism"
+},
+{
+"en": "wicked",
+"ar": "شرير / خبيث",
+"ex": "Similarly, the spectacle of an utterly wicked person passing from happiness to misery may satisfy our moral sense, but is lacking in the proper tragic qualities.",
+"page": 58,
+"group": "criticism"
+},
+{
+"en": "tendency",
+"ar": "نزعة / ميل: استعداد مستمر لفعل حاجة",
+"ex": "Else and Martin Ostward, both critics interpret hamartia actively and say that the hero has a tendency to err, created by lack of knowledge, and he may commit a series of errors.",
+"page": 61,
+"group": "criticism"
+},
+{
+"en": "circumstances",
+"ar": "الظروف / الملابسات",
+"ex": "He should act as we may logically expect a man of his nature to act, under the given circumstances.",
+"page": 65,
+"group": "criticism"
+},
+{
+"en": "republic",
+"ar": "الجمهورية: كتاب أفلاطون عن الدولة المثالية",
+"ex": "Plato's critical observations on poetry lie scattered in The Ion, The Symposium, The Republic and The Laws.",
+"page": 39,
+"group": "criticism"
+}
+]
 }
