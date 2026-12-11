@@ -21,7 +21,8 @@ window.STUDY_FIREBASE_CONFIG = {
 /* Optional overrides. Leave as-is unless you know why you are changing them. */
 window.STUDY_SYNC_OPTIONS = {
   prefixes: [],
-  deny: [],
+  deny: ["salah-fab-y", "salah-swipe-lock"],
+  denyPrefixes: ["dsheet:"],
   maxKeyBytes: 96 * 1024,
   minPushIntervalMs: 30 * 1000,
   staleAfterMs: 12 * 60 * 60 * 1000,

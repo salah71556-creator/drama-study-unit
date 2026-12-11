@@ -22,7 +22,11 @@
 
   var DEFAULTS = {
     prefixes: [],
-    deny: [],
+    // Things that are not study progress: the assistant's floating button
+    // position and the swipe lock change constantly and would trigger a sync
+    // on every page load. dsheet: is a cache of generated sheets.
+    deny: ['salah-fab-y', 'salah-swipe-lock'],
+    denyPrefixes: ['dsheet:'],
     maxKeyBytes: 96 * 1024,
     minPushIntervalMs: 30 * 1000,
     staleAfterMs: 12 * 60 * 60 * 1000,
@@ -178,9 +182,34 @@
       var auth = authMod.getAuth(app);
       var db = fsMod.getFirestore(app);
       auth.languageCode = 'ar';
-      authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(function () {});
       conn = { app: app, auth: auth, db: db, authMod: authMod, fsMod: fsMod };
       return conn;
+    });
+  }
+
+  /* Firebase restores the stored session asynchronously. Reading currentUser
+     too early returns null and used to look like "signed out". */
+  function resolveUser(c) {
+    var auth = c.auth;
+    if (auth.currentUser) return Promise.resolve(auth.currentUser);
+    if (typeof auth.authStateReady === 'function') {
+      return auth.authStateReady().then(function () { return auth.currentUser; })
+        .catch(function () { return auth.currentUser; });
+    }
+    return new Promise(function (resolve) {
+      var settled = false;
+      var unsub = c.authMod.onAuthStateChanged(auth, function (u) {
+        if (settled) return;
+        settled = true;
+        try { unsub(); } catch (e) {}
+        resolve(u);
+      });
+      setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        try { unsub(); } catch (e) {}
+        resolve(auth.currentUser);
+      }, 8000);
     });
   }
 
@@ -269,6 +298,34 @@
     });
   }
 
+  function syncFor(c, user) {
+    return pullAll(c, user.uid).then(function (remote) {
+      var local = snapshot();
+      var base = readJSON(K_SHADOW) || {};
+      var plan = C.planSync({
+        local: local,
+        base: base,
+        remote: remote,
+        now: Date.now(),
+        device: S.session.device,
+        maxKeyBytes: opt.maxKeyBytes
+      });
+      if (plan.needsBackup) backupNow(local);
+      applyPlan(plan);
+      return pushAll(c, user.uid, plan.pushes).then(function () {
+        writeJSON(K_SHADOW, plan.shadow);
+        S.session.uid = user.uid;
+        S.session.email = user.email || S.session.email || '';
+        S.session.name = user.displayName || S.session.name || '';
+        S.session.lastSync = Date.now();
+        writeJSON(K_SESSION, S.session);
+        S.fails = 0;
+        setStatus('ok');
+        return { plan: plan };
+      });
+    });
+  }
+
   function syncNow(reason) {
     if (!S.session) { setStatus('signedout'); return Promise.resolve(null); }
     if (S.syncing) { S.again = true; return Promise.resolve(null); }
@@ -281,55 +338,27 @@
       return loadSdk();
     }).then(function (c) {
       return c.authMod.getRedirectResult(c.auth).catch(function () { return null; }).then(function (redirect) {
-        var user = (redirect && redirect.user) || c.auth.currentUser;
-        if (!user) {
-          S.session = null;
-          writeJSON(K_SESSION, null);
-          setStatus('expired', 'no-user');
-          return null;
-        }
-        return pullAll(c, user.uid).then(function (remote) {
-          var local = snapshot();
-          var base = readJSON(K_SHADOW) || {};
-          var plan = C.planSync({
-            local: local,
-            base: base,
-            remote: remote,
-            now: Date.now(),
-            device: S.session.device,
-            maxKeyBytes: opt.maxKeyBytes
-          });
-          if (plan.needsBackup) backupNow(local);
-          applyPlan(plan);
-          return pushAll(c, user.uid, plan.pushes).then(function () {
-            writeJSON(K_SHADOW, plan.shadow);
-            S.session.uid = user.uid;
-            S.session.email = user.email || S.session.email || '';
-            S.session.name = user.displayName || S.session.name || '';
-            S.session.lastSync = Date.now();
-            writeJSON(K_SESSION, S.session);
-            S.fails = 0;
-            setStatus('ok');
-            return { plan: plan, reason: reason };
+        return resolveUser(c).then(function (restored) {
+          var user = (redirect && redirect.user) || restored;
+          if (!user) {
+            // Keep the stored record: the chip keeps showing his account and
+            // offers a fresh sign-in instead of dropping back to "سجّل بجوجل".
+            setStatus('expired', 'no-user');
+            return null;
+          }
+          return syncFor(c, user).then(function (result) {
+            if (result) result.reason = reason;
+            return result;
           });
         });
       });
     }).catch(function (err) {
       var kind = classify(err);
-      if (kind === 'expired') {
-        setStatus('expired', err && err.code);
-      } else if (kind === 'pending') {
-        setStatus('pending', err && err.code);
-      } else if (kind === 'rules' || kind === 'setup') {
-        setStatus('paused', kind);
-        scheduleRetry();
-      } else if (kind === 'quota') {
-        setStatus('paused', 'quota');
-        scheduleRetry();
-      } else {
-        setStatus('paused', kind);
-        scheduleRetry();
-      }
+      if (kind === 'expired') setStatus('expired', err && err.code);
+      else if (kind === 'pending') setStatus('pending', err && err.code);
+      else if (kind === 'rules' || kind === 'setup') { setStatus('paused', kind); scheduleRetry(); }
+      else if (kind === 'quota') { setStatus('paused', 'quota'); scheduleRetry(); }
+      else { setStatus('paused', kind); scheduleRetry(); }
       return null;
     });
 
@@ -357,6 +386,7 @@
     setStatus('busy');
     return loadSdk().then(function (c) {
       var provider = new c.authMod.GoogleAuthProvider();
+      c.authMod.setPersistence(c.auth, c.authMod.browserLocalPersistence).catch(function () {});
       provider.setCustomParameters({ prompt: 'select_account' });
       return c.authMod.signInWithPopup(c.auth, provider).catch(function (err) {
         if (isPopupProblem(err)) {

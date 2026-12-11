@@ -51,6 +51,11 @@
     if (key.indexOf(OWN_PREFIX) === 0) return false;
     opts = opts || {};
     if (opts.deny && opts.deny.indexOf(key) !== -1) return false;
+    if (opts.denyPrefixes) {
+      for (var d = 0; d < opts.denyPrefixes.length; d++) {
+        if (opts.denyPrefixes[d] && key.indexOf(opts.denyPrefixes[d]) === 0) return false;
+      }
+    }
     if (opts.prefixes && opts.prefixes.length) {
       for (var i = 0; i < opts.prefixes.length; i++) {
         if (opts.prefixes[i] && key.indexOf(opts.prefixes[i]) === 0) return true;

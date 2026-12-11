@@ -42,6 +42,7 @@
     <a href="?state=signedout">مسجّلش دخول</a>
     <a href="?state=signedin">مسجّل دخول</a>
     <a href="?state=offline">الخدمة واقفة</a>
+    <a href="?state=stale">جلسة قديمة</a>
   </p>
 </div>
 
@@ -77,6 +78,16 @@
       localStorage.setItem(session, JSON.stringify({
         uid: 'u1', email: 'salah@example.com', name: 'صلاح',
         device: 'd1', lastSync: Date.now() - 3 * 60 * 1000
+      }));
+    }
+
+    if (state === 'stale') {
+      // A stored session, a fake uid (so Firebase has no such user), and an old
+      // lastSync so the engine tries to sync straight away. This is the shape
+      // that used to wipe the session and show "سجّل بجوجل" to a signed-in phone.
+      localStorage.setItem(session, JSON.stringify({
+        uid: 'u-gone', email: 'salah@example.com', name: 'صلاح',
+        device: 'd1', lastSync: Date.now() - 40 * 60 * 60 * 1000
       }));
     }
 
