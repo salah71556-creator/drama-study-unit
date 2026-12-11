@@ -70,6 +70,7 @@
   function render(host) {
     if (host.dataset.studyAccountBuilt === '1') return;
     host.dataset.studyAccountBuilt = '1';
+    var always = (host.getAttribute('data-study-account') || '') === 'always';
     host.innerHTML = '';
     host.className = 'acct';
     host.setAttribute('dir', 'rtl');
@@ -78,7 +79,7 @@
     btn.id = 'profileBtn';
     btn.type = 'button';
     btn.setAttribute('aria-label', 'القائمة الشخصية');
-    btn.hidden = true;
+    btn.hidden = !always;
     var ini = el('span', 'avatar-btn__i');
     var img = document.createElement('img');
     img.alt = '';
@@ -90,7 +91,8 @@
     host.appendChild(btn);
 
     btn.addEventListener('click', function () { toggle(); });
-    host.__parts = { btn: btn, ini: ini, img: img, dot: dot };
+    if (always) { ini.textContent = 'S'; ini.hidden = false; }
+    host.__parts = { btn: btn, ini: ini, img: img, dot: dot, always: always };
   }
 
   function buildDrawer() {
@@ -104,6 +106,14 @@
     drawer = el('aside', 'side-drawer');
     drawer.id = 'sideDrawer';
     drawer.setAttribute('dir', 'rtl');
+
+    var t = tools();
+
+    // رفوف الكتب: one way back to the subjects, above the account block
+    if (t) {
+      drawer.appendChild(item('📚 رفوف الكتب', t.shelf || goShelf));
+      drawer.appendChild(divider(''));
+    }
 
     // profile block
     var prof = el('div', 'drawer-profile');
@@ -121,13 +131,13 @@
     drawer.appendChild(divider(''));
 
     // study tools: only when the page hands them over
-    var t = tools();
     if (t) {
       var sec1 = el('div', 'drawer-section');
       sec1.appendChild(el('h3', 'section-label', 'أدوات الدراسة'));
       if (t.questions) sec1.appendChild(item('❓ الأسئلة', t.questions));
       if (t.index) sec1.appendChild(item('📑 الفهرس والشرح', t.index));
       if (t.words) sec1.appendChild(item('🔖 المفردات - كلماتي', t.words));
+      if (t.original) sec1.appendChild(item('📄 الصفحة الأصلية', t.original));
       if (sec1.childNodes.length > 1) {
         drawer.appendChild(sec1);
         drawer.appendChild(divider(''));
@@ -140,6 +150,7 @@
       var sec2 = el('div', 'drawer-section');
       sec2.appendChild(el('h3', 'section-label', 'إعدادات القراءة'));
 
+      if (set.dark && set.setDark) {
       var c1 = el('div', 'drawer-control');
       c1.appendChild(el('span', '', '🌙 الوضع الليلي'));
       var toggle = document.createElement('input');
@@ -150,7 +161,9 @@
       toggle.addEventListener('change', function () { set.setDark(toggle.checked); });
       c1.appendChild(toggle);
       sec2.appendChild(c1);
+      }
 
+      if (set.fontStep) {
       var c2 = el('div', 'drawer-control');
       c2.appendChild(el('span', '', 'Aa حجم الخط'));
       var btns = el('div', 'font-btns');
@@ -161,17 +174,20 @@
       btns.appendChild(dec); btns.appendChild(inc);
       c2.appendChild(btns);
       sec2.appendChild(c2);
+      }
 
+      if (set.cycleLang) {
       var c3 = el('div', 'drawer-control');
       var langLabel = el('span', '', '🌐 اللغة: ' + (set.lang ? set.lang() : 'عربي'));
       c3.appendChild(langLabel);
       var chev = el('span', '', '⌄');
       c3.appendChild(chev);
-      if (set.cycleLang) c3.addEventListener('click', function () {
+      c3.addEventListener('click', function () {
         set.cycleLang();
-        langLabel.textContent = '🌐 اللغة: ' + set.lang();
+        langLabel.textContent = '🌐 اللغة: ' + (set.lang ? set.lang() : '');
       });
       sec2.appendChild(c3);
+      }
 
       drawer.appendChild(sec2);
       drawer.appendChild(divider(''));
@@ -181,14 +197,14 @@
     var footer = el('div', 'drawer-footer');
     var syncRow = el('button', 'drawer-item', '🔄 زامن دلوقتي');
     syncRow.type = 'button';
-    syncRow.addEventListener('click', function () { sync.syncNow('manual'); });
+    syncRow.addEventListener('click', function () { if (sync) sync.syncNow('manual'); });
     var outRow = el('button', 'drawer-item logout', '↪ تسجيل الخروج');
     outRow.type = 'button';
-    outRow.addEventListener('click', function () { sync.signOut().then(close); });
+    outRow.addEventListener('click', function () { if (sync) sync.signOut().then(close); });
     var inRow = el('button', 'drawer-item', '↪ سجّل بجوجل');
     inRow.type = 'button';
     inRow.hidden = true;
-    inRow.addEventListener('click', function () { sync.signIn(); });
+    inRow.addEventListener('click', function () { if (sync) sync.signIn(); });
     footer.appendChild(syncRow);
     footer.appendChild(inRow);
     footer.appendChild(outRow);
@@ -203,6 +219,8 @@
 
     drawer.__parts = { avL: avL, name: nm, mail: em, state: st, syncRow: syncRow, outRow: outRow, inRow: inRow };
   }
+
+  function goShelf() { location.href = new URL('../', location.href).href; }
 
   function divider(cls) {
     var hr = el('hr', 'drawer-divider' + (cls ? ' ' + cls : ''));
@@ -240,9 +258,10 @@
     document.documentElement.classList.remove('acct-drawer-open');
   }
 
-  function initialOf(i) {
-    var s = (i.name || i.email || '?').trim();
-    return s ? s.charAt(0).toUpperCase() : '?';
+  function initialOf(i, fallbackS) {
+    var s = (i.name || i.email || '').trim();
+    if (s) return s.charAt(0).toUpperCase();
+    return fallbackS ? 'S' : '?';
   }
 
   function stateWord(i) {
@@ -285,10 +304,11 @@
       var p = mounts[i].__parts;
       if (!p) continue;
       var hide = info.status === 'setup' || info.configured === false || !signedIn;
+      if (p.always) hide = false;      // the book header always shows its circle
       mounts[i].hidden = hide;
       p.btn.hidden = hide;
       if (hide) continue;
-      p.ini.textContent = initialOf(info);
+      p.ini.textContent = initialOf(info, p.always);
       p.ini.hidden = false;
       p.btn.dataset.tone = toneOf(info);
       p.dot.dataset.tone = toneOf(info);
@@ -296,7 +316,7 @@
     }
     if (!drawer) return;
     var d = drawer.__parts;
-    d.avL.textContent = initialOf(info);
+    d.avL.textContent = initialOf(info, true);
     d.name.textContent = info.name || '';
     d.name.hidden = !info.name;
     d.mail.textContent = info.email || '';
@@ -310,8 +330,9 @@
   window.StudyAccount = { reload: renderAll, open: open, close: close };
 
   ready(function () {
-    if (!window.StudySync && !(window.STUDY_FIREBASE_CONFIG && window.STUDY_FIREBASE_CONFIG.apiKey)) return;
     if (!slots().length) return;
+    renderAll();          // the drawer's own rows must work even before the account answers
+    if (!window.StudySync && !(window.STUDY_FIREBASE_CONFIG && window.STUDY_FIREBASE_CONFIG.apiKey)) return;
     loadEngine().catch(function () { /* never break the page */ });
   });
 })();

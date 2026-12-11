@@ -1,0 +1,40 @@
+/* Book page chrome. One 56px header holds the account circle, the lesson name
+   and the page counter; the «رفوف الكتب» pill sits at the bottom left of the
+   reading page. Sizes and words are the page's own: only the chrome changes. */
+
+.bk-header{position:fixed !important;top:0 !important;bottom:auto !important;left:0 !important;right:0 !important;
+  height:56px !important;min-height:56px !important;max-height:56px !important;
+  display:flex !important;align-items:center;justify-content:space-between !important;gap:8px !important;
+  padding:0 10px !important;direction:rtl;z-index:960 !important;overflow:visible !important}
+
+.bk-header .bk-lesson{position:absolute;left:50%;top:0;height:56px;transform:translateX(-50%);
+  display:flex;align-items:center;max-width:46%;overflow:hidden;white-space:nowrap;
+  font:800 13.5px/1.2 inherit;color:#dfb84c;pointer-events:none}
+.bk-header .bk-lesson>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.bk-header .acct{margin:0 !important;flex:0 0 auto}
+
+/* controls the page scripts add to the bar belong to the drawer now, not the header */
+.bk-header .st-idxbtn,.bk-header .st-masbtn,.bk-header .back-subj{display:none !important}
+.bk-header .bk-pager{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.bk-header .bk-pager .page-combo-wrap{max-width:none}
+
+/* the page content starts under the header: the band the old bar reserved is gone */
+#wrap.wrap{top:56px !important;bottom:0 !important}
+#bookViewport.book-viewport{top:56px !important}
+
+/* a list that used to drop from the bar opens as a panel under the header */
+.bk-menu-host{display:block !important;position:fixed !important;top:58px !important;right:8px !important;left:8px !important;z-index:1250 !important}
+.bk-menu-host>button{display:none !important}
+.bk-menu-host .dropdown-menu{position:static !important;display:none;width:100% !important;max-height:64vh;overflow:auto}
+.bk-menu-host .dropdown-menu.open{display:block !important}
+
+/* «رفوف الكتب»: back to the shelves, bottom left, balancing the assistant button */
+.back-shelves-fab{position:fixed;left:20px;bottom:20px;z-index:900;display:inline-flex;align-items:center;gap:8px;
+  height:42px;padding:0 16px 0 14px;border-radius:999px;background:#0F1E36;color:#fff;
+  border:1px solid #9A7B3E;box-shadow:0 2px 10px rgba(19,34,56,.14);
+  font:800 12.5px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
+  cursor:pointer;direction:rtl;transition:opacity .16s ease,transform .16s ease}
+.back-shelves-fab:active{transform:scale(.97)}
+.back-shelves-fab[hidden]{display:none !important}
+.back-shelves-fab svg{flex:0 0 auto}

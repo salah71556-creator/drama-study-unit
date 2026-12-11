@@ -1134,6 +1134,9 @@
     }
   }
 
+  /* the drawer's «المفردات - كلماتي» row opens this subject's word screen */
+  window.StudyAssistant = { vocab: openVocab, close: function () { shut(); } };
+
   function start() {
     var main = document.querySelector("main");
     if (subject === "drama" || subject === "criticism") {
