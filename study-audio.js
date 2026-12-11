@@ -6,6 +6,7 @@
 
   var WORKER = "https://study-ai.salah-study.workers.dev";
   var CHUNK = 20;
+  var CHUNK_SMALL = 4;
 
   var book = (function () {
     var m = location.pathname.match(/\/(drama|criticism|phonetics)\//);
@@ -13,7 +14,7 @@
   })();
   if (!book) return;
 
-  var S = { page: -1, token: 0, audio: null, urls: [], chunks: null, idx: 0, playing: false, qsPage: -1, busy: false };
+  var S = { page: -1, token: 0, audio: null, urls: [], chunks: null, idx: 0, playing: false, qsPage: -1, busy: false, say: 0, rate: 1, cs: 20, skip: {} };
   var store = null, storeLoading = null;
   var ui = null;
 
@@ -37,6 +38,9 @@
       ".sa-pod-meta{margin-top:8px;font-size:.82em;color:#5d6b7a;line-height:1.6}" +
       ".sa-pod-bars{margin-top:8px;height:4px;border-radius:999px;background:#e9e2d3;overflow:hidden}" +
       ".sa-pod-fill{height:100%;width:0;background:#b8891e;transition:width .25s linear}" +
+      ".sa-pod-say{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}" +
+      ".sa-pod-say .sa-pod-btn{font-size:.8em;padding:6px 12px}" +
+      ".sa-pod-rate{font-size:.78em;color:#5d6b7a;background:none;border:0;cursor:pointer;padding:4px 6px}" +
       ".sa-pod-qs{margin-top:10px}" +
       ".sa-pod-q{font-size:.88em;line-height:1.7;color:#1d2733;margin:0 0 8px;font-weight:700}" +
       ".sa-pod-o{display:block;width:100%;text-align:right;font:inherit;font-size:.85em;line-height:1.6;padding:8px 10px;margin:0 0 6px;border:1px solid #d8cdb5;border-radius:10px;background:#fffdf9;color:#1d2733;cursor:pointer}" +
@@ -126,6 +130,7 @@
 
   function reset() {
     S.token++;
+    sayStop();
     stopAudio();
     S.chunks = null; S.pending = null; S.idx = 0; S.playing = false; S.busy = false;
     if (!ui) return;
@@ -183,7 +188,7 @@
 
   function doFetchChunk(i) {
     var all = S.turns || [];
-    var part = all.slice(i * CHUNK, i * CHUNK + CHUNK);
+    var part = all.slice(i * S.cs, i * S.cs + S.cs);
     if (!part.length) return Promise.resolve(null);
     function once() {
       return fetch(WORKER, {
@@ -208,7 +213,7 @@
   function playFrom(i, token) {
     if (token !== S.token) return;
     S.idx = i;
-    var total = Math.ceil((S.turns || []).length / CHUNK);
+    var total = Math.ceil((S.turns || []).length / S.cs);
     if (i >= total) {
       S.playing = false;
       if (ui) { ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629"; ui.play.classList.remove("on"); }
@@ -242,8 +247,19 @@
     }).catch(function (e) {
       if (token !== S.token) return;
       var code = (e && e.message) || "";
-      if (code === "tts429") meta("الصفحة دي لسه بيتجهز صوتها. الأسئلة شغالة عادي. جرّب تاني بعد شوية.");
-      else meta("الصوت مش جاهز دلوقتي. جرّب تاني بعد شوية.");
+      if (code === "tts429" && S.cs !== CHUNK_SMALL) {
+        S.cs = CHUNK_SMALL; S.chunks = {}; S.pending = null;
+        meta("بجرّب الأجزاء الجاهزة\u2026");
+        playFrom(0, token);
+        return;
+      }
+      if (code === "tts429") {
+        S.skip[i] = true;
+        meta("جزء من الصوت لسه بيتجهز، بكمل الباقي\u2026");
+        playFrom(i + 1, token);
+        return;
+      }
+      meta("الصوت مش جاهز دلوقتي. جرّب تاني بعد شوية.");
       S.playing = false;
       if (ui) { ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629"; ui.play.classList.remove("on"); }
     });
@@ -272,8 +288,9 @@
       if (token !== S.token) return;
       if (!script) { meta("الصفحة دي مفيهاش نص كفاية."); S.busy = false; return; }
       S.turns = script.turns;
+      S.cs = CHUNK; S.skip = {};
       if (!S.chunks) S.chunks = {};
-      if (S.idx >= Math.ceil(script.turns.length / CHUNK)) S.idx = 0;
+      if (S.idx >= Math.ceil(script.turns.length / S.cs)) S.idx = 0;
       S.playing = true;
       S.busy = false;
       ui.play.textContent = "\u23f9 \u0648\u0642\u0651\u0641";
@@ -360,6 +377,135 @@
     });
   }
 
+  var SAY = window.speechSynthesis || null;
+
+  function voices() {
+    try { return SAY ? (SAY.getVoices() || []) : []; } catch (e) { return []; }
+  }
+
+  function arabicVoice() {
+    var vs = voices();
+    for (var i = 0; i < vs.length; i++) {
+      if (/^ar[-_]?eg/i.test(vs[i].lang || "")) return vs[i];
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (/^ar/i.test(vs[j].lang || "")) return vs[j];
+    }
+    return null;
+  }
+
+  function englishVoice() {
+    var vs = voices();
+    for (var i = 0; i < vs.length; i++) {
+      if (/^en[-_]?us/i.test(vs[i].lang || "")) return vs[i];
+    }
+    for (var j = 0; j < vs.length; j++) {
+      if (/^en/i.test(vs[j].lang || "")) return vs[j];
+    }
+    return null;
+  }
+
+  function isArabic(t) {
+    return /[\u0600-\u06FF]/.test(t);
+  }
+
+  function splitLong(t, max) {
+    var out = [], buf = "";
+    var parts = String(t).split(/(?<=[.!?\u061F])\s+/);
+    parts.forEach(function (p) {
+      if ((buf + " " + p).length > max && buf) { out.push(buf); buf = p; }
+      else buf = buf ? buf + " " + p : p;
+    });
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  function sayStop() {
+    S.say++;
+    if (SAY) { try { SAY.cancel(); } catch (e) {} }
+    if (ui && ui.sayBtn) {
+      ui.sayBtn.textContent = "\ud83d\udd08 \u0627\u0642\u0631\u0623 \u0628\u0635\u0648\u062a \u0627\u0644\u062c\u0647\u0627\u0632";
+      ui.sayBtn.classList.remove("on");
+    }
+  }
+
+  function sayQueue(segments, token) {
+    if (token !== S.say) return;
+    var item = segments.shift();
+    if (!item) {
+      sayStop();
+      return;
+    }
+    var v = item.ar ? arabicVoice() : englishVoice();
+    var u = new SpeechSynthesisUtterance(item.t);
+    u.lang = item.ar ? "ar-EG" : "en-US";
+    if (v) u.voice = v;
+    u.rate = S.rate;
+    u.onend = function () { sayQueue(segments, token); };
+    u.onerror = function () { sayQueue(segments, token); };
+    try { SAY.speak(u); } catch (e) { sayStop(); }
+  }
+
+  function sayStart() {
+    if (!SAY) { meta("المتصفح ده مش بيدعم القراءة بصوت الجهاز. جرّب من متصفح تاني."); return; }
+    if (!navigator.onLine) { /* on-device reading works offline */ }
+    if (arabicVoice() === null) {
+      meta("جهازك مفيهوش صوت عربي. نزّل صوت عربي من إعدادات الجهاز، أو شغّل صوت المذاكرة الجاهز.");
+      return;
+    }
+    var token = ++S.say;
+    meta("بجهّز القراءة\u2026");
+    loadStore().then(function (st) {
+      if (token !== S.say) return;
+      var e = st && st[String(pageIndex())];
+      var segs = [];
+      if (e && e.podcast && e.podcast.turns && e.podcast.turns.length) {
+        e.podcast.turns.forEach(function (t) {
+          var txt = String(t.t || "").trim();
+          if (!txt) return;
+          splitLong(txt, 220).forEach(function (piece) {
+            segs.push({ t: piece, ar: isArabic(piece) });
+          });
+        });
+        if (e.questions && e.questions.exam) {
+          segs.push({ t: String(e.questions.exam), ar: false });
+        }
+      } else {
+        return pageText().then(function (text) {
+          if (token !== S.say) return;
+          if (!text) { meta("الصفحة دي مفيهاش نص كفاية."); sayStop(); return; }
+          splitLong(text, 220).forEach(function (piece) {
+            segs.push({ t: piece, ar: isArabic(piece) });
+          });
+          meta("بيقرأ\u2026");
+          sayQueue(segs, token);
+        });
+      }
+      meta("بيقرأ\u2026");
+      sayQueue(segs, token);
+    }).catch(function () { meta("مش قادر أقرا الصفحة دي."); sayStop(); });
+  }
+
+  function sayToggle() {
+    sync();
+    if (!SAY) { meta("المتصفح ده مش بيدعم القراءة بصوت الجهاز."); return; }
+    if (SAY.speaking || SAY.pending) { sayStop(); meta(""); return; }
+    if (S.playing) { S.token++; stopAudio(); S.playing = false; if (ui) { ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629"; ui.play.classList.remove("on"); } }
+    sayStart();
+    if (ui && ui.sayBtn && (SAY.speaking || SAY.pending)) {
+      ui.sayBtn.textContent = "\u23f8 \u0648\u0642\u0641 \u0627\u0644\u0642\u0631\u0627\u0621\u0629";
+      ui.sayBtn.classList.add("on");
+    }
+  }
+
+  function sayRate() {
+    var rates = [1, 1.25, 1.5, 0.85];
+    var i = rates.indexOf(S.rate);
+    S.rate = rates[(i + 1) % rates.length];
+    if (ui && ui.rateBtn) ui.rateBtn.textContent = (S.rate === 1 ? "1\u00d7" : S.rate + "\u00d7") + " \u0627\u0644\u0633\u0631\u0639\u0629";
+    if (SAY && (SAY.speaking || SAY.pending)) { sayStop(); meta(""); }
+  }
+
   function build(host) {
     style();
     var box = el("div", "sa-pod");
@@ -373,12 +519,19 @@
     var bars = el("div", "sa-pod-bars"); bars.hidden = true;
     var fill = el("div", "sa-pod-fill");
     bars.appendChild(fill);
+    var sayRow = el("div", "sa-pod-say");
+    var bSay = el("button", "sa-pod-btn", "\ud83d\udd08 \u0627\u0642\u0631\u0623 \u0628\u0635\u0648\u062a \u0627\u0644\u062c\u0647\u0627\u0632");
+    var bRate = el("button", "sa-pod-rate", "1\u00d7 \u0627\u0644\u0633\u0631\u0639\u0629");
+    bSay.type = "button"; bRate.type = "button";
+    sayRow.appendChild(bSay); sayRow.appendChild(bRate);
     var qsOut = el("div", "sa-pod-qs"); qsOut.hidden = true;
-    box.appendChild(row); box.appendChild(m); box.appendChild(bars); box.appendChild(qsOut);
+    box.appendChild(row); box.appendChild(sayRow); box.appendChild(m); box.appendChild(bars); box.appendChild(qsOut);
     host.appendChild(box);
-    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut };
+    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut, sayBtn: bSay, rateBtn: bRate };
     bPlay.addEventListener("click", togglePlay, false);
     bQs.addEventListener("click", toggleQs, false);
+    bSay.addEventListener("click", sayToggle, false);
+    bRate.addEventListener("click", sayRate, false);
     S.page = pageIndex();
   }
 
@@ -405,6 +558,10 @@
       window.setTimeout(place, 900);
     }, true);
     window.addEventListener("scroll", function () { if (ui) sync(); }, { passive: true });
+    window.addEventListener("pagehide", function () { sayStop(); stopAudio(); }, false);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { sayStop(); if (S.playing) { S.token++; stopAudio(); S.playing = false; } }
+    }, false);
   }
 
   if (document.readyState === "loading") {
