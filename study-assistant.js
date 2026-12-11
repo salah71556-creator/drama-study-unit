@@ -93,6 +93,7 @@
       ".sa-back{position:fixed;inset:0;background:transparent;pointer-events:none;z-index:940}" +
       ".sa-back.on{pointer-events:auto}" +
       ".sa-sheet{z-index:950}" +
+      ".pbk-fab{display:none!important}" +
       ".voc{position:fixed;inset:0;z-index:1200;background:#fbf7ef;display:none;flex-direction:column;direction:rtl;font-family:inherit}" +
       ".voc.on{display:flex}" +
       ".voc-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#132238;color:#fbf7ef}" +
@@ -157,6 +158,20 @@
     WRONG_LABELS.forEach(function (l) { wrongRef.appendChild(chipFor(l)); });
     group.appendChild(wrongRef);
     sheet.appendChild(group);
+
+    if (document.getElementById("pbkOpen")) {
+      var origRow = el("div", "sa-group");
+      var origBtn = el("button", "voc-open", "الكتاب الأصلي");
+      origBtn.type = "button";
+      origBtn.style.width = "100%";
+      origBtn.addEventListener("click", function () {
+        shut();
+        var b = document.getElementById("pbkOpen");
+        if (b) { try { b.click(); } catch (e) {} }
+      }, false);
+      origRow.appendChild(origBtn);
+      sheet.appendChild(origRow);
+    }
 
     var vocabRow = el("div", "sa-group");
     var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");

@@ -1921,6 +1921,19 @@
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
 .ai-retry{margin-inline-start:8px;background:#8c1d18;color:#fff;border:0;border-radius:8px;padding:5px 14px;font:700 13px inherit;cursor:pointer}
 </style>
+<style>
+/* 390: the top bar has five controls; shrink them and let the bar scroll sideways as a last resort
+   so nothing is ever cut off at the edge */
+@media (max-width:430px){
+  .top-bar{gap:2px;padding:0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .top-bar::-webkit-scrollbar{display:none}
+  .top-bar .ctrl-btn{height:30px;padding:0 5px;font-size:11px;border-radius:6px}
+  .top-bar .back-subj{height:30px;padding:0 8px;font-size:11px}
+  .bar-group{gap:3px;flex:0 0 auto}
+  .page-combo-wrap{max-width:78px}
+  .page-input{width:34px;padding:0 2px}
+}
+</style>
 </head>
 <body class="mode-bilingual">
 
@@ -4156,7 +4169,7 @@ document.addEventListener("click",function(e){
 })();
 
 </script>
-<script src="../study-assistant.js?v=25" defer></script>
+<script src="../study-assistant.js?v=26" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 </body>
