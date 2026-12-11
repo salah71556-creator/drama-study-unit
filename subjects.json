@@ -18,7 +18,7 @@
       "folder": "drama/",
       "state": "ready",
       "cover": "c1",
-      "pages": 189,
+      "pages": 89,
       "progress": {
         "key": "drama_full_progress",
         "mode": "pagesRead"
@@ -48,7 +48,7 @@
       "folder": "criticism/",
       "state": "ready",
       "cover": "c3",
-      "pages": 110,
+      "pages": 109,
       "progress": {
         "key": "lit_mod1_progress",
         "mode": "pagesRead"
