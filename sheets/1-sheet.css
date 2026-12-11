@@ -1,0 +1,196 @@
+/* ============ study sheet: notebook page ============ */
+:root{
+  --paper:#fdfaf1;
+  --paper-edge:#f2ecdc;
+  --rule:#e6e9ee;
+  --margin-line:#e9a8a1;
+  --ink:#1d1c1a;
+  --ink-soft:#33312d;
+  --muted:#6f6a5e;
+  --gold:#c9a227;
+  --gold-deep:#b8891e;
+  --hl:#fbeaa0;
+  --hl-soft:#fbf2c6;
+  --pitch:32px;
+  --en:#141414;
+  --box-border:#d9b45c;
+  --box-border-in:#efd9a8;
+  --red:#a33a25;
+  --serif:"Liberation Serif","DejaVu Serif",Times,serif;
+  --ar:"Noto Sans Arabic","Noto Naskh Arabic",system-ui,sans-serif;
+  --ar-display:"Noto Sans Arabic","Noto Kufi Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#e8e2d4;
+  font-family:var(--ar);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{padding:10px 8px 18px}
+.sheet{
+  position:relative;
+  max-width:430px;margin:0 auto;
+  padding:18px 16px 22px 20px;
+  background-color:var(--paper);
+  background-image:
+    /* red margin line (right side, RTL) */
+    linear-gradient(to left, transparent 0 13px, var(--margin-line) 13px 14.2px, transparent 14.2px),
+    /* ruled lines */
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  background-position:0 0, 0 37px;
+  background-repeat:no-repeat, repeat;
+  border-radius:3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.04), 0 10px 26px rgba(60,48,24,.14);
+  overflow:hidden;
+}
+
+/* ---------- top: the word group ---------- */
+.grp{
+  border:1.7px solid #d6c6a3;
+  border-radius:9px;
+  background:#fdfcf6;
+  padding:11px 12px 12px;
+  box-shadow:0 1px 2px rgba(120,100,60,.06);
+}
+.grp-words{
+  direction:ltr;text-align:left;
+  font-family:var(--serif);font-weight:700;font-size:17.4px;line-height:1.7;
+  color:var(--en);letter-spacing:.1px;
+}
+.grp-no{font-family:var(--serif);font-weight:700;color:#2b2a27;margin-inline-end:4px}
+.w{
+  background:linear-gradient(180deg,transparent 46%,var(--hl) 46%,var(--hl) 92%,transparent 92%);
+  text-decoration:underline;
+  text-decoration-color:#c0392b;
+  text-decoration-thickness:1.6px;
+  text-underline-offset:4px;
+  padding:0 1px;
+}
+.w-note{font-family:var(--serif);font-weight:400;font-size:14px;color:#4a4740}
+.grp-theme{
+  margin-top:8px;
+  display:inline-block;
+  background:var(--hl-soft);
+  border-radius:2px;
+  padding:2px 8px 3px;
+  font-weight:700;font-size:13.6px;color:#4a3d13;
+  line-height:1.6;
+}
+
+/* ---------- sections ---------- */
+.sec{margin-top:32px}
+.sec h2{
+  margin:0;
+  font-size:15px;font-weight:700;color:#171614;
+  line-height:32px;
+}
+.dot{color:var(--gold-deep);font-size:19px;margin-inline-end:5px;position:relative;top:1px}
+.en-label{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.1px}
+p.sit{margin:0;font-size:14.6px;line-height:32px;color:var(--ink-soft)}
+
+ul.diff{list-style:none;margin:0;padding:0}
+.sheet li{direction:rtl}
+ul.diff li{
+  position:relative;
+  padding-inline-start:17px;
+  display:flex;align-items:baseline;gap:5px;
+  font-size:13.9px;line-height:32px;color:var(--ink-soft);
+}
+ul.diff li .w-en{flex:0 0 auto}
+ul.diff li .w-ar{flex:1 1 auto;min-width:0}
+ul.diff li:before{
+  content:"";position:absolute;inset-inline-start:2px;top:13px;
+  width:6px;height:6px;border-radius:50%;background:var(--gold);
+}
+.en{
+  font-family:var(--serif);font-weight:700;font-size:15.2px;color:var(--en);
+  background:linear-gradient(180deg,transparent 42%,var(--hl) 42%,var(--hl) 94%,transparent 94%);
+  padding:0 2px;
+}
+.ex{color:#4b4740}
+
+/* ---------- the exam box ---------- */
+.exam{
+  margin-top:22px;
+  border:2.6px solid var(--box-border);
+  border-radius:11px;
+  background:#fffdf5;
+  padding:9px 9px 10px;
+  box-shadow:inset 0 0 0 1px #fff, inset 0 0 0 2px var(--box-border-in);
+}
+.exam-inner{padding:6px 7px 4px}
+.exam h3{
+  margin:0 0 6px;
+  font-family:var(--serif);
+  font-size:13.6px;font-weight:700;letter-spacing:.1px;color:var(--red);
+  line-height:1.7;
+  direction:ltr;text-align:left;white-space:nowrap;
+}
+.exam h3 .hl{
+  font-family:var(--ar);letter-spacing:0;font-size:13px;color:#3d2f0e;
+  display:inline-block;line-height:1.12;padding:0 3px;border-radius:1px;margin-inline-start:2px;
+  background:linear-gradient(180deg,transparent 3%,var(--hl) 3%,var(--hl) 97%,transparent 97%);
+  text-decoration:underline;text-decoration-color:#c0392b;
+  text-decoration-thickness:1.2px;text-underline-offset:2px;
+}
+ul.ex{list-style:none;margin:0;padding:0}
+ul.ex li{
+  position:relative;padding-left:15px;
+  font-family:var(--serif);font-size:13.7px;line-height:1.9;color:#242220;
+  direction:ltr;text-align:left;
+}
+ul.ex li:before{
+  content:"";position:absolute;left:1px;top:9px;
+  width:5.5px;height:5.5px;border-radius:50%;background:var(--gold);
+}
+ul.ex li .en{font-size:14.2px}
+.ztona{
+  margin-top:8px;padding-top:7px;text-align:center;
+  border-top:1px dashed #e3cf9e;
+  font-size:12.9px;line-height:1.85;color:#2b2822;
+  direction:rtl;
+}
+.ztona b{color:#3d2f0e}
+.ztona .pair{white-space:nowrap;display:block}
+.ztona .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+.ztona .eq{color:#8b7f63;padding:0 1px}
+.ztona .ar-w{color:#2b2822}
+.ztona .sep{color:#c3b48c;padding:0 4px}
+.colon{color:#4b4740}
+
+/* ---------- footer ---------- */
+.src{
+  margin-top:14px;font-size:11.5px;color:var(--muted);
+  line-height:1.7;text-align:start;
+}
+@media (min-width:520px){
+  .wrap{padding:22px 16px 30px}
+  .sheet{max-width:430px}
+}
+
+/* ---------- drill line inside the exam box ---------- */
+.drill{
+  margin-top:9px;
+  font-size:13.2px;line-height:1.9;color:#4a453a;
+  text-align:center;
+}
+.drill b{color:#3d2f0e}
+.drill .d-item{white-space:nowrap;display:inline-block;margin:0 3px}
+.drill .d-sep{color:#c3b48c;padding:0 2px}
+
+
+/* ---------- one warm band, tight to the word, both languages ---------- */
+.k,.ztona .ar-w{
+  display:inline-block;
+  line-height:1.12;
+  padding:0 1px;
+  border-radius:1px;
+  background:linear-gradient(180deg,transparent 3%,var(--hl) 3%,var(--hl) 97%,transparent 97%);
+  text-decoration:underline;
+  text-decoration-color:#c0392b;
+  text-decoration-thickness:1.2px;
+  text-underline-offset:2px;
+}
+ul.ex li .k{font-weight:600;color:#141414}
