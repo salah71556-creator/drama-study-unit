@@ -354,6 +354,17 @@ body.dk .wp-spk{color:var(--gd)}
 .ai-h button{background:#f1ece1;border:1px solid #e6ddcb;border-radius:10px;min-width:36px;min-height:34px;font:800 15px inherit;cursor:pointer}
 .ai-b{padding:14px;overflow:auto;line-height:1.85;font-size:15.5px}
 .ai-out{white-space:normal}
+.asst{padding:2px 4px 6px}
+.asst-modes{display:flex;gap:6px;padding:6px 2px 0;justify-content:center;flex-wrap:wrap}
+.asst-m{background:#fffdf9;color:#1e3557;border:1px solid rgba(30,53,87,.35);border-radius:999px;padding:7px 12px;font:800 12.5px inherit;cursor:pointer}
+.asst-m.on{background:#1e3557;color:#dfb84c;border-color:rgba(223,184,76,.6)}
+.asst-row{display:flex;gap:8px;padding:8px 2px 4px}
+.asst-row input{flex:1;min-width:0;border:1px solid #ddd3bf;border-radius:12px;padding:10px 12px;font:600 14px inherit;background:#fffdf9;color:#1c2430}
+.asst-row button{background:#1e3557;color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:12px;padding:10px 16px;font:800 14px inherit;cursor:pointer}
+.asst-out{margin:6px 2px 10px;padding:12px 14px;border-radius:14px;background:#fffdf9;border:1px solid #e6ddcb;line-height:1.9;font-size:15px;color:#1c2430;white-space:pre-wrap}
+.asst-tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font:800 12px inherit;background:rgba(19,34,56,.08);color:#1e3557}
+.asst-tag.warn{background:rgba(190,120,20,.14);color:#8a5a08}
+.asst-src{margin-top:10px;font:700 12.5px inherit;color:#556070}
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
 </style>
 </head>
@@ -397,6 +408,18 @@ body.dk .wp-spk{color:var(--gd)}
 
     <section class="panel" id="p-book">
       <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجمة الصفحة</button><button type="button" data-ai="summary">ملخص الصفحة</button></div>
+      <div class="asst" id="asst" data-no-word="1">
+        <div class="asst-modes" role="group" aria-label="وضع المساعد">
+          <button type="button" class="asst-m on" data-am="maqrar">من المقرر</button>
+          <button type="button" class="asst-m" data-am="teacher">مدرّس عام</button>
+          <button type="button" class="asst-m" data-am="platform">مساعد المنصة</button>
+        </div>
+        <div class="asst-row">
+          <input id="asstQ" type="text" placeholder="اسأل المساعد…" autocomplete="off" data-no-word="1">
+          <button type="button" id="asstSend">اسأل</button>
+        </div>
+        <div class="asst-out" id="asstOut" hidden></div>
+      </div>
 <div id="bookWrap"></div>
       <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
       <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
@@ -2322,6 +2345,63 @@ document.addEventListener("click",function(e){
  e.preventDefault();e.stopPropagation();
  run(b.getAttribute("data-ai"));
 },true);
+
+/* ===== المساعد الدراسي: من المقرر / مدرّس عام / مساعد المنصة ===== */
+var asstMode="maqrar";
+function asstTag(t){
+ var labels=["من المقرر","شرح مبني على المقرر","معلومة إضافية خارج المقرر","مثال مولد","سؤال مولد بالذكاء الاصطناعي","غير متأكد، يحتاج مراجعة"];
+ for(var i=0;i<labels.length;i++){
+  if(t.indexOf(labels[i])===0){
+   var rest=t.slice(labels[i].length).replace(/^[:\s]+/,"");
+   var warn=(labels[i].indexOf("خارج المقرر")>-1||labels[i].indexOf("غير متأكد")>-1||labels[i].indexOf("مولد")>-1);
+   return {tag:labels[i],body:rest,warn:warn};
+  }
+ }
+ return {tag:asstMode==="maqrar"?"من المقرر":(asstMode==="teacher"?"شرح مبني على المقرر":"مساعد المنصة"),body:t,warn:asstMode!=="maqrar"};
+}
+function asstRender(out,text){
+ var r=asstTag(String(text||"").trim());
+ out.innerHTML='<span class="asst-tag'+(r.warn?" warn":"")+'">'+esc(r.tag)+'</span>\n'+esc(r.body)+'<div class="asst-src">المصدر: الصفحة المفتوحة في قسم القراءة.</div>';
+}
+function asstAsk(){
+ var q=document.getElementById("asstQ"),out=document.getElementById("asstOut");
+ if(!q||!out)return;
+ var v=q.value.trim();
+ if(v.length<2){out.hidden=false;out.innerHTML=msg("اكتب سؤالك الأول.");return;}
+ if(!navigator.onLine){out.hidden=false;out.innerHTML=msg("المساعد محتاج نت. الكتاب والأسئلة شغالين عادي.");return;}
+ out.hidden=false;out.innerHTML=msg("بفكر…");
+ var idx=visiblePage();
+ loadTexts().then(function(list){
+  var t=String(list[idx]||"").replace(/\s+/g," ").trim();
+  if(t.length>12000)t=t.slice(0,12000);
+  return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"assistant",m:asstMode,q:v,ctx:t})})
+   .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};}).catch(function(){return {s:r.status,j:{}};});})
+   .then(function(res){
+    if(res.s===200&&res.j&&res.j.text){asstRender(out,res.j.text);return;}
+    var e=res.j&&res.j.error,m="حصلت مشكلة، جرّب تاني.";
+    if(e==="limit_hour"||e==="limit_day"||e==="limit_global"||e==="gemini_quota")m="وصلنا لحد المساعد المجاني النهارده. الكتاب والترجمة والأسئلة والمراجعة ما زالوا شغالين.";
+    else if(e==="busy")m="المساعد مشغول دلوقتي، جرّب بعد دقيقة.";
+    else if(e==="too_short")m="اكتب سؤال أوضح شوية.";
+    out.innerHTML=msg(m,true);
+   });
+ }).catch(function(){out.innerHTML=msg("مش قادر أقرا نص الصفحة دي. جرّب تاني.",true);});
+}
+(function(){
+ var box=document.getElementById("asst");
+ if(!box)return;
+ box.addEventListener("click",function(e){
+  var m=e.target.closest?e.target.closest(".asst-m"):null;
+  if(m){
+   var all=box.querySelectorAll(".asst-m");
+   for(var i=0;i<all.length;i++)all[i].classList.remove("on");
+   m.classList.add("on");asstMode=m.getAttribute("data-am");
+   return;
+  }
+  if(e.target&&e.target.id==="asstSend"){asstAsk();return;}
+ });
+ var q=document.getElementById("asstQ");
+ if(q)q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();asstAsk();}});
+})();
 })();
 
 </script>
