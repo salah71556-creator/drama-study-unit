@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r50-study-tools";
+var VERSION="r51-home";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=6*60*60*1000; /* 6 hours: revalidate HTML/JS/text at most this often */
 var FILES=["./","index.html","study-assistant.js","criticism/","criticism/index.html","drama/","drama/index.html","drama/reader/reader.js","drama/reader/port-init.js","drama/study-tools.js","drama/index-data.json","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
