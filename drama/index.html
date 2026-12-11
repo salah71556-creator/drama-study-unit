@@ -2397,10 +2397,22 @@ function asstAsk(){
 (function(){
  var fm=document.getElementById("fmBtn");
  if(fm){
+  function fmShadow(on){
+   var h=document.querySelector("#readerHost .reader-host");
+   var sr=h&&h.shadowRoot;
+   if(!sr)return;
+   var st=sr.getElementById("fmShadow");
+   if(on){
+    if(!st){st=document.createElement("style");st.id="fmShadow";sr.appendChild(st);}
+    st.textContent=".pv-toggle-row{display:none!important}";
+   }else if(st){st.remove();}
+  }
   fm.addEventListener("click",function(){
    var on=document.body.classList.toggle("focus-mode");
    fm.textContent=on?"✕":"تركيز";
    fm.setAttribute("aria-label",on?"إغلاق وضع التركيز":"وضع التركيز");
+   fmShadow(on);
+   if(on)setTimeout(function(){fmShadow(true);},800);
   });
   document.addEventListener("keydown",function(e){
    if(e.key==="Escape"&&document.body.classList.contains("focus-mode")){
