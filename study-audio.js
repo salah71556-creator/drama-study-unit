@@ -493,8 +493,24 @@
     try { SAY.speak(u); } catch (e) { sayStop(); }
   }
 
+  function voicesReady() {
+    return new Promise(function (res) {
+      if (!SAY) { res(); return; }
+      if (voices().length) { res(); return; }
+      var done = false;
+      function finish() { if (!done) { done = true; res(); } }
+      try { SAY.addEventListener("voiceschanged", finish, false); } catch (e) {}
+      window.setTimeout(finish, 1500);
+      try { SAY.getVoices(); } catch (e) {}
+    });
+  }
+
   function sayStart() {
     if (!SAY) { meta("المتصفح ده مش بيدعم القراءة بصوت الجهاز. جرّب من متصفح تاني."); return; }
+    voicesReady().then(sayStart2);
+  }
+
+  function sayStart2() {
     if (!navigator.onLine) { /* on-device reading works offline */ }
     if (arabicVoice() === null) {
       meta("جهازك مفيهوش صوت عربي. نزّل صوت عربي من إعدادات الجهاز، أو شغّل صوت المذاكرة الجاهز.");
