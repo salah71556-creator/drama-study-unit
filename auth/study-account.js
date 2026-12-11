@@ -81,42 +81,21 @@
     host.className = 'acct';
     host.setAttribute('dir', 'rtl');
 
-    // signed out: one button, one short line
-    var out = el('div', 'acct__out');
-    var cta = el('button', 'acct__cta');
-    cta.type = 'button';
-    cta.innerHTML = '<span class="acct__g">' + G_SVG + '</span><span>سجّل بجوجل</span>';
-    var hint = el('p', 'acct__hint', 'تقدّمك يفضل معاك لو غيّرت الموبايل');
-    out.appendChild(cta);
-    out.appendChild(hint);
+    // one round avatar in the top bar: photo when there is one, initial otherwise
+    var btn = el('button', 'acct-av');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.hidden = true;
+    var img = document.createElement('img');
+    img.alt = '';
+    img.hidden = true;
+    var ini = el('span', 'acct-av__i');
+    btn.appendChild(img);
+    btn.appendChild(ini);
+    host.appendChild(btn);
 
-    // signed in: one compact row
-    var row = el('button', 'acct__row');
-    row.type = 'button';
-    row.setAttribute('aria-haspopup', 'dialog');
-    var av = el('span', 'acct__av');
-    var mail = el('span', 'acct__mail');
-    var state = el('span', 'acct__state');
-    var dot = el('i', 'acct__dot');
-    var word = el('span', 'acct__word');
-    state.appendChild(dot);
-    state.appendChild(word);
-    row.appendChild(av);
-    row.appendChild(mail);
-    row.appendChild(state);
-
-    host.appendChild(out);
-    host.appendChild(row);
-
-    cta.addEventListener('click', function () {
-      if (cta.disabled) return;
-      cta.disabled = true;
-      sync.signIn().then(function () { cta.disabled = false; });
-    });
-
-    row.addEventListener('click', function () { openSheet(); });
-
-    host.__parts = { out: out, cta: cta, hint: hint, row: row, av: av, mail: mail, dot: dot, word: word };
+    btn.addEventListener('click', function () { openSheet(); });
+    host.__parts = { btn: btn, img: img, ini: ini };
   }
 
   /* -------------------------------------------------------------- sheet */
@@ -285,20 +264,24 @@
       host.hidden = true;
       return;
     }
-    host.hidden = false;
     var signedIn = !!info.email;
-    p.out.hidden = signedIn;
-    p.row.hidden = !signedIn;
+    host.hidden = !signedIn;          // signed out: nothing in the bar at all
+    p.btn.hidden = !signedIn;
     if (!signedIn) return;
 
-    p.av.textContent = initialOf(info);
-    p.mail.textContent = info.email || '';
-    p.mail.title = info.email || '';
+    var photo = info.photo || '';
+    if (photo) {
+      p.img.src = photo;
+      p.img.hidden = false;
+      p.ini.hidden = true;
+    } else {
+      p.img.hidden = true;
+      p.ini.hidden = false;
+      p.ini.textContent = initialOf(info);
+    }
     var word = stateWord(info);
-    p.word.textContent = word;
-    p.dot.dataset.tone = stateTone(info);
-    p.row.dataset.state = info.status;
-    p.row.setAttribute('aria-label', 'الحساب: ' + (info.email || '') + ' · ' + word);
+    p.btn.dataset.tone = stateTone(info);
+    p.btn.setAttribute('aria-label', 'الحساب: ' + (info.email || '') + ' · ' + word);
   }
 
   function paintSheet(info) {
