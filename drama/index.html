@@ -656,8 +656,16 @@ function ensurePdf(){
  }).then(function(d){pdfDoc=d;return d;}).catch(function(err){pdfLoading=null;throw err;});
  return pdfLoading;
 }
-function bookEst(i){var w=($("#bookWrap")&&$("#bookWrap").clientWidth)||360;return Math.round(w*PDF_AR);}
-function pageCssHeight(el){return Math.round(el.clientWidth*PDF_AR);}
+/* one page on screen at a time: a frame is never shorter than the reading viewport, so the next page
+   cannot show under the current one, and never shorter than the scan itself, so tall pages never clip */
+function bookFrameH(w){
+ var need=Math.round((w||360)*PDF_AR);
+ var sc=$("#wrap");
+ var avail=(sc&&sc.clientHeight)?sc.clientHeight:0;
+ return avail>need?avail:need;
+}
+function bookEst(i){var w=($("#bookWrap")&&$("#bookWrap").clientWidth)||360;return bookFrameH(w);}
+function pageCssHeight(el){return bookFrameH(el.clientWidth);}
 function showPageFail(el){
  if(el.querySelector(".pgfail"))return;
  var d=document.createElement("div");d.className="pgfail";
@@ -672,7 +680,7 @@ function paintPdfPage(el){
  if(!el)return;
  var i=+el.getAttribute("data-page");
  var w=el.clientWidth||($("#bookWrap")&&$("#bookWrap").clientWidth)||360;
- el.style.height=Math.round(w*PDF_AR)+"px";
+ el.style.height=bookFrameH(w)+"px";
  var im=el.querySelector("img.pgimg");
  if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";
   im.style.cssText="display:block;width:100%;height:auto;margin:0";el.appendChild(im);}
@@ -2711,7 +2719,7 @@ body.dk .st-phsubject{color:var(--gd)}
 
 <script src="study-tools.js?v=1" defer></script>
 
-<script src="../study-assistant.js?v=20" defer></script>
+<script src="../study-assistant.js?v=21" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 
