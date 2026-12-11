@@ -58,3 +58,6 @@
 #sideDrawer{display:none !important}
 
 #drama-drawer .nav-item[hidden]{display:none !important}
+
+/* the shelves pill steps back while the course drawer is open */
+body.drama-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:none !important}

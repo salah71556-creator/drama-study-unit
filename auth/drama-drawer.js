@@ -228,10 +228,12 @@
     sync();
     BD.classList.add('open');
     DRW.classList.add('open');
+    document.body.classList.add('drama-drawer-open');
   }
   function close() {
     if (BD) BD.classList.remove('open');
     if (DRW) DRW.classList.remove('open');
+    document.body.classList.remove('drama-drawer-open');
   }
 
   /* the S in the header opens this drawer, not the site one */
