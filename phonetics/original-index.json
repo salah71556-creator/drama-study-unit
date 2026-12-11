@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "note": "Arabic titles come from the scanned book's own contents pages; image = printed page + 13 in this scan. p0 is the 0-based page index the app uses.",
+ "chapters": [
+  {
+   "n": 1,
+   "t": "Introduction",
+   "printed": 1,
+   "image": 14,
+   "p0": 13
+  },
+  {
+   "n": 2,
+   "t": "The production of speech sounds",
+   "printed": 8,
+   "image": 21,
+   "p0": 20
+  },
+  {
+   "n": 3,
+   "t": "Long vowels, diphthongs and triphthongs",
+   "printed": 16,
+   "image": 29,
+   "p0": 28
+  },
+  {
+   "n": 4,
+   "t": "Voicing and consonants",
+   "printed": 22,
+   "image": 35,
+   "p0": 34
+  },
+  {
+   "n": 5,
+   "t": "Phonemes and symbols",
+   "printed": 31,
+   "image": 44,
+   "p0": 43
+  },
+  {
+   "n": 6,
+   "t": "Fricatives and affricates",
+   "printed": 39,
+   "image": 52,
+   "p0": 51
+  },
+  {
+   "n": 7,
+   "t": "Nasals and other consonants",
+   "printed": 46,
+   "image": 59,
+   "p0": 58
+  },
+  {
+   "n": 8,
+   "t": "The syllable",
+   "printed": 56,
+   "image": 69,
+   "p0": 68
+  },
+  {
+   "n": 9,
+   "t": "Strong and weak syllables",
+   "printed": 64,
+   "image": 77,
+   "p0": 76
+  },
+  {
+   "n": 10,
+   "t": "Stress in simple words",
+   "printed": 73,
+   "image": 86,
+   "p0": 85
+  },
+  {
+   "n": 11,
+   "t": "Complex word stress",
+   "printed": 82,
+   "image": 95,
+   "p0": 94
+  },
+  {
+   "n": 12,
+   "t": "Weak forms",
+   "printed": 89,
+   "image": 102,
+   "p0": 101
+  },
+  {
+   "n": 13,
+   "t": "Problems in phonemic analysis",
+   "printed": 97,
+   "image": 110,
+   "p0": 109
+  },
+  {
+   "n": 14,
+   "t": "Aspects of connected speech",
+   "printed": 107,
+   "image": 120,
+   "p0": 119
+  },
+  {
+   "n": 15,
+   "t": "Intonation 1",
+   "printed": 119,
+   "image": 132,
+   "p0": 131
+  },
+  {
+   "n": 16,
+   "t": "Intonation 2",
+   "printed": 129,
+   "image": 142,
+   "p0": 141
+  },
+  {
+   "n": 17,
+   "t": "Intonation 3",
+   "printed": 136,
+   "image": 149,
+   "p0": 148
+  },
+  {
+   "n": 18,
+   "t": "Functions of intonation 1",
+   "printed": 146,
+   "image": 159,
+   "p0": 158
+  },
+  {
+   "n": 19,
+   "t": "Functions of intonation 2",
+   "printed": 153,
+   "image": 166,
+   "p0": 165
+  },
+  {
+   "n": 20,
+   "t": "Varieties of English pronunciation",
+   "printed": 161,
+   "image": 174,
+   "p0": 173
+  }
+ ]
+}

@@ -984,7 +984,9 @@
 
   function boot() {
     addIndexButton();
-    addMasteryButton();
+    /* no gates means no test to take: the button would be a dead control on screen */
+    if (DATA && DATA.gates && DATA.gates.length) addMasteryButton();
+    else loadData().then(function () { if (DATA && DATA.gates && DATA.gates.length) addMasteryButton(); }).catch(function () {});
     voiceBox();
     loadData().then(function () { refreshGateHint(); }).catch(function () {});
     var orig = window.go;
