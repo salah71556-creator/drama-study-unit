@@ -91,19 +91,7 @@
     input.type = "text";
     input.setAttribute("placeholder", "اسأل عن اللي قدامك…");
     var mic = null;
-    if (SR) {
-      mic = el("button", "sa-mic", "🎤");
-      mic.type = "button";
-      mic.setAttribute("aria-label", "اسأل بصوتك");
-      mic.title = "اسأل بصوتك";
-      mic.addEventListener("click", function () { listen(mic, input, out); }, false);
-      row.appendChild(mic);
-    }
-    row.appendChild(input);
-    var go = el("button", "sa-go", "▲");
-    go.type = "button";
-    go.setAttribute("aria-label", "ابعت السؤال");
-    row.appendChild(go);
+    /* RTL: the first child sits on the right, so the plus goes first and the mic last */
     var plus = el("button", "sa-plus", "+");
     plus.type = "button";
     plus.setAttribute("aria-label", "صورة أو ملف");
@@ -113,6 +101,19 @@
       say(out, "تصوير الصفحة متاح من تبويب الكتاب.");
     }, false);
     row.appendChild(plus);
+    row.appendChild(input);
+    var go = el("button", "sa-go", "▲");
+    go.type = "button";
+    go.setAttribute("aria-label", "ابعت السؤال");
+    row.appendChild(go);
+    if (SR) {
+      mic = el("button", "sa-mic", "🎤");
+      mic.type = "button";
+      mic.setAttribute("aria-label", "اسأل بصوتك");
+      mic.title = "اسأل بصوتك";
+      mic.addEventListener("click", function () { listen(mic, input, out); }, false);
+      row.appendChild(mic);
+    }
     input.addEventListener("input", function () {
       row.classList.toggle("typed", input.value.trim().length > 0);
     }, false);
