@@ -1714,8 +1714,22 @@ function qCurSub(){
  $all("#p-questions .subtab").forEach(function(b){if(b.classList.contains("on"))on=b;});
  return on?on.getAttribute("data-sub"):"lecture";
 }
+/* question tags carry book references written in English; say them in Arabic when the page is in Arabic */
+function arPageRef(s){
+ return String(s||"").replace(/Book p\./g,"الكتاب ص").replace(/Ans p\./g,"الإجابة ص").replace(/\bp\. /g,"ص ").replace(/, /g,"، ");
+}
+function secLabel(sec){
+ var s=String(sec||"");
+ if(typeof S==="undefined"||!S||S.lang!=="ar")return s;
+ var m=s.match(/^Lecture (\d+) • Q(\d+) \((.*)\)$/);
+ if(m)return "محاضرة "+m[1]+" • سؤال "+m[2]+" ("+arPageRef(m[3])+")";
+ var s2=s.replace(/^Lecture (\d+)/,"محاضرة "+"$1");
+ var m2=s2.match(/^(.+?) • (.+)$/);
+ if(m2)return m2[1]+" • "+arPageRef(m2[2]);
+ return s2;
+}
 function qCardHTML(o){
- var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+o.gi+'</span><span class="q-type" data-no-word="1">'+o.typ+'</span><span class="q-sec">'+o.sec+'</span></div><div class="q-body">';
+ var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+o.gi+'</span><span class="q-type" data-no-word="1">'+o.typ+'</span><span class="q-sec">'+secLabel(o.sec)+'</span></div><div class="q-body">';
  if(o.qEn)h+='<div class="q-txt">'+o.qEn+'</div>';
  if(o.qAr)h+='<div class="q-tr ar-only">'+o.qAr+'</div>';
  if(o.opts&&o.opts.length){
