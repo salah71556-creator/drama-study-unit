@@ -515,6 +515,17 @@
       prev.insertAdjacentElement('afterend', b);
       prev = b;
     }
+    hideOldStudyRows();
+  }
+
+  /* the old study rows are now inside the sections: hide them, keep their
+     handlers so the section rows still drive them */
+  function hideOldStudyRows() {
+    var words = ['الأسئلة', 'الفهرس', 'امتحن'];
+    for (var i = 0; i < words.length; i++) {
+      var row = drawerRowByText(words[i]);
+      if (row) row.style.display = 'none';
+    }
   }
 
   window.BookChrome = {
