@@ -50,7 +50,10 @@
       ".sa-go{font:inherit;font-size:.85em;padding:8px 14px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
       ".sa-out{margin-top:10px;font-size:.88em;line-height:1.7;color:#1d2733;white-space:pre-wrap;word-wrap:break-word}" +
       ".sa-out:empty{display:none}" +
-      ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}";
+      ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}" +
+      ".sa-mic{font:inherit;font-size:1em;padding:8px 10px;border:1px solid #d8cdb5;border-radius:10px;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
+      ".sa-mic.on{background:#132238;color:#f7f3ea;border-color:#132238}" +
+      ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -86,6 +89,14 @@
     go.type = "button";
     row.appendChild(input);
     row.appendChild(go);
+    if (SR) {
+      var mic = el("button", "sa-mic", "🎤");
+      mic.type = "button";
+      mic.setAttribute("aria-label", "اسأل بصوتك");
+      mic.title = "اسأل بصوتك";
+      mic.addEventListener("click", function () { listen(mic, input, out); }, false);
+      row.appendChild(mic);
+    }
     wrap.appendChild(row);
     var out = el("div", "sa-out");
     wrap.appendChild(out);
@@ -123,7 +134,7 @@
     }).then(function (r) {
       return r.json().then(function (j) { return { s: r.status, j: j }; }).catch(function () { return { s: r.status, j: {} }; });
     }).then(function (res) {
-      if (res.s === 200 && res.j && res.j.text) { say(out, res.j.text); return; }
+      if (res.s === 200 && res.j && res.j.text) { speakable(out, res.j.text); return; }
       var e = res.j && res.j.error;
       if (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota") {
         say(out, "وصلنا للحد المسموح دلوقتي. جرّب بعد شوية أو بكرة.");
@@ -133,6 +144,87 @@
     }).catch(function () {
       say(out, "مش قادر أوصل للمساعد دلوقتي. جرّب تاني.");
     });
+  }
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var SPK = window.speechSynthesis || null;
+
+  function pickVoice() {
+    if (!SPK) return null;
+    var vs = [];
+    try { vs = SPK.getVoices() || []; } catch (e) { vs = []; }
+    for (var i = 0; i < vs.length; i++) {
+      if (vs[i] && /^ar/i.test(vs[i].lang || "")) return vs[i];
+    }
+    return null;
+  }
+
+  function speakable(node, text) {
+    say(node, text);
+    if (!SPK) return;
+    var b = el("button", "sa-spk", "🔊 اسمع الإجابة");
+    b.type = "button";
+    b.addEventListener("click", function () {
+      if (SPK.speaking || SPK.pending) {
+        try { SPK.cancel(); } catch (e) {}
+        b.textContent = "🔊 اسمع الإجابة";
+        return;
+      }
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-EG";
+      var v = pickVoice();
+      if (v) u.voice = v;
+      u.onend = function () { b.textContent = "🔊 اسمع الإجابة"; };
+      u.onerror = function () { b.textContent = "🔊 اسمع الإجابة"; };
+      b.textContent = "⏹ وقّف";
+      try { SPK.speak(u); } catch (e) { b.textContent = "🔊 اسمع الإجابة"; }
+    }, false);
+    node.appendChild(document.createElement("br"));
+    node.appendChild(b);
+  }
+
+  function listen(mic, input, out) {
+    if (!SR) { say(out, "المتصفح ده مش بيدعم الصوت. اكتب سؤالك."); return; }
+    if (mic.getAttribute("data-on") === "1") {
+      try { if (mic._rec) mic._rec.stop(); } catch (e) {}
+      return;
+    }
+    var rec;
+    try { rec = new SR(); } catch (e) { say(out, "الصوت مش شغال دلوقتي. اكتب سؤالك."); return; }
+    mic._rec = rec;
+    rec.lang = "ar-EG";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () {
+      mic.setAttribute("data-on", "1"); mic.classList.add("on"); mic.textContent = "⏹";
+      say(out, "بسمعك… اتكلم وبعد ما تخلص هسأل.");
+    };
+    rec.onresult = function (ev) {
+      var t = "";
+      try { t = ev.results[0][0].transcript || ""; } catch (e) { t = ""; }
+      input.value = t;
+      if (t) ask(t, out, input); else say(out, "مسعتش حاجة. جرّب تاني.");
+    };
+    rec.onerror = function (ev) {
+      var code = ev && ev.error;
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        say(out, "المايك مش مسموح. اسمح للموقع يستخدم المايك من إعدادات المتصفح، أو اكتب سؤالك.");
+      } else if (code === "no-speech") {
+        say(out, "مسعتش حاجة. جرّب تاني.");
+      } else if (code === "aborted") {
+        say(out, "");
+      } else {
+        say(out, "الصوت مش شغال دلوقتي. اكتب سؤالك.");
+      }
+    };
+    rec.onend = function () {
+      mic.removeAttribute("data-on"); mic.classList.remove("on"); mic.textContent = "🎤";
+    };
+    try { rec.start(); }
+    catch (e) {
+      mic.removeAttribute("data-on"); mic.classList.remove("on"); mic.textContent = "🎤";
+      say(out, "الصوت مش شغال دلوقتي. اكتب سؤالك.");
+    }
   }
 
   function start() {
