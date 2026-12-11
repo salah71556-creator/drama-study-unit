@@ -100,6 +100,10 @@
 <script src="../study-account.js"></script>
 <script>
   // Report what actually happened, so the screenshot proves it rather than implying it.
+  if (new URLSearchParams(location.search).get('state') === 'pending') {
+    setTimeout(function () { try { window.StudySync._setStatus('pending', 'auth/operation-not-allowed'); } catch (e) {} }, 300);
+  }
+
   setTimeout(function () {
     var el = document.querySelector('[data-study-account]');
     var keys = [];

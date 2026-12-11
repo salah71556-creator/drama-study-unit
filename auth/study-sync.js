@@ -223,6 +223,10 @@
 
   function classify(err) {
     var code = (err && (err.code || err.name) || '') + '';
+    // Console steps not finished yet: the Google provider is off, the site is
+    // not an authorized domain, or the project key is wrong. Not the user's
+    // fault and not something to retry in a loop.
+    if (/operation-not-allowed|unauthorized-domain|invalid-api-key|api-key-not-valid|configuration-not-found/.test(code)) return 'pending';
     if (/auth\//.test(code)) return 'expired';
     if (/permission-denied/.test(code)) return 'rules';
     if (/resource-exhausted|quota/.test(code)) return 'quota';
@@ -314,6 +318,8 @@
       var kind = classify(err);
       if (kind === 'expired') {
         setStatus('expired', err && err.code);
+      } else if (kind === 'pending') {
+        setStatus('pending', err && err.code);
       } else if (kind === 'rules' || kind === 'setup') {
         setStatus('paused', kind);
         scheduleRetry();
@@ -374,7 +380,8 @@
       });
     }).catch(function (err) {
       var kind = classify(err);
-      setStatus(kind === 'expired' ? 'signedout' : 'paused', kind);
+      if (kind === 'pending') setStatus('pending', err && err.code);
+      else setStatus(kind === 'expired' ? 'signedout' : 'paused', kind);
       return false;
     });
   }
@@ -514,6 +521,7 @@
     backupInfo: backupInfo,
     status: statusInfo,
     subscribe: function (fn) { S.subscribers.push(fn); try { fn(statusInfo()); } catch (e) {} },
+    _setStatus: function (s, c) { setStatus(s, c); },
     setCore: function (core) { C = core; },
     loadCore: function () { return C ? Promise.resolve(C) : loadScript(BASE + 'study-sync-core.js').then(function () { C = window.StudySyncCore; return C; }); },
     isConfigured: configured,
