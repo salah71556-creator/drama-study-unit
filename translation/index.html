@@ -21,6 +21,7 @@
     --popover-bg: #fffdf9;
     --popover-border: #d8cdb8;
     --shadow: 0 6px 20px rgba(19, 34, 56, 0.14);
+    --bar-h: 48px;
     --font-size: 18px;
 
     /* Doctor Lecture Highlights (Light Mode) */
@@ -92,7 +93,7 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 48px;
+    height: var(--bar-h);
     background-color: var(--bar-bg);
     color: var(--bar-text);
     border-bottom: 2px solid var(--gold);
@@ -332,7 +333,7 @@
   /* Fixed Top Floating Highlighter Bar (8 Colors + Clear) */
   .hl-toolbar {
     position: fixed;
-    top: 56px;
+    top: calc(var(--bar-h) + 8px);
     left: 50%;
     transform: translateX(-50%);
     background-color: var(--popover-bg);
@@ -407,7 +408,7 @@
   /* Book Viewport & Page Flip Container */
   .book-viewport {
     position: fixed;
-    top: 48px;
+    top: var(--bar-h);
     left: 0;
     right: 0;
     bottom: 0;
@@ -1294,6 +1295,20 @@
       font-size: 11px;
     }
   }
+
+  /* Two-row control bar on phones: every control stays at its current size and
+     all of them are reachable without a sideways scroll at 390. */
+  @media (max-width: 430px) {
+    .top-bar {
+      height: auto;
+      min-height: 44px;
+      flex-wrap: wrap;
+      align-content: center;
+      row-gap: 4px;
+      padding: 6px;
+    }
+    .bar-group { flex: 0 1 auto; }
+  }
 </style>
 </head>
 <body class="mode-ar-only">
@@ -1323,10 +1338,10 @@
             <span>عربي فقط</span><span>✓</span>
           </button>
           <button type="button" class="menu-item" data-lang="bilingual">
-            <span>English + عربي</span><span></span>
+            <span>إنجليزي + عربي</span><span></span>
           </button>
           <button type="button" class="menu-item" data-lang="en-only">
-            <span>English فقط</span><span></span>
+            <span>إنجليزي فقط</span><span></span>
           </button>
         </div>
       </div>
@@ -1465,7 +1480,7 @@
     document.body.classList.add("mode-" + state.langMode);
     if (state.langMode === "ar-only") langBtn.textContent = "🌐 عربي";
     else if (state.langMode === "bilingual") langBtn.textContent = "🌐 مزدوج";
-    else langBtn.textContent = "🌐 EN";
+    else langBtn.textContent = "🌐 إنجليزي";
 
     langMenu.querySelectorAll(".menu-item").forEach(btn => {
       const active = btn.dataset.lang === state.langMode;
@@ -2352,5 +2367,21 @@
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});});}
 </script>
 
+<script>
+/* The control bar wraps on narrow phones; keep the reading area right under it. */
+(function () {
+  function syncBarHeight() {
+    try {
+      var bar = document.querySelector(".top-bar");
+      if (bar) document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+    } catch (e) {}
+  }
+  window.addEventListener("load", syncBarHeight);
+  window.addEventListener("resize", syncBarHeight);
+  document.addEventListener("DOMContentLoaded", syncBarHeight);
+  setTimeout(syncBarHeight, 250);
+  setTimeout(syncBarHeight, 1200);
+})();
+</script>
 </body>
 </html>
