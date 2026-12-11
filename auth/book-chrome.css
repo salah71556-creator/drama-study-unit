@@ -37,7 +37,7 @@
 .bk-menu-host .dropdown-menu.open{display:block !important}
 
 /* «رفوف الكتب»: back to the shelves, bottom left, balancing the assistant button */
-.back-shelves-fab{position:fixed;left:auto;right:16px;bottom:20px;z-index:900;display:inline-flex;align-items:center;gap:8px;
+.back-shelves-fab{position:fixed;left:auto;right:16px;bottom:76px;z-index:900;display:inline-flex;align-items:center;gap:8px;
   height:42px;padding:0 16px 0 14px;border-radius:999px;background:#0F1E36;color:#fff;
   border:1px solid #9A7B3E;box-shadow:0 2px 10px rgba(19,34,56,.14);
   font:800 12.5px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
@@ -177,7 +177,7 @@
 .bk-dock>button:active{opacity:.85}
 /* the pill sits under the right thumb, above the dock; the assistant circle
    stacks above it so the two never overlap */
-body.has-dock .back-shelves-fab{bottom:68px}
+body.has-dock .back-shelves-fab{bottom:124px}
 #openAiBtn.ai-fab-btn{bottom:72px !important;top:auto !important}
 body.has-dock #openAiBtn.ai-fab-btn{bottom:120px !important}
 .bk-dock>#fmBtn{background:rgba(250,248,245,.06) !important;color:#FAF8F5 !important;border:1px solid rgba(223,184,76,.55) !important}
