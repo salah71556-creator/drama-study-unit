@@ -58,6 +58,18 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .soon{opacity:.58}
 .soon .d,.soon .rule{display:none}
 .soon .badge{background:rgba(12,18,28,.55);font-size:9px}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:2/3;border-radius:4px;border:2px dashed #c9bda3;background:rgba(255,253,249,.6);color:var(--gd);text-decoration:none;font-weight:800;font-size:.7em;text-align:center;line-height:1.3;padding:6px;cursor:pointer}
+.add span{display:block;font-size:1.9em;line-height:1;margin-bottom:3px;font-weight:400}
+.add:active{background:#f2ece0}
+.add b{font-size:.92em;display:block}
+.add i{font-style:normal;font-size:.78em;color:var(--mu);font-weight:700}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,16,26,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.ov[hidden]{display:none}
+.ov .bx{background:#fbf7ef;border-radius:16px;padding:20px 18px;max-width:300px;text-align:center;box-shadow:0 10px 30px rgba(10,16,26,.35)}
+.ov .sp{width:28px;height:28px;border-radius:50%;border:3px solid #ddd2bd;border-top-color:var(--gd);animation:ovsp .8s linear infinite;margin:0 auto 10px}
+@keyframes ovsp{to{transform:rotate(360deg)}}
+.ov b{display:block;font-size:.88em;color:var(--tx);margin-bottom:4px}
+.ov small{display:block;font-size:.76em;color:var(--mu);font-weight:700;line-height:1.5}
 .cover img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cover.hasimg .in{display:none}
 .cover.hasimg{background:#fffdf9}
@@ -113,6 +125,10 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
   <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.6 1.6 0 0 0-1.6-1.6H5.5A1.5 1.5 0 0 1 4 15.9zM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.6 1.6 0 0 1 1.6-1.6h4.9A1.5 1.5 0 0 0 20 15.9z"/></svg>
 </a>
 
+<input type="file" id="pdfPick" accept="application/pdf,.pdf" hidden>
+
+<div class="ov" id="addOv" hidden><div class="bx"><div class="sp" id="addSp"></div><b id="addTxt">بضيف الكتاب…</b><small id="addSub"></small></div></div>
+
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="grip"></div><h2 id="sheetTitle">الرفوف</h2><div id="sheetBody"></div></div>
 
@@ -163,6 +179,7 @@ function termGroups(list){
 }
 
 function jget(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
 /* progress as a real percentage, from the page's own stored progress */
 function pct(s){
@@ -186,7 +203,24 @@ function pct(s){
   return v>100?100:v;
 }
 
-function imported(){ var a=jget(LS_IMPORTED); return (a && a.length)?a:[]; }
+/* the books live on the worker now, so the shelf looks the same on any device.
+   the last list we saw is kept locally so the shelf still paints with no network. */
+var API="https://study-books.salah-study.workers.dev";
+var BOOKS=[];
+function imported(){ return BOOKS; }
+function pctOf(b){
+  var p=jget("pgp_"+b.id);
+  if(typeof p==="number") return p;
+  return b.pct||0;
+}
+function loadBooks(){
+  var cached=jget("shelf_books_cache");
+  if(cached && cached.length) BOOKS=cached;
+  return fetch(API+"/books",{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(j){ BOOKS=(j.books||[]); jset("shelf_books_cache",BOOKS); })
+    .catch(function(){});
+}
 
 function el(t,c,x){ var n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n; }
 
@@ -220,9 +254,22 @@ function rowsOf(list){
   for(var i=0;i<list.length;i+=4) out.push(list.slice(i,i+4));
   return out;
 }
+function addTile(){
+  var a=el("div","add");
+  a.setAttribute("role","button"); a.tabIndex=0;
+  var sp=el("span",null,"+"); a.appendChild(sp);
+  a.appendChild(el("b",null,"ضيف كتاب"));
+  a.appendChild(el("i",null,"PDF"));
+  function fire(){ try{ document.getElementById("pdfPick").click(); }catch(e){} }
+  a.addEventListener("click",fire,false);
+  a.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fire(); } },false);
+  return a;
+}
+
 function importedCover(b){
-  var a=el("a","cover c2"+(b.cover?" hasimg":"")); a.href="read/?id="+encodeURIComponent(b.id);
-  if(b.cover){ var im=el("img","cv"); im.src=b.cover; im.alt=""; a.appendChild(im); }
+  var src=b.hasCover?(API+"/books/"+b.id+"/cover"):(b.cover||null);
+  var a=el("a","cover c2"+(src?" hasimg":"")); a.href="read/?id="+encodeURIComponent(b.id);
+  if(src){ var im=el("img","cv"); im.src=src; im.alt=""; im.loading="lazy"; a.appendChild(im); }
   a.appendChild(el("span","spine"));
   var inn=el("div","in");
   inn.appendChild(el("span","k","كتابي"));
@@ -230,7 +277,8 @@ function importedCover(b){
   inn.appendChild(el("span","rule"));
   inn.appendChild(el("span","d",(b.pages||0)+" صفحة"));
   a.appendChild(inn);
-  a.appendChild(el("span","badge"+(b.pct?"":" zero"),(b.pct||0)+"%"));
+  var p=pctOf(b);
+  a.appendChild(el("span","badge"+(p?"":" zero"),(p||0)+"%"));
   return a;
 }
 
@@ -254,13 +302,19 @@ function render(){
       });
     });
   }
-  if(state.shelf!=="curriculum" && mine.length){
+  if(state.shelf!=="curriculum"){
     if(state.shelf==="all") grid.appendChild(section("كتبي",mine.length));
-    rowsOf(mine).forEach(function(chunk){
-      var row=el("div","row");
-      chunk.forEach(function(b){ row.appendChild(importedCover(b)); });
-      grid.appendChild(row);
-    });
+    var rows=rowsOf(mine);
+    if(!rows.length){
+      var r0=el("div","row"); r0.appendChild(addTile()); grid.appendChild(r0);
+    } else {
+      rows.forEach(function(chunk,idx){
+        var row=el("div","row");
+        chunk.forEach(function(b){ row.appendChild(importedCover(b)); });
+        if(idx===rows.length-1) row.appendChild(addTile());
+        grid.appendChild(row);
+      });
+    }
   }
   hint.textContent = state.shelf==="mine" ? "الكتب دي على جهازك. تفتح وتتقرا من غير نت." : "المقرر كامل — مذاكرة تفاعلية";
   document.getElementById("shelfName").textContent = state.shelf==="all" ? "كل الكتب" : (state.shelf==="mine" ? "كتبي" : "المنهج");
@@ -288,9 +342,7 @@ scrim.addEventListener("click",closeSheet,false);
 
 document.getElementById("shelfBtn").addEventListener("click",function(){
   openSheet("الرفوف",function(b){
-    var tabs=[["all","كل الكتب",SUBS.length+imported().length],["curriculum","المنهج",SUBS.length]];
-    if(imported().length) tabs.push(["mine","كتبي",imported().length]);
-    tabs.forEach(function(o){
+    [["all","كل الكتب",SUBS.length+imported().length],["curriculum","المنهج",SUBS.length],["mine","كتبي",imported().length]].forEach(function(o){
       var btn=el("button","opt"+(state.shelf===o[0]?" on":"")); btn.type="button";
       btn.appendChild(document.createTextNode(o[1]));
       btn.appendChild(el("span","cnt",String(o[2])));
@@ -339,12 +391,127 @@ document.getElementById("searchBtn").addEventListener("click",function(){
   });
 },false);
 
+/* ── adding a book: it goes up to the worker, so any device opens it ── */
+var ovEl=document.getElementById("addOv");
+function ov(on,title,sub){
+  document.getElementById("addTxt").textContent=title||"";
+  document.getElementById("addSub").textContent=sub||"";
+  var sp=document.getElementById("addSp");
+  if(sp) sp.style.display = (title&&/^(بضيف|برفع)/.test(title)) ? "" : "none";
+  ovEl.hidden = !on;
+}
+function ovCloseIn(ms){ setTimeout(function(){ ov(false); },ms||2600); }
+
+var pdfLibP=null;
+function loadPdfLib(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(pdfLibP) return pdfLibP;
+  pdfLibP=new Promise(function(res,rej){
+    var sc=document.createElement("script");
+    sc.src="vendor/pdf.min.js";
+    sc.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js"; }catch(e){} res(window.pdfjsLib); };
+    sc.onerror=function(){ rej(new Error("pdfjs")); };
+    document.head.appendChild(sc);
+  });
+  return pdfLibP;
+}
+
+function coverBlob(doc){
+  return doc.getPage(1).then(function(pg){
+    var vp=pg.getViewport({scale:1});
+    var w=150, h=Math.max(1,Math.round(w*vp.height/vp.width));
+    var c=document.createElement("canvas"); c.width=w; c.height=h;
+    var cc=c.getContext("2d"); cc.fillStyle="#fff"; cc.fillRect(0,0,w,h);
+    return pg.render({canvasContext:cc,viewport:pg.getViewport({scale:w/vp.width})}).promise.then(function(){
+      return new Promise(function(res){
+        if(!c.toBlob) return res(null);
+        c.toBlob(function(b){ res(b); },"image/jpeg",0.62);
+      });
+    }).catch(function(){ return null; });
+  });
+}
+
+function whyNot(code){
+  if(code==="big") return "الحد 24 ميجا للكتاب الواحد.";
+  if(code==="shelf_full") return "رفّ الكتب اتّملا. امسح كتاب وجرّب تاني.";
+  if(code==="storage_full") return "مساحة الحساب اتّملت. محتاجين نمسح كتب قديمة.";
+  if(code==="limit_day") return "رفعت كتب كتير النهاردة. جرّب بكرة.";
+  if(code==="quota_day") return "خدمة التخزين وصلت حدّها النهاردة. جرّب بعد شوية.";
+  return "حصلت مشكلة في الرفع. جرّب تاني.";
+}
+
+function uploadBook(file, n, cov){
+  return new Promise(function(res,rej){
+    var fd=new FormData();
+    fd.append("file",file,file.name||"book.pdf");
+    fd.append("title",(file.name||"كتاب").replace(/\.pdf$/i,""));
+    fd.append("pages",String(n||0));
+    if(cov) fd.append("cover",cov,"cover.jpg");
+    var x=new XMLHttpRequest();
+    x.open("POST",API+"/books",true);
+    x.upload.onprogress=function(e){
+      if(e.lengthComputable){
+        var pc=Math.round(e.loaded/e.total*100);
+        ov(true,"برفع الكتاب…",pc+"% · بيتخزن على النت ويفتح من أي جهاز");
+      }
+    };
+    x.onload=function(){
+      var j={}; try{ j=JSON.parse(x.responseText||"{}"); }catch(e){}
+      if(x.status===200 && j.ok) return res(j);
+      rej(new Error(j.error||("http"+x.status)));
+    };
+    x.onerror=function(){ rej(new Error("net")); };
+    x.send(fd);
+  });
+}
+
+function addBook(file){
+  if(!/\.pdf$/i.test(file.name||"") && file.type!=="application/pdf"){
+    ov(true,"الملف مش PDF","اختار ملف بصيغة PDF."); ovCloseIn(2400); return;
+  }
+  if(file.size>24*1024*1024){
+    ov(true,"الملف كبير","الحد 24 ميجا للكتاب الواحد."); ovCloseIn(3000); return;
+  }
+  ov(true,"بضيف الكتاب…","بنقرا الملف على جهازك الأول.");
+  loadPdfLib().then(function(lib){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onerror=function(){ rej(new Error("read")); };
+      fr.onload=function(){ res(fr.result); };
+      fr.readAsArrayBuffer(file);
+    }).then(function(buf){
+      return lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise.then(function(doc){
+        return coverBlob(doc).then(function(cov){ return {n:doc.numPages, cov:cov}; });
+      });
+    }).then(function(r){
+      return uploadBook(file, r.n, r.cov);
+    }).then(function(j){
+      ov(true,"تمام، بفتحه دلوقتي…","");
+      location.href="read/?id="+encodeURIComponent(j.id);
+    });
+  }).catch(function(err){
+    console.log(err);
+    var code=String(err&&err.message||"");
+    if(code==="read"||code==="net"){ ov(true,"مش قادر أوصل للنت","جرّب تاني لما الشبكة تبقى أحسن."); }
+    else if(code==="pdfjs"||code==="InvalidPDFException"||code==="InvalidPDF"){ ov(true,"مش قادر أفتح الملف","ممكن يكون محمي بكلمة سر أو تالف."); }
+    else { ov(true,"مش عارف أضيف الكتاب",whyNot(code)); }
+    ovCloseIn(3200);
+  });
+}
+
+document.getElementById("pdfPick").addEventListener("change",function(){
+  var f=this.files&&this.files[0];
+  try{ this.value=""; }catch(e){}
+  if(f) addBook(f);
+},false);
+
 function boot(){
   fetch("subjects.json",{cache:"no-cache"}).then(function(r){
     if(!r.ok) throw new Error("http "+r.status);
     return r.json();
   }).then(function(m){
-    applyManifest(m); render(); setFab();
+    applyManifest(m);
+    return loadBooks().then(function(){ render(); setFab(); });
   }).catch(function(){
     document.getElementById("hint").textContent="مش عارف أحمّل قايمة المواد. حدّث الصفحة وجرّب تاني.";
   });

@@ -2,28 +2,46 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,viewport-fit=cover">
 <title>قراءة</title>
 <meta name="theme-color" content="#132238">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <style>
-:root{--nv:#132238;--bg:#f7f3ea;--pp:#fffdf9;--bd:#e6ddcb;--gd:#b8891e;--tx:#1d2733;--mu:#7b8794}
+:root{--nv:#132238;--bg:#efe9dd;--pp:#fffdf9;--bd:#e6ddcb;--gd:#b8891e;--tx:#1d2733;--mu:#7b8794}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;line-height:1.95;padding:0 0 128px}
-header{background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:6px;height:54px;padding:0 6px;position:sticky;top:0;z-index:10}
-header a{color:#dfb84c;text-decoration:none;font-weight:800;font-size:.84em;height:44px;display:flex;align-items:center;padding:0 8px}
-header .tt{flex:1;min-width:0;font-size:.92em;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header .pg{font-size:.76em;color:#c9d3e0;padding-inline-end:8px;white-space:nowrap}
-main{max-width:640px;margin:0 auto;padding:16px 16px 0}
-.page{background:var(--pp);border:1px solid var(--bd);border-radius:14px;padding:18px 16px;min-height:60vh;font-size:1.02em;line-height:1.95;box-shadow:0 2px 10px rgba(19,34,56,.06);white-space:pre-wrap;word-wrap:break-word}
-.page.empty{color:var(--mu);font-size:.9em;text-align:center;padding-top:60px;white-space:normal}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--pp);border-top:1px solid var(--bd);display:flex;gap:8px;padding:8px 12px;z-index:12;box-shadow:0 -2px 12px rgba(19,34,56,.07)}
-nav button{flex:1;height:46px;border-radius:12px;border:1px solid var(--bd);background:#f7f3ea;color:var(--tx);font:800 .9em inherit;cursor:pointer}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7;overflow:hidden}
+
+/* ── top bar ── */
+header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:4px;padding:0 4px;z-index:30;box-shadow:0 2px 10px rgba(19,34,56,.28)}
+header a,header button{background:none;border:0;color:#dfb84c;text-decoration:none;font:800 .8em inherit;height:42px;display:flex;align-items:center;justify-content:center;padding:0 9px;border-radius:11px;cursor:pointer;min-width:42px}
+header a:active,header button:active{background:rgba(255,255,255,.10)}
+header .tt{flex:1;min-width:0;color:#f7f3ea;font-size:.88em;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+header .pg{color:#c9d3e0;font-size:.74em;font-weight:700;white-space:nowrap;padding:0 10px;border:1px solid rgba(255,255,255,.16)}
+
+/* ── the page area: one PDF page, fit to width, native scrolling when zoomed ── */
+#wrap{position:fixed;top:52px;bottom:60px;left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;background:var(--bg);text-align:center;padding:8px 0}
+#cv{display:block;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(19,34,56,.18);border-radius:2px}
+#txt{max-width:640px;margin:0 auto 8px;background:var(--pp);border:1px solid var(--bd);border-radius:14px;padding:18px 16px;font-size:1.02em;line-height:1.95;white-space:pre-wrap;word-wrap:break-word;text-align:start;min-height:60vh;box-shadow:0 2px 10px rgba(19,34,56,.06)}
+#txt.empty{color:var(--mu);font-size:.9em;text-align:center;padding-top:60px;white-space:normal}
+
+/* ── zoom pill ── */
+.zoom{position:fixed;left:10px;bottom:74px;z-index:22;display:flex;flex-direction:column;gap:6px;background:rgba(255,253,249,.94);border:1px solid var(--bd);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(19,34,56,.18)}
+.zoom button{width:40px;height:40px;border-radius:11px;border:0;background:#f2ece0;color:var(--nv);font:800 1.1em inherit;cursor:pointer}
+.zoom button:active{background:#e6ddcb}
+.zoom .lv{font:800 .62em inherit;color:var(--mu);text-align:center;line-height:1}
+
+/* ── bottom nav ── */
+nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:var(--pp);border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:24;box-shadow:0 -2px 12px rgba(19,34,56,.07)}
+nav button{flex:1;height:44px;border-radius:12px;border:1px solid var(--bd);background:#f7f3ea;color:var(--tx);font:800 .88em inherit;cursor:pointer}
 nav button.main{background:var(--nv);color:#f7f3ea;border-color:var(--nv)}
-nav button:disabled{opacity:.4}
-.fab{position:fixed;bottom:74px;right:14px;width:50px;height:50px;border-radius:50%;background:var(--nv);color:#f7f3ea;border:2px solid rgba(184,137,30,.55);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(19,34,56,.3);z-index:14;font:800 1.1em inherit}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fbf7ef;border-radius:18px 18px 0 0;padding:12px 14px 18px;transform:translateY(104%);transition:transform .2s;box-shadow:0 -6px 24px rgba(19,34,56,.2)}
+nav button:disabled{opacity:.35}
+nav #jump{flex:0 0 auto;min-width:96px;background:none;border:0;color:var(--nv);font-size:.76em;font-weight:800}
+
+/* ── sheets ── */
+.scrim{position:fixed;inset:0;background:rgba(10,16,26,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fbf7ef;border-radius:18px 18px 0 0;padding:12px 14px 20px;transform:translateY(103%);transition:transform .22s;box-shadow:0 -6px 24px rgba(19,34,56,.2);max-height:80vh;overflow:auto}
 .sheet.on{transform:translateY(0)}
 .sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .sheet .hd b{font-size:.9em;flex:1}
@@ -32,36 +50,69 @@ nav button:disabled{opacity:.4}
 .ask input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid var(--bd);background:#fffdf9;padding:0 14px;font:inherit;font-size:.92em;color:var(--tx)}
 .ask button{width:46px;height:46px;border-radius:50%;border:0;background:var(--gd);color:#fffdf9;font-size:1.05em;cursor:pointer}
 .out{margin-top:10px;font-size:.9em;line-height:1.8;color:#2a3542;min-height:22px;white-space:pre-wrap}
-.out .lbl{font-size:.78em;color:var(--mu);display:block;margin-bottom:4px}
+.jmp{display:flex;gap:8px;align-items:center}
+.jmp input{flex:1;height:46px;border-radius:12px;border:1px solid var(--bd);background:#fffdf9;padding:0 14px;font:inherit;font-size:1em;color:var(--tx);text-align:center}
+.jmp button{height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--nv);color:#f7f3ea;font:800 .9em inherit;cursor:pointer}
+
+/* ── loading ── */
+#load{position:fixed;inset:52px 0 60px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:var(--bg);z-index:20;color:var(--mu);font-size:.86em;font-weight:700;text-align:center;padding:0 24px}
+#load.off{display:none}
+#load .sp{width:30px;height:30px;border-radius:50%;border:3px solid #ddd2bd;border-top-color:var(--gd);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <header>
-  <a href="../">‹ المواد</a>
+  <a href="../" aria-label="رجوع للمواد">‹ المواد</a>
   <span class="tt" id="title">كتاب</span>
-  <span class="pg" id="pg">—</span>
+  <button class="pg" id="pg" type="button">—</button>
 </header>
-<main><div class="page" id="page" dir="auto">بفتح الكتاب…</div></main>
+
+<div id="wrap"><canvas id="cv"></canvas><div id="txt" hidden></div></div>
+
+<div class="zoom" id="zoom" hidden>
+  <button id="zin" type="button" aria-label="تكبير">+</button>
+  <span class="lv" id="lv">100%</span>
+  <button id="zout" type="button" aria-label="تصغير">−</button>
+</div>
+
 <nav>
   <button id="prev" type="button">‹ اللي قبله</button>
+  <button id="jump" type="button">روح لصفحة</button>
   <button id="next" class="main" type="button">اللي بعده ›</button>
 </nav>
-<button class="fab" id="fab" type="button" aria-label="اسأل عن الصفحة">؟</button>
-<div class="sheet" id="sheet">
-  <div class="hd"><b>اسأل عن الصفحة</b><button id="close" type="button">إغلاق</button></div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="sheetJump">
+  <div class="hd"><b>روح لصفحة</b><button type="button" data-close>إغلاق</button></div>
+  <div class="jmp">
+    <input id="jnum" type="number" min="1" inputmode="numeric" placeholder="رقم الصفحة">
+    <button id="jgo" type="button">روح</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetAsk">
+  <div class="hd"><b>اسأل عن الصفحة</b><button type="button" data-close>إغلاق</button></div>
   <div class="ask">
     <input id="q" type="text" placeholder="اسأل أي حاجة في الصفحة" autocomplete="off">
     <button id="send" type="button">↑</button>
   </div>
   <div class="out" id="out"></div>
 </div>
+
+<div id="load"><div class="sp"></div><span id="loadTxt">بفتح الكتاب…</span></div>
+
 <script>
 (function(){
 "use strict";
 var WORKER="https://study-ai.salah-study.workers.dev";
+var API="https://study-books.salah-study.workers.dev";
 var DB="shelf_db", STORE="books", LS_IMPORTED="shelf_imported_v1";
-var book=null, idx=0;
-function $(id){return document.getElementById(id);}
+var $=function(id){ return document.getElementById(id); };
+var cv=$("cv"), wrap=$("wrap"), ctx=cv.getContext("2d");
+var book=null, pdf=null, total=0, idx=0, z=1, baseW=0, seq=0, texts={}, saving=0;
+
 function jget(k){ try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;} }
 function jset(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 function db(){ return new Promise(function(res,rej){ var r=indexedDB.open(DB,1); r.onupgradeneeded=function(){var d=r.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:"id"});}; r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
@@ -71,43 +122,230 @@ function put(b){ return db().then(function(d){ return new Promise(function(res,r
 var id=(location.search.match(/[?&]id=([^&]+)/)||[])[1];
 if(id) id=decodeURIComponent(id);
 
-function show(){
-  if(!book) return;
-  var t=book.pages[idx]||"";
-  var p=$("page");
-  if(t.length>0){ p.className="page"; p.textContent=t; }
-  else { p.className="page empty"; p.textContent="الصفحة دي صورة مسحوبة، مفيش نص فيها."; }
-  $("pg").textContent="صفحة "+(idx+1)+" من "+book.pages.length;
-  $("prev").disabled = idx===0;
-  $("next").disabled = idx>=book.pages.length-1;
-  $("title").textContent=book.title||"كتاب";
-  window.scrollTo(0,0);
+/* pdf.js is 320 KB and only matters when a real PDF is open */
+var pdfP=null;
+function loadPdf(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(pdfP) return pdfP;
+  pdfP=new Promise(function(res,rej){
+    var s=document.createElement("script");
+    s.src="../vendor/pdf.min.js";
+    s.onload=function(){ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="../vendor/pdf.worker.min.js"; }catch(e){} res(window.pdfjsLib); };
+    s.onerror=function(){ rej(new Error("pdfjs")); };
+    document.head.appendChild(s);
+  });
+  return pdfP;
 }
-function save(){
-  if(!book) return;
-  var pct=Math.round((idx+1)/Math.max(1,book.pages.length)*100);
-  if(pct>=(book.pct||0)){ book.pct=pct; put(book).catch(function(){}); 
-    var list=jget(LS_IMPORTED)||[];
-    for(var i=0;i<list.length;i++){ if(list[i].id===book.id){ list[i].pct=pct; jset(LS_IMPORTED,list); break; } }
-  }
-}
-function go(n){ if(!book) return; idx=Math.max(0,Math.min(book.pages.length-1,idx+n)); show(); save(); }
-$("prev").addEventListener("click",function(){go(-1);},false);
-$("next").addEventListener("click",function(){go(1);},false);
 
-$("fab").addEventListener("click",function(){ $("sheet").classList.add("on"); setTimeout(function(){try{$("q").focus();}catch(e){}},220); },false);
-$("close").addEventListener("click",function(){ $("sheet").classList.remove("on"); },false);
+function load(t){ $("loadTxt").textContent=t||"بفتح الكتاب…"; $("load").classList.remove("off"); }
+function done(){ $("load").classList.add("off"); }
+function fail(t){ $("loadTxt").textContent=t; var sp=$("load").querySelector(".sp"); if(sp) sp.style.display="none"; }
+
+function isCloud(x){ return /^[a-f0-9]{16,40}$/.test(String(x||"")); }
+function cachedBook(x){
+  var list=jget("shelf_books_cache")||[];
+  for(var i=0;i<list.length;i++){ if(list[i].id===x) return list[i]; }
+  return null;
+}
+
+/* ── text-only books (imported before the PDF reader): unchanged behaviour ── */
+function showText(){
+  var t=(book.pages&&book.pages[idx])||"";
+  var p=$("txt"); p.hidden=false; cv.hidden=true; $("zoom").hidden=true;
+  if(t.length>0){ p.className=""; p.textContent=t; }
+  else { p.className="empty"; p.textContent="الصفحة دي صورة مسحوبة، مفيش نص فيها."; }
+  wrap.scrollTop=0;
+  bar();
+}
+
+/* ── the PDF page, drawn as it is: the file's own page, no reflow.
+      Only the page in front is drawn sharp; the two beside it wait at a low
+      resolution so a turn shows something at once, and the file is opened once
+      and kept in memory for the whole visit. ── */
+var pre={};                                   /* page number -> low-res canvas */
+function dropFar(n){
+  Object.keys(pre).forEach(function(k){ if(Math.abs(+k-n)>2) delete pre[k]; });
+}
+function prerender(n){
+  if(!pdf || n<1 || n>total || pre[n]) return;
+  pdf.getPage(n).then(function(page){
+    var vp1=page.getViewport({scale:1});
+    var w=Math.max(200,baseW||wrap.clientWidth-8);
+    var vp=page.getViewport({scale:w/vp1.width});
+    var c=document.createElement("canvas");
+    c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+    var cc=c.getContext("2d"); cc.fillStyle="#fff"; cc.fillRect(0,0,c.width,c.height);
+    return page.render({canvasContext:cc,viewport:vp}).promise.then(function(){ pre[n]=c; }).catch(function(){});
+  }).catch(function(){});
+}
+function draw(){
+  if(!pdf) return;
+  var n=idx+1, mine=++seq;
+  baseW=Math.max(200,wrap.clientWidth-8);
+  var cssW=Math.round(baseW*z);
+  if(pre[n]){                                  /* first paint: the neighbour we already drew */
+    var c0=pre[n];
+    cv.width=c0.width; cv.height=c0.height;
+    cv.style.width=cssW+"px"; cv.style.height="auto";
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(c0,0,0);
+    done(); bar(); level();
+  }
+  pdf.getPage(n).then(function(page){
+    if(mine!==seq) return;
+    var vp1=page.getViewport({scale:1});
+    var dpr=Math.min(window.devicePixelRatio||1,2.5);
+    var vp=page.getViewport({scale:(cssW*dpr)/vp1.width});
+    cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+    cv.style.width=cssW+"px"; cv.style.height="auto";
+    var c=cv.getContext("2d");
+    c.save(); c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height); c.restore();
+    page.render({canvasContext:c,viewport:vp}).promise.then(function(){
+      if(mine!==seq) return;
+      done(); bar(); level();
+      dropFar(n); prerender(n+1); prerender(n-1);
+    }).catch(function(){ if(mine===seq){ done(); bar(); } });
+  }).catch(function(){ fail("مش قادر أعرض الصفحة دي."); });
+}
+
+function bar(){
+  $("pg").textContent="صفحة "+(idx+1)+" من "+total;
+  $("prev").disabled = idx<=0;
+  $("next").disabled = idx>=total-1;
+}
+function level(){ $("lv").textContent=Math.round(z*100)+"%"; }
+
+function save(){
+  if(!id) return;
+  var pct=Math.round((idx+1)/Math.max(1,total)*100);
+  jset("pg_"+id, idx);                                   /* where this device stopped */
+  var prev=jget("pgp_"+id);
+  if(typeof prev!=="number" || pct>prev) jset("pgp_"+id, pct);
+  if(isCloud(id)){
+    var list=jget("shelf_books_cache")||[];
+    for(var i=0;i<list.length;i++){ if(list[i].id===id){ list[i].pct=Math.max(list[i].pct||0,pct); jset("shelf_books_cache",list); break; } }
+    return;
+  }
+  if(!book) return;                                      /* an older book kept on this device */
+  book.pageIndex=idx;
+  if(pct>(book.pct||0)) book.pct=pct;
+  clearTimeout(saving);
+  saving=setTimeout(function(){ put(book).catch(function(){}); },300);
+}
+
+function go(n){
+  if(!total) return;
+  n=Math.max(0,Math.min(total-1,n));
+  if(n===idx && cv.width) return;
+  idx=n;
+  if(pdf){ wrap.scrollTop=0; wrap.scrollLeft=0; draw(); }
+  else showText();
+  bar(); save();
+}
+
+/* ── zoom: pinch with two fingers, or the pill ── */
+function setZoom(nz, focal){
+  nz=Math.max(1,Math.min(5,nz));
+  if(!pdf || Math.abs(nz-z)<0.001) return;
+  var rect=wrap.getBoundingClientRect();
+  var fx=focal?focal.x-rect.left:wrap.clientWidth/2;
+  var fy=focal?focal.y-rect.top:wrap.clientHeight/2;
+  var cx=(wrap.scrollLeft+fx)/z, cy=(wrap.scrollTop+fy)/z;
+  z=nz;
+  cv.style.width=Math.round(baseW*z)+"px";
+  wrap.scrollLeft=cx*z-fx;
+  wrap.scrollTop=cy*z-fy;
+  level();
+}
+function zoomDone(){ if(pdf) draw(); }
+
+var pinch=null, tStart=null;
+function dist(t){ var dx=t[0].clientX-t[1].clientX, dy=t[0].clientY-t[1].clientY; return Math.sqrt(dx*dx+dy*dy)||1; }
+function mid(t){ return {x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2}; }
+
+wrap.addEventListener("touchstart",function(e){
+  if(e.touches.length===2 && pdf){ pinch={d:dist(e.touches), z:z}; tStart=null; }
+  else if(e.touches.length===1){ tStart={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()}; }
+},{passive:true});
+
+wrap.addEventListener("touchmove",function(e){
+  if(pinch && e.touches.length===2){
+    if(e.cancelable) e.preventDefault();
+    setZoom(pinch.z*dist(e.touches)/pinch.d, mid(e.touches));
+  }
+},{passive:false});
+
+wrap.addEventListener("touchend",function(e){
+  if(pinch && e.touches.length<2){ pinch=null; zoomDone(); }
+  if(!tStart || e.touches.length) return;
+  var t=e.changedTouches[0], dx=t.clientX-tStart.x, dy=t.clientY-tStart.y, dt=Date.now()-tStart.t;
+  tStart=null;
+  if(z>1.05) return;                                  /* when zoomed, a drag pans */
+  if(dt<700 && Math.abs(dx)>55 && Math.abs(dy)<50) go(idx + (dx<0?1:-1));
+},{passive:true});
+
+/* double tap: in and back out */
+var lastTap=0;
+wrap.addEventListener("touchend",function(e){
+  if(!pdf || e.touches.length) return;
+  var t=e.changedTouches[0], now=Date.now();
+  if(now-lastTap<300){ setZoom(z>1.05?1:2.4,{x:t.clientX,y:t.clientY}); zoomDone(); lastTap=0; }
+  else lastTap=now;
+},{passive:true});
+
+$("zin").addEventListener("click",function(){ setZoom(z+0.5); zoomDone(); },false);
+$("zout").addEventListener("click",function(){ setZoom(z-0.5); zoomDone(); },false);
+
+/* ── nav ── */
+$("prev").addEventListener("click",function(){ go(idx-1); },false);
+$("next").addEventListener("click",function(){ go(idx+1); },false);
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight") go(idx-1);
+  else if(e.key==="ArrowLeft") go(idx+1);
+},false);
+
+var scrim=$("scrim");
+function openSheet(el){ el.classList.add("on"); scrim.classList.add("on"); }
+function closeSheets(){
+  var s=document.querySelectorAll(".sheet"); for(var i=0;i<s.length;i++) s[i].classList.remove("on");
+  scrim.classList.remove("on");
+}
+scrim.addEventListener("click",closeSheets,false);
+Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.addEventListener("click",closeSheets,false); });
+
+$("pg").addEventListener("click",function(){ openJump(); },false);
+$("jump").addEventListener("click",function(){ openJump(); },false);
+function openJump(){
+  $("jnum").value=String(idx+1);
+  $("jnum").max=String(total);
+  openSheet($("sheetJump"));
+  setTimeout(function(){ try{ $("jnum").focus(); $("jnum").select(); }catch(e){} },220);
+}
+$("jgo").addEventListener("click",function(){
+  var n=parseInt($("jnum").value,10);
+  if(!isNaN(n)){ go(n-1); closeSheets(); }
+},false);
+$("jnum").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); $("jgo").click(); } },false);
+
+/* ── ask about the page: the page's own text is the context ── */
+function pageText(n){
+  if(texts[n]!=null) return Promise.resolve(texts[n]);
+  if(!pdf) return Promise.resolve((book&&book.pages&&book.pages[n-1])||"");
+  return pdf.getPage(n).then(function(p){ return p.getTextContent(); })
+    .then(function(tc){
+      var t=tc.items.map(function(it){ return it.str; }).join(" ").replace(/\s+/g," ").trim();
+      texts[n]=t; return t;
+    }).catch(function(){ return ""; });
+}
 $("send").addEventListener("click",ask,false);
 $("q").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); ask(); } },false);
-
 function ask(){
   var q=$("q").value.trim(), out=$("out");
   if(q.length<2){ out.textContent="اكتب سؤالك الأول."; return; }
   if(!navigator.onLine){ out.textContent="المساعد محتاج نت. القراءة شغالة عادي."; return; }
   out.textContent="بفكر…";
-  var ctx=(book&&book.pages[idx]||"").slice(0,4000);
-  fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"assistant",m:"",q:q,ctx:ctx})})
-    .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j||{}}; }).catch(function(){ return {s:r.status,j:{}}; }); })
+  pageText(idx+1).then(function(t){
+    return fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"assistant",m:"",q:q,ctx:(t||"").slice(0,4000)})});
+  }).then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j||{}}; }).catch(function(){ return {s:r.status,j:{}}; }); })
     .then(function(res){
       if(res.s===200 && res.j.text){ out.textContent=res.j.text; return; }
       var e=res.j&&res.j.error;
@@ -117,10 +355,45 @@ function ask(){
     .catch(function(){ out.textContent="مش قادر أوصل للمساعد دلوقتي."; });
 }
 
-get(id).then(function(b){
-  if(!b){ $("page").className="page empty"; $("page").textContent="الكتاب مش موجود على الجهاز."; return; }
-  book=b; idx=Math.min(b.pageIndex||0, b.pages.length-1); show();
-}).catch(function(){ $("page").className="page empty"; $("page").textContent="حصلت مشكلة في الفتح."; });
+/* ── boot ── */
+if(!id){ fail("مفيش كتاب مفتوح."); }
+else {
+load("بفتح الكتاب…");
+if(isCloud(id)) bootCloud(); else bootLocal();
+}
+
+function bootCloud(){
+  var meta=cachedBook(id);
+  if(meta && meta.title) $("title").textContent=meta.title;
+  if(meta && meta.pages) total=meta.pages;
+  var last=jget("pg_"+id); idx=(typeof last==="number")?last:0;
+  loadPdf().then(function(lib){
+    return fetch(API+"/books/"+id,{cache:"force-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("http"+r.status); return r.arrayBuffer(); })
+      .then(function(buf){ return lib.getDocument({data:new Uint8Array(buf)}).promise; });
+  }).then(function(doc){
+    pdf=doc; total=doc.numPages;
+    idx=Math.max(0,Math.min(idx,total-1));
+    cv.hidden=false; $("zoom").hidden=false;
+    bar(); level(); draw(); save();
+  }).catch(function(err){
+    console.log(err);
+    fail("مش قادر أنزّل الكتاب. اتأكد من النت وجرّب تاني.");
+  });
+}
+
+function bootLocal(){
+  get(id).then(function(b){
+    if(!b){ fail("الكتاب مش موجود على الجهاز."); return; }
+    book=b;
+    $("title").textContent=b.title||"كتاب";
+    total=(b.pages&&b.pages.length)||1;
+    idx=Math.min(b.pageIndex||0,total-1);
+    done(); showText(); save();
+  }).catch(function(){ fail("حصلت مشكلة في الفتح. جرّب تفتح الكتاب تاني."); });
+}
+
+if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"}).catch(function(){}); }); }
 })();
 </script>
 </body>
