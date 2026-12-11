@@ -115,6 +115,15 @@
       drawer.appendChild(divider(''));
     }
 
+    // the lesson the page is showing: it left the header, it lives here now
+    var lessonEl = document.querySelector('.bk-lesson');
+    var lesson = lessonEl ? lessonEl.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (lesson) {
+      var lr = el('div', 'drawer-lesson', lesson);
+      drawer.appendChild(lr);
+      drawer.appendChild(divider(''));
+    }
+
     // profile block
     var prof = el('div', 'drawer-profile');
     var avL = el('div', 'avatar-large');
