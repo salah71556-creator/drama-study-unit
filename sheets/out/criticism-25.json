@@ -1,0 +1,108 @@
+{
+ "id": "criticism-25",
+ "subject": "criticism",
+ "book": "كتاب النقد",
+ "bookPage": 25,
+ "source": {
+  "kind": "prose",
+  "book": "كتاب النقد",
+  "page": 25,
+  "note": "الوحدة الأولى: وظيفة الناقد عند أرنولد"
+ },
+ "srcNote": "الوحدة الأولى: وظيفة الناقد عند أرنولد",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "الناقد عند أرنولد",
+ "words": [
+  {
+   "en": "culture"
+  },
+  {
+   "en": "disinterestedness"
+  },
+  {
+   "en": "complacency"
+  },
+  {
+   "en": "ideal perfection"
+  },
+  {
+   "en": "missionary zeal"
+  }
+ ],
+ "situation": "أرنولد طلب من الناقد حاجة كبيرة: يعرف أحسن اللي اتقال واتفكر، ويبعد عن الهوى، ويطلّع الناس من الرضا الزايد عن النفس.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "culture",
+   "ar": "*التثقف* اللي الناقد بيعلمه لغيره",
+   "ex": "زي المعرفة الواسعة"
+  },
+  {
+   "en": "disinterestedness",
+   "ar": "*بعد عن الهوى* والمصلحة",
+   "ex": "زي حكم محايد"
+  },
+  {
+   "en": "complacency",
+   "ar": "*رضا زايد عن النفس* بيخلي العقل واقف",
+   "ex": "زي «إحنا تمام»"
+  },
+  {
+   "en": "ideal perfection",
+   "ar": "*الكمال المثالي* اللي الناقد بيقصده",
+   "ex": "زي هدف عالي"
+  },
+  {
+   "en": "missionary zeal",
+   "ar": "*حماس رسالي* ينشر الأفكار الحلوة",
+   "ex": "زي داعية"
+  }
+ ],
+ "exam": [
+  {
+   "en": "culture",
+   "line": "the critic is cultured and *helps others become cultured*."
+  },
+  {
+   "en": "disinterestedness",
+   "line": "judging *above personal interest*."
+  },
+  {
+   "en": "complacency",
+   "line": "*self-satisfaction* that holds the mind back."
+  },
+  {
+   "en": "ideal perfection",
+   "line": "the *high aim* the critic keeps in view."
+  },
+  {
+   "en": "missionary zeal",
+   "line": "the *enthusiasm* to make the best ideas prevail."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "culture",
+   "ar": "التثقف"
+  },
+  {
+   "en": "disinterestedness",
+   "ar": "التجرد"
+  },
+  {
+   "en": "complacency",
+   "ar": "الرضا الزائد"
+  },
+  {
+   "en": "ideal perfection",
+   "ar": "الكمال المثالي"
+  },
+  {
+   "en": "missionary zeal",
+   "ar": "الحماس الرسالي"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
