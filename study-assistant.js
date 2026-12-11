@@ -60,7 +60,8 @@
       ".sa-fab{position:fixed;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;" +
       "border:1px solid #e6ddcb;background:rgba(255,253,249,.96);color:#b8891e;font-size:0;line-height:1;cursor:pointer;" +
       "box-shadow:0 2px 10px rgba(19,34,56,.14);z-index:900;display:flex;align-items:center;justify-content:center;" +
-      "transition:opacity .16s ease,transform .22s ease}" +
+      "transition:opacity .16s ease,transform .22s ease;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}" +
+      ".sa-fab.dragging{box-shadow:0 6px 18px rgba(19,34,56,.28)}" +
       ".sa-fab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;display:block}" +
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
@@ -235,10 +236,55 @@
 
     var fab = el("button", "sa-fab", "");
     fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 4.2L17 10l-4.3 1.8L11 16l-1.7-4.2L5 10l4.3-1.8z"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>';
+    /* he drags it up or down and it stays where he leaves it; it never leaves the edge */
+    var FKEY = "salah-fab-y";
+    function fabApply(pct) {
+      var p = Math.max(8, Math.min(92, pct));
+      fab.style.top = p + "%";
+      fab.style.transform = "translateY(-50%)";
+      return p;
+    }
+    try {
+      var saved = parseFloat(localStorage.getItem(FKEY));
+      if (!isNaN(saved)) fabApply(saved);
+    } catch (e) {}
+    var dragging = false, moved = false, startY = 0, startPct = 52;
+    fab.addEventListener("pointerdown", function (e) {
+      dragging = true; moved = false;
+      startY = e.clientY;
+      startPct = parseFloat(fab.style.top) || 52;
+      try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+    }, false);
+    fab.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dy = e.clientY - startY;
+      if (!moved && Math.abs(dy) < 6) return;
+      moved = true;
+      fab.classList.add("dragging");
+      e.preventDefault();
+      var pct = startPct + (dy / window.innerHeight) * 100;
+      fabApply(pct);
+      if (sheet.classList.contains("on")) sheet.style.top = fab.style.top;
+    }, false);
+    function fabEnd(e) {
+      if (!dragging) return;
+      dragging = false;
+      fab.classList.remove("dragging");
+      try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (moved) {
+        try { localStorage.setItem(FKEY, String(parseFloat(fab.style.top) || 52)); } catch (err) {}
+      }
+    }
+    fab.addEventListener("pointerup", fabEnd, false);
+    fab.addEventListener("pointercancel", fabEnd, false);
+    fab.addEventListener("click", function (e) {
+      if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); }
+    }, true);
     fab.type = "button";
     fab.setAttribute("aria-label", "افتح المساعد");
     fab.title = "المساعد";
     fab.addEventListener("click", function () {
+      sheet.style.top = fab.style.top || "52%";
       sheet.classList.add("on");
       back.classList.add("on");
       fab.classList.add("on");
