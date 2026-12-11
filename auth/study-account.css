@@ -159,3 +159,10 @@ html.acct-drawer-open, html.acct-drawer-open body { overflow: hidden; }
 
 /* the lesson name, moved out of the header */
 .drawer-lesson{padding:2px 6px 8px;font-size:13px;font-weight:700;color:#132238;line-height:1.5}
+
+/* the small × on an old content row: hides it, and brings it back */
+.drawer-item .row-x{flex:0 0 auto;margin-inline-start:auto;width:28px;height:28px;display:inline-flex;
+  align-items:center;justify-content:center;border-radius:50%;color:#94A3B8;font-size:15px;line-height:1;cursor:pointer}
+.drawer-item .row-x:hover{background:#EFECE6;color:#475569}
+.drawer-item.row-hidden{font-size:0;padding-top:2px;padding-bottom:2px;opacity:.7}
+.drawer-item.row-hidden .row-x{font-size:15px;color:#64748B}

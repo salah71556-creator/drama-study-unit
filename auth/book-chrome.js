@@ -107,11 +107,14 @@
     var dock = document.createElement('div');
     dock.className = 'bk-dock';
     dock.id = 'bkDock';
-    ['ترجم', 'لخص', 'اسمع', 'اسأل', 'تركيز'].forEach(function (w) {
+    ['لخص', 'اسمع', 'اسأل', 'تركيز'].forEach(function (w) {
       var b = pick(w);
       if (b) dock.appendChild(b);
     });
-    src.forEach(function (b) { dock.appendChild(b); });   // anything else keeps a home
+    src.forEach(function (b) {                            // anything else keeps a home
+      if (b.textContent.replace(/\s+/g, '').indexOf('ترجم') === 0) return;   // he does not want it
+      dock.appendChild(b);
+    });
     document.body.appendChild(dock);
     document.body.classList.add('has-dock');
     if (bar) bar.style.display = 'none';
@@ -437,7 +440,7 @@
     if (!href || document.getElementById('bookOnDriveRow')) return;
     var d = document.getElementById('sideDrawer');
     if (!d) return;
-    var shelf = d.querySelector('.drawer-item');
+    var shelf = document.getElementById('drawerProfileBlock') || d.querySelector('.drawer-item');
     if (!shelf) return;
     var a = document.createElement('a');
     a.id = 'bookOnDriveRow';
@@ -521,10 +524,23 @@
         if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
         setTimeout(function () { runSection(a); }, 180);
       });
+      var x = document.createElement('span');
+      x.className = 'row-x';
+      x.textContent = '\u00d7';
+      x.setAttribute('role', 'button');
+      x.setAttribute('tabindex', '0');
+      x.setAttribute('aria-label', 'إخفاء السطر');
+      x.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var hidden = b.classList.toggle('row-hidden');
+        x.textContent = hidden ? '\u21ba' : '\u00d7';
+        x.setAttribute('aria-label', hidden ? 'إظهار السطر' : 'إخفاء السطر');
+      });
+      b.appendChild(x);
       prev.insertAdjacentElement('afterend', b);
       prev = b;
     }
-    hideOldStudyRows();
   }
 
   /* the old study rows are now inside the sections: hide them, keep their

@@ -111,20 +111,11 @@
 
     // رفوف الكتب: one way back to the subjects, above the account block
     if (t) {
-      drawer.appendChild(item('📚 رفوف الكتب', t.shelf || goShelf));
+      drawer.appendChild(item('📚 رفوف الكتب', t.shelf || goShelf, true));
       drawer.appendChild(divider(''));
     }
 
-    // the lesson the page is showing: it left the header, it lives here now
-    var lessonEl = document.querySelector('.bk-lesson');
-    var lesson = lessonEl ? lessonEl.textContent.replace(/\s+/g, ' ').trim() : '';
-    if (lesson) {
-      var lr = el('div', 'drawer-lesson', lesson);
-      drawer.appendChild(lr);
-      drawer.appendChild(divider(''));
-    }
-
-    // profile block
+    // profile block: right under رفوف الكتب
     var prof = el('div', 'drawer-profile');
     var avL = el('div', 'avatar-large');
     var info = el('div', 'profile-info');
@@ -136,8 +127,18 @@
     info.appendChild(st);
     prof.appendChild(avL);
     prof.appendChild(info);
+    prof.id = 'drawerProfileBlock';
     drawer.appendChild(prof);
     drawer.appendChild(divider(''));
+
+    // the lesson the page is showing: it left the header, it lives here now
+    var lessonEl = document.querySelector('.bk-lesson');
+    var lesson = lessonEl ? lessonEl.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (lesson) {
+      var lr = el('div', 'drawer-lesson', lesson);
+      drawer.appendChild(lr);
+      drawer.appendChild(divider(''));
+    }
 
     // study tools: only when the page hands them over
     if (t) {
@@ -258,13 +259,26 @@
     return hr;
   }
 
-  function item(label, fn) {
+  function item(label, fn, noX) {
     var b = el('button', 'drawer-item', label);
     b.type = 'button';
     b.addEventListener('click', function () {
       close();                       // never leave the drawer over a page we moved to
       try { fn(); } catch (e) {}
     });
+    if (noX) return b;
+    var x = el('span', 'row-x', '\u00d7');
+    x.setAttribute('role', 'button');
+    x.setAttribute('tabindex', '0');
+    x.setAttribute('aria-label', 'إخفاء السطر');
+    x.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var hidden = b.classList.toggle('row-hidden');
+      x.textContent = hidden ? '\u21ba' : '\u00d7';
+      x.setAttribute('aria-label', hidden ? 'إظهار السطر' : 'إخفاء السطر');
+    });
+    b.appendChild(x);
     return b;
   }
 
@@ -346,6 +360,8 @@
       p.btn.setAttribute('aria-label', 'القائمة الشخصية: ' + (info.email || ''));
     }
     if (!drawer) return;
+    var prof = document.getElementById('drawerProfileBlock');
+    if (prof) prof.hidden = signedIn;      /* signed in: no account block in the menu */
     var d = drawer.__parts;
     d.avL.textContent = initialOf(info, true);
     d.name.textContent = info.name || '';
