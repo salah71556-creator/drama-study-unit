@@ -267,11 +267,15 @@
         if (!body) return;
         var app = document.getElementById("asst");
         if (app && app.parentNode !== body) body.insertBefore(app, body.firstChild);
-        var ai = document.querySelector("#p-book .ai-bar") || document.querySelector(".ai-bar");
         var sheet = document.querySelector("#setModal .sheet");
-        if (ai && sheet && ai.parentNode !== sheet) {
-          ai.classList.add("sa-airow");
-          sheet.appendChild(ai);
+        var ais = document.querySelectorAll(".ai-bar");
+        if (sheet) {
+          for (var k = 0; k < ais.length; k++) {
+            var ai = ais[k];
+            if (ai.parentNode === sheet) continue;
+            ai.classList.add("sa-airow");
+            sheet.appendChild(ai);
+          }
         }
         var fm = document.getElementById("fmBtn");
         var bar = document.querySelector(".top-bar .bar-group") || document.querySelector(".top .bar-group") || document.querySelector(".top");
