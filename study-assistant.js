@@ -209,7 +209,7 @@
     var row = el("div", "sa-row");
     var input = el("input", "sa-in");
     input.type = "text";
-    input.setAttribute("placeholder", "اسأل عن اللي قدامك…");
+    input.setAttribute("placeholder", "السؤال الحر متوقف دلوقتي — استخدم الأزرار فوق");
     var mic = null;
     /* RTL: the first child sits on the right, so the plus goes first and the mic last */
     var plus = el("button", "sa-plus", "+");
@@ -854,9 +854,79 @@
 
   function say(node, text) { node.textContent = text; }
 
+  /* ===== the fixed button answers come from the page's own study.json: no network ===== */
+  var STUDY = null, STUDY_P = null;
+  function studyLoad() {
+    if (STUDY) return Promise.resolve(STUDY);
+    if (STUDY_P) return STUDY_P;
+    if (!subject) return Promise.resolve(null);
+    STUDY_P = fetch("../books/pages/" + subject + "/study.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { STUDY = j; return j; })
+      .catch(function () { STUDY_P = null; return null; });
+    return STUDY_P;
+  }
+  function curPage() {
+    try {
+      if (typeof window.visiblePage === "function") return window.visiblePage();
+      if (window.S && typeof window.S.page === "number") return window.S.page;
+    } catch (e) {}
+    return null;
+  }
+  function localAnswer(label, page) {
+    if (!STUDY || page == null) return null;
+    var rec = STUDY[String(page)];
+    if (!rec) return null;
+    var pod = rec.podcast || {}, qs = (rec.questions && rec.questions.questions) || [];
+    var turns = pod.turns || [];
+    function said(n) {
+      return turns.slice(0, n).map(function (t) { return (t.s === "A" ? "• " : "؟ ") + t.t; }).join("\n");
+    }
+    function quiz(withAnswer) {
+      if (!qs.length) return null;
+      return qs.slice(0, 4).map(function (q, i) {
+        var o = q.o || [];
+        var a = (typeof q.c === "number" && o[q.c]) ? o[q.c] : ((typeof q.a === "number" && o[q.a]) ? o[q.a] : (q.answer || null));
+        return (i + 1) + ") " + q.q + (withAnswer && a ? "\n   الإجابة: " + a + (q.why ? "\n   ليه: " + q.why : "") : "");
+      }).join("\n");
+    }
+    if (/اشرح المقطع|ترجم بأسلوب أبسط/.test(label)) {
+      if (!turns.length) return null;
+      return (pod.title ? pod.title + "\n" : "") + said(10);
+    }
+    if (/اسألني عنه/.test(label)) return quiz(false);
+    if (/المتوقع.*الامتحان/.test(label)) return quiz(true);
+    if (/اديني مثال/.test(label)) {
+      var hit = qs.filter(function (q) {
+        return (q.o || []).some(function (x) { return /مثال|example|e\.g\./i.test(String(x)); });
+      })[0];
+      return hit ? "مثال من الكتاب:\n" + hit.q + "\n" + (hit.o || []).join("\n") : null;
+    }
+    if (/اربطه بما قبله/.test(label)) {
+      var prev = STUDY[String(page - 1)];
+      if (!prev || !prev.podcast || !(prev.podcast.turns || []).length) return null;
+      var pt = prev.podcast;
+      return "الصفحة اللي قبلها: " + (pt.title || "") + "\n" +
+        (pt.turns || []).slice(0, 4).map(function (t) { return (t.s === "A" ? "• " : "؟ ") + t.t; }).join("\n");
+    }
+    return null;
+  }
+  var FIXED = /^(اشرح المقطع|ترجم بأسلوب أبسط|اديني مثالًا|اسألني عنه|اربطه بما قبله|إيه المتوقع ييجي منه في الامتحان\؟|ليه إجابتي غلط\؟|إيه الفكرة اللي أنا ملخبط فيها\؟|اعمل لي سؤالًا مشابهًا|رجعني للصفحة اللي فيها الإجابة|اشرح الفرق بين اختياري والإجابة الصحيحة)$/;
+
   function ask(q, out, input) {
-    if (!q || q.length < 2) { say(out, "اكتب سؤالك الأول."); return; }
-    if (!navigator.onLine) { say(out, "المساعد محتاج نت. باقي المذاكرة شغالة عادي."); return; }
+    if (!q || q.length < 2) { say(out, "اختار سؤال من اللي فوق."); return; }
+    var label = String(q).trim();
+    if (FIXED.test(label)) {
+      var page = curPage();
+      say(out, "بجهّز الإجابة من صفحتك…");
+      studyLoad().then(function () {
+        var a = localAnswer(label, page);
+        if (a) { say(out, a); return; }
+        say(out, "الإجابة دي مش موجودة لصفحتك في الملف المحلي. جرّب سؤال تاني من اللي فوق.");
+      });
+      return;
+    }
+    if (!navigator.onLine) { say(out, "السؤال الحر محتاج نت. الأزرار فوق شغالة من غير نت."); return; }
     say(out, "بفكر…");
     var body;
     try {
