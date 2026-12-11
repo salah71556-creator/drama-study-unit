@@ -45,13 +45,16 @@
       ".sa-chips{display:flex;flex-wrap:wrap;gap:6px}" +
       ".sa-chip{font:inherit;font-size:.82em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1.2}" +
       ".sa-chip:active{background:#efe7d6}" +
-      ".sa-row{display:flex;gap:6px;margin-top:10px}" +
-      ".sa-in{flex:1;min-width:0;font:inherit;font-size:.85em;padding:8px 10px;border:1px solid #d8cdb5;border-radius:10px;background:#fff;color:#1d2733}" +
-      ".sa-go{font:inherit;font-size:.85em;padding:8px 14px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
+      ".sa-row{display:flex;align-items:center;gap:4px;margin-top:10px;padding:4px 5px;border:1px solid #d8cdb5;border-radius:999px;background:#fff}" +
+      ".sa-in{flex:1;min-width:0;font:inherit;font-size:.85em;padding:8px 6px;border:0;background:transparent;color:#1d2733;outline:none}" +
+      ".sa-go{display:none;font:inherit;font-size:1em;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#132238;color:#f7f3ea;cursor:pointer;line-height:1}" +
+      ".sa-row.typed .sa-go{display:block}" +
+      ".sa-row.typed .sa-plus{display:none}" +
+      ".sa-plus{font:inherit;font-size:1.15em;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:#5d6b7a;cursor:pointer;line-height:1}" +
       ".sa-out{margin-top:10px;font-size:.88em;line-height:1.7;color:#1d2733;white-space:pre-wrap;word-wrap:break-word}" +
       ".sa-out:empty{display:none}" +
       ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}" +
-      ".sa-mic{font:inherit;font-size:1em;padding:8px 10px;border:1px solid #d8cdb5;border-radius:10px;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
+      ".sa-mic{font:inherit;font-size:1em;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1}" +
       ".sa-mic.on{background:#132238;color:#f7f3ea;border-color:#132238}" +
       ".sa-spk{margin-top:8px;font:inherit;font-size:.8em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer}";
     document.head.appendChild(s);
@@ -81,22 +84,38 @@
       });
       wrap.appendChild(chips2);
     }
+    /* one bar, the way WhatsApp does it: mic inside on the left, the words in the
+       middle, the plus on the right, and the plus turns into send once he types */
     var row = el("div", "sa-row");
     var input = el("input", "sa-in");
     input.type = "text";
     input.setAttribute("placeholder", "اسأل عن اللي قدامك…");
-    var go = el("button", "sa-go", "اسأل");
-    go.type = "button";
-    row.appendChild(input);
-    row.appendChild(go);
+    var mic = null;
     if (SR) {
-      var mic = el("button", "sa-mic", "🎤");
+      mic = el("button", "sa-mic", "🎤");
       mic.type = "button";
       mic.setAttribute("aria-label", "اسأل بصوتك");
       mic.title = "اسأل بصوتك";
       mic.addEventListener("click", function () { listen(mic, input, out); }, false);
       row.appendChild(mic);
     }
+    row.appendChild(input);
+    var go = el("button", "sa-go", "▲");
+    go.type = "button";
+    go.setAttribute("aria-label", "ابعت السؤال");
+    row.appendChild(go);
+    var plus = el("button", "sa-plus", "+");
+    plus.type = "button";
+    plus.setAttribute("aria-label", "صورة أو ملف");
+    plus.title = "ابعت صورة";
+    plus.addEventListener("click", function () {
+      if (window.StudyTools && typeof window.StudyTools.photo === "function") { window.StudyTools.photo(); return; }
+      say(out, "تصوير الصفحة متاح من تبويب الكتاب.");
+    }, false);
+    row.appendChild(plus);
+    input.addEventListener("input", function () {
+      row.classList.toggle("typed", input.value.trim().length > 0);
+    }, false);
     wrap.appendChild(row);
     var out = el("div", "sa-out");
     wrap.appendChild(out);
