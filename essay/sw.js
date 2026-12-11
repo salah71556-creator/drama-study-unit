@@ -1,6 +1,6 @@
 /* كتابة المقال: offline shell for this subject. Data and page images under
    books/pages/essay/ are cached by the root service worker. */
-var VERSION="r156-menu-batch";
+var VERSION="r157-focus-no-assistant";
 var CACHE="sub-"+VERSION;
 var FILES=["index.html","study-assistant.js","study-audio.js","study-tap.js"];
 self.addEventListener("install",function(e){
