@@ -303,6 +303,15 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 .top .sa-zoom{position:static!important;inset:auto!important;margin:0!important;transform:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:6px}
 .top .sa-zoom *{position:static!important}
 </style>
+<style>
+.top{flex-wrap:nowrap!important;gap:8px}
+.top .bar-group{flex-wrap:nowrap!important;min-width:0}
+.top .sa-zoom{position:static!important;inset:auto!important;margin:0!important;transform:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:4px;flex:0 0 auto}
+.top .sa-zoom *{position:static!important}
+.top .sa-zoom > *:not(button){display:none!important}
+.top .sa-zoom button{background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:999px;width:30px;height:30px;font-size:16px;line-height:1;padding:0}
+.top .page-input,.top .page-combo-wrap input{white-space:nowrap;width:auto;min-width:92px}
+</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -1654,6 +1663,6 @@ setInterval(function(){
 },1000);
 })();
 </script>
-<script src="../study-assistant.js?v=9" defer></script>
+<script src="../study-assistant.js?v=10" defer></script>
 </body>
 </html>

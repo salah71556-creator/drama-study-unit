@@ -269,10 +269,11 @@
       sr = all[i].shadowRoot;
       if (!sr) continue;
       els = sr.querySelectorAll("button");
-      var tools = null, zoom = null;
+      var tools = null, zoom = null, view = null;
       for (j = 0; j < els.length; j++) {
         var t = (els[j].textContent || "").trim();
         if (!tools && t.indexOf("\u0645\u0644\u062e\u0635 \u0627\u0644\u0635\u0641\u062d\u0629") > -1) tools = els[j].parentNode;
+        if (!view && (t === "\u0635\u0648\u0631\u0629" || t === "\u0646\u0635")) view = els[j].parentNode;
         if (!zoom && (t === "+" || t === "\uff0b")) {
           var par = els[j].parentNode;
           if (par && par.querySelectorAll("button").length >= 2 && (par.textContent || "").indexOf("%") > -1) zoom = par;
@@ -281,6 +282,10 @@
       if (tools && tools.parentNode && sheet && tools.parentNode !== sheet) {
         tools.classList.add("sa-airow");
         sheet.appendChild(tools);
+      }
+      if (view && view !== tools && view.parentNode && sheet && view.parentNode !== sheet) {
+        view.classList.add("sa-airow");
+        sheet.appendChild(view);
       }
       if (zoom) {
         var bar = document.querySelector(".top .bar-group") || document.querySelector(".top");
