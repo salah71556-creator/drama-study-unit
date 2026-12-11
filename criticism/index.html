@@ -32,6 +32,7 @@ body.no-motion *{transition:none!important;animation:none!important}
 
 body.lm-ar .en-only{display:none!important}
 body.lm-en .ar-only{display:none!important}
+body.lm-bi .en-lbl{display:none!important}
 body.lm-en{direction:ltr}
 
 .top{position:fixed;top:0;inset-inline:0;height:48px;background:var(--nv);color:#fbf8f1;border-bottom:2px solid var(--gd);
@@ -530,7 +531,7 @@ body.dk .st-phsubject{color:var(--gd)}
     <section class="panel" id="p-review">
       <div class="deck-top">
         <span class="deck-count" id="deckCount">0 / 0</span>
-        <button type="button" class="reveal" onclick="resetDeckOrder()"><span class="ar-only">الصعبة أولًا</span><span class="en-only">Hard first</span></button>
+        <button type="button" class="reveal" onclick="resetDeckOrder()"><span class="ar-only">الصعبة الأول</span><span class="en-only en-lbl">Hard first</span></button>
       </div>
       <div id="deckWrap"></div>
     </section>
@@ -580,9 +581,9 @@ body.dk .st-phsubject{color:var(--gd)}
     <div class="set-row"><span class="sl" data-en="Font size">حجم الخط</span>
       <div class="seg"><button type="button" data-set="font" data-val="sm" onclick="setFont('sm')"><span data-en="Small">صغير</span></button><button type="button" data-set="font" data-val="md" onclick="setFont('md')"><span data-en="Medium">متوسط</span></button><button type="button" data-set="font" data-val="lg" onclick="setFont('lg')"><span data-en="Large">كبير</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Language">اللغة</span>
-      <div class="seg"><button type="button" data-set="lang" data-val="ar" onclick="setLang('ar')"><span data-en="Arabic">عربي</span></button><button type="button" data-set="lang" data-val="bi" onclick="setLang('bi')"><span data-en="Bilingual">ثنائي</span></button><button type="button" data-set="lang" data-val="en" onclick="setLang('en')">English</button></div></div>
+      <div class="seg"><button type="button" data-set="lang" data-val="ar" onclick="setLang('ar')"><span data-en="Arabic">عربي</span></button><button type="button" data-set="lang" data-val="bi" onclick="setLang('bi')"><span data-en="Bilingual">ثنائي</span></button><button type="button" data-set="lang" data-val="en" onclick="setLang('en')"><span data-en="English">إنجليزي</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Pronunciation">النطق</span>
-      <div class="seg"><button type="button" data-set="accent" data-val="en-GB" onclick="setAccent('en-GB')">British</button><button type="button" data-set="accent" data-val="en-US" onclick="setAccent('en-US')">American</button></div></div>
+      <div class="seg"><button type="button" data-set="accent" data-val="en-GB" onclick="setAccent('en-GB')"><span data-en="British">بريطاني</span></button><button type="button" data-set="accent" data-val="en-US" onclick="setAccent('en-US')"><span data-en="American">أمريكي</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Motion">الحركة</span>
       <div class="seg"><button type="button" data-set="motion" data-val="on" onclick="setMotion('on')"><span data-en="On">تشغيل</span></button><button type="button" data-set="motion" data-val="off" onclick="setMotion('off')"><span data-en="Off">إيقاف</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Reset">إعادة ضبط</span>
@@ -594,6 +595,7 @@ body.dk .st-phsubject{color:var(--gd)}
 
 <div class="toast" id="toast" data-no-word="1"><span id="toastMsg"></span></div>
 
+<script>window.QT={"Book": "كتاب", "Recall": "استرجاع", "Understanding": "فهم", "Person & Contribution": "شخصية وإسهامها", "Compare": "قارن", "Cause & Result": "سبب ونتيجة", "Explain": "اشرح", "Short Answer": "إجابة قصيرة", "Definition": "تعريف", "Chronological Order": "ترتيب زمني", "Definition Application": "تطبيق تعريف", "Comparison": "مقارنة", "Connection": "ربط", "Biography": "سيرة", "Quote Application": "تطبيق على اقتباس", "Objectives": "أهداف", "Find the Mistake": "اكتشف الغلط", "Criticism": "نقد", "Complete the Quote": "كمّل الاقتباس", "Collaboration": "تعاون"};</script>
 <script>
 
 var LS="lit_mod1_";
@@ -705,7 +707,7 @@ function renderSummary(){
   if(s.order){
    html+='<div class="sb order ar-only"><div class="bh" data-no-word="1">الترتيب</div><div style="direction:ltr;text-align:left;font-family:Georgia,serif" data-content-id="'+base+'-order">'+s.order.map(esc).join(" → ")+'</div></div>';
   }
-  html+='<button type="button" class="goto" onclick="gotoBook('+s.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة دي في الكتاب</span><span class="en-only">Go to this part</span></button>';
+  html+='<button type="button" class="goto" onclick="gotoBook('+s.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة دي في الكتاب</span><span class="en-only en-lbl">Go to this part</span></button>';
   html+='</div>';
  });
  c.innerHTML=html;
@@ -739,9 +741,9 @@ function showCard(){
  if(deckIdx>=DECK.length)deckIdx=0;
  var c=DECK[deckIdx];
  var base="card-"+c.id;
- $("#deckCount").textContent=(deckIdx+1)+" / "+DECK.length;
- w.innerHTML='<div class="flash" id="flash" data-act="flip-card"><div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div></div><div class="flash-tip ar-only" data-no-word="1">اضغط لقلب البطاقة</div><div class="flash-tip en-only" data-no-word="1">Tap to flip</div></div>'
- +'<div class="flash-btns" id="flashBtns" data-no-word="1"><button type="button" class="fb hard" onclick="markCard(\'hard\')"><span class="ar-only">محتاجة مراجعة</span><span class="en-only">Needs review</span></button><button type="button" class="fb easy" onclick="markCard(\'easy\')"><span class="ar-only">عرفتها</span><span class="en-only">Got it</span></button></div>'
+ $("#deckCount").textContent="بطاقة "+(deckIdx+1)+" من "+DECK.length;
+ w.innerHTML='<div class="flash" id="flash" data-act="flip-card"><div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div></div><div class="flash-tip ar-only" data-no-word="1">اضغط لقلب البطاقة</div><div class="flash-tip en-only en-lbl" data-no-word="1">Tap to flip</div></div>'
+ +'<div class="flash-btns" id="flashBtns" data-no-word="1"><button type="button" class="fb hard" onclick="markCard(\'hard\')"><span class="ar-only">محتاجة مراجعة</span><span class="en-only en-lbl">Needs review</span></button><button type="button" class="fb easy" onclick="markCard(\'easy\')"><span class="ar-only">عرفتها</span><span class="en-only en-lbl">Got it</span></button></div>'
  +'<div class="flash-nav" data-no-word="1"><button type="button" onclick="prevCard()">‹</button><button type="button" onclick="nextCard()">›</button></div>';
  postRender(w);
 }
@@ -756,7 +758,7 @@ function flipCard(){
 function markCard(v){var c=DECK[deckIdx];S.cards[c.id]=v;saveProgress();updateHome();nextCard();}
 function nextCard(){deckIdx=(deckIdx+1)%DECK.length;showCard();}
 function prevCard(){deckIdx=(deckIdx-1+DECK.length)%DECK.length;showCard();}
-function resetDeckOrder(){renderDeck();toast("تم ترتيب الصعبة أولًا");}
+function resetDeckOrder(){renderDeck();toast("تم ترتيب الصعبة الأول");}
 
 function tog(btn){
  closeWordPopover();
@@ -1735,7 +1737,7 @@ function secLabel(sec){
  return s2;
 }
 function qCardHTML(o){
- var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+o.gi+'</span><span class="q-type" data-no-word="1">'+o.typ+'</span><span class="q-sec">'+secLabel(o.sec)+'</span></div><div class="q-body">';
+ var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+o.gi+'</span><span class="q-type" data-no-word="1">'+((window.QT||{})[o.typ]||o.typ)+'</span><span class="q-sec">'+secLabel(o.sec)+'</span></div><div class="q-body">';
  if(o.qEn)h+='<div class="q-txt">'+o.qEn+'</div>';
  if(o.qAr)h+='<div class="q-tr ar-only">'+o.qAr+'</div>';
  if(o.opts&&o.opts.length){
@@ -1743,7 +1745,7 @@ function qCardHTML(o){
   for(var i=0;i<o.opts.length;i++)h+='<div class="opt"><span class="lt" data-no-word="1">'+"ABCD"[i]+'</span><span class="ot">'+o.opts[i]+'</span></div>';
   h+='</div>';
  }
- h+='<button type="button" class="reveal" onclick="qTog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">إظهار الإجابة</span><span class="en-only">Show answer</span></button>';
+ h+='<button type="button" class="reveal" onclick="qTog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">إظهار الإجابة</span><span class="en-only en-lbl">Show answer</span></button>';
  h+='<div class="q-ans"><span class="al" data-no-word="1">'+o.tag+'</span>';
  if(o.aEn)h+='<div class="src-sent">'+o.aEn+'</div>';
  if(o.aAr)h+='<div class="ar-ex">'+o.aAr+'</div>';

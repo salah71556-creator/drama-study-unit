@@ -48,7 +48,7 @@ nav button:disabled{opacity:.4}
 </nav>
 <button class="fab" id="fab" type="button" aria-label="اسأل عن الصفحة">؟</button>
 <div class="sheet" id="sheet">
-  <div class="hd"><b>اسأل عن الصفحة دي</b><button id="close" type="button">إغلاق</button></div>
+  <div class="hd"><b>اسأل عن الصفحة</b><button id="close" type="button">إغلاق</button></div>
   <div class="ask">
     <input id="q" type="text" placeholder="اسأل أي حاجة في الصفحة" autocomplete="off">
     <button id="send" type="button">↑</button>
@@ -77,7 +77,7 @@ function show(){
   var p=$("page");
   if(t.length>0){ p.className="page"; p.textContent=t; }
   else { p.className="page empty"; p.textContent="الصفحة دي صورة مسحوبة، مفيش نص فيها."; }
-  $("pg").textContent=(idx+1)+" / "+book.pages.length;
+  $("pg").textContent="صفحة "+(idx+1)+" من "+book.pages.length;
   $("prev").disabled = idx===0;
   $("next").disabled = idx>=book.pages.length-1;
   $("title").textContent=book.title||"كتاب";

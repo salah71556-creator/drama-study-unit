@@ -40,6 +40,7 @@ body.no-motion *{transition:none!important;animation:none!important}
 
 body.lm-ar .en-only{display:none!important}
 body.lm-en .ar-only{display:none!important}
+body.lm-bi .en-lbl{display:none!important}
 body.lm-en{direction:ltr}
 
 .top{position:fixed;top:0;inset-inline:0;height:48px;background:var(--nv);color:#fbf8f1;border-bottom:2px solid var(--gd);
@@ -463,15 +464,15 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
         <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span></button>
         <button type="button" class="subtab" data-sub="train" onclick="setSub('questions','train')"><span data-en="Practice">تدريب</span></button>
       </div>
-      <div class="subpanel on" id="qp-lecture"><div class="empty" data-content-id="questions-lecture-empty"><span class="ar-only">جاري تحميل الكويزات…</span><span class="en-only">Loading the quizzes…</span></div></div>
+      <div class="subpanel on" id="qp-lecture"><div class="empty" data-content-id="questions-lecture-empty"><span class="ar-only">جاري تحميل الكويزات…</span><span class="en-only en-lbl">Loading the quizzes…</span></div></div>
       <div class="subpanel" id="qp-book"></div>
       <div class="subpanel" id="qp-train"></div>
     </section>
 
     <section class="panel" id="p-review">
       <div class="deck-top">
-        <span class="deck-count" id="deckCount" role="progressbar" aria-label="progress"><span class="mbar"><i></i></span></span>
-        <button type="button" class="reveal" onclick="resetDeckOrder()"><span class="ar-only">الصعبة أولًا</span><span class="en-only">Hard first</span></button>
+        <span class="deck-count" id="deckCount" role="progressbar" aria-label="التقدم"><span class="mbar"><i></i></span></span>
+        <button type="button" class="reveal" onclick="resetDeckOrder()"><span class="ar-only">الصعبة الأول</span><span class="en-only en-lbl">Hard first</span></button>
       </div>
       <div id="deckWrap"></div>
     </section>
@@ -532,9 +533,9 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     <div class="set-row"><span class="sl" data-en="Font size">حجم الخط</span>
       <div class="seg"><button type="button" data-set="font" data-val="sm" onclick="setFont('sm')"><span data-en="Small">صغير</span></button><button type="button" data-set="font" data-val="md" onclick="setFont('md')"><span data-en="Medium">متوسط</span></button><button type="button" data-set="font" data-val="lg" onclick="setFont('lg')"><span data-en="Large">كبير</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Language">اللغة</span>
-      <div class="seg"><button type="button" data-set="lang" data-val="ar" onclick="setLang('ar')"><span data-en="Arabic">عربي</span></button><button type="button" data-set="lang" data-val="bi" onclick="setLang('bi')"><span data-en="Bilingual">ثنائي</span></button><button type="button" data-set="lang" data-val="en" onclick="setLang('en')">English</button></div></div>
+      <div class="seg"><button type="button" data-set="lang" data-val="ar" onclick="setLang('ar')"><span data-en="Arabic">عربي</span></button><button type="button" data-set="lang" data-val="bi" onclick="setLang('bi')"><span data-en="Bilingual">ثنائي</span></button><button type="button" data-set="lang" data-val="en" onclick="setLang('en')"><span data-en="English">إنجليزي</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Pronunciation">النطق</span>
-      <div class="seg"><button type="button" data-set="accent" data-val="en-GB" onclick="setAccent('en-GB')">British</button><button type="button" data-set="accent" data-val="en-US" onclick="setAccent('en-US')">American</button></div></div>
+      <div class="seg"><button type="button" data-set="accent" data-val="en-GB" onclick="setAccent('en-GB')"><span data-en="British">بريطاني</span></button><button type="button" data-set="accent" data-val="en-US" onclick="setAccent('en-US')"><span data-en="American">أمريكي</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Motion">الحركة</span>
       <div class="seg"><button type="button" data-set="motion" data-val="on" onclick="setMotion('on')"><span data-en="On">تشغيل</span></button><button type="button" data-set="motion" data-val="off" onclick="setMotion('off')"><span data-en="Off">إيقاف</span></button></div></div>
     <div class="set-row"><span class="sl" data-en="Reset">إعادة ضبط</span>
@@ -546,6 +547,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
 
 <div class="toast" id="toast" data-no-word="1"><span id="toastMsg"></span></div>
 
+<script>window.QT={"Book": "كتاب", "Recall": "استرجاع", "Understanding": "فهم", "Person & Contribution": "شخصية وإسهامها", "Compare": "قارن", "Cause & Result": "سبب ونتيجة", "Explain": "اشرح", "Short Answer": "إجابة قصيرة", "Definition": "تعريف", "Chronological Order": "ترتيب زمني", "Definition Application": "تطبيق تعريف", "Comparison": "مقارنة", "Connection": "ربط", "Biography": "سيرة", "Quote Application": "تطبيق على اقتباس", "Objectives": "أهداف", "Find the Mistake": "اكتشف الغلط", "Criticism": "نقد", "Complete the Quote": "كمّل الاقتباس", "Collaboration": "تعاون"};</script>
 <script>
 var LS="drama_full_";
 /* heavy question/definition/card tables live in their own files now; the page only
@@ -843,9 +845,9 @@ function renderSummary(){
   var base="summary-s"+sIdx;
   html+='<div class="c"><div class="bk-h" style="margin-bottom:12px" data-content-id="'+base+'-h">'+esc(s.sec)+'</div>';
   if(s.recallQ){
-   html+='<div class="sum-recall"><span class="rlbl ar-only" data-no-word="1">سؤال استرجاع سريع قبل القراءة</span><span class="rlbl en-only" data-no-word="1">Quick Recall Check</span><div class="ar-only" data-content-id="'+base+'-rq-ar">'+esc(s.recallQ)+'</div><div class="en-only" style="direction:ltr;text-align:left;font-family:Georgia,serif;color:var(--en)" data-content-id="'+base+'-rq-en">'+esc(s.recallQEn||s.testQ)+'</div></div>';
+   html+='<div class="sum-recall"><span class="rlbl ar-only" data-no-word="1">سؤال استرجاع سريع قبل القراءة</span><span class="rlbl en-only en-lbl" data-no-word="1">Quick Recall Check</span><div class="ar-only" data-content-id="'+base+'-rq-ar">'+esc(s.recallQ)+'</div><div class="en-only" style="direction:ltr;text-align:left;font-family:Georgia,serif;color:var(--en)" data-content-id="'+base+'-rq-en">'+esc(s.recallQEn||s.testQ)+'</div></div>';
   }
-  html+='<div class="sb idea"><div class="bh ar-only" data-no-word="1">الفكرة الكبيرة</div><div class="bh en-only" data-no-word="1">Core Idea</div><div class="idea-txt ar-only" data-content-id="'+base+'-idea">'+esc(s.idea)+'</div>';
+  html+='<div class="sb idea"><div class="bh ar-only" data-no-word="1">الفكرة الكبيرة</div><div class="bh en-only en-lbl" data-no-word="1">Core Idea</div><div class="idea-txt ar-only" data-content-id="'+base+'-idea">'+esc(s.idea)+'</div>';
   if(s.ideaEn){
    html+='<div class="idea-txt en-only" style="direction:ltr;text-align:left;font-family:Georgia,serif;color:var(--en)" data-content-id="'+base+'-idea-en">'+esc(s.ideaEn)+'</div>';
   }
@@ -853,7 +855,7 @@ function renderSummary(){
   if(s.visual){
    html+=renderVisualBlock(s.visual,base);
   }
-  html+='<div class="sb"><div class="bh ar-only" data-no-word="1">أهم النقاط</div><div class="bh en-only" data-no-word="1">Key Points</div>';
+  html+='<div class="sb"><div class="bh ar-only" data-no-word="1">أهم النقاط</div><div class="bh en-only en-lbl" data-no-word="1">Key Points</div>';
   html+='<ul class="pts ar-only">'+s.points.map(function(p,pIdx){return '<li data-content-id="'+base+'-point'+pIdx+'">'+esc(p)+'</li>';}).join("")+'</ul>';
   if(s.pointsEn){
    html+='<ul class="pts en-only" style="direction:ltr;text-align:left;font-family:Georgia,serif;color:var(--en)">'+s.pointsEn.map(function(p,pIdx){return '<li data-content-id="'+base+'-point-en'+pIdx+'">'+esc(p)+'</li>';}).join("")+'</ul>';
@@ -867,13 +869,13 @@ function renderSummary(){
    }
    html+='</div>';
   }
-  html+='<div class="sb exam"><div class="bh ar-only" data-no-word="1">جملة للامتحان</div><div class="bh en-only" data-no-word="1">Exam Quote</div><button type="button" class="reveal" onclick="tog(this)" data-no-word="1"><span class="ar-only">اضغط للإظهار</span><span class="en-only">Show quote</span></button><div class="hidden-ans"><div class="src-sent" data-content-id="'+base+'-exam">'+esc(s.exam)+'</div></div></div>';
-  html+='<div class="sb test"><div class="bh ar-only" data-no-word="1">اختبر نفسك</div><div class="bh en-only" data-no-word="1">Test yourself</div><div class="q-txt" style="margin-bottom:8px" data-content-id="'+base+'-test-q">'+esc(s.testQ)+'</div><button type="button" class="reveal" onclick="tog(this)" data-no-word="1"><span class="ar-only">اظهر الإجابة</span><span class="en-only">Show answer</span></button><div class="hidden-ans"><div class="src-sent" data-content-id="'+base+'-test-a">'+esc(s.testA)+'</div><div class="ar-ex ar-only" data-content-id="'+base+'-test-ar">'+esc(s.testAr)+'</div>';
+  html+='<div class="sb exam"><div class="bh ar-only" data-no-word="1">جملة للامتحان</div><div class="bh en-only" data-no-word="1">Exam Quote</div><button type="button" class="reveal" onclick="tog(this)" data-no-word="1"><span class="ar-only">اضغط للإظهار</span><span class="en-only en-lbl">Show quote</span></button><div class="hidden-ans"><div class="src-sent" data-content-id="'+base+'-exam">'+esc(s.exam)+'</div></div></div>';
+  html+='<div class="sb test"><div class="bh ar-only" data-no-word="1">اختبر نفسك</div><div class="bh en-only en-lbl" data-no-word="1">Test yourself</div><div class="q-txt" style="margin-bottom:8px" data-content-id="'+base+'-test-q">'+esc(s.testQ)+'</div><button type="button" class="reveal" onclick="tog(this)" data-no-word="1"><span class="ar-only">شوف الإجابة</span><span class="en-only en-lbl">Show answer</span></button><div class="hidden-ans"><div class="src-sent" data-content-id="'+base+'-test-a">'+esc(s.testA)+'</div><div class="ar-ex ar-only" data-content-id="'+base+'-test-ar">'+esc(s.testAr)+'</div>';
   if(s.testEnEx){
    html+='<div class="ar-ex en-only" style="direction:ltr;text-align:left;margin-top:5px" data-content-id="'+base+'-test-enex">'+esc(s.testEnEx)+'</div>';
   }
   html+='</div></div>';
-  html+='<button type="button" class="goto" onclick="gotoBook('+s.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة دي في الكتاب</span><span class="en-only">Go to this part</span></button>';
+  html+='<button type="button" class="goto" onclick="gotoBook('+s.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة دي في الكتاب</span><span class="en-only en-lbl">Go to this part</span></button>';
   html+='</div>';
  });
  appendProgressive(c,html,cuts,3,3);
@@ -882,7 +884,7 @@ var defsDone=false;
 function renderDefs(){
  if(!DEFINITIONS.length){
   var host=$("#sp-def");
-  if(host)host.innerHTML='<div class="empty"><span class="ar-only">بجهّز التعريفات…</span><span class="en-only">Loading…</span></div>';
+  if(host)host.innerHTML='<div class="empty"><span class="ar-only">بجهّز التعريفات…</span><span class="en-only en-lbl">Loading…</span></div>';
   loadPart("defs").then(function(ok){if(ok)renderDefs();else if(host)host.innerHTML=retryBox("renderDefs()","مش قادر أجيب التعريفات.");});
   return;
  }
@@ -900,7 +902,7 @@ function renderDefs(){
    d+='<div class="diff en-only" style="direction:ltr;text-align:left" data-content-id="'+base+'-diff-en">'+esc(df.diffEn)+'</div>';
   }
   if(typeof df.page==="number"){
-   d+='<button type="button" class="goto" onclick="gotoBook('+df.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة في الكتاب</span><span class="en-only">Go to page</span></button>';
+   d+='<button type="button" class="goto" onclick="gotoBook('+df.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للصفحة في الكتاب</span><span class="en-only en-lbl">Go to page</span></button>';
   }
   d+='</div>';
  });
@@ -910,7 +912,7 @@ function renderDefs(){
 /* ===== QUESTIONS ===== */
 function qCard(q,idx,kind){
  var base="question-"+kind+"-"+idx;
- var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+(idx+1)+'</span><span class="q-type" data-no-word="1">'+esc(q.type)+'</span><span class="q-sec" data-content-id="'+base+'-sec">'+esc(q.sec)+'</span></div><div class="q-body">';
+ var h='<div class="q"><div class="q-head"><span class="q-num" data-no-word="1">'+(idx+1)+'</span><span class="q-type" data-no-word="1">'+esc((window.QT||{})[q.type]||q.type)+'</span><span class="q-sec" data-content-id="'+base+'-sec">'+esc(q.sec)+'</span></div><div class="q-body">';
  h+='<div class="q-txt" data-content-id="'+base+'-text">'+esc(q.q)+'</div>';
  h+='<div class="q-tr ar-only" data-content-id="'+base+'-tr">'+esc(q.tr)+'</div>';
  if(q.opts){
@@ -920,15 +922,15 @@ function qCard(q,idx,kind){
   });
   h+='</div>';
  }
- h+='<button type="button" class="reveal" onclick="tog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">اعرف الإجابة</span><span class="en-only">Show answer</span></button>';
- h+='<div class="q-ans"><span class="al ar-only" data-no-word="1">الإجابة من المصدر</span><span class="al en-only" data-no-word="1">From the source</span><div class="src-sent" data-content-id="'+base+'-src">'+esc(q.src)+'</div><div class="ar-ex ar-only" style="margin-top:7px" data-content-id="'+base+'-ex">'+esc(q.ex)+'</div>';
+ h+='<button type="button" class="reveal" onclick="tog(this)" style="margin-top:6px" data-no-word="1"><span class="ar-only">اعرف الإجابة</span><span class="en-only en-lbl">Show answer</span></button>';
+ h+='<div class="q-ans"><span class="al ar-only" data-no-word="1">الإجابة من المصدر</span><span class="al en-only en-lbl" data-no-word="1">From the source</span><div class="src-sent" data-content-id="'+base+'-src">'+esc(q.src)+'</div><div class="ar-ex ar-only" style="margin-top:7px" data-content-id="'+base+'-ex">'+esc(q.ex)+'</div>';
  if(q.exEn){
   h+='<div class="ar-ex en-only" style="direction:ltr;text-align:left;margin-top:7px" data-content-id="'+base+'-ex-en">'+esc(q.exEn)+'</div>';
  }
  if(q.tip){
   h+='<div class="q-tip ar-only" data-content-id="'+base+'-tip"><b data-no-word="1">بصمجة</b>'+esc(q.tip)+'</div>';
  }
- if(q.page!=null)h+='<button type="button" class="goto" onclick="gotoBook('+q.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للجزء ده</span><span class="en-only">Go to this part</span></button>';
+ if(q.page!=null)h+='<button type="button" class="goto" onclick="gotoBook('+q.page+')" data-no-word="1"><span class="ico sm"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="ar-only">روح للجزء ده</span><span class="en-only en-lbl">Go to this part</span></button>';
  h+='</div></div></div>';
  return h;
 }
@@ -965,7 +967,7 @@ function ensureQSub(sub){
   Object.keys(byQ).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(k){
    var head=document.createElement("div");
    head.className="qgroup"; head.setAttribute("data-no-word","1");
-   head.textContent="كويز "+k+" — "+String(byQ[k][0].sec||"").replace(/^Quiz\s*\d+\s*—\s*/,"")+" ("+byQ[k].length+" سؤال)";
+   head.textContent="اختبار "+k+" — "+String(byQ[k][0].sec||"").replace(/^Quiz\s*\d+\s*—\s*/,"")+" ("+byQ[k].length+" سؤال)";
    c0.appendChild(head);
    var box=document.createElement("div"); box.className="qgroup-body";
    c0.appendChild(box);
@@ -975,13 +977,13 @@ function ensureQSub(sub){
  if(sub==="book"){
   var c=$("#qp-book");
   if(BOOK_QUESTIONS.length){fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});}
-  else{c.innerHTML='<div class="empty"><span class="ar-only">بجهّز أسئلة الكتاب…</span><span class="en-only">Loading…</span></div>';
+  else{c.innerHTML='<div class="empty"><span class="ar-only">بجهّز أسئلة الكتاب…</span><span class="en-only en-lbl">Loading…</span></div>';
    loadPart("book").then(function(ok){if(ok&&BOOK_QUESTIONS.length)fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});else c.innerHTML=retryBox("setSub('questions','book')","مش قادر أجيب أسئلة الكتاب.");});}
  }
  else if(sub==="train"){
   var ct=$("#qp-train");
   if(TRAIN_QUESTIONS.length){fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});}
-  else{ct.innerHTML='<div class="empty"><span class="ar-only">بجهّز اختبر نفسك…</span><span class="en-only">Loading…</span></div>';
+  else{ct.innerHTML='<div class="empty"><span class="ar-only">بجهّز اختبر نفسك…</span><span class="en-only en-lbl">Loading…</span></div>';
    loadPart("train").then(function(ok){if(ok&&TRAIN_QUESTIONS.length)fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});else ct.innerHTML=retryBox("setSub('questions','train')","مش قادر أجيب اختبر نفسك.");});}
  }
 }
@@ -1031,7 +1033,7 @@ function setDeckBar(f){var i=document.querySelector("#deckCount i");if(i)i.style
 function renderDeck(){
  if(!BASE_CARDS.length||!DEFINITIONS.length){
   var dw=$("#deckWrap");
-  if(dw)dw.innerHTML='<div class="empty"><span class="ar-only">بجهّز كروت المراجعة…</span><span class="en-only">Loading…</span></div>';
+  if(dw)dw.innerHTML='<div class="empty"><span class="ar-only">بجهّز كروت المراجعة…</span><span class="en-only en-lbl">Loading…</span></div>';
   Promise.all([loadPart("cards"),loadPart("defs")]).then(function(oks){if(oks[0]&&oks[1])renderDeck();else if(dw)dw.innerHTML=retryBox("renderDeck()","مش قادر أجيب كروت المراجعة.");});
   return;
  }
@@ -1047,10 +1049,10 @@ function showCard(){
  var c=DECK[deckIdx];
  var base="card-"+c.id;
  setDeckBar((deckIdx+1)/DECK.length);
- var tagHtml=(c.tag||c.tagEn)?'<span class="card-tag" data-no-word="1"><span class="ar-only">'+esc(c.tag)+'</span><span class="en-only">'+esc(c.tagEn)+'</span></span>':"";
+ var tagHtml=(c.tag||c.tagEn)?'<span class="card-tag" data-no-word="1"><span class="ar-only">'+esc(c.tag)+'</span><span class="en-only en-lbl">'+esc(c.tagEn)+'</span></span>':"";
  var enNoteHtml=c.enNote?'<div class="ar-ex en-only" style="text-align:center;margin-top:8px;direction:ltr" data-content-id="'+base+'-ennote">'+esc(c.enNote)+'</div>':"";
- w.innerHTML='<div class="flash" id="flash" data-act="flip-card">'+tagHtml+'<div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div>'+enNoteHtml+'</div><div class="flash-tip ar-only" data-no-word="1">حاول تجاوب السؤال، وبعدها اضغط عشان تشوف الإجابة</div><div class="flash-tip en-only" data-no-word="1">Tap to flip</div></div>'
- +'<div class="flash-btns" id="flashBtns" data-no-word="1"><button type="button" class="fb hard" onclick="markCard(\'hard\')"><span class="ar-only">محتاجة مراجعة</span><span class="en-only">Needs review</span></button><button type="button" class="fb easy" onclick="markCard(\'easy\')"><span class="ar-only">عرفتها</span><span class="en-only">Got it</span></button></div>'
+ w.innerHTML='<div class="flash" id="flash" data-act="flip-card">'+tagHtml+'<div class="fq" data-content-id="'+base+'-question">'+esc(c.q)+'</div><div class="fa"><div class="src-sent" data-content-id="'+base+'-answer">'+esc(c.a)+'</div><div class="ar-ex ar-only" style="text-align:center;margin-top:8px" data-content-id="'+base+'-ar">'+esc(c.ar)+'</div>'+enNoteHtml+'</div><div class="flash-tip ar-only" data-no-word="1">حاول تجاوب السؤال، وبعدها اضغط عشان تشوف الإجابة</div><div class="flash-tip en-only en-lbl" data-no-word="1">Tap to flip</div></div>'
+ +'<div class="flash-btns" id="flashBtns" data-no-word="1"><button type="button" class="fb hard" onclick="markCard(\'hard\')"><span class="ar-only">محتاجة مراجعة</span><span class="en-only en-lbl">Needs review</span></button><button type="button" class="fb easy" onclick="markCard(\'easy\')"><span class="ar-only">عرفتها</span><span class="en-only en-lbl">Got it</span></button></div>'
  +'<div class="flash-nav" data-no-word="1"><button type="button" onclick="prevCard()">‹</button><button type="button" onclick="nextCard()">›</button></div>';
  postRender(w);
 }
@@ -1065,7 +1067,7 @@ function flipCard(){
 function markCard(v){var c=DECK[deckIdx];S.cards[c.id]=v;saveProgress();updateHome();nextCard();}
 function nextCard(){deckIdx=(deckIdx+1)%DECK.length;showCard();}
 function prevCard(){deckIdx=(deckIdx-1+DECK.length)%DECK.length;showCard();}
-function resetDeckOrder(){renderDeck();toast(msg("تم ترتيب الصعبة أولًا","Hard cards placed first"));}
+function resetDeckOrder(){renderDeck();toast(msg("تم ترتيب الصعبة الأول","Hard cards placed first"));}
 
 function tog(btn){
  closeWordPopover();

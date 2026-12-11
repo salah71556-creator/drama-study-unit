@@ -1990,7 +1990,7 @@
 
     <div class="bar-group">
       <div class="dropdown-wrap">
-        <button type="button" id="langBtn" class="ctrl-btn">🌐 مزدوج</button>
+        <button type="button" id="langBtn" class="ctrl-btn">🌐 ثنائي</button>
         <div id="langMenu" class="dropdown-menu left-align" role="menu">
           <button type="button" class="menu-item" data-lang="ar-only">
             <span>عربي فقط</span><span></span>
@@ -3871,8 +3871,8 @@
   function syncTopBarUI() {
     if (questionsBtn) questionsBtn.classList.toggle("active", state.section === "questions");
 
-    const langLabels = { "ar-only": "🌐 عربي", "bilingual": "🌐 مزدوج", "en-only": "🌐 English" };
-    langBtn.textContent = langLabels[state.lang] || "🌐 مزدوج";
+    const langLabels = { "ar-only": "🌐 عربي", "bilingual": "🌐 ثنائي", "en-only": "🌐 English" };
+    langBtn.textContent = langLabels[state.lang] || "🌐 ثنائي";
     document.body.classList.remove("mode-ar-only", "mode-bilingual", "mode-en-only");
     document.body.classList.add("mode-" + state.lang);
     langMenu.querySelectorAll(".menu-item").forEach(mi => {

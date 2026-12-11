@@ -234,7 +234,7 @@ function importedCover(b){
   if(b.cover){ var im=el("img","cv"); im.src=b.cover; im.alt=""; a.appendChild(im); }
   a.appendChild(el("span","spine"));
   var inn=el("div","in");
-  inn.appendChild(el("span","k","MY BOOK"));
+  inn.appendChild(el("span","k","كتابي"));
   inn.appendChild(el("span","t",b.title||"كتاب"));
   inn.appendChild(el("span","rule"));
   inn.appendChild(el("span","d",(b.pages||0)+" صفحة"));
@@ -315,7 +315,7 @@ document.getElementById("shelfBtn").addEventListener("click",function(){
 
 document.getElementById("sortBtn").addEventListener("click",function(){
   openSheet("الترتيب",function(b){
-    [["recent","آخر حاجة فتحتها"],["progress","الأعلى تقدمًا"],["name","بالاسم أ–ي"]].forEach(function(o){
+    [["recent","آخر حاجة فتحتها"],["progress","اللي متقدّم أكتر"],["name","بالاسم أ–ي"]].forEach(function(o){
       var btn=el("button","opt"+(state.sort===o[0]?" on":"")); btn.type="button";
       btn.appendChild(document.createTextNode(o[1]));
       btn.addEventListener("click",function(){ state.sort=o[0]; closeSheet(); render(); },false);

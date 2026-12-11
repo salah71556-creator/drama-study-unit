@@ -251,7 +251,7 @@
       more.appendChild(origBtn);
     }
     if (subject) {
-      var capBtn = el("button", "voc-open", "أضف كلمة من الصفحة");
+      var capBtn = el("button", "voc-open", "ضيف كلمة من الصفحة");
       capBtn.type = "button";
       capBtn.style.width = "100%";
       capBtn.style.marginTop = "8px";
@@ -273,7 +273,7 @@
     }, false);
     more.appendChild(lockBtn);
 
-    var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");
+    var vocabBtn = el("button", "voc-open", "المفردات");
     vocabBtn.type = "button";
     vocabBtn.style.width = "100%";
     vocabBtn.style.marginTop = "8px";
@@ -689,12 +689,12 @@
     var tools = el("div", "voc-tools");
     var search = el("input", "voc-search");
     search.type = "search";
-    search.placeholder = "ابحث في الكلمات أو المعاني…";
+    search.placeholder = "دوّر في الكلمات أو المعاني…";
     search.value = vocQuery;
     search.addEventListener("input", function () { vocQuery = search.value.trim(); vPaint(); }, false);
     tools.appendChild(search);
     var sort = el("select", "voc-sort");
-    [["az", "أبجدي"], ["new", "الجديد أولاً"], ["due", "المستحق أولاً"]].forEach(function (o) {
+    [["az", "أ-ي"], ["new", "الجديد الأول"], ["due", "المستحق الأول"]].forEach(function (o) {
       var op = document.createElement("option");
       op.value = o[0]; op.textContent = o[1];
       if (vocSort === o[0]) op.selected = true;
@@ -714,7 +714,7 @@
       if (subject === g.id) op.selected = true;
       gsel.appendChild(op);
     });
-    var save = el("button", "voc-save", "أضف");
+    var save = el("button", "voc-save", "ضيف");
     save.type = "button";
     save.addEventListener("click", function () {
       var e1 = en.value.trim(), a1 = ar.value.trim();
@@ -760,7 +760,7 @@
       card.appendChild(bar);
       var meta = el("div", "voc-meta");
       meta.appendChild(el("span", null, lg + " متعلمة"));
-      meta.appendChild(el("span", null, ln + " قيد التعلم"));
+      meta.appendChild(el("span", null, ln + " بتتعلم"));
       meta.appendChild(el("span", null, nw + " جديدة"));
       if (due) meta.appendChild(el("span", null, due + " مستحقة"));
       card.appendChild(meta);
