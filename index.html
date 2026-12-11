@@ -43,7 +43,7 @@
     width:32px;height:32px;border-radius:50%;
     border:1px solid var(--hair);background:rgba(255,255,255,.055);
     display:grid;place-items:center;
-    font-size:13px;color:#e9e3d6;
+    font:inherit;font-size:13px;color:#e9e3d6;cursor:pointer;
   }
   .gear{display:grid;gap:4px;padding:6px;background:none;border:0;cursor:pointer}
   .gear i{display:block;width:18px;height:1.5px;border-radius:2px;background:rgba(242,238,230,.55)}
@@ -72,12 +72,13 @@
   }
   .mic{flex:0 0 auto;display:grid;place-items:center;color:rgba(242,238,230,.7);padding:0 3px;background:none;border:0;cursor:pointer}
   .mic.on{color:var(--gold-lt)}
+  .mic.rec{color:#e2564a}
   .hint{flex:1;font-size:16px;color:var(--dim);direction:rtl;text-align:right;padding-inline-end:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hint.said{color:var(--text)}
   .plus{width:26px;height:26px;flex:0 0 auto;color:rgba(242,238,230,.42);display:grid;place-items:center;background:none;border:0;cursor:pointer}
 
   .sheet{position:fixed;inset:0;z-index:5;display:none}
-  body.open .sheet{display:block}
+  .sheet.on{display:block}
   .scrim{position:absolute;inset:0;background:rgba(4,6,9,.6)}
   .panel{
     position:absolute;inset:auto 0 0 0;
@@ -92,6 +93,11 @@
     border-top:1px solid rgba(255,255,255,.045);
     color:inherit;text-decoration:none;
   }
+  button.row{
+    width:100%;background:none;border:0;
+    border-top:1px solid rgba(255,255,255,.045);
+    font-family:inherit;text-align:start;cursor:pointer;
+  }
   .row .dot{
     width:30px;height:30px;border-radius:9px;flex:0 0 auto;
     display:grid;place-items:center;font-size:13px;
@@ -100,7 +106,23 @@
   .row .txt{flex:1;min-width:0}
   .row .n{font-size:15px;color:var(--text);display:block}
   .row .t{font-size:12px;color:var(--dim);margin-top:2px;display:block}
+  .row .go{color:var(--dim);font-size:16px;flex:0 0 auto}
   .row.soon{opacity:.42}
+
+  .hd{display:flex;align-items:flex-start;gap:10px;padding:0 20px 12px}
+  .hd .tt{flex:1;min-width:0}
+  .hd b{display:block;font-size:16px;font-weight:600;color:var(--text)}
+  .hd .st{display:block;font-size:12px;color:var(--dim);margin-top:3px}
+  .x{width:34px;height:34px;border-radius:11px;border:1px solid var(--hair);background:rgba(255,255,255,.04);color:var(--dim);font:inherit;font-size:16px;cursor:pointer;flex:0 0 auto}
+  .modes{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap}
+  .mode{border:1px solid var(--hair);background:rgba(255,255,255,.03);color:var(--dim);border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .mode.on{background:rgba(184,137,30,.16);border-color:rgba(184,137,30,.55);color:var(--gold-lt)}
+  .ask{display:flex;gap:8px;padding:0 20px 12px}
+  .ask input{flex:1;min-width:0;background:#14181f;border:1px solid var(--hair);border-radius:14px;padding:12px 14px;color:var(--text);font:inherit;font-size:15px;direction:rtl}
+  .ask button{background:var(--gold);color:#0b0d11;border:0;border-radius:14px;padding:0 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .out{margin:0 20px 12px;padding:13px 15px;border-radius:14px;background:#14181f;border:1px solid var(--hair);font-size:15px;line-height:1.9;white-space:pre-wrap;max-height:44vh;overflow:auto}
+  .listen{margin:0 20px 4px;background:none;border:1px solid rgba(184,137,30,.5);color:var(--gold-lt);border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .note{margin:14px 20px 0;font-size:12px;color:var(--dim);line-height:1.75}
 
   @media(min-width:700px){
     .dock{max-width:640px;margin:0 auto;width:100%}
@@ -111,8 +133,8 @@
 <body>
 
   <div class="top">
-    <div class="who">ص</div>
-    <button class="gear" id="gear" type="button" aria-label="الإعدادات"><i></i><i></i><i></i></button>
+    <button class="who" id="who" type="button" aria-label="الإعدادات">ص</button>
+    <button class="gear" id="gear" type="button" aria-label="القائمة"><i></i><i></i><i></i></button>
   </div>
 
   <main class="stage">
@@ -125,9 +147,10 @@
 
   <div class="dock">
     <div class="bar" id="bar" role="button" tabindex="0" aria-label="اختار مادتك">
-      <button class="disc" id="disc" type="button" aria-label="المواد">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M4 7h16M4 12h16M4 17h10"/>
+      <button class="disc" id="disc" type="button" aria-label="مساعد المذاكرة">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/>
+          <path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/>
         </svg>
       </button>
       <button class="mic" id="mic" type="button" aria-label="اتكلم">
@@ -138,7 +161,7 @@
         </svg>
       </button>
       <span class="hint" id="hint">اختار مادتك</span>
-      <button class="plus" id="plus" type="button" aria-label="زوّد مادة">
+      <button class="plus" id="plus" type="button" aria-label="المواد">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
           <path d="M12 5v14M5 12h14"/>
         </svg>
@@ -147,7 +170,7 @@
   </div>
 
   <div class="sheet" id="sheet">
-    <div class="scrim" id="scrim"></div>
+    <div class="scrim" data-close="1"></div>
     <div class="panel">
       <div class="grab"></div>
       <h2>اختار المادة اللي عايز تذاكرها</h2>
@@ -161,32 +184,191 @@
     </div>
   </div>
 
+  <div class="sheet" id="menuSheet">
+    <div class="scrim" data-close="1"></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <h2>القائمة</h2>
+      <button class="row" type="button" id="menuSubjects"><span class="dot">م</span><span class="txt"><span class="n">المواد</span><span class="t">الدراما · الصوتيات · النقد الأدبي</span></span><span class="go">‹</span></button>
+      <button class="row" type="button" id="menuSettings"><span class="dot">إ</span><span class="txt"><span class="n">الإعدادات</span><span class="t">تحديث التطبيق</span></span><span class="go">‹</span></button>
+    </div>
+  </div>
+
+  <div class="sheet" id="setSheet">
+    <div class="scrim" data-close="1"></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <div class="hd">
+        <span class="tt"><b>الإعدادات</b><span class="st">إعدادات التطبيق</span></span>
+        <button class="x" type="button" data-close="1" aria-label="إغلاق">×</button>
+      </div>
+      <button class="row" type="button" id="refreshApp"><span class="dot">↻</span><span class="txt"><span class="n">تحديث التطبيق</span><span class="t">يمسح النسخة المحفوظة ويجيب أحدث واحدة</span></span></button>
+      <p class="note">إعدادات القراءة والخط وحجم الصفحة موجودة جوّه كل كتاب، من زر الإعدادات على شاشة الكتاب.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="asstSheet">
+    <div class="scrim" data-close="1"></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <div class="hd">
+        <span class="tt"><b>مساعد المذاكرة</b><span class="st" id="asstSt">جاهز</span></span>
+        <button class="x" type="button" data-close="1" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modes" role="group" aria-label="وضع المساعد">
+        <button class="mode on" type="button" data-am="maqrar">من المقرر</button>
+        <button class="mode" type="button" data-am="teacher">مدرّس عام</button>
+        <button class="mode" type="button" data-am="platform">مساعد المنصة</button>
+      </div>
+      <div class="ask">
+        <input id="asstQ" type="text" placeholder="اسأل المساعد…" autocomplete="off">
+        <button id="asstSend" type="button">اسأل</button>
+      </div>
+      <div class="out" id="asstOut" hidden></div>
+      <button class="listen" id="asstListen" type="button" hidden>🔊 اسمع الإجابة</button>
+    </div>
+  </div>
+
 <script>
 (function () {
+  var WORKER = "https://study-ai.salah-study.workers.dev";
   var bar = document.getElementById("bar");
-  var sheet = document.getElementById("sheet");
-  var scrim = document.getElementById("scrim");
   var hint = document.getElementById("hint");
   var mic = document.getElementById("mic");
 
-  function open() { document.body.classList.add("open"); }
-  function close() { document.body.classList.remove("open"); }
+  var SHEETS = ["sheet", "menuSheet", "setSheet", "asstSheet"];
+  function show(id) {
+    for (var i = 0; i < SHEETS.length; i++) {
+      var el = document.getElementById(SHEETS[i]);
+      if (el) el.classList.toggle("on", SHEETS[i] === id);
+    }
+    document.body.classList.toggle("open", id === "sheet");
+  }
+  function hideAll() { show(""); }
+  function on(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", fn);
+  }
 
   bar.addEventListener("click", function (e) {
-    if (e.target.closest && (e.target.closest("#mic"))) return;
-    open();
+    if (e.target.closest && e.target.closest("#mic")) return;
+    show("sheet");
   });
   bar.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show("sheet"); }
   });
-  document.getElementById("disc").addEventListener("click", function (e) { e.stopPropagation(); open(); });
-  document.getElementById("plus").addEventListener("click", function (e) { e.stopPropagation(); open(); });
-  document.getElementById("gear").addEventListener("click", function (e) { e.stopPropagation(); open(); });
-  scrim.addEventListener("click", close);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  on("disc", function (e) { e.stopPropagation(); show("asstSheet"); });
+  on("plus", function (e) { e.stopPropagation(); show("sheet"); });
+  on("gear", function (e) { e.stopPropagation(); show("menuSheet"); });
+  on("who", function (e) { e.stopPropagation(); show("setSheet"); });
+  on("menuSubjects", function () { show("sheet"); });
+  on("menuSettings", function () { show("setSheet"); });
 
+  on("refreshApp", function () {
+    var b = document.getElementById("refreshApp");
+    if (b) b.disabled = true;
+    try {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) { caches.delete(k); });
+        });
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        });
+      }
+    } catch (err) {}
+    window.setTimeout(function () {
+      location.replace(location.pathname + "?fresh=" + Date.now());
+    }, 600);
+  });
+
+  var closers = document.querySelectorAll("[data-close]");
+  for (var c = 0; c < closers.length; c++) {
+    closers[c].addEventListener("click", hideAll);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideAll(); });
+
+  /* assistant */
+  var amode = "maqrar";
+  var busy = false;
+  var lastAns = "";
+  var out = document.getElementById("asstOut");
+  var st = document.getElementById("asstSt");
+  var listenBtn = document.getElementById("asstListen");
+  var q = document.getElementById("asstQ");
+
+  function setSt(t) { if (st) st.textContent = t; }
+
+  var modeBtns = document.querySelectorAll(".mode");
+  for (var m = 0; m < modeBtns.length; m++) {
+    modeBtns[m].addEventListener("click", function () {
+      for (var k = 0; k < modeBtns.length; k++) modeBtns[k].classList.remove("on");
+      this.classList.add("on");
+      amode = this.getAttribute("data-am") || "maqrar";
+    });
+  }
+
+  function ask() {
+    if (busy || !q) return;
+    var text = (q.value || "").trim();
+    if (text.length < 2) { setSt("اكتب سؤالك الأول"); return; }
+    busy = true;
+    setSt("بفكر…");
+    if (out) { out.hidden = false; out.textContent = "بجهّز الإجابة…"; }
+    if (listenBtn) listenBtn.hidden = true;
+    fetch(WORKER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: "assistant",
+        m: amode,
+        q: text,
+        ctx: "المستخدم واقف على الشاشة الرئيسية للمنصة، مفيش صفحة أو كتاب مفتوح."
+      })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { s: r.status, j: j || {} }; });
+    }).then(function (res) {
+      if (res.s === 200 && res.j.text) {
+        lastAns = res.j.text;
+        if (out) out.textContent = lastAns;
+        setSt("جاهز");
+        if (listenBtn) listenBtn.hidden = false;
+        return;
+      }
+      var e = res.j.error || "";
+      var msg = "حصلت مشكلة، جرّب تاني.";
+      if (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota") msg = "وصلنا للحد المسموح دلوقتي. جرّب بعد شوية.";
+      else if (e === "busy") msg = "المساعد مشغول دلوقتي، جرّب بعد دقيقة.";
+      else if (e === "too_short") msg = "اكتب سؤال أوضح شوية.";
+      if (out) out.textContent = msg;
+      setSt("مش جاهز دلوقتي");
+    }).catch(function () {
+      if (out) out.textContent = "مش قادر أوصل للمساعد دلوقتي. اتأكد من الاتصال وجرب تاني.";
+      setSt("مش جاهز دلوقتي");
+    }).then(function () { busy = false; });
+  }
+
+  on("asstSend", ask);
+  if (q) q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ask(); } });
+  if (listenBtn) listenBtn.addEventListener("click", function () {
+    if (!lastAns || !window.speechSynthesis) return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(lastAns);
+      u.lang = "ar-EG";
+      speechSynthesis.speak(u);
+    } catch (err) {}
+  });
+
+  /* voice */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { mic.style.display = "none"; return; }
+
+  var MIC_SVG = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>';
+  var STOP_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
+
   var SUBJECTS = [
     ["الدراما", "drama/"],
     ["دراما", "drama/"],
@@ -202,34 +384,55 @@
     }
     return "";
   }
+  function recState(on) {
+    mic.classList.toggle("rec", !!on);
+    mic.setAttribute("aria-label", on ? "إلغاء التسجيل" : "اتكلم");
+    mic.innerHTML = on ? STOP_SVG : MIC_SVG;
+  }
+
   var rec = null;
   mic.addEventListener("click", function (e) {
     e.stopPropagation();
-    if (rec) { try { rec.stop(); } catch (err) {} return; }
+    if (rec) {
+      try { rec.abort(); } catch (err) {}
+      rec = null;
+      recState(false);
+      mic.classList.remove("on");
+      hint.textContent = "اختار مادتك";
+      hint.classList.remove("said");
+      return;
+    }
     try { rec = new SR(); } catch (err) { mic.style.display = "none"; return; }
     rec.lang = "ar-EG";
     rec.interimResults = false;
     rec.maxAlternatives = 1;
-    rec.onstart = function () { mic.classList.add("on"); hint.textContent = "بسمعك…"; hint.classList.remove("said"); };
+    rec.onstart = function () {
+      recState(true);
+      mic.classList.add("on");
+      hint.textContent = "بسمعك… اضغط على المايك تلغي";
+      hint.classList.remove("said");
+    };
     rec.onresult = function (ev) {
       var t = "";
       try { t = ev.results[0][0].transcript || ""; } catch (err) { t = ""; }
       if (t) {
-        hint.textContent = t; hint.classList.add("said");
+        hint.textContent = t;
+        hint.classList.add("said");
         var go = pickSubject(t);
         if (go) { window.setTimeout(function () { location.href = go; }, 450); }
-        else { open(); }
+        else { show("sheet"); }
+      } else {
+        hint.textContent = "مسعتش حاجة، جرّب تاني";
       }
-      else { hint.textContent = "مسعتش حاجة، جرّب تاني"; }
     };
     rec.onerror = function (ev) {
-      var c = ev && ev.error;
-      if (c === "not-allowed" || c === "service-not-allowed") hint.textContent = "المايك مش مسموح من إعدادات المتصفح";
-      else if (c === "no-speech") hint.textContent = "مسعتش حاجة، جرّب تاني";
+      var code = ev && ev.error;
+      if (code === "not-allowed" || code === "service-not-allowed") hint.textContent = "المايك مش مسموح من إعدادات المتصفح";
+      else if (code === "no-speech" || code === "aborted") hint.textContent = "اختار مادتك";
       else hint.textContent = "اختار مادتك";
     };
-    rec.onend = function () { mic.classList.remove("on"); rec = null; };
-    try { rec.start(); } catch (err) { mic.classList.remove("on"); rec = null; }
+    rec.onend = function () { rec = null; recState(false); mic.classList.remove("on"); };
+    try { rec.start(); } catch (err) { rec = null; recState(false); mic.classList.remove("on"); }
   });
 })();
 </script>
