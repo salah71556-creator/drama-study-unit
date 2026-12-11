@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
+<title>قراءة</title>
+<meta name="theme-color" content="#132238">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<style>
+:root{--nv:#132238;--bg:#f7f3ea;--pp:#fffdf9;--bd:#e6ddcb;--gd:#b8891e;--tx:#1d2733;--mu:#7b8794}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;line-height:1.95;padding:0 0 128px}
+header{background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:6px;height:54px;padding:0 6px;position:sticky;top:0;z-index:10}
+header a{color:#dfb84c;text-decoration:none;font-weight:800;font-size:.84em;height:44px;display:flex;align-items:center;padding:0 8px}
+header .tt{flex:1;min-width:0;font-size:.92em;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .pg{font-size:.76em;color:#c9d3e0;padding-inline-end:8px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:16px 16px 0}
+.page{background:var(--pp);border:1px solid var(--bd);border-radius:14px;padding:18px 16px;min-height:60vh;font-size:1.02em;line-height:1.95;box-shadow:0 2px 10px rgba(19,34,56,.06);white-space:pre-wrap;word-wrap:break-word}
+.page.empty{color:var(--mu);font-size:.9em;text-align:center;padding-top:60px;white-space:normal}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--pp);border-top:1px solid var(--bd);display:flex;gap:8px;padding:8px 12px;z-index:12;box-shadow:0 -2px 12px rgba(19,34,56,.07)}
+nav button{flex:1;height:46px;border-radius:12px;border:1px solid var(--bd);background:#f7f3ea;color:var(--tx);font:800 .9em inherit;cursor:pointer}
+nav button.main{background:var(--nv);color:#f7f3ea;border-color:var(--nv)}
+nav button:disabled{opacity:.4}
+.fab{position:fixed;bottom:74px;right:14px;width:50px;height:50px;border-radius:50%;background:var(--nv);color:#f7f3ea;border:2px solid rgba(184,137,30,.55);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(19,34,56,.3);z-index:14;font:800 1.1em inherit}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fbf7ef;border-radius:18px 18px 0 0;padding:12px 14px 18px;transform:translateY(104%);transition:transform .2s;box-shadow:0 -6px 24px rgba(19,34,56,.2)}
+.sheet.on{transform:translateY(0)}
+.sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet .hd b{font-size:.9em;flex:1}
+.sheet .hd button{background:none;border:0;font:inherit;font-weight:800;color:var(--mu);font-size:.85em;height:34px;padding:0 8px;cursor:pointer}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid var(--bd);background:#fffdf9;padding:0 14px;font:inherit;font-size:.92em;color:var(--tx)}
+.ask button{width:46px;height:46px;border-radius:50%;border:0;background:var(--gd);color:#fffdf9;font-size:1.05em;cursor:pointer}
+.out{margin-top:10px;font-size:.9em;line-height:1.8;color:#2a3542;min-height:22px;white-space:pre-wrap}
+.out .lbl{font-size:.78em;color:var(--mu);display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">‹ المواد</a>
+  <span class="tt" id="title">كتاب</span>
+  <span class="pg" id="pg">—</span>
+</header>
+<main><div class="page" id="page" dir="auto">بفتح الكتاب…</div></main>
+<nav>
+  <button id="prev" type="button">‹ اللي قبله</button>
+  <button id="next" class="main" type="button">اللي بعده ›</button>
+</nav>
+<button class="fab" id="fab" type="button" aria-label="اسأل عن الصفحة">؟</button>
+<div class="sheet" id="sheet">
+  <div class="hd"><b>اسأل عن الصفحة دي</b><button id="close" type="button">إغلاق</button></div>
+  <div class="ask">
+    <input id="q" type="text" placeholder="اسأل أي حاجة في الصفحة" autocomplete="off">
+    <button id="send" type="button">↑</button>
+  </div>
+  <div class="out" id="out"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var WORKER="https://study-ai.salah-study.workers.dev";
+var DB="shelf_db", STORE="books", LS_IMPORTED="shelf_imported_v1";
+var book=null, idx=0;
+function $(id){return document.getElementById(id);}
+function jget(k){ try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;} }
+function jset(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+function db(){ return new Promise(function(res,rej){ var r=indexedDB.open(DB,1); r.onupgradeneeded=function(){var d=r.result; if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:"id"});}; r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);}; }); }
+function get(id){ return db().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(STORE,"readonly"); var q=t.objectStore(STORE).get(id); q.onsuccess=function(){res(q.result);}; q.onerror=function(){rej(q.error);}; }); }); }
+function put(b){ return db().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(STORE,"readwrite"); t.objectStore(STORE).put(b); t.oncomplete=res; t.onerror=function(){rej(t.error);}; }); }); }
+
+var id=(location.search.match(/[?&]id=([^&]+)/)||[])[1];
+if(id) id=decodeURIComponent(id);
+
+function show(){
+  if(!book) return;
+  var t=book.pages[idx]||"";
+  var p=$("page");
+  if(t.length>0){ p.className="page"; p.textContent=t; }
+  else { p.className="page empty"; p.textContent="الصفحة دي صورة مسحوبة، مفيش نص فيها."; }
+  $("pg").textContent=(idx+1)+" / "+book.pages.length;
+  $("prev").disabled = idx===0;
+  $("next").disabled = idx>=book.pages.length-1;
+  $("title").textContent=book.title||"كتاب";
+  window.scrollTo(0,0);
+}
+function save(){
+  if(!book) return;
+  var pct=Math.round((idx+1)/Math.max(1,book.pages.length)*100);
+  if(pct>=(book.pct||0)){ book.pct=pct; put(book).catch(function(){}); 
+    var list=jget(LS_IMPORTED)||[];
+    for(var i=0;i<list.length;i++){ if(list[i].id===book.id){ list[i].pct=pct; jset(LS_IMPORTED,list); break; } }
+  }
+}
+function go(n){ if(!book) return; idx=Math.max(0,Math.min(book.pages.length-1,idx+n)); show(); save(); }
+$("prev").addEventListener("click",function(){go(-1);},false);
+$("next").addEventListener("click",function(){go(1);},false);
+
+$("fab").addEventListener("click",function(){ $("sheet").classList.add("on"); setTimeout(function(){try{$("q").focus();}catch(e){}},220); },false);
+$("close").addEventListener("click",function(){ $("sheet").classList.remove("on"); },false);
+$("send").addEventListener("click",ask,false);
+$("q").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); ask(); } },false);
+
+function ask(){
+  var q=$("q").value.trim(), out=$("out");
+  if(q.length<2){ out.textContent="اكتب سؤالك الأول."; return; }
+  if(!navigator.onLine){ out.textContent="المساعد محتاج نت. القراءة شغالة عادي."; return; }
+  out.textContent="بفكر…";
+  var ctx=(book&&book.pages[idx]||"").slice(0,4000);
+  fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"assistant",m:"",q:q,ctx:ctx})})
+    .then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j||{}}; }).catch(function(){ return {s:r.status,j:{}}; }); })
+    .then(function(res){
+      if(res.s===200 && res.j.text){ out.textContent=res.j.text; return; }
+      var e=res.j&&res.j.error;
+      if(e==="limit_hour"||e==="limit_day"||e==="limit_global"||e==="gemini_quota") out.textContent="وصلنا للحد المسموح دلوقتي. جرّب بعد شوية.";
+      else out.textContent="حصلت مشكلة، جرّب تاني.";
+    })
+    .catch(function(){ out.textContent="مش قادر أوصل للمساعد دلوقتي."; });
+}
+
+get(id).then(function(b){
+  if(!b){ $("page").className="page empty"; $("page").textContent="الكتاب مش موجود على الجهاز."; return; }
+  book=b; idx=Math.min(b.pageIndex||0, b.pages.length-1); show();
+}).catch(function(){ $("page").className="page empty"; $("page").textContent="حصلت مشكلة في الفتح."; });
+})();
+</script>
+</body>
+</html>
