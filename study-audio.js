@@ -98,6 +98,53 @@
     return storeLoading;
   }
 
+  var pairsCache = null, pairsLoading = null;
+  function loadPairs() {
+    if (pairsCache) return Promise.resolve(pairsCache);
+    if (pairsLoading) return pairsLoading;
+    pairsLoading = fetch("../books/pages/" + book + "/pairs.json", { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("pairs"); return r.json(); })
+      .then(function (j) { pairsCache = j || {}; return pairsCache; })
+      .catch(function () { pairsCache = {}; return pairsCache; });
+    return pairsLoading;
+  }
+
+  function playPairs() {
+    sync();
+    var idx = pageIndex();
+    loadPairs().then(function (all) {
+      var rec = all && all[String(idx)];
+      var list = (rec && rec.pairs) || [];
+      var words = [];
+      list.forEach(function (p) {
+        var w = String((p && p.w) || "").replace(/[^A-Za-z' -]/g, "").trim();
+        if (w && words.indexOf(w) < 0) words.push(w);
+      });
+      if (words.length < 2) { meta("الصفحة دي مفيهاش أزواج صوتية جاهزة."); return; }
+      meta("بجهّز الأزواج\u2026");
+      fetch(WORKER, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "tts_en", lines: words.slice(0, 24) })
+      }).then(function (r) {
+        if (r.status !== 200) throw new Error("tts" + r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        S.urls.push(url);
+        var a = new Audio(url);
+        S.audio = a;
+        meta("بيقرأ الأزواج\u2026");
+        a.addEventListener("ended", function () { meta(""); }, false);
+        a.play().catch(function () { meta("دوس على الزرار تاني عشان يشتغل."); });
+      }).catch(function (e) {
+        var code = (e && e.message) || "";
+        if (code === "tts429") meta("الأزواج لسه بيتجهزوا. جرّب تاني بعد شوية.");
+        else meta("مش قادر أشغّل الأزواج دلوقتي.");
+      });
+    });
+  }
+
   function post(body) {
     return fetch(WORKER, {
       method: "POST",
@@ -523,15 +570,25 @@
     var bSay = el("button", "sa-pod-btn", "\ud83d\udd08 \u0627\u0642\u0631\u0623 \u0628\u0635\u0648\u062a \u0627\u0644\u062c\u0647\u0627\u0632");
     var bRate = el("button", "sa-pod-rate", "1\u00d7 \u0627\u0644\u0633\u0631\u0639\u0629");
     bSay.type = "button"; bRate.type = "button";
-    sayRow.appendChild(bSay); sayRow.appendChild(bRate);
+    var bPairs = el("button", "sa-pod-btn", "\ud83d\udd24 \u0627\u0633\u0645\u0639 \u0627\u0644\u0623\u0632\u0648\u0627\u062c");
+    bPairs.type = "button";
+    bPairs.hidden = true;
+    sayRow.appendChild(bSay); sayRow.appendChild(bPairs); sayRow.appendChild(bRate);
     var qsOut = el("div", "sa-pod-qs"); qsOut.hidden = true;
     box.appendChild(row); box.appendChild(sayRow); box.appendChild(m); box.appendChild(bars); box.appendChild(qsOut);
     host.appendChild(box);
-    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut, sayBtn: bSay, rateBtn: bRate };
+    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut, sayBtn: bSay, rateBtn: bRate, pairsBtn: bPairs };
     bPlay.addEventListener("click", togglePlay, false);
     bQs.addEventListener("click", toggleQs, false);
     bSay.addEventListener("click", sayToggle, false);
     bRate.addEventListener("click", sayRate, false);
+    bPairs.addEventListener("click", playPairs, false);
+    if (book === "phonetics") {
+      loadPairs().then(function (all) {
+        var rec = all && all[String(pageIndex())];
+        if (rec && (rec.pairs || []).length >= 2) bPairs.hidden = false;
+      });
+    }
     S.page = pageIndex();
   }
 
