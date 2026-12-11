@@ -128,7 +128,14 @@
       ".voc-import{border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;padding:12px;margin-bottom:12px}" +
       ".voc-ta{width:100%;box-sizing:border-box;font:inherit;font-size:.84em;padding:9px 11px;border:1px solid #d8cdb5;border-radius:10px;background:#fff;color:#1e3557;resize:vertical;direction:ltr;text-align:left}" +
       ".voc-file{font:inherit;font-size:.78em;max-width:100%}" +
-      ".voc-preview{margin-top:10px}";
+      ".voc-preview{margin-top:10px}" +
+      ".sa-capture{position:fixed;z-index:1100;font:inherit;font-size:.74em;padding:6px 11px;border:0;border-radius:999px;background:#132238;color:#f7f3ea;box-shadow:0 4px 14px rgba(19,34,56,.3);cursor:pointer}" +
+      ".sa-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;z-index:1300;background:#132238;color:#f7f3ea;font-size:.8em;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease;max-width:80vw;text-align:center}" +
+      ".sa-toast.on{opacity:1}" +
+      ".sa-caprow{position:fixed;left:0;right:0;bottom:60px;z-index:1100;display:none;gap:8px;padding:10px 12px;background:#fffdf9;border-top:1px solid #e6ddcb}" +
+      ".sa-caprow.on{display:flex}" +
+      ".sa-capin{flex:1;min-width:0;font:inherit;font-size:.86em;padding:9px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#fff;color:#1e3557}" +
+      ".sa-capok{font:inherit;font-size:.82em;padding:9px 16px;border:0;border-radius:999px;background:#132238;color:#f7f3ea;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -175,6 +182,19 @@
       }, false);
       origRow.appendChild(origBtn);
       sheet.appendChild(origRow);
+    }
+
+    if (subject) {
+      var capRow = el("div", "sa-group");
+      var capBtn = el("button", "voc-open", "أضف كلمة من الصفحة");
+      capBtn.type = "button";
+      capBtn.style.width = "100%";
+      capBtn.addEventListener("click", function () {
+        shut();
+        if (window.saCapture) window.saCapture();
+      }, false);
+      capRow.appendChild(capBtn);
+      sheet.appendChild(capRow);
     }
 
     var vocabRow = el("div", "sa-group");
@@ -728,6 +748,100 @@
     if (!d.words.length) body.appendChild(el("div", "voc-empty", "ابدأ بكلمة واحدة. كل حاجة بتتخزن على جهازك، من غير نت."));
   }
 
+  /* ===== capture while reading: no form over the text, no network ===== */
+  function vAddWord(word, ctx, page) {
+    var d = vLoad();
+    var g = subject || "drama";
+    var exists = d.words.some(function (w) { return w.group === g && w.en.toLowerCase() === word.toLowerCase(); });
+    if (exists) return "already";
+    d.words.push({
+      id: "w" + Date.now() + Math.floor(Math.random() * 1000),
+      en: word, ar: "", ex: ctx || "", group: g, page: page || null,
+      box: 0, correct: 0, wrong: 0, last: 0, next: 0
+    });
+    vSave(d);
+    return "ok";
+  }
+
+  function vToast(msg) {
+    var t = document.getElementById("saToast");
+    if (!t) {
+      t = el("div", "sa-toast");
+      t.id = "saToast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  }
+
+  function vSentence(node) {
+    var host = node && node.parentElement;
+    for (var i = 0; i < 4 && host && host.textContent.length < 12; i++) host = host.parentElement;
+    var t = host ? (host.textContent || "").replace(/\s+/g, " ").trim() : "";
+    if (!t) return "";
+    var sel = String(window.getSelection ? window.getSelection().toString() : "");
+    var at = sel ? t.indexOf(sel.replace(/\s+/g, " ").trim()) : -1;
+    if (at < 0) return t.slice(0, 200);
+    var start = Math.max(0, t.lastIndexOf(".", at) + 1);
+    var end = t.indexOf(".", at + sel.length);
+    if (end < 0) end = Math.min(t.length, at + 220);
+    return t.slice(start, end + 1).trim().slice(0, 240);
+  }
+
+  function vCaptureSetup() {
+    var chip = el("button", "sa-capture", "أضف للكلمات");
+    chip.type = "button";
+    chip.style.display = "none";
+    document.body.appendChild(chip);
+    var lastText = "";
+    function hide() { chip.style.display = "none"; }
+    document.addEventListener("selectionchange", function () {
+      var sel = window.getSelection();
+      var txt = sel ? String(sel).trim() : "";
+      if (!txt || txt.length < 2 || txt.length > 80) { hide(); return; }
+      var anchor = sel.anchorNode;
+      if (!anchor || !anchor.parentElement) { hide(); return; }
+      if (anchor.parentElement.closest(".sa-sheet,.voc,.sa-fab,#saToast")) { hide(); return; }
+      var r = sel.getRangeAt(0).getBoundingClientRect();
+      if (!r || (!r.width && !r.height)) { hide(); return; }
+      lastText = txt;
+      chip.style.display = "block";
+      chip.style.top = Math.max(8, r.top - 44) + "px";
+      chip.style.left = Math.min(window.innerWidth - 140, Math.max(8, r.left)) + "px";
+    }, false);
+    chip.addEventListener("click", function (e) {
+      e.preventDefault();
+      var sel = window.getSelection();
+      var node = sel && sel.anchorNode;
+      var ctx = node ? vSentence(node) : "";
+      var res = vAddWord(lastText, ctx, (window.S && window.S.page != null) ? window.S.page + 1 : null);
+      vToast(res === "ok" ? "اتضافت: " + lastText : "الكلمة دي موجودة عندك أصلاً");
+      try { sel.removeAllRanges(); } catch (err) {}
+      hide();
+    }, false);
+    /* image pages: a single capture row in the chrome, never over the page */
+    var row = el("div", "sa-caprow");
+    row.id = "saCapRow";
+    var inp = el("input", "sa-capin");
+    inp.type = "text";
+    inp.placeholder = "اكتب الكلمة اللي وقفت عندها";
+    var ok = el("button", "sa-capok", "أضف");
+    ok.type = "button";
+    row.appendChild(inp); row.appendChild(ok);
+    document.body.appendChild(row);
+    ok.addEventListener("click", function () {
+      var w = inp.value.trim();
+      if (!w) return;
+      var res = vAddWord(w, "", (window.S && window.S.page != null) ? window.S.page + 1 : null);
+      vToast(res === "ok" ? "اتضافت: " + w + " (من غير جملة، الصفحة صورة)" : "الكلمة دي موجودة عندك أصلاً");
+      inp.value = "";
+      row.classList.remove("on");
+    }, false);
+    window.saCapture = function () { row.classList.add("on"); inp.focus(); };
+  }
+
   function contextText() {
     if (ctxCache !== null) return ctxCache;
     var src = ctxHost || document.querySelector("main") || document.body;
@@ -856,6 +970,7 @@
       ctxHost = main;
     }
     build();
+    if (subject) vCaptureSetup();
   }
 
   if (document.readyState === "loading") {
