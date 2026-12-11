@@ -6,6 +6,11 @@
   "use strict";
 
   var WORKER = "https://study-ai.salah-study.workers.dev";
+  /* this copy of study-tools lives inside one subject folder; read that subject's own page text */
+  var SUBJECT = (function () {
+    var m = location.pathname.match(/\/([a-z-]+)\/?(?:index\.html)?$/);
+    return (m && m[1]) || "criticism";
+  })();
   var LS_GATE = "drama_full_gate_v1";
   var DATA = null, DATA_P = null;
   var API = null;            /* the mounted reader */
@@ -610,7 +615,7 @@
 
   function loadTexts() {
     if (window.__stTexts) return Promise.resolve(window.__stTexts);
-    return fetch("../books/pages/drama/text.json", { cache: "force-cache" })
+    return fetch("../books/pages/" + SUBJECT + "/text.json", { cache: "force-cache" })
       .then(function (r) { if (!r.ok) throw new Error("text"); return r.json(); })
       .then(function (j) { window.__stTexts = j; return j; });
   }
