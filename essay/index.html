@@ -1708,13 +1708,17 @@
       const frag = document.createDocumentFragment();
       const tokens = tNode.nodeValue.split(/(\s+)/);
       tokens.forEach((tok) => {
-        if (/^\s+$/.test(tok) || !tok) {
+        const m = /^([^A-Za-z]*)([A-Za-z][A-Za-z'\u2019\-]*)([^A-Za-z]*)$/.exec(tok || "");
+        if (!m) {
+          /* punctuation, dashes, numbers and arrows are not words: never tappable */
           frag.appendChild(document.createTextNode(tok));
         } else {
+          if (m[1]) frag.appendChild(document.createTextNode(m[1]));
           const span = document.createElement("span");
           span.className = "en-word";
-          span.textContent = tok;
+          span.textContent = m[2];
           frag.appendChild(span);
+          if (m[3]) frag.appendChild(document.createTextNode(m[3]));
         }
       });
       tNode.parentNode.replaceChild(frag, tNode);
