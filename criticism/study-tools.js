@@ -176,7 +176,7 @@
     loadData().then(function () {
       var s = sheet("stIdx", "st-tall");
       s.panel.innerHTML = "";
-      var h = head("فهرس الكتاب", "من صفحات البنية في الكتاب نفسه");
+      var h = head("فهرس الكتاب", (DATA && DATA.sub) || "من محتوى الكتاب");
       h.x.addEventListener("click", function () { closeSheet("stIdx"); });
       s.panel.appendChild(h.node);
 
@@ -993,6 +993,9 @@
     if (typeof orig === "function" && !orig.__stGo) {
       var w = function (tab) {
         var r = orig.apply(this, arguments);
+        /* the page tab drives the reader's own CSS: full-bleed inside the book,
+           and the index button only where the book is open */
+        try { document.body.setAttribute("data-dtab", tab); } catch (e) {}
         if (tab === "book") { refreshGateHint(); voiceBox(); }
         return r;
       };
@@ -1009,6 +1012,11 @@
       p.__stPill = true;
       window.updatePill = p;
     }
+    /* a direct load into a tab never calls go(): read the tab that is actually on screen */
+    try {
+      var on = document.querySelector(".panel.on");
+      document.body.setAttribute("data-dtab", on && on.id === "p-book" ? "book" : (on ? on.id.slice(2) : ""));
+    } catch (e) {}
   }
 
   window.StudyTools = {
