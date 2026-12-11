@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "updated": "2026-12-11",
+  "terms": [
+    { "id": "y1-t1", "year": "السنة الأولى", "term": "الترم الأول", "order": 1 }
+  ],
+  "subjects": [
+    {
+      "id": "drama",
+      "name": "الدراما",
+      "doctor": "د. رانيا",
+      "label": "DRAMA",
+      "folder": "drama/",
+      "cover": "c1",
+      "pages": 89,
+      "progress": { "key": "drama_full_progress", "mode": "pagesRead" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "phonetics",
+      "name": "الصوتيات",
+      "doctor": "د. فاطمة",
+      "label": "PHONETICS",
+      "folder": "phonetics/",
+      "cover": "c2",
+      "pages": 194,
+      "progress": { "key": "phonetics_complete_38_unified_v1", "mode": "phonetics" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "criticism",
+      "name": "النقد الأدبي",
+      "doctor": "د. رغدة",
+      "label": "CRITICISM",
+      "folder": "criticism/",
+      "cover": "c3",
+      "pages": 109,
+      "progress": { "key": "lit_mod1_progress", "mode": "pagesRead" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "listening",
+      "name": "الاستماع والتحدث",
+      "doctor": "د. مروة",
+      "label": "LISTENING",
+      "folder": "listening/",
+      "cover": "c4",
+      "pages": 92,
+      "progress": { "key": "listening_speaking_marwa_merged_v1", "mode": "pagesRead" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "skills",
+      "name": "المهارات",
+      "doctor": "د. إسلام",
+      "label": "SKILLS",
+      "folder": "skills/",
+      "cover": "c5",
+      "pages": 67,
+      "progress": { "key": "language_skills_dr_islam_elsady_full_p1_85_v1", "mode": "pagesRead" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "essay",
+      "name": "كتابة المقال",
+      "doctor": "د. سارة",
+      "label": "ESSAY",
+      "folder": "essay/",
+      "cover": "c6",
+      "pages": 60,
+      "progress": { "key": "essay_writing_complete_unified_v1", "mode": "pagesRead" },
+      "term": "y1-t1"
+    },
+    {
+      "id": "translation",
+      "name": "الترجمة",
+      "doctor": "د. حمدي",
+      "label": "TRANSLATION",
+      "folder": "translation/",
+      "cover": "c7",
+      "pages": 4,
+      "progress": { "key": "translation_unified_book_v1", "mode": "pagesRead" },
+      "term": "y1-t1"
+    }
+  ]
+}

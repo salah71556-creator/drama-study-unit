@@ -122,15 +122,46 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 "use strict";
 var LS_LAST="shelf_last", LS_IMPORTED="shelf_imported_v1";
 
-var SUBS=[
- {id:"drama",      href:"drama/",      n:"الدراما",            d:"د. رانيا",   k:"DRAMA",       c:"c1", total:89,  key:"drama_full_progress", open:true},
- {id:"phonetics",  href:"phonetics/",  n:"الصوتيات",           d:"د. فاطمة",   k:"PHONETICS",   c:"c2", total:194, key:"phonetics_complete_38_unified_v1", open:true},
- {id:"criticism",  href:"criticism/",  n:"النقد الأدبي",        d:"د. رغدة",    k:"CRITICISM",   c:"c3", total:109, key:"lit_mod1_progress", open:true},
- {id:"listening",  href:"listening/",  n:"الاستماع والتحدث",   d:"د. مروة",    k:"LISTENING",   c:"c4", total:92,  key:"listening_speaking_marwa_merged_v1", open:true},
- {id:"skills",     href:"skills/",     n:"المهارات",           d:"د. إسلام",   k:"SKILLS",      c:"c5", total:67,  key:"language_skills_dr_islam_elsady_full_p1_85_v1", open:true},
- {id:"essay",      href:"essay/",      n:"كتابة المقال",       d:"د. سارة",    k:"ESSAY",       c:"c6", total:60,  key:"essay_writing_complete_unified_v1", open:true},
- {id:"translation",href:"translation/", n:"الترجمة",            d:"د. حمدي",    k:"TRANSLATION", c:"c7", total:4,   key:"translation_unified_book_v1", open:true}
-];
+/* The shelf renders whatever subjects.json lists. Adding a subject is one entry there
+   plus its own folder; nothing in this file changes. */
+var SUBS=[], TERMS=[];
+
+function applyManifest(m){
+  TERMS=(m && m.terms ? m.terms.slice() : []).sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  SUBS=(m && m.subjects ? m.subjects : []).map(function(s,i){
+    var pr=s.progress||{};
+    return {
+      id:s.id,
+      href:s.folder||"",
+      n:s.name||s.id,
+      d:s.doctor||"",
+      k:s.label||"",
+      c:s.cover||("c"+(i%7+1)),
+      total:s.pages||0,
+      key:pr.key||"",
+      mode:pr.mode||"pagesRead",
+      open:!!s.folder,
+      term:s.term||""
+    };
+  });
+}
+
+function termLabel(id){
+  for(var i=0;i<TERMS.length;i++){ if(TERMS[i].id===id){ return (TERMS[i].year?TERMS[i].year+" · ":"")+(TERMS[i].term||""); } }
+  return "المنهج";
+}
+
+/* one term in the manifest keeps the shelf exactly as it looks now: a single «المنهج» header.
+   two terms or two years get a header each, in manifest order. */
+function termGroups(list){
+  var ids=[];
+  TERMS.forEach(function(t){ if(list.some(function(s){ return (s.term||"")===t.id; })) ids.push(t.id); });
+  list.forEach(function(s){ var t=s.term||""; if(ids.indexOf(t)<0) ids.push(t); });
+  if(ids.length<2) return [{title:"المنهج", list:list}];
+  return ids.map(function(t){
+    return {title:termLabel(t), list:list.filter(function(s){ return (s.term||"")===t; })};
+  });
+}
 
 function jget(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
 
@@ -140,7 +171,7 @@ function pct(s){
   var p=jget(s.key);
   if(!p) return 0;
   var done=0;
-  if(s.id==="phonetics"){
+  if(s.mode==="phonetics"){
     if(p.pagesRead && p.pagesRead.length) done=p.pagesRead.length;
     else if(typeof p.page==="number" && p.page>0) done=1; /* a bookmark is one page, not a count */
     if(p.examProgress && typeof p.examProgress==="object"){
@@ -222,11 +253,13 @@ function render(){
   if(state.sort==="progress") mine.sort(function(a,b){return (b.pct||0)-(a.pct||0);});
 
   if(state.shelf!=="mine"){
-    if(state.shelf==="all") grid.appendChild(section("المنهج",subs.length));
-    rowsOf(subs).forEach(function(chunk){
-      var row=el("div","row");
-      chunk.forEach(function(s){ row.appendChild(cover(s)); });
-      grid.appendChild(row);
+    termGroups(subs).forEach(function(g){
+      if(state.shelf==="all") grid.appendChild(section(g.title,g.list.length));
+      rowsOf(g.list).forEach(function(chunk){
+        var row=el("div","row");
+        chunk.forEach(function(s){ row.appendChild(cover(s)); });
+        grid.appendChild(row);
+      });
     });
   }
   if(state.shelf!=="curriculum"){
@@ -318,7 +351,17 @@ document.getElementById("searchBtn").addEventListener("click",function(){
   });
 },false);
 
-render(); setFab();
+function boot(){
+  fetch("subjects.json",{cache:"no-cache"}).then(function(r){
+    if(!r.ok) throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(m){
+    applyManifest(m); render(); setFab();
+  }).catch(function(){
+    document.getElementById("hint").textContent="مش عارف أحمّل قايمة المواد. حدّث الصفحة وجرّب تاني.";
+  });
+}
+boot();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});});}
 })();
 </script>
