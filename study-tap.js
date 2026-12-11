@@ -92,14 +92,17 @@
       }
     }, 150);
   }
-  function answeredChoice(el) {
-    var choice = el.closest(".opt,[data-c],.rule-opt-btn,.q-opt");
-    if (!choice) return null;
+  /* An option is a live answer button only when the page can actually answer
+     it (it has an answer handler or the markup carries the right answer) and
+     it is still open. Everything else is plain text and can be tapped for a
+     meaning, which is what the criticism page's options are. */
+  function choiceState(choice) {
     var group = groupOf(choice);
-    if (group && group.getAttribute && group.getAttribute("data-done") === "1") return choice;
-    if (choice.getAttribute("data-c") !== null) return null;
-    if (/(^|[\s-])(ok|bad|correct|correct-pick|wrong|wrong-pick)([\s-]|$)/.test(String(choice.className || ""))) return choice;
-    return null;
+    var done = !!(group && group.getAttribute && group.getAttribute("data-done") === "1");
+    var marked = /(^|[\s-])(ok|bad|correct|correct-pick|wrong|wrong-pick)([\s-]|$)/.test(String(choice.className || ""));
+    var hasAnswer = choice.getAttribute("data-c") !== null;
+    var handles = typeof window.pickOpt === "function";
+    return { done: done, isButton: !done && !marked && (hasAnswer || handles) };
   }
 
   document.addEventListener("click", function (e) {
@@ -107,14 +110,16 @@
     if (!t || !t.closest) return;
     /* a word inside an answer option: the meaning once the question is answered,
        the answer itself while it is still open (that tap is how he answers) */
-    var w = t.closest(".w");
-    if (w && answeredChoice(w)) {
-      e.stopPropagation();
-      e.preventDefault();
-      if (typeof window.openWordPopover === "function") {
+    /* no popover on this page: leave every tap exactly as the page has it */
+    var w = typeof window.openWordPopover === "function" ? t.closest(".w") : null;
+    if (w) {
+      var inChoice = w.closest(CHOICE);
+      if (inChoice && !choiceState(inChoice).isButton) {
+        e.stopPropagation();
+        e.preventDefault();
         try { window.openWordPopover(w, w.textContent); } catch (err) {}
+        return;
       }
-      return;
     }
     var choice = t.closest(CHOICE);
     if (choice) answerTap(choice);
