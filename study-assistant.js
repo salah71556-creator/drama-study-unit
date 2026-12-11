@@ -74,6 +74,12 @@
       ".sa-sheet .sa-wrap{margin:0;border:0;border-radius:0;background:transparent;padding:0}" +
       ".sa-sheet{padding:0 0 14px}" +
       ".sa-grab{display:none}" +
+      ".sa-head{display:none}" +
+      ".sa-strip{display:flex;gap:6px;padding:10px 12px 8px;align-items:center}" +
+      ".sa-sq{flex:0 0 auto;font:inherit;font-size:.78em;padding:8px 12px;border-radius:999px;border:1px solid #d8cdb5;background:#fffdf9;color:#1e3557;cursor:pointer;white-space:nowrap}" +
+      ".sa-sq-more{background:#132238;color:#dfb84c;border-color:#132238;margin-inline-start:auto}" +
+      ".sa-more{display:none;padding:0 0 4px}" +
+      ".sa-more.on{display:block}" +
       ".sa-head{padding:2px 16px 10px;border-bottom:1px solid #e6ddcb}" +
       ".sa-head .sa-t{margin:0;font-size:1.02em;letter-spacing:.2px}" +
       ".sa-hint{margin:3px 0 0;font-size:.76em;color:#7b8794;line-height:1.5}" +
@@ -154,56 +160,28 @@
     var sheet = el("div", "sa-sheet");
     sheet.id = "saSheet";
     sheetRef = sheet;
-    sheet.appendChild(el("div", "sa-grab"));
-    var head = el("div", "sa-head");
-    head.appendChild(el("p", "sa-t", "المساعد"));
-    head.appendChild(el("p", "sa-hint", "اسألني في اللي بتذاكره. ولو حبيت تكمّل برة، فيه ChatGPT وGemini تحت."));
-    sheet.appendChild(head);
-    /* one list for every page, the way he asked: the same system everywhere */
-    chipsRef = el("div", "sa-chips");
-    BOOK_LABELS.forEach(function (l) { chipsRef.appendChild(chipFor(l)); });
-    sheet.appendChild(chipsRef);
-    var group = el("div", "sa-group");
-    group.appendChild(el("div", "sa-sub", "لو إجابتك غلط:"));
-    wrongRef = el("div", "sa-chips");
-    WRONG_LABELS.forEach(function (l) { wrongRef.appendChild(chipFor(l)); });
-    group.appendChild(wrongRef);
-    sheet.appendChild(group);
-
-    if (document.getElementById("pbkOpen")) {
-      var origRow = el("div", "sa-group");
-      var origBtn = el("button", "voc-open", "الكتاب الأصلي");
-      origBtn.type = "button";
-      origBtn.style.width = "100%";
-      origBtn.addEventListener("click", function () {
-        shut();
-        var b = document.getElementById("pbkOpen");
-        if (b) { try { b.click(); } catch (e) {} }
-      }, false);
-      origRow.appendChild(origBtn);
-      sheet.appendChild(origRow);
-    }
-
-    if (subject) {
-      var capRow = el("div", "sa-group");
-      var capBtn = el("button", "voc-open", "أضف كلمة من الصفحة");
-      capBtn.type = "button";
-      capBtn.style.width = "100%";
-      capBtn.addEventListener("click", function () {
-        shut();
-        if (window.saCapture) window.saCapture();
-      }, false);
-      capRow.appendChild(capBtn);
-      sheet.appendChild(capRow);
-    }
-
-    var vocabRow = el("div", "sa-group");
-    var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");
-    vocabBtn.type = "button";
-    vocabBtn.style.width = "100%";
-    vocabBtn.addEventListener("click", function () { openVocab(); }, false);
-    vocabRow.appendChild(vocabBtn);
-    sheet.appendChild(vocabRow);
+    var strip = el("div", "sa-strip");
+    var quick = [
+      ["اشرح المقطع", "اشرح المقطع"],
+      ["اسألني عنه", "اسألني عنه"],
+      ["الامتحان", "إيه المتوقع ييجي منه في الامتحان؟"],
+      ["المزيد", null]
+    ];
+    var more = el("div", "sa-more");
+    quick.forEach(function (q) {
+      var b = el("button", q[1] ? "sa-sq" : "sa-sq sa-sq-more", q[0]);
+      b.type = "button";
+      if (q[1]) {
+        b.addEventListener("click", function () { ask(q[1], outRef, inputRef); }, false);
+      } else {
+        b.addEventListener("click", function () {
+          var open = more.classList.toggle("on");
+          b.textContent = open ? "أقل" : "المزيد";
+        }, false);
+      }
+      strip.appendChild(b);
+    });
+    sheet.appendChild(strip);
     /* one bar, the way WhatsApp does it: mic inside on the left, the words in the
        middle, the plus on the right, and the plus turns into send once he types */
     var row = el("div", "sa-row");
@@ -237,7 +215,7 @@
     input.addEventListener("input", function () {
       row.classList.toggle("typed", input.value.trim().length > 0);
     }, false);
-    sheet.appendChild(row);
+    more.appendChild(row);
     var out = el("div", "sa-out");
     outRef = out; inputRef = input;
     sheet.appendChild(out);
@@ -252,20 +230,51 @@
     hb.appendChild(handoff("ChatGPT", function (q) { return q ? "https://chatgpt.com/?q=" + encodeURIComponent(q) : "https://chatgpt.com/"; }));
     hb.appendChild(handoff("Gemini", function () { return "https://gemini.google.com/app"; }));
     hand.appendChild(hb);
-    sheet.appendChild(hand);
+    more.appendChild(hand);
 
     var foot = el("div", "sa-foot");
     var jump = el("button", "sa-jump", "روح للصفحة اللي أنا فيها");
     jump.type = "button";
     if (!document.querySelector('[data-tab="book"]')) jump.style.display = "none";
     jump.addEventListener("click", function () { goToPage(); }, false);
-    foot.appendChild(jump);
+    if (document.getElementById("pbkOpen")) {
+      var origBtn = el("button", "voc-open", "الكتاب الأصلي");
+      origBtn.type = "button";
+      origBtn.style.width = "100%";
+      origBtn.style.marginTop = "8px";
+      origBtn.addEventListener("click", function () {
+        shut();
+        var b = document.getElementById("pbkOpen");
+        if (b) { try { b.click(); } catch (e) {} }
+      }, false);
+      more.appendChild(origBtn);
+    }
+    if (subject) {
+      var capBtn = el("button", "voc-open", "أضف كلمة من الصفحة");
+      capBtn.type = "button";
+      capBtn.style.width = "100%";
+      capBtn.style.marginTop = "8px";
+      capBtn.addEventListener("click", function () {
+        shut();
+        if (window.saCapture) window.saCapture();
+      }, false);
+      more.appendChild(capBtn);
+    }
+    var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");
+    vocabBtn.type = "button";
+    vocabBtn.style.width = "100%";
+    vocabBtn.style.marginTop = "8px";
+    vocabBtn.addEventListener("click", function () { openVocab(); }, false);
+    more.appendChild(vocabBtn);
+
+    more.appendChild(jump);
 
     var close = el("button", "sa-close", "✕");
     close.type = "button";
     close.setAttribute("aria-label", "اقفل المساعد");
     close.addEventListener("click", function () { shut(); }, false);
     foot.appendChild(close);
+    sheet.appendChild(more);
     sheet.appendChild(foot);
 
     var back = el("div", "sa-back");
