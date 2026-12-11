@@ -1554,7 +1554,7 @@
     if (state.inQuestions) {
       pageInput.value = "سؤال " + (state.qIndex + 1);
     } else {
-      pageInput.value = "صفحة " + (state.page + 1);
+      pageInput.value = (state.page + 1) + " / " + PAGES.length;
     }
   }
 
