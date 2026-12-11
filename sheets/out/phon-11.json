@@ -1,0 +1,124 @@
+{
+ "id": "phon-11",
+ "subject": "phonetics",
+ "book": "كتاب الصوتيات",
+ "bookPage": 30,
+ "source": {
+  "kind": "prose",
+  "book": "كتاب الصوتيات",
+  "page": 30,
+  "note": "الفصل الثالث: الحركات الطويلة والديفثونج"
+ },
+ "srcNote": "الفصل الثالث: الحركات الطويلة والديفثونج",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "الحركات الطويلة والديفثونج",
+ "words": [
+  {
+   "en": "long vowel"
+  },
+  {
+   "en": "centring diphthong"
+  },
+  {
+   "en": "closing diphthong"
+  },
+  {
+   "en": "triphthong"
+  },
+  {
+   "en": "glide"
+  },
+  {
+   "en": "schwa"
+  }
+ ],
+ "situation": "الحركة الطويلة صوت واحد طويل، والديفثونج حركتين في نفس المقطع، والتريفثونج تلاتة، والفرق في اتجاه الانزلاق.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "long vowel",
+   "ar": "*حركة واحدة طويلة* مش بتتغير",
+   "ex": "زي i: في beat"
+  },
+  {
+   "en": "centring diphthong",
+   "ar": "*بينتهي عند السشوا* في النص",
+   "ex": "زي ie في beard"
+  },
+  {
+   "en": "closing diphthong",
+   "ar": "*بينتهي عند حركة أقفل*",
+   "ex": "زي ei في day"
+  },
+  {
+   "en": "triphthong",
+   "ar": "*تلات حركات* ورا بعض بسرعة",
+   "ex": "زي auə في hour"
+  },
+  {
+   "en": "glide",
+   "ar": "*الانزلاق* من حركة للتانية",
+   "ex": "زي a ← i"
+  },
+  {
+   "en": "schwa",
+   "ar": "*الحركة الضعيفة* اللي بينتهي عندها",
+   "ex": "زي ə في about"
+  }
+ ],
+ "exam": [
+  {
+   "en": "long vowel",
+   "line": "a *single vowel held longer*."
+  },
+  {
+   "en": "centring diphthong",
+   "line": "a diphthong gliding to *schwa*."
+  },
+  {
+   "en": "closing diphthong",
+   "line": "a diphthong gliding to a *closer vowel*."
+  },
+  {
+   "en": "triphthong",
+   "line": "*three vowel qualities* in one syllable."
+  },
+  {
+   "en": "glide",
+   "line": "the *movement* from one vowel to another."
+  },
+  {
+   "en": "schwa",
+   "line": "the *weak central vowel*."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "long vowel",
+   "ar": "حركة طويلة"
+  },
+  {
+   "en": "centring diphthong",
+   "ar": "ديفثونج للنص"
+  },
+  {
+   "en": "closing diphthong",
+   "ar": "ديفثونج مقفول"
+  },
+  {
+   "en": "triphthong",
+   "ar": "تريفثونج"
+  },
+  {
+   "en": "glide",
+   "ar": "انزلاق"
+  },
+  {
+   "en": "schwa",
+   "ar": "السشوا"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
