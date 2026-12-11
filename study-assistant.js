@@ -61,7 +61,9 @@
       "@media(min-width:600px){.sa-wrap{max-width:760px;margin-inline:auto}.sa-chip{font-size:.86em;padding:8px 14px}.sa-in,.sa-go{font-size:.9em;padding:10px 12px}}" +
       "@media(min-width:1100px){.sa-wrap{max-width:900px}}" +
       ".sa-body #asst{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none}" +
-      ".sa-body #asst .asst-modes{margin-bottom:8px}";
+      ".sa-body #asst .asst-modes{margin-bottom:8px}" +
+      ".sa-airow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #e6ddcb}" +
+      ".sa-airow button{font:inherit;font-size:.85em;padding:8px 14px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#132238;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -265,6 +267,12 @@
         if (!body) return;
         var app = document.getElementById("asst");
         if (app && app.parentNode !== body) body.insertBefore(app, body.firstChild);
+        var ai = document.querySelector("#p-book .ai-bar") || document.querySelector(".ai-bar");
+        var sheet = document.querySelector("#setModal .sheet");
+        if (ai && sheet && ai.parentNode !== sheet) {
+          ai.classList.add("sa-airow");
+          sheet.appendChild(ai);
+        }
         var fm = document.getElementById("fmBtn");
         var bar = document.querySelector(".top-bar .bar-group") || document.querySelector(".top .bar-group") || document.querySelector(".top");
         if (fm && bar && fm.parentNode !== bar) {
