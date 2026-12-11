@@ -4189,7 +4189,8 @@
 })();
 </script>
 
-<div class="pbk-fab"><button type="button" id="pbkOpen">الكتاب الأصلي</button></div>
+<!-- the book's floating pill is gone: the drawer's «الصفحة الأصلية» row is the one way in -->
+<div class="pbk-fab" hidden><button type="button" id="pbkOpen">الكتاب الأصلي</button></div>
 <div id="pbkOv" role="dialog" aria-modal="true" aria-label="الكتاب الأصلي">
  <div class="pbk-top"><button type="button" id="pbkClose" aria-label="إغلاق">✕</button><span class="ttl">الكتاب</span><button type="button" id="pbkZout" aria-label="تصغير">−</button><button type="button" id="pbkZin" aria-label="تكبير">+</button></div>
  <div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div><div class="pbk-scroll" id="pbkScroll"></div>
@@ -4451,8 +4452,8 @@ document.addEventListener("click",function(e){
 <link rel="stylesheet" href="../auth/study-account.css">
 <link rel="stylesheet" href="../auth/book-chrome.css">
 <style>#barStash{display:none !important}
-/* the book's own pill sat where رفوف الكتب now sits */
-.pbk-fab{bottom:74px !important}</style>
+/* the book's own floating pill is gone; its button stays in the page so the drawer's row can press it */
+.pbk-fab{display:none !important}</style>
 <script src="../auth/firebase-config.js"></script>
 <script src="../auth/study-account.js"></script>
 <script src="../auth/book-chrome.js"></script>
