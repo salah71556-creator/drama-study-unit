@@ -1,0 +1,37 @@
+{
+ "id": "phon-17",
+ "subject": "phonetics",
+ "book": "الصوتيات",
+ "bookPage": 128,
+ "source": {"kind": "prose", "book": "الصوتيات", "page": 128, "note": "الفصل السادس عشر: وحدة النغمة وأجزاؤها"},
+ "srcNote": "الفصل السادس عشر: وحدة النغمة وأجزاؤها",
+ "groupNo": "17",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "وحدة النغمة",
+ "words": [{"en": "tone-unit"}, {"en": "tonic syllable"}, {"en": "head"}, {"en": "pre-head"}, {"en": "tail"}],
+ "situation": "الإنجليزي مش لغة نغمات على الكلمة زي الصيني، فبيتقسم الكلام لوحدات نغمة، وكل وحدة فيها مقطع واحد بس هو اللي شايل النغمة.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {"en": "tone-unit", "ar": "*وحدة النغمة*: أكبر من المقطع وشايلة نغمة واحدة", "ex": "زي جملة قصيرة"},
+  {"en": "tonic syllable", "ar": "*المقطع اللي شايل النغمة* ومش ممكن تشيله", "ex": "زي آخر كلمة مشددة"},
+  {"en": "head", "ar": "*الجزء اللي قبل النغمة* من أول مقطع مشدد", "ex": "زي is it في is it YOU"},
+  {"en": "pre-head", "ar": "*المقاطع الضعيفة* قبل الـ head", "ex": "زي the في the MAN"},
+  {"en": "tail", "ar": "*اللي بعد النغمة*: مقاطع مش مشددة", "ex": "زي -day في toDAY"}
+ ],
+ "exam": [
+  {"en": "tone-unit", "line": "the unit that *carries one tone*, bigger than the syllable."},
+  {"en": "tonic syllable", "line": "the syllable that *carries the tone*; obligatory."},
+  {"en": "head", "line": "from the *first stressed syllable* up to the tonic."},
+  {"en": "pre-head", "line": "the *unstressed syllables before* the head."},
+  {"en": "tail", "line": "the syllables that *follow the tonic*."}
+ ],
+ "ztona": [
+  {"en": "tone-unit", "ar": "وحدة النغمة"},
+  {"en": "tonic syllable", "ar": "المقطع النغمي"},
+  {"en": "head", "ar": "الرأس"},
+  {"en": "pre-head", "ar": "ما قبل الرأس"},
+  {"en": "tail", "ar": "الذيل"}
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
