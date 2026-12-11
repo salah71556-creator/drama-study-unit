@@ -1,33 +1,32 @@
-/* Account avatar for the site's top bar. Classic script, self-contained.
+/* Account drawer for the study site. Classic script, self-contained.
  *
- * Load it with a slot on the page:
+ * Load it with a slot in the top bar:
  *   <div data-study-account></div>
  *   <link rel="stylesheet" href="auth/study-account.css">
  *   <script src="auth/firebase-config.js"></script>
  *   <script src="auth/study-account.js"></script>
  *
- * The avatar is a link to auth/account.html, a page of its own: pressing back
- * returns to the shelf, nothing covers the grid. Signed out the bar shows
- * nothing here at all.
+ * The avatar button sits in the bar and opens the side drawer: profile block,
+ * then the study-only sections when the page provides their handlers, then
+ * زامن دلوقتي and تسجيل الخروج. Signed out, the bar shows no avatar and the
+ * drawer shows the sign-in row only.
  */
 (function () {
   'use strict';
   if (window.StudyAccount) return;
 
   var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '');
-  var ACCOUNT_URL = BASE + 'account.html';
   var sync = null;
   var mounts = [];
   var loaded = false;
+  var drawer = null, backdrop = null, built = false;
 
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
 
-  function slots() {
-    return [].slice.call(document.querySelectorAll('[data-study-account]'));
-  }
+  function slots() { return [].slice.call(document.querySelectorAll('[data-study-account]')); }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -49,6 +48,7 @@
           sync.init();
           renderAll();
           sync.subscribe(paint);
+          if (location.hash === '#acct') open();
           resolve(sync);
         }).catch(reject);
       };
@@ -57,9 +57,14 @@
     });
   }
 
+  /* The page can offer its own study tools and reading settings; when it does
+     not, those sections are simply not shown. Nothing is invented here. */
+  function tools() { return window.STUDY_TOOLS || null; }
+
   function renderAll() {
     mounts = slots();
     for (var i = 0; i < mounts.length; i++) render(mounts[i]);
+    buildDrawer();
   }
 
   function render(host) {
@@ -69,83 +74,240 @@
     host.className = 'acct';
     host.setAttribute('dir', 'rtl');
 
-    // one round avatar: photo when there is one, initial otherwise
-    var btn = el('a', 'acct-av');
-    btn.href = ACCOUNT_URL;
+    var btn = el('button', 'avatar-btn');
+    btn.id = 'profileBtn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'القائمة الشخصية');
     btn.hidden = true;
+    var ini = el('span', 'avatar-btn__i');
     var img = document.createElement('img');
     img.alt = '';
     img.hidden = true;
-    var ini = el('span', 'acct-av__i');
-    btn.appendChild(img);
+    var dot = el('span', 'status-dot');
     btn.appendChild(ini);
+    btn.appendChild(img);
+    btn.appendChild(dot);
     host.appendChild(btn);
 
-    host.__parts = { btn: btn, img: img, ini: ini };
+    btn.addEventListener('click', function () { toggle(); });
+    host.__parts = { btn: btn, ini: ini, img: img, dot: dot };
   }
 
-  function initialOf(info) {
-    var s = (info.name || info.email || '?').trim();
+  function buildDrawer() {
+    if (built) return;
+    built = true;
+
+    backdrop = el('div', 'drawer-backdrop');
+    backdrop.id = 'drawerBackdrop';
+    backdrop.addEventListener('click', close);
+
+    drawer = el('aside', 'side-drawer');
+    drawer.id = 'sideDrawer';
+    drawer.setAttribute('dir', 'rtl');
+
+    // profile block
+    var prof = el('div', 'drawer-profile');
+    var avL = el('div', 'avatar-large');
+    var info = el('div', 'profile-info');
+    var nm = el('strong');
+    var em = el('span');
+    var st = el('small', 'sync-status');
+    info.appendChild(nm);
+    info.appendChild(em);
+    info.appendChild(st);
+    prof.appendChild(avL);
+    prof.appendChild(info);
+    drawer.appendChild(prof);
+    drawer.appendChild(divider(''));
+
+    // study tools: only when the page hands them over
+    var t = tools();
+    if (t) {
+      var sec1 = el('div', 'drawer-section');
+      sec1.appendChild(el('h3', 'section-label', 'أدوات الدراسة'));
+      if (t.questions) sec1.appendChild(item('❓ الأسئلة', t.questions));
+      if (t.index) sec1.appendChild(item('📑 الفهرس والشرح', t.index));
+      if (t.words) sec1.appendChild(item('🔖 المفردات - كلماتي', t.words));
+      if (sec1.childNodes.length > 1) {
+        drawer.appendChild(sec1);
+        drawer.appendChild(divider(''));
+      }
+    }
+
+    // reading settings: only when the page hands them over
+    var set = t && t.settings;
+    if (set) {
+      var sec2 = el('div', 'drawer-section');
+      sec2.appendChild(el('h3', 'section-label', 'إعدادات القراءة'));
+
+      var c1 = el('div', 'drawer-control');
+      c1.appendChild(el('span', '', '🌙 الوضع الليلي'));
+      var toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.id = 'darkModeToggle';
+      toggle.className = 'toggle-switch';
+      toggle.checked = !!set.dark();
+      toggle.addEventListener('change', function () { set.setDark(toggle.checked); });
+      c1.appendChild(toggle);
+      sec2.appendChild(c1);
+
+      var c2 = el('div', 'drawer-control');
+      c2.appendChild(el('span', '', 'Aa حجم الخط'));
+      var btns = el('div', 'font-btns');
+      var dec = el('button', '', '-A'); dec.type = 'button';
+      var inc = el('button', '', '+A'); inc.type = 'button';
+      dec.addEventListener('click', function () { set.fontStep(-1); });
+      inc.addEventListener('click', function () { set.fontStep(1); });
+      btns.appendChild(dec); btns.appendChild(inc);
+      c2.appendChild(btns);
+      sec2.appendChild(c2);
+
+      var c3 = el('div', 'drawer-control');
+      var langLabel = el('span', '', '🌐 اللغة: ' + (set.lang ? set.lang() : 'عربي'));
+      c3.appendChild(langLabel);
+      var chev = el('span', '', '⌄');
+      c3.appendChild(chev);
+      if (set.cycleLang) c3.addEventListener('click', function () {
+        set.cycleLang();
+        langLabel.textContent = '🌐 اللغة: ' + set.lang();
+      });
+      sec2.appendChild(c3);
+
+      drawer.appendChild(sec2);
+      drawer.appendChild(divider(''));
+    }
+
+    // account rows
+    var footer = el('div', 'drawer-footer');
+    var syncRow = el('button', 'drawer-item', '🔄 زامن دلوقتي');
+    syncRow.type = 'button';
+    syncRow.addEventListener('click', function () { sync.syncNow('manual'); });
+    var outRow = el('button', 'drawer-item logout', '↪ تسجيل الخروج');
+    outRow.type = 'button';
+    outRow.addEventListener('click', function () { sync.signOut().then(close); });
+    var inRow = el('button', 'drawer-item', '↪ سجّل بجوجل');
+    inRow.type = 'button';
+    inRow.hidden = true;
+    inRow.addEventListener('click', function () { sync.signIn(); });
+    footer.appendChild(syncRow);
+    footer.appendChild(inRow);
+    footer.appendChild(outRow);
+    drawer.appendChild(footer);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) close();
+    });
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    drawer.__parts = { avL: avL, name: nm, mail: em, state: st, syncRow: syncRow, outRow: outRow, inRow: inRow };
+  }
+
+  function divider(cls) {
+    var hr = el('hr', 'drawer-divider' + (cls ? ' ' + cls : ''));
+    return hr;
+  }
+
+  function item(label, fn) {
+    var b = el('button', 'drawer-item', label);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      close();                       // never leave the drawer over a page we moved to
+      try { fn(); } catch (e) {}
+    });
+    return b;
+  }
+
+  function toggle() {
+    if (!drawer) { open(); return; }
+    if (drawer.classList.contains('open')) close();
+    else open();
+  }
+
+  function open() {
+    buildDrawer();
+    paint(sync ? sync.status() : null);
+    backdrop.classList.add('open');
+    drawer.classList.add('open');
+    document.documentElement.classList.add('acct-drawer-open');
+  }
+
+  function close() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    document.documentElement.classList.remove('acct-drawer-open');
+  }
+
+  function initialOf(i) {
+    var s = (i.name || i.email || '?').trim();
     return s ? s.charAt(0).toUpperCase() : '?';
   }
 
-  function stateWord(info) {
-    switch (info.status) {
-      case 'ok': return 'متزامن';
-      case 'syncing': return 'بيزامن';
-      case 'busy': return 'بيفتح';
-      case 'paused': return 'موقوف';
-      case 'expired': return 'دخول تاني';
-      case 'pending': return 'لسه بيتظبط';
+  function stateWord(i) {
+    switch (i.status) {
+      case 'ok': return 'متزامن' + (i.lastSync ? ' • آخر مزامنة ' + rel(i.lastSync) : '');
+      case 'syncing': return 'بيزامن دلوقتي…';
+      case 'busy': return 'بيفتح جوجل…';
+      case 'paused': return 'المزامنة واقفة • محفوظ على جهازك';
+      case 'expired': return 'محتاج تدخل بجوجل تاني';
+      case 'pending': return 'الحساب لسه بيتظبط';
+      case 'signedout': return 'الحساب مش مربوط';
       default: return '';
     }
   }
 
-  function stateTone(info) {
-    switch (info.status) {
-      case 'ok': return 'ok';
-      case 'syncing':
-      case 'busy': return 'busy';
-      case 'paused':
-      case 'expired':
-      case 'pending': return 'warn';
-      default: return 'idle';
-    }
+  function toneOf(i) {
+    if (i.status === 'ok') return 'ok';
+    if (i.status === 'paused' || i.status === 'expired' || i.status === 'pending') return 'warn';
+    return 'idle';
+  }
+
+  function rel(ts) {
+    var m = Math.floor(Math.max(0, Date.now() - ts) / 60000);
+    if (m < 1) return 'دلوقتي';
+    if (m === 1) return 'قبل دقيقة';
+    if (m === 2) return 'قبل دقيقتين';
+    if (m < 60) return 'قبل ' + m + ' دقايق';
+    var h = Math.floor(m / 60);
+    if (h === 1) return 'قبل ساعة';
+    if (h === 2) return 'قبل ساعتين';
+    if (h < 24) return 'قبل ' + h + ' ساعات';
+    var d = Math.floor(h / 24);
+    return d === 1 ? 'امبارح' : 'قبل ' + d + ' أيام';
   }
 
   function paint(info) {
     if (!info) return;
+    var signedIn = !!info.email;
     for (var i = 0; i < mounts.length; i++) {
       var p = mounts[i].__parts;
-      if (p) paintOne(mounts[i], p, info);
-    }
-  }
-
-  function paintOne(host, p, info) {
-    if (info.status === 'setup' || info.configured === false) {
-      host.hidden = true;
-      return;
-    }
-    var signedIn = !!info.email;
-    host.hidden = !signedIn;          // signed out: nothing in the bar at all
-    p.btn.hidden = !signedIn;
-    if (!signedIn) return;
-
-    var photo = info.photo || '';
-    if (photo) {
-      p.img.src = photo;
-      p.img.hidden = false;
-      p.ini.hidden = true;
-    } else {
-      p.img.hidden = true;
-      p.ini.hidden = false;
+      if (!p) continue;
+      var hide = info.status === 'setup' || info.configured === false || !signedIn;
+      mounts[i].hidden = hide;
+      p.btn.hidden = hide;
+      if (hide) continue;
       p.ini.textContent = initialOf(info);
+      p.ini.hidden = false;
+      p.btn.dataset.tone = toneOf(info);
+      p.dot.dataset.tone = toneOf(info);
+      p.btn.setAttribute('aria-label', 'القائمة الشخصية: ' + (info.email || ''));
     }
-    p.btn.dataset.tone = stateTone(info);
-    p.btn.setAttribute('aria-label', 'الحساب: ' + (info.email || '') + ' · ' + stateWord(info));
+    if (!drawer) return;
+    var d = drawer.__parts;
+    d.avL.textContent = initialOf(info);
+    d.name.textContent = info.name || '';
+    d.name.hidden = !info.name;
+    d.mail.textContent = info.email || '';
+    d.state.textContent = (signedIn ? '● ' : '') + stateWord(info);
+    d.state.dataset.tone = toneOf(info);
+    d.syncRow.hidden = !signedIn;
+    d.outRow.hidden = !signedIn;
+    d.inRow.hidden = signedIn;
   }
 
-  window.StudyAccount = { reload: renderAll, url: ACCOUNT_URL };
+  window.StudyAccount = { reload: renderAll, open: open, close: close };
 
   ready(function () {
     if (!window.StudySync && !(window.STUDY_FIREBASE_CONFIG && window.STUDY_FIREBASE_CONFIG.apiKey)) return;

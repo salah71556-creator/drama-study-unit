@@ -1,73 +1,158 @@
-/* Account avatar for the site's top bar. Scoped to .acct and .acct-sheet. */
+/* Account avatar and side drawer. The drawer rules are the student's own
+   stylesheet, kept as given: same class names, same colours, same 56px top
+   offset, 280px wide, pinned left, right-side rounded corners, same backdrop
+   and the same cubic-bezier slide. Only the bits the site needs to host it are
+   added, marked below. */
 
+/* ── host slot in the site's top bar (added) ─────────────────────────── */
 .acct {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  /* sits inside the site's top bar: a little air from the screen edge, and
-     never wider than the 44px targets next to it */
-  margin: 0;
-  margin-inline-end: 5px;
-  margin-inline-start: 2px;
+  margin: 0 2px 0 5px;
 }
-
 .acct[hidden] { display: none !important; }
 
-.acct-av {
+.avatar-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: none;
+  background-color: #9A7B3E;
+  color: #0F1E36;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
 }
+.avatar-btn[hidden] { display: none !important; }
 
-.acct-av[hidden] { display: none !important; }
-.acct-av:active { background: rgba(255, 255, 255, .10); }
-
-.acct-av img[hidden] { display: none !important; }
-
-.acct-av img {
-  width: 30px;
-  height: 30px;
+/* photo, when the account has one (added) */
+.avatar-btn img {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  border: 1.5px solid rgba(247, 243, 234, .45);
-  background: #1e3557;
 }
+.avatar-btn img[hidden] { display: none !important; }
+.avatar-btn__i[hidden] { display: none !important; }
 
-.acct-av__i {
-  width: 30px;
-  height: 30px;
+.status-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background-color: #22C55E;
   border-radius: 50%;
-  display: inline-flex;
+  border: 1.5px solid #0F1E36;
+}
+.status-dot[data-tone="warn"] { background-color: #EAB308; }
+.status-dot[data-tone="idle"] { display: none; }
+
+/* ── drawer, as given ───────────────────────────────────────────────── */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+  z-index: 998;
+}
+.drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+.side-drawer {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 80vw;
+  background-color: #FAF8F5;
+  color: #1E293B;
+  border-top-right-radius: 16px;
+  border-bottom-right-radius: 16px;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px;
+  overflow-y: auto;
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
+  text-align: right;
+}
+.side-drawer.open { transform: translateX(0); }
+
+.drawer-profile { display: flex; align-items: center; gap: 12px; }
+
+.avatar-large {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: #9A7B3E;
+  color: #0F1E36;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: #b8891e;
-  color: #132238;
-  font: 700 13px/1 "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
-  border: 1.5px solid rgba(247, 243, 234, .45);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.avatar-large img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-large img[hidden] { display: none !important; }
+
+.profile-info { display: flex; flex-direction: column; font-size: 13px; min-width: 0; }
+.profile-info strong { overflow-wrap: anywhere; }
+.profile-info span { color: #64748B; font-size: 12px; overflow-wrap: anywhere; direction: ltr; text-align: right; }
+.sync-status { color: #16A34A; margin-top: 4px; font-size: 11px; }
+.sync-status[data-tone="warn"] { color: #B45309; }
+.sync-status[data-tone="idle"] { color: #64748B; }
+
+.drawer-divider { border: none; border-top: 1px solid #E2E8F0; margin: 14px 0; }
+
+.section-label { font-size: 12px; color: #64748B; margin: 0 0 8px; }
+
+.drawer-item, .drawer-control {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 10px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #1E293B;
+  cursor: pointer;
+  border-radius: 8px;
+  font-family: inherit;
+  text-align: right;
+}
+.drawer-item { justify-content: flex-start; gap: 10px; }
+.drawer-item:hover { background-color: #EFECE6; }
+.drawer-item[hidden] { display: none !important; }
+
+.font-btns button {
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  border-radius: 6px;
+  padding: 3px 9px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #1E293B;
 }
 
-/* the sync state, as a dot on the corner of the avatar */
-.acct-av::after {
-  content: "";
-  position: absolute;
-  bottom: 5px;
-  left: 5px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2f7d4f;
-  box-shadow: 0 0 0 2px #132238;
-}
+.drawer-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid #E2E8F0; }
+.drawer-item.logout { color: #B91C1C; }
 
-.acct-av[data-tone="busy"]::after { background: #b8891e; }
-.acct-av[data-tone="warn"]::after { background: #c0563f; }
-.acct-av[data-tone="idle"]::after { display: none; }
+/* keep the page from scrolling behind the open drawer (added) */
+html.acct-drawer-open, html.acct-drawer-open body { overflow: hidden; }
