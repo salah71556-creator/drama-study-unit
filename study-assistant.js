@@ -58,6 +58,8 @@
       ".sa-toggle .sa-arrow{font-size:.9em;color:#b8891e}" +
       ".sa-wrap.sa-closed{margin:8px 12px;padding:9px 12px;border-radius:12px}" +
       ".sa-wrap.sa-closed .sa-body{display:none}" +
+      ".sa-wrap.sa-collapsible .sa-out{display:none}" +
+      ".sa-wrap.sa-collapsible .sa-out.sa-show{display:block;margin:10px 0 0;padding:10px 12px;border:1px solid #e6ddcb;border-radius:12px;background:#fffdf9;max-height:45vh;overflow:auto}" +
       "@media(min-width:600px){.sa-wrap{max-width:760px;margin-inline:auto}.sa-chip{font-size:.86em;padding:8px 14px}.sa-in,.sa-go{font-size:.9em;padding:10px 12px}}" +
       "@media(min-width:1100px){.sa-wrap{max-width:900px}}" +
       ".sa-body #asst{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none}" +
@@ -70,24 +72,56 @@
   function build(host, labels, heading, collapse) {
     if (!host || host.querySelector(".sa-wrap")) return;
     style();
-    var wrap = el("div", "sa-wrap" + (collapse ? " sa-closed" : ""));
+    var wrap = el("div", "sa-wrap" + (collapse ? " sa-closed sa-collapsible" : ""));
     var body = el("div", "sa-body");
+    var out = el("div", "sa-out");
     if (collapse) {
       var tg = el("button", "sa-toggle", heading);
       tg.type = "button";
       tg.setAttribute("aria-expanded", "false");
       var ar = el("span", "sa-arrow", "\u25be");
       tg.appendChild(ar);
+      wrap.appendChild(out);
+      wrap.appendChild(tg);
+      var hideTimer = null;
+      var pinned = false;
+      wrap._saApi = {
+        card: function (text) {
+          out.textContent = text;
+          out.classList.add("sa-show");
+          out.scrollTop = 0;
+          if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+          if (!pinned) {
+            hideTimer = window.setTimeout(function () {
+              if (pinned) return;
+              wrap.classList.add("sa-closed");
+              tg.setAttribute("aria-expanded", "false");
+              ar.textContent = "\u25be";
+              out.classList.remove("sa-show");
+            }, 30000);
+          }
+        },
+        collapseNow: function () {
+          if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+          wrap.classList.add("sa-closed");
+          tg.setAttribute("aria-expanded", "false");
+          ar.textContent = "\u25be";
+          out.classList.remove("sa-show");
+        }
+      };
       tg.addEventListener("click", function () {
         var closed = wrap.classList.toggle("sa-closed");
         tg.setAttribute("aria-expanded", closed ? "false" : "true");
         ar.textContent = closed ? "\u25be" : "\u25b4";
+        if (!closed && out.textContent) out.classList.add("sa-show");
       }, false);
-      wrap.appendChild(tg);
+      out.addEventListener("click", function () {
+        pinned = true;
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      }, false);
     } else {
       body.appendChild(el("p", "sa-t", heading));
     }
-    var out = el("div", "sa-out");
     var input = el("input", "sa-in");
     input.type = "text";
     input.setAttribute("placeholder", "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u0644\u064a \u0642\u062f\u0627\u0645\u0643\u2026");
@@ -187,6 +221,8 @@
 
   function speakable(node, text) {
     say(node, text);
+    var w = node.closest ? node.closest(".sa-wrap") : null;
+    if (w && w._saApi) { w._saApi.card(text); }
     if (!SPK) return;
     var b = el("button", "sa-spk", "🔊 اسمع الإجابة");
     b.type = "button";
@@ -328,6 +364,11 @@
       window.setTimeout(adopt, 600);
       window.setTimeout(adopt, 1800);
       document.addEventListener("click", function (e) {
+        var t2 = e.target;
+        if (t2 && t2.closest && (t2.closest("[data-tab]") || t2.closest("[data-pg],[data-page],.pg-step,#pgPill"))) {
+          var ws = document.querySelectorAll(".sa-wrap");
+          for (var q = 0; q < ws.length; q++) { if (ws[q]._saApi) ws[q]._saApi.collapseNow(); }
+        }
         var t = e.target;
         if (!t || !t.closest || !t.closest("[data-tab]")) return;
         window.setTimeout(move, 200);
