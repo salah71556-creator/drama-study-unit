@@ -127,7 +127,7 @@
   function reset() {
     S.token++;
     stopAudio();
-    S.chunks = null; S.idx = 0; S.playing = false; S.busy = false;
+    S.chunks = null; S.pending = null; S.idx = 0; S.playing = false; S.busy = false;
     if (!ui) return;
     ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629";
     ui.play.classList.remove("on");
@@ -175,6 +175,13 @@
 
   function fetchChunk(i) {
     if (S.chunks && S.chunks[i] !== undefined) return Promise.resolve(S.chunks[i]);
+    S.pending = S.pending || {};
+    if (S.pending[i]) return S.pending[i];
+    S.pending[i] = doFetchChunk(i);
+    return S.pending[i];
+  }
+
+  function doFetchChunk(i) {
     var all = S.turns || [];
     var part = all.slice(i * CHUNK, i * CHUNK + CHUNK);
     if (!part.length) return Promise.resolve(null);
