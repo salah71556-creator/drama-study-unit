@@ -1,0 +1,426 @@
+{
+ "v": 1,
+ "subject": "phonetics",
+ "words": [
+  {
+   "en": "phonetics",
+   "ar": "علم الأصوات: دراسة أصوات الكلام وكيف تُنتَج",
+   "ex": "These different parts are called articulators, and the study of them is called articulatory phonetics.",
+   "page": 21,
+   "group": "phonetics"
+  },
+  {
+   "en": "phonology",
+   "ar": "الفونولوجيا: دراسة نظام الأصوات وتوزيعها في اللغة",
+   "ex": "What we are doing here is looking at the different contexts and positions in which particular sounds can occur; this is the study of the distribution of the sounds, and is of great importance in phonology.",
+   "page": 24,
+   "group": "phonetics"
+  },
+  {
+   "en": "phoneme",
+   "ar": "الفونيم: أصغر وحدة صوتية تفرّق بين معاني الكلمات",
+   "ex": "In a similar way, we have a more or less fixed set of \"pieces\" (phonemes) with which to play the game of speaking English.",
+   "page": 49,
+   "group": "phonetics"
+  },
+  {
+   "en": "allophone",
+   "ar": "الألوفون: صورة نطقية مختلفة للفونيم نفسه",
+   "ex": "One more technical term needs to be introduced: when we talk about different realisations of phonemes, we sometimes call these realisations allophones.",
+   "page": 46,
+   "group": "phonetics"
+  },
+  {
+   "en": "complementary distribution",
+   "ar": "التوزيع التكميلي: ألا تظهر صورتان للفونيم في الموضع نفسه",
+   "ex": "When we find this strict separation of places where particular realisations can occur, we say that the realisations are in complementary distribution.",
+   "page": 46,
+   "group": "phonetics"
+  },
+  {
+   "en": "segment",
+   "ar": "القطعة الصوتية: وحدة متتابعة في سلسلة الكلام",
+   "ex": "In studying speech we divide this stream into small pieces that we call segments.",
+   "page": 44,
+   "group": "phonetics"
+  },
+  {
+   "en": "accent",
+   "ar": "اللكنة: طريقة نطق أهل منطقة أو بلد",
+   "ex": "If you are a native speaker of English and your accent is different from BBC you should try, as you work through the course, to note what your main differences are for purposes of comparison.",
+   "page": 17,
+   "group": "phonetics"
+  },
+  {
+   "en": "dialect",
+   "ar": "اللهجة: تنوع لغوي يختلف في النطق والمفردات والقواعد",
+   "ex": "The word accent is often confused with dialect.",
+   "page": 16,
+   "group": "phonetics"
+  },
+  {
+   "en": "BBC pronunciation",
+   "ar": "النطق المعياري البريطاني (نطق الـ BBC)",
+   "ex": "But the pronunciation that you are likely to hear from most Americans does sound noticeably different from BBC pronunciation.",
+   "page": 17,
+   "group": "phonetics"
+  },
+  {
+   "en": "articulator",
+   "ar": "عضو النطق: عضو من أعضاء جهاز النطق",
+   "ex": "Firstly, the larynx (which will be studied in Chapter 4) could also be described as an articulator - a very complex and independent one.",
+   "page": 23,
+   "group": "phonetics"
+  },
+  {
+   "en": "larynx",
+   "ar": "الحنجرة: صندوق الصوت في العنق",
+   "ex": "The muscles in the chest that we use for breathing produce the flow of air that is needed for almost all speech sounds; muscles in the larynx produce many different modifications in the flow of air from the chest to the mouth.",
+   "page": 21,
+   "group": "phonetics"
+  },
+  {
+   "en": "vocal folds",
+   "ar": "الأوتار الصوتية: ثنيتان عضليتان في الحنجرة",
+   "ex": "Inside the \"box\" made by these two cartilages are the vocal folds, which are two thick flaps of muscle rather like a pair of lips; an older name for these is vocal cords.",
+   "page": 35,
+   "group": "phonetics"
+  },
+  {
+   "en": "glottis",
+   "ar": "المزمار: الفتحة بين الأوتار الصوتية",
+   "ex": "If the vocal folds are apart we say that the glottis is open; if they are pressed together we say that the glottis is closed.",
+   "page": 36,
+   "group": "phonetics"
+  },
+  {
+   "en": "egressive",
+   "ar": "خارجي: تيار الهواء الخارج من الرئتين",
+   "ex": "The normal way for this airflow to be produced is for some of the air in the lungs to be pushed out; when air is made to move out of the lungs we say that there is an egressive pulmonic airstream.",
+   "page": 37,
+   "group": "phonetics"
+  },
+  {
+   "en": "voicing",
+   "ar": "الجهر: اهتزاز الأوتار الصوتية عند النطق",
+   "ex": "If the vocal folds vibrate we will hear the sound that we call voicing or phonation.",
+   "page": 38,
+   "group": "phonetics"
+  },
+  {
+   "en": "vowel",
+   "ar": "الحركة (الصائت): صوت بلا اعتراض لمجرى الهواء",
+   "ex": "The most common view is that vowels are sounds in which there is no obstruction to the flow of air as it passes from the larynx to the lips.",
+   "page": 23,
+   "group": "phonetics"
+  },
+  {
+   "en": "consonant",
+   "ar": "الساكن (الصامت): صوت يعترض مجرى الهواء",
+   "ex": "If we say that the difference between vowels and consonants is a difference in the way that they are produced, there will inevitably be some cases of uncertainty or disagreement; this is a problem that cannot be avoided.",
+   "page": 23,
+   "group": "phonetics"
+  },
+  {
+   "en": "plosive",
+   "ar": "الصوت الانفجاري: ساكن يحبس الهواء ثم يفجّره",
+   "ex": "A plosive is a consonant articulation with the following characteristics:",
+   "page": 39,
+   "group": "phonetics"
+  },
+  {
+   "en": "fricative",
+   "ar": "الصوت الاحتكاكي: ساكن يمر الهواء فيه من ممر ضيق",
+   "ex": "Fricatives are consonants with the characteristic that air escapes through a narrow passage and makes a hissing sound.",
+   "page": 52,
+   "group": "phonetics"
+  },
+  {
+   "en": "affricate",
+   "ar": "الصوت المدمج: يبدأ انفجاريًا وينتهي احتكاكيًا",
+   "ex": "Affricates are rather complex consonants. They begin as plosives and end as fricatives.",
+   "page": 52,
+   "group": "phonetics"
+  },
+  {
+   "en": "nasal",
+   "ar": "الصوت الأنفي: يخرج الهواء فيه من الأنف",
+   "ex": "The basic characteristic of a nasal consonant is that the air escapes through the nose.",
+   "page": 59,
+   "group": "phonetics"
+  },
+  {
+   "en": "lateral",
+   "ar": "الصوت الجانبي: يمر الهواء فيه على جانبي اللسان",
+   "ex": "The lateral approximant is therefore somewhat different from other approximants, in which there is usually much less contact between the articulators.",
+   "page": 61,
+   "group": "phonetics"
+  },
+  {
+   "en": "bilabial",
+   "ar": "شفوي شفتاني: يُنطق بالشفتين معًا",
+   "ex": "Sounds in which the lips are in contact with each other are called bilabial, while those with lip-to-teeth contact are called labiodental.",
+   "page": 23,
+   "group": "phonetics"
+  },
+  {
+   "en": "alveolar",
+   "ar": "لثوي: يُنطق باللسان عند اللثة",
+   "ex": "Sounds made with the tongue touching here (such as t, d, n) are called alveolar.",
+   "page": 22,
+   "group": "phonetics"
+  },
+  {
+   "en": "palatal",
+   "ar": "حنكي: يُنطق باللسان قرب الحنك الصلب",
+   "ex": "A consonant made with the tongue close to the hard palate is called palatal.",
+   "page": 22,
+   "group": "phonetics"
+  },
+  {
+   "en": "velar",
+   "ar": "طبقى: يُنطق بمؤخرة اللسان عند الحنك الرخو",
+   "ex": "When we make the sounds k, g the tongue is in contact with the lower side of the soft palate, and we call these velar consonants.",
+   "page": 22,
+   "group": "phonetics"
+  },
+  {
+   "en": "glottal",
+   "ar": "حنجري: يُنطق من المزمار",
+   "ex": "The glottal plosive ? occurs frequently but it is of less importance, since it is usually just an alternative pronunciation of p, t, k in certain contexts.",
+   "page": 39,
+   "group": "phonetics"
+  },
+  {
+   "en": "voiced",
+   "ar": "مجهور: تهتز معه الأوتار الصوتية",
+   "ex": "If the speaker pronounces an initial b, d, g very slowly and carefully there may be voicing during the entire compression phase (the plosive is then fully voiced), while in rapid speech there may be no voicing at all.",
+   "page": 40,
+   "group": "phonetics"
+  },
+  {
+   "en": "voiceless",
+   "ar": "مهموس: لا تهتز معه الأوتار الصوتية",
+   "ex": "The plosives p, t, k are always voiceless; b, d, g are sometimes fully voiced, sometimes partly voiced and sometimes voiceless.",
+   "page": 39,
+   "group": "phonetics"
+  },
+  {
+   "en": "aspiration",
+   "ar": "نفخة الهواء: خروج نفس قوي بعد الانفجاري المهموس",
+   "ex": "experiments have shown that we perceive aspiration when there is a delay between the sound of plosion and the beginning (or onset) of voicing.",
+   "page": 41,
+   "group": "phonetics"
+  },
+  {
+   "en": "devoicing",
+   "ar": "الإهماس: فقدان الجهر في صوت كان مجهورًا",
+   "ex": "Consequently, if for example 'tray' were to be pronounced without devoicing of the r (i.e. with fully voiced r) English speakers would be likely to hear the word 'dray'.",
+   "page": 64,
+   "group": "phonetics"
+  },
+  {
+   "en": "syllable",
+   "ar": "المقطع: وحدة نطقية حول حركة واحدة",
+   "ex": "Most people seem to believe that, even if they cannot define what a syllable is, they can count how many syllables there are in a given word or sentence.",
+   "page": 69,
+   "group": "phonetics"
+  },
+  {
+   "en": "onset",
+   "ar": "بداية المقطع: الأصوات الساكنة قبل الحركة",
+   "ex": "If the first syllable of the word in question begins with a vowel (any vowel may occur, though u is rare) we say that this initial syllable has a zero onset.",
+   "page": 70,
+   "group": "phonetics"
+  },
+  {
+   "en": "coda",
+   "ar": "نهاية المقطع: الأصوات الساكنة بعد الحركة",
+   "ex": "The rhyme is divided into the peak (normally the vowel) and the coda (but note that this is optional: the rhyme may have no coda, as in a word like 'me').",
+   "page": 73,
+   "group": "phonetics"
+  },
+  {
+   "en": "cluster",
+   "ar": "العنقود الساكن: ساكنان أو أكثر متتاليان",
+   "ex": "When we have two or more consonants together we call them a consonant cluster.",
+   "page": 70,
+   "group": "phonetics"
+  },
+  {
+   "en": "phonotactics",
+   "ar": "قواعد تجميع الفونيمات في اللغة",
+   "ex": "What this involves is looking at the possible combinations of English phonemes; the study of the possible phoneme combinations of a language is called phonotactics.",
+   "page": 70,
+   "group": "phonetics"
+  },
+  {
+   "en": "stress",
+   "ar": "النبر: قوة نسبية في نطق المقطع",
+   "ex": "For example, stress is important: when the word 'import' is pronounced with the first syllable sounding stronger than the second, English speakers hear it as a noun, whereas when the second syllable is stronger the word is heard as a verb.",
+   "page": 49,
+   "group": "phonetics"
+  },
+  {
+   "en": "prominence",
+   "ar": "البروز: تميّز مقطع عن جيرانه في السمع",
+   "ex": "If one syllable of our \"nonsense word\" is said with a pitch that is noticeably different from that of the others, this will have a strong tendency to produce the effect of prominence.",
+   "page": 87,
+   "group": "phonetics"
+  },
+  {
+   "en": "intonation",
+   "ar": "التنغيم: استخدام طبقة الصوت لنقل المعنى",
+   "ex": "What is intonation? No definition is completely satisfactory, but any attempt at a definition must recognise that the pitch of the voice plays the most important part.",
+   "page": 132,
+   "group": "phonetics"
+  },
+  {
+   "en": "tone",
+   "ar": "النغمة: ارتفاع أو انخفاض الصوت وله معنى في بعض اللغات",
+   "ex": "But there are many languages in which the tone can determine the meaning of a word, and changing from one tone to another can completely change the meaning.",
+   "page": 135,
+   "group": "phonetics"
+  },
+  {
+   "en": "pitch",
+   "ar": "طبقة الصوت: ارتفاعه أو انخفاضه",
+   "ex": "To place some movement of pitch (e.g. rising or falling) on a syllable is even more effective in making it sound prominent.",
+   "page": 87,
+   "group": "phonetics"
+  },
+  {
+   "en": "rhythm",
+   "ar": "الإيقاع: تعاقب منتظم للأحداث الصوتية",
+   "ex": "It has often been claimed that English speech is rhythmical, and that the rhythm is detectable in the regular occurrence of stressed syllables.",
+   "page": 120,
+   "group": "phonetics"
+  },
+  {
+   "en": "assimilation",
+   "ar": "المماثلة: تأثر صوت بالصوت المجاور فيتغير",
+   "ex": "In parallel with this, we can identify assimilation of place, of manner and of voicing in consonants.",
+   "page": 124,
+   "group": "phonetics"
+  },
+  {
+   "en": "elision",
+   "ar": "الحذف: إسقاط صوت في الكلام السريع",
+   "ex": "As with assimilation, elision is typical of rapid, casual speech.",
+   "page": 126,
+   "group": "phonetics"
+  },
+  {
+   "en": "linking",
+   "ar": "الربط: وصل نهاية كلمة ببداية التالية بالنطق",
+   "ex": "The most familiar case is the use of linking r; the phoneme r does not occur in syllable-final position in the BBC accent, but when the spelling of a word suggests a final r, and a word beginning with a vowel follows, the usual pronunciation is to pronounce with r.",
+   "page": 128,
+   "group": "phonetics"
+  },
+  {
+   "en": "weak form",
+   "ar": "الصيغة الضعيفة: نطق الكلمة بصوت مختزل غير منبور",
+   "ex": "We have now moved on from looking at syllables to looking at words, and we will consider certain well-known English words that can be pronounced in two different ways; these are called strong forms and weak forms.",
+   "page": 102,
+   "group": "phonetics"
+  },
+  {
+   "en": "schwa",
+   "ar": "الشفا (السكون): حركة مركزية مختزلة",
+   "ex": "The vowel position for the beginning of this is the same as for the \"schwa\" vowel a, as found in the first syllable of the word 'about'.",
+   "page": 31,
+   "group": "phonetics"
+  },
+  {
+   "en": "diphthong",
+   "ar": "المصوت المزدوج: حركتان في مقطع واحد",
+   "ex": "BBC pronunciation has a large number of diphthongs - sounds which consist of a movement or glide from one vowel to another.",
+   "page": 30,
+   "group": "phonetics"
+  },
+  {
+   "en": "triphthong",
+   "ar": "المصوت الثلاثي: ثلاث حركات متصلة في مقطع",
+   "ex": "To add to the difficulty, there is also the problem of whether a triphthong is felt to contain one or two syllables.",
+   "page": 32,
+   "group": "phonetics"
+  },
+  {
+   "en": "transcription",
+   "ar": "النقل الصوتي: كتابة الكلام برموز الأصوات",
+   "ex": "In a phonemic transcription, then, only the phonemic symbols may be used; this has the advantage that it is comparatively quick and easy to learn to use it.",
+   "page": 47,
+   "group": "phonetics"
+  },
+  {
+   "en": "distinctive feature",
+   "ar": "السمة المميزة: خاصية صوتية تفرّق فونيمًا عن آخر",
+   "ex": "One approach that has been given a lot of importance is distinctive feature analysis, which is based on the principle that phonemes should be regarded not as independent and indivisible units, but instead as combinations of different features.",
+   "page": 115,
+   "group": "phonetics"
+  },
+  {
+   "en": "suprasegmental",
+   "ar": "فوق المقطعي: ما يخص النبر والتنغيم لا الفونيمات",
+   "ex": "Another name for suprasegmental phonology is prosodic phonology or prosody.",
+   "page": 132,
+   "group": "phonetics"
+  },
+  {
+   "en": "juncture",
+   "ar": "الوصل: موضع الحد بين كلمتين وأثره في المعنى",
+   "ex": "Many ingenious minimal pairs have been invented to show the significance of juncture, a few of which are given below:",
+   "page": 129,
+   "group": "phonetics"
+  },
+  {
+   "en": "IPA",
+   "ar": "الأبجدية الصوتية الدولية",
+   "ex": "The IPA has tried as far as possible to keep to Roman-style symbols, although it is inevitable that these symbols have to be supplemented with diacritics (extra marks that add detail to symbols - to mark the vowel [e] as long, we can add the length diacritic : to give [e:], or to mark it as centralised we can add the centralisation diacritic \" to give [e]).",
+   "page": 50,
+   "group": "phonetics"
+  },
+  {
+   "en": "tone-unit",
+   "ar": "الوحدة النغمية: مقطع أو أكثر يشكل وحدة تنغيم واحدة",
+   "ex": "The tone-unit is difficult to define, and one or two examples may help to make it easier to understand the concept.",
+   "page": 142,
+   "group": "phonetics"
+  },
+  {
+   "en": "tonic syllable",
+   "ar": "المقطع النغمي: المقطع الذي يحمل النغمة في الوحدة",
+   "ex": "From now on, a syllable which carries a tone will be called a tonic syllable.",
+   "page": 143,
+   "group": "phonetics"
+  },
+  {
+   "en": "stress-timed",
+   "ar": "معتمد على النبر: إيقاع تتباعد فيه المقاطع المنبورة بانتظام",
+   "ex": "The theory that English has stress-timed rhythm implies that stressed syllables will tend to occur at relatively regular intervals whether they are separated by unstressed syllables or not; this would not be the case in \"mechanical speech\".",
+   "page": 120,
+   "group": "phonetics"
+  },
+  {
+   "en": "cardinal vowel",
+   "ar": "الحركة المرجعية: حركة قياسية تُحدد بها بقية الحركات",
+   "ex": "Cardinal vowel no. 5 has the symbol [a] and is defined as the most open and back vowel that it is possible to make.",
+   "page": 26,
+   "group": "phonetics"
+  },
+  {
+   "en": "pure vowel",
+   "ar": "الحركة الصافية: حركة ثابتة بلا انزلاق",
+   "ex": "A vowel which remains constant and does not glide is called a pure vowel.",
+   "page": 30,
+   "group": "phonetics"
+  },
+  {
+   "en": "pitch range",
+   "ar": "المدى الصوتي: أعلى وأدنى طبقة يستخدمها المتكلم",
+   "ex": "Each speaker has his or her own normal pitch range: a top level which is the highest pitch normally used by the speaker, and a bottom level that the speaker's pitch normally does not go below.",
+   "page": 135,
+   "group": "phonetics"
+  }
+ ]
+}

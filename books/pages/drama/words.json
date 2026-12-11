@@ -1,0 +1,461 @@
+{
+ "v": 1,
+ "subject": "drama",
+ "words": [
+  {
+   "en": "drama",
+   "ar": "الدراما: شكل أدبي يمثّل قصة بالحوار والتمثيل على المسرح",
+   "ex": "Drama is defined as a literary form which showcases a fictional representation with the help of dialogue and performance.",
+   "page": 2,
+   "group": "drama"
+  },
+  {
+   "en": "playwright",
+   "ar": "كاتب مسرحي (مؤلف المسرحيات)",
+   "ex": "Perhaps the most famous playwright in the world, William Shakespeare from Stratford-upon-Avon, wrote plays that are still performed in theatres across the world to this day.",
+   "page": 1,
+   "group": "drama"
+  },
+  {
+   "en": "tragedy",
+   "ar": "المأساة (التراجيديا): مسرحية جادة تنتهي نهاية مؤسفة",
+   "ex": "Tragedy means an imitation of an action.",
+   "page": 10,
+   "group": "drama",
+   "extra": [
+    "الحادث المأساوي"
+   ]
+  },
+  {
+   "en": "comedy",
+   "ar": "الكوميديا: المسرحية الهزلية التي تنتهي نهاية سعيدة",
+   "ex": "In contrast, comedy, which is the oldest form of drama, for it began almost as early as our existence, takes ordinary characters from life.",
+   "page": 8,
+   "group": "drama"
+  },
+  {
+   "en": "tragicomedy",
+   "ar": "التراجيكوميديا: مسرحية فيها صراع جاد لكن نهايتها سعيدة",
+   "ex": "In literature, the term 'tragi-comedy,' means a play with serious conflict but happy resolution.",
+   "page": 20,
+   "group": "drama"
+  },
+  {
+   "en": "farce",
+   "ar": "الفارس (المهزلة): مسرحية تعتمد على المواقف السخيفة المضحكة",
+   "ex": "In contemporary times, any play which relies on buffoonery, crude funny situations and such low brow devices to create comedy is labelled as 'farce'.",
+   "page": 21,
+   "group": "drama"
+  },
+  {
+   "en": "masque",
+   "ar": "الماسك: عرض ترفيهي بلاطي راقص بالأقنعة",
+   "ex": "Masque was a form of entertainment that was exclusive to the court.",
+   "page": 21,
+   "group": "drama"
+  },
+  {
+   "en": "catharsis",
+   "ar": "التطهير: تفريغ انفعالي لمشاعر الشفقة والخوف عند المشاهد",
+   "ex": "The end of tragedy is to achieve 'catharsis' in its viewers or readers, which must create and stimulate emotions like pity and terror.",
+   "page": 9,
+   "group": "drama",
+   "extra": [
+    "التنفيس",
+    "التطهير الأخلاقي"
+   ]
+  },
+  {
+   "en": "hamartia",
+   "ar": "الزلّة التراجيدية: خطأ في الحكم يُسقِط البطل",
+   "ex": "His characteristic weakness is called 'hamartia' by Aristotle.",
+   "page": 10,
+   "group": "drama",
+   "extra": [
+    "الخطأ التراجيدي"
+   ]
+  },
+  {
+   "en": "peripeteia",
+   "ar": "الانقلاب: تحوّل الحظ تحولًا مفاجئًا في الأحداث",
+   "ex": "He also mentions various styles, techniques and dramatic devices like 'reversal' (peripeteia) and 'recognition' (anagnorisis).",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "anagnorisis",
+   "ar": "الاعتراف: انتقال البطل من الجهل إلى المعرفة",
+   "ex": "He also mentions various styles, techniques and dramatic devices like 'reversal' (peripeteia) and 'recognition' (anagnorisis).",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "plot",
+   "ar": "الحبكة: ترتيب الأحداث في العمل المسرحي",
+   "ex": "The way these raw materials shape up into incidents, which construct a cogent and well organised whole, is called a plot.",
+   "page": 9,
+   "group": "drama",
+   "extra": [
+    "العقدة"
+   ]
+  },
+  {
+   "en": "protagonist",
+   "ar": "البطل: الشخصية الرئيسية التي يدور حولها العمل",
+   "ex": "This is a major difference in the modern and the ancient concept of drama as in the classic tragedy, the plot and action are designed at the cost of the protagonist whereas the modern drama explores the psychological motivation of the hero.",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "antagonist",
+   "ar": "الخصم: الشخصية المعارضة للبطل",
+   "ex": "Ibsen's An Enemy of the People (1882) was another controversial play where the entire community was portrayed as the antagonist.",
+   "page": 25,
+   "group": "drama"
+  },
+  {
+   "en": "tragic hero",
+   "ar": "البطل التراجيدي: شخصية عظيمة تسقط بسبب ضعف فيها",
+   "ex": "Tragic hero is often a mighty person who is warned through a tragic end that he must not abuse his power.",
+   "page": 8,
+   "group": "drama"
+  },
+  {
+   "en": "chorus",
+   "ar": "الجوقة (الكورَس): مجموعة تنشد وتعلّق على الأحداث",
+   "ex": "Aeschylus's gift to the drama was addition of a second actor and reduction in the size of chorus.",
+   "page": 7,
+   "group": "drama"
+  },
+  {
+   "en": "dithyramb",
+   "ar": "الديثرامب: ترنيمة دينية إغريقية قديمة",
+   "ex": "Thus, they performed a chorus in the form of hymn to pay tribute to him, named 'dithyramb'.",
+   "page": 7,
+   "group": "drama"
+  },
+  {
+   "en": "soliloquy",
+   "ar": "المناجاة: حديث الشخصية لنفسها على المسرح",
+   "ex": "His famous soliloquy is eloquent of his feeling of futility after achievements acquired by wrong manner: Life's but a walking shadow, a poor player That struts and frets his hour upon the stage, And then is heard no more.",
+   "page": 13,
+   "group": "drama"
+  },
+  {
+   "en": "blank verse",
+   "ar": "الشعر المرسل: شعر بلا قافية",
+   "ex": "This play exhibits the use of blank verse for the first time in English drama, the art, which was later developed by Christopher Marlowe.",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "unities",
+   "ar": "الوحدات الثلاث: وحدة الزمان والمكان والحدث",
+   "ex": "He suggests the three dramatic unities: the unity of time, the unity of place and the unity of action.",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "exposition",
+   "ar": "التمهيد: عرض المقدمة والخلفية قبل تصاعد الأحداث",
+   "ex": "The plot, therefore, should have 'exposition, conflicts, rising action, climax, falling action and catastrophe (dénouement)' in tragedy.",
+   "page": 10,
+   "group": "drama"
+  },
+  {
+   "en": "climax",
+   "ar": "الذروة: أعلى نقطة توتر في الأحداث",
+   "ex": "Usually, the climax of the drama takes place in its third act and the final scene makes the lovers accept or declare their love for each other.",
+   "page": 15,
+   "group": "drama"
+  },
+  {
+   "en": "denouement",
+   "ar": "الخاتمة: حلّ العقدة في نهاية العمل",
+   "ex": "The intrigue is slight and the denouement is reached by the weak dramatic device of making triumphant villainy overreach itself or be suddenly pricked in conscience.",
+   "page": 87,
+   "group": "drama"
+  },
+  {
+   "en": "morality play",
+   "ar": "مسرحية الأخلاق: مسرحية تجسّد الفضائل والرذائل كشخصيات",
+   "ex": "The Morality plays further differ from the Miracle plays in that they do not deal with Biblical or even pseudo-Biblical stories, but create personified abstractions like Life, Death, Repentance, Goodness, Love, Greed and such virtues and vices in the main.",
+   "page": 59,
+   "group": "drama"
+  },
+  {
+   "en": "miracle play",
+   "ar": "المسرحية المعجزية: مسرحية دينية من قصص الكتاب المقدس وحياة القديسين",
+   "ex": "Right when the Miracle plays were at their prime, another medieval form of drama known as the Morality Play began to emerge.",
+   "page": 59,
+   "group": "drama"
+  },
+  {
+   "en": "interlude",
+   "ar": "الإنترلود: مسرحية قصيرة تُعرض بين فقرات العرض",
+   "ex": "An interlude had more entertaining dialogues, less number of characters, small plot and interesting stories to woo its audience.",
+   "page": 4,
+   "group": "drama"
+  },
+  {
+   "en": "mummers' plays",
+   "ar": "مسرحيات المُمّرز: مسرحيات شعبية للشارع في العصور الوسطى",
+   "ex": "By the medieval period, the mummers' plays had developed, a form of early street theatre associated with the Morris dance, concentrating on themes such as Saint George and the Dragon and Robin Hood.",
+   "page": 1,
+   "group": "drama"
+  },
+  {
+   "en": "university wits",
+   "ar": "أدباء الجامعة: جماعة كتاب مسرح إنجليز رواد في القرن السادس عشر",
+   "ex": "The university wits were the notable group of pioneer English dramatists who wrote during the last 15 years of the 16th century and who transformed the native interlude and chronicle play with their plays of quality and diversity.",
+   "page": 65,
+   "group": "drama"
+  },
+  {
+   "en": "revenge tragedy",
+   "ar": "مأساة الانتقام: مأساة يقوم محورها على الانتقام",
+   "ex": "In form, Hamlet is a revenge tragedy.",
+   "page": 70,
+   "group": "drama"
+  },
+  {
+   "en": "comedy of manners",
+   "ar": "كوميديا الأخلاق: كوميديا تسخر من عادات الطبقة العليا",
+   "ex": "George Farquhar's the Beaux' Stratagem (1707) served the purpose of a link between the comedy of manners of his age and the upcoming 18th century novels.",
+   "page": 18,
+   "group": "drama"
+  },
+  {
+   "en": "comedy of humours",
+   "ar": "كوميديا الطبائع: كوميديا تقوم على طبع غالب في كل شخصية",
+   "ex": "He introduced comedy of humours and his first successful drama was Every Man in His Humour (1598).",
+   "page": 17,
+   "group": "drama"
+  },
+  {
+   "en": "humour",
+   "ar": "الطبع الغالب: المزاج النفسي والجسدي الذي يحدد سلوك الشخصية",
+   "ex": "Jonson introduced with enough of confidence the new type of drama known as \"Comedy of Humours\" humour indicating psychological as well as physiological disposition determining the dominant tendency of an individual which in the long run becomes an inevitable type.",
+   "page": 72,
+   "group": "drama",
+   "extra": [
+    "الفكاهة، المرح"
+   ]
+  },
+  {
+   "en": "burlesque",
+   "ar": "البرلسك: محاكاة ساخرة مبالغ فيها للعمل أو الممثل",
+   "ex": "The purpose of comedy is to 'entertain by the fidelity with which it presents life as we know it, farce at raising laughter by the outrageous absurdity of the situation or characters exhibited, and burlesque at tickling the fancy of the audience by caricaturing plays or actors with whose style it is familiar.",
+   "page": 14,
+   "group": "drama"
+  },
+  {
+   "en": "satire",
+   "ar": "الهجاء: السخرية الناقدة للمجتمع وعيوبه",
+   "ex": "To his immoral and obscene world he blended the dramatic devices of satire and mockery.",
+   "page": 17,
+   "group": "drama"
+  },
+  {
+   "en": "ridicule",
+   "ar": "السخرية والاستهزاء",
+   "ex": "It is a satirical comedy in which social vices and crimes as well as social follies are held up to ridicule and chastisement.",
+   "page": 87,
+   "group": "drama"
+  },
+  {
+   "en": "melodrama",
+   "ar": "الميلودراما: مسرحية عاطفية مبالغ في تهييج مشاعرها",
+   "ex": "But Euripides wrote tragedies and introduced 'tragi-comedies' varying into different types which can be aptly named romantic plays, melodrama or extreme comedies.",
+   "page": 7,
+   "group": "drama"
+  },
+  {
+   "en": "realism",
+   "ar": "الواقعية: محاكاة الحياة كما هي",
+   "ex": "The audience did not accept their themes with a pleasant nod and their concept of poetic realism was doubtfully questioned by the spectators.",
+   "page": 5,
+   "group": "drama"
+  },
+  {
+   "en": "expressionism",
+   "ar": "التعبيرية: مدرسة تُظهر المشاعر الداخلية بدل الواقع الخارجي",
+   "ex": "The art of 'expressionism' in theatre was the gift of the German playwrights.",
+   "page": 6,
+   "group": "drama"
+  },
+  {
+   "en": "symbolism",
+   "ar": "الرمزية: مدرسة تعتمد على الرموز للتعبير عن المعنى",
+   "ex": "This theatre gave rise to many other types of drama like 'Symbolism, Surrealism, Dadaism, Drama of Cruelty, Expressionism, and so on'.",
+   "page": 5,
+   "group": "drama"
+  },
+  {
+   "en": "surrealism",
+   "ar": "السريالية: مدرسة تعتمد على صور اللاوعي والحلم",
+   "ex": "This theatre gave rise to many other types of drama like 'Symbolism, Surrealism, Dadaism, Drama of Cruelty, Expressionism, and so on'.",
+   "page": 5,
+   "group": "drama"
+  },
+  {
+   "en": "dadaism",
+   "ar": "الدادية: حركة فنية رافضة للفن التقليدي بعد الحرب العالمية الأولى",
+   "ex": "Dadaism was a protest against colonialism and the subsequent World War I in most of the European nations.",
+   "page": 5,
+   "group": "drama"
+  },
+  {
+   "en": "epic theatre",
+   "ar": "المسرح الملحمي: مسرح بريخت الذي يدفع المشاهد للتفكير لا للاندماج العاطفي",
+   "ex": "The modernist approach of Bertold Brecht came up with 'epic theatre' with rejection of realistic theatre.",
+   "page": 6,
+   "group": "drama"
+  },
+  {
+   "en": "alienation effect",
+   "ar": "تأثير الاغتراب: إبعاد المشاهد عاطفيًا ليحكم على الأحداث",
+   "ex": "The 'distancing effect' mentioned earlier was originally called Verfremdungseffekt (translated as 'defamiliarization effect', 'distancing effect', or 'estrangement effect', sometimes also referred to as 'alienation effect').",
+   "page": 48,
+   "group": "drama",
+   "extra": [
+    "التغريب"
+   ]
+  },
+  {
+   "en": "theatre of the absurd",
+   "ar": "مسرح العبث: مسرح يعبّر عن لا معنى الحياة",
+   "ex": "Samuel Beckett's 'Theatre of the Absurd' introduced the existentialist theory that abstract existence played great role in life above everything in it.",
+   "page": 5,
+   "group": "drama"
+  },
+  {
+   "en": "theatre of cruelty",
+   "ar": "مسرح القسوة: مسرح يخاطب المشاهد بحواسه العنيفة",
+   "ex": "The aim of the 'Theatre of Cruelty' was to portray 'representational medium' and focussed on dealing with the current situations.",
+   "page": 6,
+   "group": "drama"
+  },
+  {
+   "en": "absurd",
+   "ar": "عبثي: بلا منطق ولا معنى",
+   "ex": "In today's contemporary usage, the word farce is associated to any full-length play which deals with some absurd situations.",
+   "page": 21,
+   "group": "drama",
+   "extra": [
+    "سخيف"
+   ]
+  },
+  {
+   "en": "avant-garde",
+   "ar": "الطليعة: التجديد المتقدم على عصره في الشكل",
+   "ex": "Brechtian theatre dealt with popular themes and forms with avant-garde formal experimentation to create a spontaneous, alive and flexible theatrical mode that disturbed as it entertained.",
+   "page": 43,
+   "group": "drama"
+  },
+  {
+   "en": "objectivity",
+   "ar": "الموضوعية: البعد عن الذاتية في العرض",
+   "ex": "An essential quality of drama is its objectivity.",
+   "page": 3,
+   "group": "drama"
+  },
+  {
+   "en": "imitation",
+   "ar": "المحاكاة: نقل الفعل الإنساني كما هو",
+   "ex": "It is considered as an imitation of an action and it tells the story through dialogues.",
+   "page": 2,
+   "group": "drama"
+  },
+  {
+   "en": "rhetoric",
+   "ar": "البلاغة: فن الخطابة والإقناع",
+   "ex": "Seneca had a multiple persona who wrote plays, poetry, satire, philosophy and was trained in rhetoric, besides being a politician.",
+   "page": 8,
+   "group": "drama"
+  },
+  {
+   "en": "stagecraft",
+   "ar": "فنون المسرح: مهارات الإخراج والديكور والحركة",
+   "ex": "His plays were addressed to his audience and he manipulated the resources best to enrich stagecraft.",
+   "page": 12,
+   "group": "drama"
+  },
+  {
+   "en": "spectacle",
+   "ar": "المشهد المنظري: الجانب البصري من العرض",
+   "ex": "He divided tragedy into six main parts—fable or plot, characters, diction, thought, spectacle (scenic effect), and melody (music).",
+   "page": 9,
+   "group": "drama"
+  },
+  {
+   "en": "diction",
+   "ar": "الصياغة اللغوية: اختيار الألفاظ وأسلوب التعبير",
+   "ex": "His tragedies have powerful diction, poetical outbursts, noble characters, each shows a serious conflict of a soul caught between reason and action, and each of his heroes exhibit a frailty, or prejudice of character.",
+   "page": 12,
+   "group": "drama"
+  },
+  {
+   "en": "wit",
+   "ar": "البديهة: سرعة الخاطر وحضور الذهن",
+   "ex": "There are obstacles in the path of these lovers which they overcome by their wit, wisdom and cleverness.",
+   "page": 15,
+   "group": "drama",
+   "extra": [
+    "الذكاء اللفظي"
+   ]
+  },
+  {
+   "en": "allegorical",
+   "ar": "رمزي: يقوم على الرمز الأخلاقي",
+   "ex": "The Moralities may therefore be regarded as the dramatic counterpart of allegorical poetry that was the common norm in medieval England.",
+   "page": 59,
+   "group": "drama"
+  },
+  {
+   "en": "preceptor",
+   "ar": "المعلّم: الأستاذ والمرجع",
+   "ex": "Aristotle, the master-craftsmen, is held as the father and preceptor of 'classical tragedy'.",
+   "page": 6,
+   "group": "drama"
+  },
+  {
+   "en": "renowned",
+   "ar": "شهير: ذائع الصيت",
+   "ex": "His renowned drama is Prometheus Bound followed by a trilogy called Oresteia.",
+   "page": 7,
+   "group": "drama"
+  },
+  {
+   "en": "intricate",
+   "ar": "معقّد: متشابك التفاصيل",
+   "ex": "Ibsen's next play, The Wild Duck (1884) is considered by many to be his most excellent work, and it is certainly the most intricate.",
+   "page": 25,
+   "group": "drama"
+  },
+  {
+   "en": "narrative",
+   "ar": "السرد: القصة المروية",
+   "ex": "These interludes often slipped into depicting a theme, which was not a biblical narrative.",
+   "page": 4,
+   "group": "drama"
+  },
+  {
+   "en": "monologue",
+   "ar": "المونولوج: حديث فردي طويل لشخصية واحدة",
+   "ex": "His last performance was the title role of Samuel Beckett's one-act monologue Krapp's Last Tape, for the 50th anniversary season of the Royal Court Theatre, in October 2006.",
+   "page": 33,
+   "group": "drama"
+  },
+  {
+   "en": "heroic",
+   "ar": "بطولي: يتناول أبطالًا عظماء",
+   "ex": "The great restoration playwright John Dryden (1631-1700) wrote heroic tragedies among which All for Love is a repetition of Shakespeare's theme of Antony and Cleopatra.",
+   "page": 13,
+   "group": "drama",
+   "extra": [
+    "ملحمي"
+   ]
+  }
+ ]
+}

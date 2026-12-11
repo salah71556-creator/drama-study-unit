@@ -468,6 +468,7 @@
     }
     vocEl.classList.add("on");
     vPaint();
+    vSeed().then(function () { if (vocEl.classList.contains("on")) vPaint(); });
   }
 
   /* ===== import: paste, CSV, or xlsx. The xlsx engine is fetched once, when he picks a file ===== */
@@ -635,6 +636,39 @@
       };
       rd.readAsText(f, "utf-8");
     }, false);
+  }
+
+  /* ===== seed a subject's words from its own file, once, only if the group is still empty ===== */
+  function vSeed() {
+    if (!subject) return Promise.resolve();
+    var flag = "salah-vocab-seeded-" + subject;
+    try { if (localStorage.getItem(flag) === "1") return Promise.resolve(); } catch (e) {}
+    var d = vLoad();
+    var mine = d.words.filter(function (w) { return w.group === subject; });
+    if (mine.length) { try { localStorage.setItem(flag, "1"); } catch (e) {} return Promise.resolve(); }
+    return fetch("../books/pages/" + subject + "/words.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.words || !j.words.length) return;
+        var dd = vLoad();
+        var have = {};
+        dd.words.forEach(function (w) { have[(w.group || "") + "|" + String(w.en).toLowerCase()] = 1; });
+        var added = 0;
+        j.words.forEach(function (w) {
+          var key = subject + "|" + String(w.en).toLowerCase();
+          if (have[key]) return;
+          dd.words.push({
+            id: "w" + Date.now() + Math.floor(Math.random() * 100000) + added,
+            en: w.en, ar: w.ar || "", ex: w.ex || "", group: subject,
+            page: (typeof w.page === "number") ? w.page : null,
+            box: 0, correct: 0, wrong: 0, last: 0, next: 0
+          });
+          have[key] = 1; added++;
+        });
+        if (added) vSave(dd);
+        try { localStorage.setItem(flag, "1"); } catch (e) {}
+      })
+      .catch(function () {});
   }
 
   function vPaint() {
