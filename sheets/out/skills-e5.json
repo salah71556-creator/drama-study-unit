@@ -1,0 +1,124 @@
+{
+ "id": "skills-e5",
+ "subject": "skills",
+ "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي",
+ "bookPage": 15,
+ "source": {
+  "kind": "exercise",
+  "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي",
+  "page": 15,
+  "note": "تمرين 5: الإيحاءات السياسية"
+ },
+ "srcNote": "تمرين 5: الإيحاءات السياسية",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "كلمات سياسية وإيحاءاتها",
+ "words": [
+  {
+   "en": "brainwashing"
+  },
+  {
+   "en": "censorship"
+  },
+  {
+   "en": "security"
+  },
+  {
+   "en": "imperialism"
+  },
+  {
+   "en": "witch hunt"
+  },
+  {
+   "en": "inflation"
+  }
+ ],
+ "situation": "الكلمات السياسية مش محايدة: كل واحدة شايلة حكم جاهز، وده اللي بيفرق في الإيحاء.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "brainwashing",
+   "ar": "*غسيل مخ*: تلاعب بالعقول",
+   "ex": "زي الدعاية"
+  },
+  {
+   "en": "censorship",
+   "ar": "*رقابة*: قمع للحريات",
+   "ex": "زي منع كتاب"
+  },
+  {
+   "en": "security",
+   "ar": "*أمان*، بس ساعات معناها تشديد ومراقبة",
+   "ex": "زي إجراءات أمن"
+  },
+  {
+   "en": "imperialism",
+   "ar": "*استعمار*: سيطرة دولة على غيرها",
+   "ex": "زي احتلال"
+  },
+  {
+   "en": "witch hunt",
+   "ar": "*اضطهاد* وتلفيق تهم",
+   "ex": "زي محاكمة ظالمة"
+  },
+  {
+   "en": "inflation",
+   "ar": "*غلاء* وانهيار قيمة الفلوس",
+   "ex": "زي ارتفاع الأسعار"
+  }
+ ],
+ "exam": [
+  {
+   "en": "brainwashing",
+   "line": "*manipulating people's minds*."
+  },
+  {
+   "en": "censorship",
+   "line": "*suppressing* what may be published."
+  },
+  {
+   "en": "security",
+   "line": "safety, but also *tight control*."
+  },
+  {
+   "en": "imperialism",
+   "line": "one country *dominating* another."
+  },
+  {
+   "en": "witch hunt",
+   "line": "*persecution* with false accusations."
+  },
+  {
+   "en": "inflation",
+   "line": "rising prices and *falling money value*."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "brainwashing",
+   "ar": "غسيل المخ"
+  },
+  {
+   "en": "censorship",
+   "ar": "الرقابة"
+  },
+  {
+   "en": "security",
+   "ar": "الأمن"
+  },
+  {
+   "en": "imperialism",
+   "ar": "الاستعمار"
+  },
+  {
+   "en": "witch hunt",
+   "ar": "الاضطهاد"
+  },
+  {
+   "en": "inflation",
+   "ar": "الغلاء"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
