@@ -143,20 +143,12 @@
       build(home, HOME_LABELS, "مساعد المادة");
       var holder = el("div");
       build(holder, BOOK_LABELS, "مساعد الكتاب");
-      var placed = false;
-      function place() {
-        if (placed || !book) return;
-        var bar = book.querySelector(".ai-bar");
-        if (bar && bar.parentNode) {
-          bar.parentNode.insertBefore(holder, bar.nextSibling);
-          placed = true;
-        } else if (!holder.parentNode) {
-          book.appendChild(holder);
-        }
+      var wrapEl = book && book.querySelector("#bookWrap");
+      if (wrapEl && wrapEl.parentNode) {
+        wrapEl.parentNode.insertBefore(holder, wrapEl);
+      } else if (book) {
+        book.appendChild(holder);
       }
-      place();
-      window.setTimeout(place, 1200);
-      window.setTimeout(place, 3500);
       return;
     }
     if (subject === "phonetics") {
