@@ -413,6 +413,47 @@
     return overlayOpen() ? 'img' : 'txt';
   }
 
+  /* ── the subject's own book, on Drive ────────────────────────────────
+     One clear link in the header of every subject page. It opens the
+     doctor's file in a new tab; nothing else about the page changes. */
+  var BOOK_LINKS = {
+    drama: 'https://drive.google.com/file/d/1WMSUfafyZz9mGqGOsyF_vg_tKATrqGNE/view',
+    criticism: 'https://drive.google.com/file/d/1pgRtbatmFCLaJinKKgaOJ0mPdbm694Sg/view',
+    phonetics: 'https://drive.google.com/file/d/1PNnuGAECHSTWvvrcVYZVzEYyVxdnOdFZ/view',
+    listening: 'https://drive.google.com/file/d/1S_CvLbrcllVJ-4E8eqg-IJXfJ-2-QCyD/view',
+    skills: 'https://drive.google.com/file/d/1nBzK3VIDQSnagKxl4533Arh6MoK2gJRe/view',
+    translation: 'https://drive.google.com/file/d/117qL2S8TJVWvBBv9XzvRNiXSebEfUuhk/view',
+    essay: 'https://drive.google.com/file/d/1RnxoWE05cOYlH5D3YaG5UFEVQ7dF156r/view'
+  };
+
+  function subjectId() {
+    var m = /\/([a-z]+)\/(index\.html)?$/.exec(location.pathname);
+    return m ? m[1] : '';
+  }
+
+  function addBookLink() {
+    var href = BOOK_LINKS[subjectId()];
+    if (!href || document.getElementById('bookOnDrive')) return;
+    var hdr = document.querySelector('.top') || document.querySelector('.top-bar') ||
+              document.querySelector('.bk-header');
+    if (!hdr) return;
+    var a = document.createElement('a');
+    a.id = 'bookOnDrive';
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'الكتاب ↗';
+    a.setAttribute('dir', 'rtl');
+    a.setAttribute('aria-label', 'كتاب المادة على الدرايف — يفتح في تاب جديد');
+    a.style.cssText = 'background:#1e3557;color:#dfb84c;border:1px solid rgba(223,184,76,.45);' +
+      'border-radius:999px;min-height:32px;padding:0 12px;display:inline-flex;align-items:center;' +
+      'font:800 12.5px/1 system-ui,Tahoma,sans-serif;text-decoration:none;white-space:nowrap;' +
+      'margin:0 4px;flex:0 0 auto';
+    var acct = hdr.querySelector('.acct') || hdr.querySelector('[data-study-account]');
+    if (acct && acct.parentNode === hdr) hdr.insertBefore(a, acct);
+    else hdr.appendChild(a);
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
@@ -456,6 +497,8 @@
     buildDock();
     dropZoomPair();
     dropAudio();
+    addBookLink();
+    setTimeout(addBookLink, 900);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
     padClearOfFloats();
