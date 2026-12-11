@@ -3973,7 +3973,7 @@
 </div>
 <script>
 (function(){
-var PDF="../books/phonetics.pdf",doc=null,loading=null,zoom=1,N=194,AR=1651/1275;
+var PDF="../books/phonetics.pdf",doc=null,loading=null,zoom=1,N=194,AR=1651/1275,PGR=[1295,1454,504,1314,714,1444,1418,1352,1433,750,1588,938,1636,1586,1574,1578,1544,1546,1537,298,1588,1565,1560,1560,1573,1577,1523,1201,1584,1559,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1263,1295,1414,1414,1414,1414,1414,1414,1414,1414,1414,1414,1414,1414];
 var ov=document.getElementById("pbkOv"),sc=document.getElementById("pbkScroll");
 var msg=document.createElement("div");
 msg.style.cssText="position:absolute;left:8px;right:8px;top:52px;z-index:9;display:none;padding:10px 14px;border-radius:10px;background:#8c1d18;color:#fff;font:600 13px system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.45)";
@@ -4004,7 +4004,7 @@ var ob=null;
 function build(){
  hideMsg();
  var w=Math.max(180,Math.round(baseWidth())),html="";
- for(var i=0;i<N;i++){var hh=Math.round(w*AR);html+='<div class="pbk-pg" data-p="'+i+'" style="width:'+w+'px;height:'+hh+'px"></div>';}
+ for(var i=0;i<N;i++){var hh=Math.round(w*(PGR[i]||1651)/1000);html+='<div class="pbk-pg" data-p="'+i+'" style="width:'+w+'px;height:'+hh+'px"></div>';}
  sc.innerHTML=html;
  if(ob)ob.disconnect();
  ob=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)paint(e.target);else free(e.target);});},{root:sc,rootMargin:"1200px 0px 1200px 0px"});
@@ -4034,7 +4034,7 @@ function paint(el){
  el.setAttribute("data-f","1");
  var i=+el.getAttribute("data-p");
  var w=el.clientWidth||Math.max(180,Math.round(baseWidth()));
- el.style.height=Math.round(w*AR)+"px";
+ el.style.height=Math.round(w*(PGR[i]||1651)/1000)+"px";
  var im=el.querySelector("img.pgimg");
  if(!im){im=document.createElement("img");im.className="pgimg";im.alt="";im.decoding="async";
   im.style.cssText="display:block;width:100%;height:auto";el.appendChild(im);}
