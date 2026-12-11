@@ -65,17 +65,37 @@
   function writeStore(o) {
     try { localStorage.setItem(LS_GATE, JSON.stringify(o)); } catch (e) {}
   }
-  function passed(g) {
+  function attempt(g) {
     var s = readStore();
     var r = s[unitKey(g)];
-    return !!(r && r.pass);
+    return (r && typeof r.score === "number" && r.n) ? r : null;
   }
-  function markPassed(g, score, n) {
+  function passed(g) {
+    var r = attempt(g);
+    return !!(r && r.score / r.n >= 0.8);
+  }
+  function bandOf(score, n) {
+    if (!n || typeof score !== "number") return null;
+    var p = score / n;
+    if (p >= 0.8) return { k: "mastered", t: "أتقنت" };
+    if (p >= 0.6) return { k: "partial", t: "فهم جزئي" };
+    return { k: "review", t: "راجع" };
+  }
+  function bandFor(g) {
+    var r = attempt(g);
+    return r ? bandOf(r.score, r.n) : null;
+  }
+  function markAttempt(g, score, n) {
     var s = readStore();
-    s[unitKey(g)] = { pass: true, score: score, n: n, at: Date.now() };
+    var prev = s[unitKey(g)] || {};
+    var b = bandOf(score, n);
+    s[unitKey(g)] = {
+      score: score, n: n, at: Date.now(),
+      pass: !!(b && b.k === "mastered"),
+      best: Math.max(score, typeof prev.best === "number" ? prev.best : 0)
+    };
     writeStore(s);
   }
-  function unlocked(g) { return passed(g) || skipped[unitKey(g)]; }
 
   /* ---------- sheet plumbing ---------- */
   var sheets = {};
@@ -214,29 +234,30 @@
 
   /* ---------- 2. gates ---------- */
   function refreshGateHint() {
-    var nb = document.getElementById("nextPgBtn");
-    if (!nb || !DATA) return;
+    if (!DATA) return;
     var g = gateFor(page());
-    var next = page() + 1;
-    var nx = gateFor(next);
-    var lock = !!(g && nx && nx !== g && !unlocked(g));
-    nb.classList.toggle("st-gated", lock);
-    nb.setAttribute("aria-label", lock ? "الجزء الجاي مقفول لحد ما تمتحن" : "الصفحة التالية");
+    var b = g ? bandFor(g) : null;
+    var nb = document.getElementById("nextPgBtn");
+    if (nb) {
+      nb.classList.remove("st-gated", "st-b-mastered", "st-b-partial", "st-b-review", "st-b-none");
+      if (g) nb.classList.add("st-gated", "st-b-" + (b ? b.k : "none"));
+      nb.setAttribute("aria-label", b ? ("إتقان الجزء: " + b.t) : "الصفحة التالية");
+    }
+    var chip = document.getElementById("stMasBtn");
+    if (chip) {
+      var lab = chip.querySelector(".st-mlab");
+      if (lab) lab.textContent = b ? b.t : "امتحن";
+      chip.classList.remove("st-m-mastered", "st-m-partial", "st-m-review", "st-m-none");
+      chip.classList.add("st-m-" + (b ? b.k : "none"));
+      chip.setAttribute("aria-label", "إتقان الجزء: " + (b ? b.t : "لسه مامتحنتش"));
+    }
   }
 
   /* called from the reader for every page change; returns true when it must be stopped */
+  /* Movement is never stopped. The old gate is a mastery indicator now: it tells him
+     where he stands and offers the check, and he decides. */
   function blockMove(target) {
-    if (!DATA) return false;
-    var from = page();
-    if (target <= from) return false;          /* going back is always free */
-    var g = gateFor(from);
-    if (!g) return false;
-    if (target <= g.end) return false;          /* still inside the same part */
-    if (unlocked(g)) return false;
-    if (!questionsFor(g).length) return false;  /* nothing to test on: never trap him */
-    pending = target;
-    showLock(g);
-    return true;
+    return false;
   }
 
   function questionsFor(g) {
@@ -250,31 +271,32 @@
     return out;
   }
 
-  function showLock(g) {
+  function showMastery(g) {
     var s = sheet("stLock");
     s.panel.innerHTML = "";
     var box = el("div", "st-lockbox");
     var ic = el("div", "st-lockic");
     ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
     box.appendChild(ic);
-    box.appendChild(el("div", "st-lockt", "الجزء الجاي مقفول"));
-    box.appendChild(el("div", "st-locksub", "خلصت الجزء ده:"));
+    var r = attempt(g);
+    var b = bandFor(g);
+    box.appendChild(el("div", "st-lockt", b ? b.t : "لسه مامتحنتش على الجزء ده"));
+    box.appendChild(el("div", "st-locksub", "الجزء اللي إنت فيه:"));
     box.appendChild(gateChip(g));
-    box.appendChild(el("p", "st-lockp", "امتحن نفسك عليه الأول قبل ما تكمّل."));
-    box.appendChild(el("p", "st-lockp2", "الامتحان 5 أسئلة قصيرة من الجزء ده. لو عدّيت، القفل بيفتح."));
-    var go = el("button", "st-primary", "امتحني على الجزء ده");
+    if (r) {
+      var sc = el("div", "st-lockscore", "آخر نتيجة: " + r.score + " / " + r.n);
+      box.appendChild(sc);
+    }
+    box.appendChild(el("p", "st-lockp", "الامتحان 5 أسئلة قصيرة من الجزء ده، ونتيجته بتوريك إنت فين:"));
+    box.appendChild(el("p", "st-lockp2", "أقل من 60%: راجع · من 60 لـ 79%: فهم جزئي · 80% وأكتر: أتقنت."));
+    box.appendChild(el("p", "st-lockp2", "مفيش قفل على الصفحات. تقدر تكمّل في أي وقت، والامتحان اختياري."));
+    var go = el("button", "st-primary", r ? "امتحن تاني" : "امتحن على الجزء ده");
     go.type = "button";
     go.addEventListener("click", function () { closeSheet("stLock"); startQuiz(g); });
     box.appendChild(go);
-    var skip = el("button", "st-ghost", "عدّي المرة دي");
+    var skip = el("button", "st-ghost", "مش دلوقتي");
     skip.type = "button";
-    skip.addEventListener("click", function () {
-      skipped[unitKey(g)] = true;
-      closeSheet("stLock");
-      var t = pending; pending = null;
-      if (t != null) jumpTo(t, true);
-      refreshGateHint();
-    });
+    skip.addEventListener("click", function () { closeSheet("stLock"); });
     box.appendChild(skip);
     s.panel.appendChild(box);
     openSheet("stLock");
@@ -359,8 +381,8 @@
 
   function finishQuiz() {
     var g = quiz.g, n = quiz.qs.length, right = quiz.right;
-    var need = Math.max(1, Math.ceil(n * 0.8));
-    var ok = right >= need;
+    var b = bandOf(right, n);
+    var ok = !!(b && b.k === "mastered");
     var s = sheet("stQuiz");
     s.panel.innerHTML = "";
     var h = head("نتيجة الامتحان", null);
@@ -371,21 +393,23 @@
     s.panel.appendChild(h.node);
     var box = el("div", "st-resbox " + (ok ? "ok" : "bad"));
     box.appendChild(el("div", "st-score", right + " / " + n));
-    box.appendChild(el("div", "st-verdict", ok ? "عدّيت، القفل اتفتح." : "مش كفاية. راجع الجزء ده وامتحن تاني."));
+    box.appendChild(el("div", "st-verdict", ok ? "أتقنت. تمام كده." : (b && b.k === "partial" ? "فهم جزئي. محتاج مراجعة خفيفة." : "راجع الجزء ده تاني قبل ما تكمّل.")));
     s.panel.appendChild(box);
 
+    markAttempt(g, right, n);
     if (ok) {
-      markPassed(g, right, n);
       var go = el("button", "st-primary", "كمّل للجزء اللي بعده");
       go.type = "button";
       go.addEventListener("click", function () {
         closeSheet("stQuiz");
         refreshGateHint();
-        if (quiz && quiz.target != null) jumpTo(quiz.target, true);
+        jumpTo(g.end + 1, true);
       });
       s.panel.appendChild(go);
-      var st = el("button", "st-ghost", "اسمع التقييم");
-      st.remove();
+      var later = el("button", "st-ghost", "مش دلوقتي");
+      later.type = "button";
+      later.addEventListener("click", function () { closeSheet("stQuiz"); refreshGateHint(); });
+      s.panel.appendChild(later);
     } else {
       var pages = el("div", "st-pages");
       pages.appendChild(el("div", "st-pages-t", "الصفحات اللي ترجعلها:"));
@@ -407,6 +431,10 @@
       again.type = "button";
       again.addEventListener("click", function () { startQuiz(g); });
       s.panel.appendChild(again);
+      var cont = el("button", "st-ghost", "كمّل عادي");
+      cont.type = "button";
+      cont.addEventListener("click", function () { closeSheet("stQuiz"); refreshGateHint(); });
+      s.panel.appendChild(cont);
     }
     quiz = null;
     openSheet("stQuiz");
@@ -931,8 +959,32 @@
     else bar.appendChild(b);
   }
 
+  function addMasteryButton() {
+    var bar = document.querySelector(".top");
+    if (!bar || document.getElementById("stMasBtn")) return;
+    var b = el("button", "st-idxbtn st-masbtn");
+    b.id = "stMasBtn";
+    b.type = "button";
+    b.innerHTML = '<span class="st-mdot" aria-hidden="true"></span><span class="st-mlab">امتحن</span>';
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!DATA) { toast(msg("لسه بيجهّز.", "Still loading.")); return; }
+      var g = gateFor(page());
+      if (!g) return;
+      showMastery(g);
+    });
+    var idx = document.getElementById("stIdxBtn");
+    if (idx && idx.parentNode === bar) bar.insertBefore(b, idx.nextSibling);
+    else {
+      var nav = bar.querySelector(".pg-nav");
+      if (nav && nav.parentNode === bar) bar.insertBefore(b, nav);
+      else bar.appendChild(b);
+    }
+  }
+
   function boot() {
     addIndexButton();
+    addMasteryButton();
     voiceBox();
     loadData().then(function () { refreshGateHint(); }).catch(function () {});
     var orig = window.go;
