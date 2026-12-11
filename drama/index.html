@@ -2300,12 +2300,8 @@ $("#wrap").addEventListener("scroll",function(){
  thumb.addEventListener("pointercancel",endDrag);
 })();
 
-/* warm the tables the reader is likely to need next, without blocking the first paint */
-(function(){
- function warm(){loadPart("train");loadPart("defs");}
- if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:6000});
- else setTimeout(warm,2500);
-})();
+/* the practice and definitions tables load when their tab is opened, not before:
+   they are 125 KB and most reading sessions never touch them */
 
 /* SWIPE (optional quick page jump on book, blocked when selection is active) */
 var tsx=null,tsy=0;
@@ -2816,17 +2812,22 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
     var n = b ? parseInt(b.textContent, 10) : 0;
     return isNaN(n) ? 0 : n;
   };
-  var texts = null;
+  var texts = null, textsP = null;
+  function ensureTexts() {
+    if (texts) return Promise.resolve(texts);
+    if (textsP) return textsP;
+    textsP = fetch("../books/pages/drama/text.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { texts = j; return j; })
+      .catch(function () { textsP = null; return null; });
+    return textsP;
+  }
   function pageText() {
     var n = pageNo();
-    if (!texts) return Promise.resolve("");
+    if (!texts) return ensureTexts().then(function () { return pageText(); });
     var t = texts[n - 1] || texts[n] || "";
     return Promise.resolve(String(t).slice(0, 9000));
   }
-  fetch("../books/pages/drama/text.json", { cache: "force-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { texts = j; })
-    .catch(function () { texts = null; });
 
   var sub = view.querySelector(".av-sub");
   var out = view.querySelector(".av-out");
@@ -2987,13 +2988,18 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
     var n = b ? parseInt(b.textContent, 10) : 0;
     return isNaN(n) ? 0 : n;
   }
-  var texts = null;
-  fetch("../books/pages/drama/text.json", { cache: "force-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { texts = j; })
-    .catch(function () { texts = null; });
+  var texts = null, textsP = null;
+  function ensureTexts() {
+    if (texts) return Promise.resolve(texts);
+    if (textsP) return textsP;
+    textsP = fetch("../books/pages/drama/text.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { texts = j; return j; })
+      .catch(function () { textsP = null; return null; });
+    return textsP;
+  }
   function pageText() {
-    if (!texts) return "";
+    if (!texts) { ensureTexts(); return ""; }
     var n = pageNo();
     return String(texts[n - 1] || texts[n] || "").slice(0, 9000);
   }
