@@ -250,6 +250,22 @@
       }, false);
       more.appendChild(origBtn);
     }
+    /* what the subject contains opens from here now: the page's own tabs are gone, and the panel that
+       replaces them belongs to the shelf, not to this circle. One call, no second list. */
+    var contentsBtn = el("button", "voc-open", "محتويات المادة");
+    contentsBtn.type = "button";
+    contentsBtn.style.width = "100%";
+    contentsBtn.style.marginTop = "8px";
+    contentsBtn.addEventListener("click", function () {
+      if (typeof window.openSubjectContents === "function") {
+        shut();
+        try { window.openSubjectContents(); } catch (e) {}
+        return;
+      }
+      vToast("المحتويات لسه بتتجهز.");
+    }, false);
+    more.insertBefore(contentsBtn, more.firstChild);
+
     if (subject) {
       var capBtn = el("button", "voc-open", "ضيف كلمة من الصفحة");
       capBtn.type = "button";
