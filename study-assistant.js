@@ -158,7 +158,7 @@
       row.appendChild(mic);
     }
     body.appendChild(row);
-    body.appendChild(out);
+    if (!collapse) body.appendChild(out);
     go.addEventListener("click", function () { ask(input.value.trim(), out, input); }, false);
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); ask(input.value.trim(), out, input); }
