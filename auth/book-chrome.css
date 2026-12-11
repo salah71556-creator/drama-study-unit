@@ -177,3 +177,9 @@
 /* the pill keeps its left corner, lifted clear of the dock */
 body.has-dock .back-shelves-fab{bottom:68px}
 .bk-dock>#fmBtn{background:rgba(250,248,245,.06) !important;color:#FAF8F5 !important;border:1px solid rgba(223,184,76,.55) !important}
+
+/* one pill and one bar: the page's second chrome layer keeps its assistant,
+   but its own رفوف الكتب pill is gone (this one already sits above the dock)
+   and its circle is lifted clear of the dock instead of sitting on it. */
+#backToShelves.back-shelves-btn{display:none !important}
+body.has-dock #openAiBtn.ai-fab-btn{top:auto !important;bottom:68px !important}
