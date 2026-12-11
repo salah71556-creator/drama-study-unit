@@ -473,15 +473,14 @@ body.dk .st-phsubject{color:var(--gd)}
 </head>
 <body class="lm-bi fs-md">
 
-<div class="top" data-no-word="1">
-  <a class="back-subj" href="../" aria-label="رجوع للمواد">‹ المواد</a>
-  <button type="button" class="lang-btn" onclick="cycleLang()"><span class="ico sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></span><span id="langLabel">ثنائي</span></button>
+<div class="top bk-header" data-no-word="1">
   <div class="pg-nav">
-    
     <span class="pg-pill" id="pgPill">صفحة <bdi dir="ltr">1</bdi></span>
-    
   </div>
+  <div class="bk-lesson"><span>النقد الأدبي</span></div>
+  <div data-study-account="always"></div>
 </div>
+<div id="barStash" hidden><button type="button" class="lang-btn" onclick="cycleLang()"><span class="ico sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg></span><span id="langLabel">ثنائي</span></button></div>
 
 <div class="wrap" id="wrap">
   <div class="pg">
@@ -2057,10 +2056,39 @@ setInterval(function(){
   else boot();
 })();
 </script>
-<style id="barBottom">
-/* the book's bar sits at the bottom where his thumb is: same controls, same sizes, same words */
-.top{position:fixed !important;left:0;right:0;bottom:0 !important;top:auto !important;z-index:960 !important;background:#132238;box-shadow:0 -6px 18px rgba(19,34,56,.18)}
-body{padding-bottom:58px !important}
-</style>
+<link rel="stylesheet" href="../auth/study-account.css">
+<link rel="stylesheet" href="../auth/book-chrome.css">
+<style>#barStash{display:none !important}</style>
+<script src="../auth/firebase-config.js"></script>
+<script src="../auth/study-account.js"></script>
+<script src="../auth/book-chrome.js"></script>
+<script>
+/* the drawer's rows, wired to this page's own handlers */
+(function () {
+  function currentFont() {
+    var order = ['sm', 'md', 'lg'];
+    for (var i = 0; i < order.length; i++) if (document.body.classList.contains('fs-' + order[i])) return order[i];
+    return 'md';
+  }
+  window.STUDY_TOOLS = {
+    shelf: function () { location.href = new URL('../', location.href).href; },
+    questions: function () { go('questions'); },
+    index: function () { var b = document.getElementById('stIdxBtn'); if (b) b.click(); else go('summary'); },
+    mastery: function () { var b = document.getElementById('stMasBtn'); if (b) b.click(); },
+    words: function () { if (window.StudyAssistant) StudyAssistant.vocab(); },
+    settings: {
+      dark: function () { return document.body.classList.contains('dk'); },
+      setDark: function (v) { setTheme(v ? 'dark' : 'light'); },
+      fontStep: function (d) {
+        var order = ['sm', 'md', 'lg'];
+        var i = Math.max(0, Math.min(2, order.indexOf(currentFont()) + d));
+        setFont(order[i]);
+      },
+      lang: function () { return ({ ar: 'عربي', bi: 'ثنائي', en: 'English' })[S.lang] || 'ثنائي'; },
+      cycleLang: function () { cycleLang(); }
+    }
+  };
+})();
+</script>
 </body>
 </html>
