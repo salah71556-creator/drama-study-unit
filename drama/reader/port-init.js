@@ -10,6 +10,13 @@
   }
   function total() { var b = book(); return b ? b.length : 89; }
 
+  /* Section gate: study-tools decides whether the next part is locked. */
+  function gateBlocked(target) {
+    try {
+      return !!(window.StudyTools && window.StudyTools.blockMove && window.StudyTools.blockMove(target));
+    } catch (e) { return false; }
+  }
+
   function ensureHost() {
     var wrap = q('bookWrap');
     if (!wrap) return null;
@@ -34,6 +41,12 @@
       page: idx + 1,
       onPageChange: function (p) {
         if (guard) return;
+        if (gateBlocked(p - 1)) {
+          guard = true;
+          try { if (api) api.setPage(cur() + 1); } catch (e) {}
+          guard = false;
+          return;
+        }
         guard = true;
         try {
           if (window.S) {
@@ -420,6 +433,7 @@
     window.changePage = function (dir) {
       var np = cur() + dir;
       if (np < 0 || np > total() - 1) return;
+      if (dir > 0 && gateBlocked(np)) return;
       try { window.closeWordPopover(); window.clearSelTool(); } catch (e) {}
       try {
         window.S.page = np;
