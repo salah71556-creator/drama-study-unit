@@ -1060,8 +1060,14 @@
   function place() {
     if (ui && ui.box && ui.box.parentNode) return true;
     var card = document.querySelector("#p-book .sa-wrap") || document.querySelector(".sa-wrap");
-    if (!card) return false;
-    build(card);
+    if (card) { build(card); return true; }
+    /* newer assistant builds have no card wrapper: the controls live straight in a sheet,
+       so the audio entry sits under its first row and only while the book tab is open */
+    var sheet = document.querySelector(".sa-sheet");
+    if (!sheet || !document.querySelector("#p-book.on")) return false;
+    build(sheet);
+    var strip = sheet.querySelector(".sa-strip");
+    if (strip && strip.parentNode === sheet && strip.nextSibling) sheet.insertBefore(ui.box, strip.nextSibling);
     return true;
   }
 
@@ -1081,6 +1087,18 @@
     window.addEventListener("scroll", function () { if (ui) sync(); }, { passive: true });
     /* the page label is rewritten on every page turn, so it is the one reliable signal
        that the open page changed: without it the panel keeps the old page's audio state */
+    /* the assistant card lives in a sheet that is built when he opens it, which can be
+       long after this script boots: follow the DOM so the audio entry appears then too */
+    if (window.MutationObserver) {
+      var lastTry = 0;
+      new MutationObserver(function () {
+        if (ui && ui.box && ui.box.parentNode) return;
+        var now = Date.now();
+        if (now - lastTry < 400) return;
+        lastTry = now;
+        place();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     var pill = document.getElementById("pgPill");
     if (pill && window.MutationObserver) {
       new MutationObserver(function () { if (ui) sync(); }).observe(pill, { childList: true, characterData: true, subtree: true });
