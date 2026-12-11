@@ -271,6 +271,9 @@
 #aiSheetHost .ai-list,#aiSheetHost .ai-list li{list-style:none;direction:rtl}
 #aiSheetHost .ai-bottom-sheet{direction:rtl}
 #aiSheetHost header,#aiSheetHost footer{position:static}
+
+#aiSheetHost .title-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+#aiSheetHost .sheet-title-box{min-width:0;max-width:52%}
 /* hosting only: his round button replaces the old sparkle, and nothing of his may reach the page itself */
 body .sa-fab,body .ai-shortcut-wrapper{display:none!important}
 body.ai-sheet-open .back-shelves-btn,body.ai-sheet-open .ai-fab-btn{opacity:0;pointer-events:none}

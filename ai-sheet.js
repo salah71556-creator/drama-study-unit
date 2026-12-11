@@ -205,13 +205,21 @@
       scrim.classList.remove("active");
       sheet.setAttribute("aria-hidden", "true");
       fab.setAttribute("aria-expanded", "false");
+    window.openAiSheet = openSheet;
+    /* the reader can re-write the page when a tab opens, which drops every listener but keeps inline
+       attributes: the button carries one so it still opens the sheet after that */
+    fab.setAttribute("onclick", "window.openAiSheet&&window.openAiSheet()");
       document.body.classList.remove("ai-sheet-open");
     }
     fab.setAttribute("aria-expanded", "false");
     sheet.setAttribute("aria-hidden", "true");
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-label", "مساعد المذاكرة الذكي");
-    fab.addEventListener("click", openSheet, false);
+    /* the book tab stops click propagation on the page, so the button also answers to a pointer release */
+    var lastOpen = 0;
+    function openOnce() { var t = Date.now(); if (t - lastOpen < 400) return; lastOpen = t; openSheet(); }
+    fab.addEventListener("click", openOnce, false);
+    fab.addEventListener("pointerup", openOnce, false);
     closeBtn.addEventListener("click", closeSheet, false);
     scrim.addEventListener("click", closeSheet, false);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); }, false);
@@ -232,7 +240,11 @@
       pageText(n).then(function (txt) {
         var name = sectionName(txt);
         var sub = sheet.querySelector(".title-sub");
-        if (sub) sub.textContent = "مرتبط بـ: ص " + (n + 1) + (name ? " • " + name : "");
+        if (sub) {
+          var line = "مرتبط بـ: ص " + (n + 1) + (name ? " • " + name : "");
+          sub.textContent = line;
+          sub.setAttribute("title", line);
+        }
         var badge = sheet.querySelector(".page-badge");
         if (badge) badge.textContent = "ص " + (n + 1);
       });
@@ -284,4 +296,9 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build, { once: true });
   else build();
+  try {
+    new MutationObserver(function () {
+      if (!document.getElementById("aiSheetHost")) setTimeout(function () { if (!document.getElementById("aiSheetHost")) build(); }, 60);
+    }).observe(document.body, { childList: true });
+  } catch (e) {}
 })();
