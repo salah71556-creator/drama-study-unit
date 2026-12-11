@@ -59,7 +59,9 @@
       ".sa-wrap.sa-closed{margin:8px 12px;padding:9px 12px;border-radius:12px}" +
       ".sa-wrap.sa-closed .sa-body{display:none}" +
       "@media(min-width:600px){.sa-wrap{max-width:760px;margin-inline:auto}.sa-chip{font-size:.86em;padding:8px 14px}.sa-in,.sa-go{font-size:.9em;padding:10px 12px}}" +
-      "@media(min-width:1100px){.sa-wrap{max-width:900px}}";
+      "@media(min-width:1100px){.sa-wrap{max-width:900px}}" +
+      ".sa-body #asst{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none}" +
+      ".sa-body #asst .asst-modes{margin-bottom:8px}";
     document.head.appendChild(s);
   }
 
@@ -258,13 +260,28 @@
       var holder = el("div");
       build(holder, BOOK_LABELS, "مساعد الكتاب", true);
       if (book) book.appendChild(holder);
+      function adopt() {
+        var body = holder.querySelector(".sa-body");
+        if (!body) return;
+        var app = document.getElementById("asst");
+        if (app && app.parentNode !== body) body.insertBefore(app, body.firstChild);
+        var fm = document.getElementById("fmBtn");
+        var bar = document.querySelector(".top-bar .bar-group") || document.querySelector(".top .bar-group") || document.querySelector(".top");
+        if (fm && bar && fm.parentNode !== bar) {
+          fm.classList.add("sa-fm");
+          bar.appendChild(fm);
+        }
+      }
       function move() {
         if (!book || !holder.parentNode) return;
         var anchor = book.querySelector("#bookWrap") || book.querySelector(".ai-bar");
         if (!anchor || !anchor.parentNode) return;
-        if (holder.nextElementSibling === anchor) return;
-        anchor.parentNode.insertBefore(holder, anchor);
+        if (holder.nextElementSibling !== anchor) anchor.parentNode.insertBefore(holder, anchor);
+        adopt();
       }
+      adopt();
+      window.setTimeout(adopt, 600);
+      window.setTimeout(adopt, 1800);
       document.addEventListener("click", function (e) {
         var t = e.target;
         if (!t || !t.closest || !t.closest("[data-tab]")) return;

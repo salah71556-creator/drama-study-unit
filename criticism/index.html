@@ -294,6 +294,10 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
   #p-book .bk-page.pdfp{border-radius:10px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
 }
 </style>
+<style>
+/* the focus control moves up into the bar instead of floating over the page */
+#fmBtn.sa-fm{position:static!important;left:auto!important;bottom:auto!important;margin:0;padding:6px 12px;font-size:12.5px;border-radius:999px;background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);box-shadow:none}
+</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -1645,6 +1649,6 @@ setInterval(function(){
 },1000);
 })();
 </script>
-<script src="../study-assistant.js?v=4" defer></script>
+<script src="../study-assistant.js?v=5" defer></script>
 </body>
 </html>
