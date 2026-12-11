@@ -1927,18 +1927,84 @@ setInterval(function(){
 <script src="../study-tap.js?v=1" defer></script>
 <script src="study-tools.js?v=1" defer></script>
 <script>
-/* He opens a subject and finds the book: no landing page in the way. Everything the landing page
-   held stays in the bar below (الرئيسية with إعدادات المادة, الملخص, الأسئلة, المراجعة), and a link
-   can still ask for a specific tab with ?tab=home. */
+/* What a subject contains is one list, not a row of tabs. The list opens from the circle at the
+   bottom (the assistant-placement work calls window.openSubjectContents); until that is wired, the
+   small «محتويات المادة» pill at the bottom of the book opens it. Every entry is the exact call the
+   old tab made, so nothing was rebuilt and nothing became unreachable. */
 (function(){
-  function want(){ var m=/[?&]tab=([a-z]+)/.exec(location.search); return m?m[1]:"book"; }
-  function enter(){
-    var t=want();
-    var b=document.querySelector('.nav button[data-tab="'+t+'"]')||document.querySelector('.nav button[data-tab="book"]');
-    if(b && !b.classList.contains("on")) b.click();
+  "use strict";
+  var ITEMS=[
+    {k:"الكتاب",   t:"الكتاب",        s:"صفحات المقرر كاملة",              go:function(){go("book");}},
+    {k:"الملخص",   t:"الملخص",        s:"ملخص كل وحدة",                    go:function(){go("summary");}},
+    {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",              go:function(){go("questions");}},
+    {k:"المراجعة", t:"المراجعة",      s:"بطاقات الاسترجاع",                go:function(){go("review");}},
+    {k:"إعدادات",  t:"إعدادات المادة", s:"المظهر، الخط، اللغة",             go:function(){openSettings();}},
+    {k:"نظرة عامة",t:"التقدّم",       s:"القراءة والبطاقات اللي عرفتها",   go:function(){go("home");}}
+  ];
+  window.SUBJECT_CONTENTS=ITEMS;
+  var sheet=null, back=null;
+  function build(){
+    if(sheet) return;
+    back=document.createElement("div");
+    back.style.cssText="position:fixed;inset:0;background:rgba(19,34,56,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:1200";
+    sheet=document.createElement("div");
+    sheet.id="scSheet";
+    sheet.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#f7f3ea;border-radius:20px 20px 0 0;padding:14px 14px 22px;transform:translateY(102%);transition:transform .22s;z-index:1201;max-height:82vh;overflow:auto;box-shadow:0 -8px 30px rgba(19,34,56,.25)";
+    var grip=document.createElement("div");
+    grip.style.cssText="width:40px;height:4px;border-radius:2px;background:#d8cdb6;margin:0 auto 10px";
+    sheet.appendChild(grip);
+    var h=document.createElement("div");
+    h.textContent="محتويات المادة";
+    h.style.cssText="font:800 1.05em system-ui,-apple-system,'Segoe UI',sans-serif;color:#132238;margin:0 4px 10px";
+    sheet.appendChild(h);
+    ITEMS.forEach(function(it){
+      var b=document.createElement("button");
+      b.type="button"; b.className="sc-row";
+      b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fffdf9;border:1px solid #e6ddcb;border-radius:14px;padding:12px 13px;margin-bottom:9px;font:inherit;color:#1d2733;cursor:pointer";
+      var chip=document.createElement("span");
+      chip.textContent=it.k;
+      chip.style.cssText="flex:0 0 auto;background:rgba(184,137,30,.12);color:#8a6714;border-radius:9px;padding:4px 9px;font-size:.72em;font-weight:700";
+      var box=document.createElement("span"); box.style.cssText="flex:1 1 auto;min-width:0";
+      var t=document.createElement("span"); t.textContent=it.t;
+      t.style.cssText="display:block;font-weight:800;font-size:.95em";
+      var s=document.createElement("span"); s.textContent=it.s;
+      s.style.cssText="display:block;color:#7b8794;font-size:.78em;margin-top:2px";
+      box.appendChild(t); box.appendChild(s);
+      b.appendChild(chip); b.appendChild(box);
+      b.addEventListener("click",function(){ close(); setTimeout(function(){ try{ it.go(); }catch(e){} },180); },false);
+      sheet.appendChild(b);
+    });
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    back.addEventListener("click",close,false);
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",enter);
-  else enter();
+  function open(){ build(); requestAnimationFrame(function(){ back.style.opacity="1"; back.style.pointerEvents="auto"; sheet.style.transform="translateY(0)"; }); }
+  function close(){ if(!sheet) return; back.style.opacity="0"; back.style.pointerEvents="none"; sheet.style.transform="translateY(102%)"; }
+  window.openSubjectContents=open;
+  /* stopgap until the circle owns it: a control in the book bar, same shape as «المواد» and «ثنائي» */
+  function topBtn(){
+    if(document.getElementById("scTopBtn")) return;
+    var bar=document.querySelector(".top");
+    if(!bar) return;
+    var b=document.createElement("button");
+    b.type="button"; b.id="scTopBtn"; b.className="back-subj"; b.setAttribute("aria-label","محتويات المادة"); b.title="محتويات المادة";
+    b.style.cssText="width:30px;padding:0;justify-content:center;cursor:pointer";
+    b.innerHTML='<span class="ico sm"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>';
+    b.addEventListener("click",open,false);
+    var back=bar.querySelector("a.back-subj");
+    if(back && back.nextSibling) bar.insertBefore(b, back.nextSibling); else bar.appendChild(b);
+  }
+  var st=document.createElement("style");
+  st.textContent=".nav{display:none !important}";
+  document.head.appendChild(st);
+  function boot(){
+    var m=/[?&]tab=([a-z]+)/.exec(location.search);
+    var want=m?m[1]:"book";
+    var b=document.querySelector('.nav button[data-tab="'+want+'"]')||document.querySelector('.nav button[data-tab="book"]');
+    if(b && !b.classList.contains("on")) b.click();
+    topBtn();
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
+  else boot();
 })();
 </script>
 </body>
