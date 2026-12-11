@@ -437,8 +437,20 @@
     }
   }
 
+  /* الوضع الليلي lives in the S drawer only: the page's own settings sheet
+     keeps its other rows, its theme row is gone. */
+  function hideThemeRows() {
+    var btns = document.querySelectorAll('#setModal [data-set="theme"]');
+    for (var i = 0; i < btns.length; i++) {
+      var row = btns[i].closest ? btns[i].closest('.set-row') : null;
+      if (row) row.style.display = 'none';
+    }
+  }
+  document.addEventListener('click', function () { setTimeout(hideThemeRows, 30); }, true);
+
   function boot() {
     build();
+    hideThemeRows();
     buildDock();
     bindAvatarSwitch();
     dropZoomPair();
