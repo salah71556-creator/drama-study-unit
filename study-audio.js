@@ -51,12 +51,62 @@
     document.head.appendChild(s);
   }
 
+  /* The readers keep their page in private variables, so read the page the reader is
+     actually showing instead of guessing: the original-book overlay when it is open,
+     the book's own page label, or the global reader state drama/criticism expose. */
+  var lastReader = -1;
+
+  function overlayIndex() {
+    try {
+      var sc = document.getElementById("pbkScroll");
+      if (!sc || !sc.children.length) return -1;
+      var top = sc.scrollTop + 8, best = 0, bd = 1e9;
+      for (var i = 0; i < sc.children.length; i++) {
+        var d = Math.abs(sc.children[i].offsetTop - top);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    } catch (e) { return -1; }
+  }
+
+  function readerIndex() {
+    try {
+      var bp = document.getElementById("bookPage");
+      var k = bp && bp.querySelector(".chapter-kicker");
+      var m = k && String(k.textContent).match(/\u0635\u0641\u062d\u0629\s*(\d+)/);
+      if (m) { lastReader = Math.max(0, parseInt(m[1], 10) - 1); return lastReader; }
+      var nodes = document.querySelectorAll("#bookWrap .bk-page");
+      if (nodes.length) {
+        var mid = (window.innerHeight || 800) / 2, best = 0, bd = 1e9;
+        for (var i = 0; i < nodes.length; i++) {
+          var r = nodes[i].getBoundingClientRect();
+          var d = Math.abs((r.top + r.bottom) / 2 - mid);
+          if (d < bd) { bd = d; best = i; }
+        }
+        lastReader = best;
+        return best;
+      }
+    } catch (e) {}
+    return lastReader >= 0 ? lastReader : 0;
+  }
+
   function pageIndex() {
+    var o = overlayIndex();
+    if (o >= 0) return o;
     try {
       if (typeof window.visiblePage === "function") return window.visiblePage();
       if (window.S && typeof window.S.page === "number") return window.S.page;
     } catch (e) {}
-    return 0;
+    return readerIndex();
+  }
+
+  /* study.json and pairs.json are keyed to the original book's pages. The phonetics
+     reader shows 38 lesson pages that bank does not cover, so a lesson page is never
+     looked up there; the original-book overlay page still is. */
+  function storeKey() {
+    if (book !== "phonetics") return String(pageIndex());
+    var o = overlayIndex();
+    return o >= 0 ? String(o) : null;
   }
 
   var texts = null, textsLoading = null;
@@ -72,6 +122,11 @@
 
   function domText(idx) {
     try {
+      var bp = document.getElementById("bookPage");
+      if (bp) {
+        var b = String(bp.innerText || bp.textContent || "").replace(/\s+/g, " ").trim();
+        if (b.length >= 60) return b;
+      }
       var nodes = document.querySelectorAll("#bookWrap .bk-page, .bk-page");
       var n = nodes[idx] || nodes[0];
       return n ? String(n.innerText || n.textContent || "").replace(/\s+/g, " ").trim() : "";
@@ -80,6 +135,10 @@
 
   function pageText() {
     var idx = pageIndex();
+    if (storeKey() === null) {
+      var on = domText(idx);
+      if (on.length >= 60) return Promise.resolve(on.slice(0, 12000));
+    }
     return loadTexts().then(function (list) {
       var t = String((list && list[idx]) || "").replace(/\s+/g, " ").trim();
       if (t.length >= 60) return t.slice(0, 12000);
@@ -111,9 +170,9 @@
 
   function playPairs() {
     sync();
-    var idx = pageIndex();
+    var key = storeKey();
     loadPairs().then(function (all) {
-      var rec = all && all[String(idx)];
+      var rec = key !== null && all && all[key];
       var list = (rec && rec.pairs) || [];
       var words = [];
       list.forEach(function (p) {
@@ -156,6 +215,7 @@
   }
 
   function errLine(e) {
+    if (e === "offline") return "الأسئلة دي محتاجة نت أول مرة عشان تتجهّز، وبعدها بتتقرا من غير نت. الكتاب شغال عادي.";
     if (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota") {
       return "الصوت مش جاهز للصفحة دي دلوقتي. جرّب تاني بعد شوية.";
     }
@@ -206,7 +266,8 @@
 
   function getScript() {
     return loadStore().then(function (st) {
-      var e = st && st[String(pageIndex())];
+      var k = storeKey();
+      var e = k !== null && st && st[k];
       if (e && e.podcast && e.podcast.turns && e.podcast.turns.length >= 4) return e.podcast;
       return pageText().then(function (text) {
         if (!text) return null;
@@ -395,7 +456,6 @@
     sync();
     if (!ui.qsOut.hidden) { ui.qsOut.hidden = true; ui.qsOut.textContent = ""; return; }
     if (ui.qs.disabled) return;
-    if (!navigator.onLine) { renderQs(ui.qsOut, null); return; }
     ui.qs.disabled = true;
     var token = S.token;
     var waiting = el("div", "sa-pod-why", "بجهّز أسئلة الصفحة\u2026");
@@ -403,8 +463,10 @@
     ui.qsOut.textContent = "";
     ui.qsOut.appendChild(waiting);
     loadStore().then(function (st) {
-      var e = st && st[String(pageIndex())];
+      var k = storeKey();
+      var e = k !== null && st && st[k];
       if (e && e.questions && e.questions.questions && e.questions.questions.length) return e.questions;
+      if (!navigator.onLine) throw new Error("offline");
       return pageText().then(function (text) {
         if (!text) throw new Error("empty");
         return post({ mode: "questions", text: text }).then(function (r) {
@@ -520,7 +582,8 @@
     meta("بجهّز القراءة\u2026");
     loadStore().then(function (st) {
       if (token !== S.say) return;
-      var e = st && st[String(pageIndex())];
+      var k = storeKey();
+      var e = k !== null && st && st[k];
       var segs = [];
       if (e && e.podcast && e.podcast.turns && e.podcast.turns.length) {
         e.podcast.turns.forEach(function (t) {
@@ -601,7 +664,8 @@
     bPairs.addEventListener("click", playPairs, false);
     if (book === "phonetics") {
       loadPairs().then(function (all) {
-        var rec = all && all[String(pageIndex())];
+        var key = storeKey();
+        var rec = key !== null && all && all[key];
         if (rec && (rec.pairs || []).length >= 2) bPairs.hidden = false;
       });
     }
