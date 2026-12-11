@@ -2616,6 +2616,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
 .av-chips{display:flex;gap:7px;padding:8px 14px;flex-wrap:wrap}
 .av-chip{border:1px solid rgba(19,34,56,.16);background:rgba(19,34,56,.04);color:inherit;border-radius:999px;padding:7px 11px;font:700 11.5px inherit;cursor:pointer}
 .av-out{flex:1;overflow:auto;margin:6px 14px 0;padding:13px 14px;border-radius:14px;background:rgba(19,34,56,.045);font-size:14.5px;line-height:1.95;white-space:pre-wrap}
+.av-hello{display:block;text-align:center;opacity:.7;font-weight:600;padding:28px 10px;line-height:1.9}
 .av-row{display:flex;gap:8px;align-items:center;padding:10px 14px 16px}
 .av-row input{flex:1;min-width:0;border:1px solid rgba(19,34,56,.2);border-radius:13px;padding:12px 13px;font:600 14px inherit;background:#fffdf9;color:#1c2430;direction:rtl}
 .av-row button{border:0;border-radius:13px;font:800 13.5px inherit;cursor:pointer}
@@ -2641,7 +2642,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
     <button class="av-chip" type="button" data-q="اربطه بما قبله">اربطه بما قبله</button>
     <button class="av-chip" type="button" data-q="إيه المتوقع ييجي منه في الامتحان؟">إيه المتوقع في الامتحان؟</button>
   </div>
-  <div class="av-out">اسأل عن الصفحة اللي قدامك.</div>
+  <div class="av-out"><span class="av-hello">أنا جاهز أساعدك تفهم صفحة <bdi dir="ltr" id="avPage">89</bdi>. اختار سؤالًا من الاقتراحات أو اسأل بطريقتك.</span></div>
   <div class="av-row">
     <button class="av-mic" type="button" aria-label="اتكلم">🎙</button>
     <input type="text" placeholder="اسأل عن اللي قدامك…" autocomplete="off" data-no-word="1">
@@ -2660,7 +2661,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   entry.className = "asst-entry";
   entry.id = "asstEntry";
   entry.setAttribute("data-no-word", "1");
-  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل المساعد عن الصفحة</span>';
+  entry.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 3.6l1.5 3.9 3.9 1.5-3.9 1.5L11 14.4 9.5 10.5 5.6 9l3.9-1.5z"/><path d="M17.6 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg><span>اسأل المساعد</span>';
   bar.appendChild(entry);
 
   var pageNo = function () {
@@ -2690,6 +2691,8 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   function open() {
     var n = pageNo();
     if (sub) sub.textContent = "صفحة " + n + " · محتوى الصفحة الحالية هو السياق";
+    var pg = document.getElementById("avPage");
+    if (pg) pg.textContent = String(n);
     view.classList.add("on");
     document.documentElement.classList.add("av-open");
   }
