@@ -679,14 +679,12 @@
     }, false);
   }
 
-  /* ===== seed a subject's words from its own file, once, only if the group is still empty ===== */
+  /* ===== seed a subject's words from its own file once per seed version, merging what he does not have yet ===== */
   function vSeed() {
     if (!subject) return Promise.resolve();
-    var flag = "salah-vocab-seeded-" + subject;
+    var flag = "salah-vocab-seeded2-" + subject;
     try { if (localStorage.getItem(flag) === "1") return Promise.resolve(); } catch (e) {}
     var d = vLoad();
-    var mine = d.words.filter(function (w) { return w.group === subject; });
-    if (mine.length) { try { localStorage.setItem(flag, "1"); } catch (e) {} return Promise.resolve(); }
     function grab(tries) {
       return fetch("../books/pages/" + subject + "/words.json", { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : null; })
