@@ -16,6 +16,7 @@
   var K_SESSION = 'study_sync_session_v1';
   var K_SHADOW = 'study_sync_shadow_v1';
   var K_BACKUP = 'study_sync_backup_v1';
+  var K_RESETS = 'study_sync_resets_v1';   // key -> ms of the user's own reset
   var K_PENDING = 'study_sync_redirect_pending';
   var COLLECTION = 'keys';
   var ROOT = 'users';
@@ -306,6 +307,7 @@
         local: local,
         base: base,
         remote: remote,
+        resets: readJSON(K_RESETS) || {},
         now: Date.now(),
         device: S.session.device,
         maxKeyBytes: opt.maxKeyBytes
@@ -314,6 +316,7 @@
       applyPlan(plan);
       return pushAll(c, user.uid, plan.pushes).then(function () {
         writeJSON(K_SHADOW, plan.shadow);
+        if (plan.resets && Object.keys(plan.resets).length) writeJSON(K_RESETS, plan.resets);
         S.session.uid = user.uid;
         S.session.email = user.email || S.session.email || '';
         S.session.name = user.displayName || S.session.name || '';

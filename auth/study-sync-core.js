@@ -193,6 +193,11 @@
     }
     // both sides changed
     if (localExists && remoteExists) {
+      // A deliberate reset on this device is the truth: it must never be
+      // unioned back together with the account copy that it just cleared.
+      if (baseExists && isCoherentReset(localParsed.value) && losesData(baseParsed.value, localParsed.value)) {
+        return { action: 'push', raw: o.localRaw, value: localParsed.value, ok: localParsed.ok, reset: true };
+      }
       return { action: 'merge', value: mergeValue(baseParsed.value, localParsed.value, remote.v), ok: true };
     }
     if (localExists && remoteDeleted) {
@@ -210,6 +215,7 @@
     var remote = input.remote || {};
     var now = input.now || Date.now();
     var device = input.device || 'device';
+    var resets = input.resets || {};        // key -> ms of the user's own reset
     var maxBytes = input.maxKeyBytes || MAX_KEY_BYTES;
 
     var out = {
@@ -218,6 +224,7 @@
       pushes: [],        // [{key, doc}]
       shadow: {},        // key -> raw string after this sync
       conflicts: [],     // keys that had to be merged
+      resets: {},        // key -> ms, the resets this device has claimed
       skipped: [],       // keys too big to sync
       stats: { pushed: 0, pulled: 0, merged: 0, deleted: 0, unchanged: 0 },
       needsBackup: false
@@ -241,11 +248,28 @@
 
       var d = decideKey({ localRaw: localRaw, baseRaw: baseRaw, remote: rDoc });
 
+      // A reset this device already claimed stays the truth until the account
+      // carries it: it wins over a pull, a merge, and a stale copy pushed by
+      // another device, unless that other copy carries a newer reset.
+      if (resets[k] && localRaw !== undefined) {
+        var lp = parse(localRaw);
+        var remoteNewerReset = !!(rDoc && rDoc.v && typeof rDoc.v.__rst === 'number' && rDoc.v.__rst >= resets[k]);
+        if (isCoherentReset(lp.value) && !remoteNewerReset) {
+          d = { action: 'push', raw: localRaw, value: lp.value, ok: lp.ok, reset: true };
+          out.resets[k] = resets[k];
+        }
+      }
+      if (d.reset && !out.resets[k]) out.resets[k] = now;
+
       if (d.action === 'none') {
         if (localRaw !== undefined) out.shadow[k] = localRaw;
         out.stats.unchanged++;
       } else if (d.action === 'push') {
-        out.pushes.push({ key: k, doc: { v: d.value, t: now, d: device, enc: d.ok ? 'json' : 'raw' } });
+        var pv = d.value;
+        if (d.reset && pv && typeof pv === 'object' && !Array.isArray(pv)) {
+          pv = Object.assign({}, pv, { __rst: out.resets[k] || now });
+        }
+        out.pushes.push({ key: k, doc: { v: pv, t: now, d: device, enc: d.ok ? 'json' : 'raw' } });
         out.shadow[k] = localRaw;
         out.stats.pushed++;
       } else if (d.action === 'pull') {
