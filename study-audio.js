@@ -5,7 +5,7 @@
   "use strict";
 
   var WORKER = "https://study-ai.salah-study.workers.dev";
-  var CHUNK = 4;
+  var CHUNK = 20;
 
   var book = (function () {
     var m = location.pathname.match(/\/(drama|criticism|phonetics)\//);
