@@ -487,7 +487,7 @@
     var u = new SpeechSynthesisUtterance(item.t);
     u.lang = item.ar ? "ar-EG" : "en-US";
     if (v) u.voice = v;
-    u.rate = S.rate;
+    u.rate = item.ar ? S.rate : (book === "phonetics" ? Math.min(S.rate, 0.85) : S.rate);
     u.onend = function () { sayQueue(segments, token); };
     u.onerror = function () { sayQueue(segments, token); };
     try { SAY.speak(u); } catch (e) { sayStop(); }
