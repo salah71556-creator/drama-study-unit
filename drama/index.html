@@ -955,7 +955,24 @@ function ensureQSub(sub){
 (function(){
  var og=window.go;
  if(typeof og==="function"&&!og.__quizWrapped){
-  var w=function(t){var r=og.apply(this,arguments);if(t==="questions"){try{ensureQSub("lecture");}catch(e){}}return r;};
+  var w=function(t){
+   var r=og.apply(this,arguments);
+   if(t==="questions"){
+    try{
+     ensureQSub("lecture");
+     /* the panel must always have one visible subpanel; a fast tap during load
+        could otherwise land on a blank screen */
+     var pq=document.getElementById("p-questions");
+     if(pq&&!pq.querySelector(".subpanel.on")){
+      var lp=document.getElementById("qp-lecture");
+      if(lp)lp.classList.add("on");
+      var ls=pq.querySelector('.subtab[data-sub="lecture"]');
+      if(ls)ls.classList.add("on");
+     }
+    }catch(e){}
+   }
+   return r;
+  };
   w.__quizWrapped=true;window.go=w;
  }
 })();
