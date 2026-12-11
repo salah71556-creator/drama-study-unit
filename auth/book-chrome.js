@@ -424,12 +424,27 @@
     for (var i = 0; i < els.length; i++) els[i].parentNode.removeChild(els[i]);
   }
 
+  /* nothing recorded plays on a book page: no header button, no player bar */
+  function dropAudio() {
+    var ids = ['audioDialogueBtn', 'audioBar', 'audioPlayerBar'];
+    for (var i = 0; i < ids.length; i++) {
+      var n = document.getElementById(ids[i]);
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    }
+    var btns = document.querySelectorAll('.header-audio-btn, #audioBtn');
+    for (var j = 0; j < btns.length; j++) {
+      if (btns[j].parentNode) btns[j].parentNode.removeChild(btns[j]);
+    }
+  }
+
   function boot() {
     build();
     buildDock();
     bindAvatarSwitch();
     dropZoomPair();
-    loadAudioManifest();
+    dropAudio();
+    /* the per-page recorded audio is off the book pages: he does not want it */
+    // loadAudioManifest();
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);
     window.addEventListener('orientationchange', function () { setTimeout(padClearOfFloats, 300); });
