@@ -93,6 +93,7 @@
 .side-drawer.open { transform: translateX(0); }
 
 .drawer-profile { display: flex; align-items: center; gap: 12px; }
+.drawer-profile[hidden] { display: none !important; }
 
 .avatar-large {
   width: 46px;
