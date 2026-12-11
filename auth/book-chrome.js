@@ -373,12 +373,7 @@
     return true;
   }
 
-  function labelAvatar() {
-    var b = document.getElementById('profileBtn');
-    if (!b || !canFlip()) return;
-    b.setAttribute('aria-label', 'تبديل العرض: صورة أو نص — اضغط مطوّلاً للقائمة الشخصية');
-    b.setAttribute('title', 'اضغط لتبديل الصورة والنص');
-  }
+  function labelAvatar() { /* the circle opens the drawer; the view switch is a drawer row */ }
 
   function bindAvatarSwitch() {
     var HOLD = 500, timer = null, held = false;
@@ -412,10 +407,17 @@
     setTimeout(labelAvatar, 1200);   /* the account script paints the avatar a moment later */
   }
 
+  /* what the drawer's «صورة / نص» row shows: which of the two is on screen */
+  function bookView() {
+    if (typeof window.__bookView === 'function') return window.__bookView();
+    return overlayOpen() ? 'img' : 'txt';
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
-    pad: padClearOfFloats, dock: buildDock
+    pad: padClearOfFloats, dock: buildDock,
+    flip: flipView, view: bookView, canFlip: canFlip
   };
 
   /* the floating +/− pair sat on top of the page text; pinch-zoom stays */
@@ -452,7 +454,6 @@
     build();
     hideThemeRows();
     buildDock();
-    bindAvatarSwitch();
     dropZoomPair();
     dropAudio();
     /* the per-page recorded audio is off the book pages: he does not want it */

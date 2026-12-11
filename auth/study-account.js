@@ -164,6 +164,27 @@
       sec2.appendChild(c1);
       }
 
+      /* صورة / نص: the book page's own view switch, here beside the reading settings */
+      var flipFn = (set.flip) || (window.BookChrome && window.BookChrome.flip);
+      var viewFn = (set.view) || (window.BookChrome && window.BookChrome.view);
+      if (flipFn) {
+        var c0 = el('div', 'drawer-control');
+        c0.appendChild(el('span', '', '🖼 صورة / نص'));
+        var mode = el('span', '', '');
+        var word = function () {
+          var v = viewFn ? viewFn() : 'img';
+          return v === 'img' ? 'صورة' : 'نص';
+        };
+        mode.textContent = word();
+        c0.appendChild(mode);
+        c0.addEventListener('click', function () {
+          close();
+          flipFn();
+          setTimeout(function () { mode.textContent = word(); }, 120);
+        });
+        sec2.appendChild(c0);
+      }
+
       if (set.fontStep) {
       var c2 = el('div', 'drawer-control');
       c2.appendChild(el('span', '', 'Aa حجم الخط'));
