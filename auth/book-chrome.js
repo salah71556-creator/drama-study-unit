@@ -332,6 +332,60 @@
     var need = Math.max(0, Math.min(300, Math.round(vh - top) + 24));
     if (need > 0) host.style.paddingBottom = need + 'px';
   }
+  /* ── the S circle is the page switch ─────────────────────────────────
+     A book page shows either its image or its text. That used to be a strip
+     above the page; it is the header's avatar now: a tap flips the view, a
+     long press still opens the account drawer. Pages without a text layer
+     keep the avatar as it was. */
+  var VIEW_WORD = { img: 'وضع الصورة', txt: 'وضع النص' };
+
+  function flipView() {
+    if (typeof window.__setBookView !== 'function') return false;
+    var now = (typeof window.__bookView === 'function') ? window.__bookView() : 'img';
+    var next = now === 'txt' ? 'img' : 'txt';
+    window.__setBookView(next, true);
+    if (typeof window.toast === 'function') window.toast(VIEW_WORD[next]);
+    return true;
+  }
+
+  function labelAvatar() {
+    var b = document.getElementById('profileBtn');
+    if (!b || typeof window.__setBookView !== 'function') return;
+    b.setAttribute('aria-label', 'تبديل العرض: صورة أو نص — اضغط مطوّلاً للقائمة الشخصية');
+    b.setAttribute('title', 'اضغط لتبديل الصورة والنص');
+  }
+
+  function bindAvatarSwitch() {
+    var HOLD = 500, timer = null, held = false;
+    function hit(e) {
+      var b = e.target && e.target.closest ? e.target.closest('#profileBtn') : null;
+      return (b && typeof window.__setBookView === 'function') ? b : null;
+    }
+    function clear() { clearTimeout(timer); timer = null; }
+    document.addEventListener('pointerdown', function (e) {
+      if (!hit(e)) return;
+      held = false;
+      clear();
+      timer = setTimeout(function () {
+        held = true;
+        if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
+      }, HOLD);
+    }, true);
+    ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(function (ev) {
+      document.addEventListener(ev, clear, true);
+    });
+    document.addEventListener('click', function (e) {
+      if (!hit(e)) return;
+      clear();
+      e.preventDefault();
+      e.stopPropagation();          /* the avatar's own drawer listener must not also run */
+      if (held) { held = false; return; }
+      flipView();
+    }, true);
+    labelAvatar();
+    setTimeout(labelAvatar, 1200);   /* the account script paints the avatar a moment later */
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
@@ -341,6 +395,7 @@
   function boot() {
     build();
     buildDock();
+    bindAvatarSwitch();
     loadAudioManifest();
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);
