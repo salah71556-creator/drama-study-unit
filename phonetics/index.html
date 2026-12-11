@@ -1282,6 +1282,14 @@
     }
   }
 
+  @media (max-width: 380px) {
+    .top-bar { padding: 0 1px; gap: 1px; }
+    .bar-group { gap: 1px; }
+    .ctrl-btn { padding: 0 4px; }
+    .page-input { width: 46px; font-size: 11px; }
+    .page-drop-btn { padding: 0 3px; }
+  }
+
   @media (min-width: 600px) {
     .kb-keys-grid {
       grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
@@ -1885,6 +1893,28 @@
 
 
 .back-subj{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(223,184,76,.5);background:transparent;color:#dfb84c;font:800 12px inherit;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+  /* ===== بنك الأسئلة ===== */
+  .book-page.qbank { padding: 10px 10px 26px; display: block; }
+  .qb-head { background: var(--cream-paper); border: 1px solid var(--cream-border); border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .qb-head h1 { margin: 0 0 4px; font-size: 1.02em; color: var(--gold); }
+  .qb-head p { margin: 0 0 8px; font-size: .78em; color: var(--text-muted); line-height: 1.7; }
+  .qb-meta { font-size: .76em; font-weight: 700; margin-bottom: 8px; }
+  .qb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qb-chip { border: 1px solid var(--cream-border); background: var(--cream); color: var(--text-main); border-radius: 999px; padding: 5px 10px; font-size: .72em; font-family: inherit; font-weight: 700; }
+  .qb-chip.active { background: var(--gold); border-color: var(--gold); color: #132238; }
+  .qb-card { background: var(--cream-paper); border: 1px solid var(--cream-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .qb-card-h { display: flex; justify-content: space-between; gap: 8px; font-size: .7em; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
+  .qb-page { color: var(--gold); }
+  .qb-q { margin: 0 0 8px; font-size: .86em; line-height: 1.85; font-weight: 600; }
+  .qb-opts { display: flex; flex-direction: column; gap: 6px; }
+  .qb-opt { text-align: right; background: var(--cream); border: 1px solid var(--cream-border); border-radius: 9px; padding: 7px 10px; font-size: .78em; font-family: inherit; color: var(--text-main); line-height: 1.7; }
+  .qb-opt.ok { background: var(--hl-green); border-color: #3f9d63; }
+  .qb-opt.bad { background: var(--hl-pink); border-color: #c0556f; }
+  .qb-ans { margin-top: 8px; border-top: 1px dashed var(--cream-border); padding-top: 8px; font-size: .78em; line-height: 1.8; }
+  .qb-ans b { color: var(--gold); }
+  .qb-why { margin-top: 4px; color: var(--text-muted); }
+  .qb-reveal { margin-top: 8px; background: none; border: 1px solid var(--gold); color: var(--gold); border-radius: 999px; padding: 5px 12px; font-size: .74em; font-weight: 700; font-family: inherit; }
+  .qb-loading, .qb-empty { padding: 26px 12px; text-align: center; color: var(--text-muted); font-size: .85em; }
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#132238">
@@ -1931,8 +1961,9 @@
   .top-bar .back-subj{height:30px;padding:0 7px;font-size:10.5px}
   .bar-group{gap:2px;flex:0 0 auto}
   .bar-group .ctrl-btn{padding:0 3px}
-  .page-combo-wrap{max-width:62px}
-  .page-input{width:28px;padding:0 1px;font-size:10.5px}
+  .page-combo-wrap{max-width:none}
+  .page-input{width:64px;padding:0 2px;font-size:11.5px}
+  @media (max-width:380px){.top-bar{padding:0 1px;gap:1px}.bar-group{gap:1px}.ctrl-btn{padding:0 4px}.page-input{width:52px;font-size:11px}.page-drop-btn{padding:0 3px}}
   .page-drop-btn{padding:0 3px}
 }
 </style>
@@ -1948,31 +1979,12 @@
         <div id="pageComboMenu" class="page-combo-menu" role="listbox"></div>
       </div>
 
-      <div class="dropdown-wrap">
-        <button type="button" id="sectionBtn" class="ctrl-btn section-gold-btn">📖 الكتاب ▾</button>
-        <div id="sectionMenu" class="dropdown-menu" role="menu">
-          <button type="button" class="menu-item active" data-sec="book">
-            <span>📖 الكتاب</span><span>✓</span>
-          </button>
-          <button type="button" class="menu-item" data-sec="system">
-            <span>🎓 نظام التعلم</span><span></span>
-          </button>
-          <button type="button" class="menu-item" data-sec="ipa">
-            <span>🔤 لوحة الأصوات</span><span></span>
-          </button>
-          <button type="button" class="menu-item" data-sec="rules">
-            <span>⚡ شفرات البصمجة</span><span></span>
-          </button>
-          <button type="button" class="menu-item" data-sec="lab">
-            <span>🧪 المعمل</span><span></span>
-          </button>
-        </div>
-      </div>
-
       <div class="dropdown-wrap" id="tocWrap">
         <button type="button" id="tocBtn" class="ctrl-btn">الفهرس ▾</button>
         <div id="tocMenu" class="dropdown-menu" role="menu"></div>
       </div>
+
+      <button type="button" id="questionsBtn" class="ctrl-btn q-tab-btn" title="بنك أسئلة المادة">الأسئلة</button>
 
     </div>
 
@@ -2078,7 +2090,6 @@
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     Object.assign(state, saved);
-    if (state.section === "questions") state.section = "book";
     if (state.page < 0 || state.page >= PAGES.length) state.page = 0;
     if (state.labIdx < 0 || state.labIdx >= LAB_EXERCISES.length) state.labIdx = 0;
   } catch (e) {}
@@ -2094,8 +2105,7 @@
   const pageInput = document.getElementById("pageInput");
   const pageDropBtn = document.getElementById("pageDropBtn");
   const pageComboMenu = document.getElementById("pageComboMenu");
-  const sectionBtn = document.getElementById("sectionBtn");
-  const sectionMenu = document.getElementById("sectionMenu");
+  const questionsBtn = document.getElementById("questionsBtn");
   const tocBtn = document.getElementById("tocBtn");
   const tocMenu = document.getElementById("tocMenu");
   const langBtn = document.getElementById("langBtn");
@@ -2366,7 +2376,19 @@
     }
     enhanceEnglishBlocks(bookPage);
     bookViewport.scrollTop = 0;
+    markPageRead(state.page);
   }
+
+  /* progress the shelf can read: the book pages this device has actually opened */
+  function markPageRead(idx) {
+    const n = Number(idx);
+    if (!(n >= 0 && n < 194)) return;
+    if (!Array.isArray(state.pagesRead)) state.pagesRead = [];
+    if (state.pagesRead.indexOf(n) >= 0) return;
+    state.pagesRead.push(n);
+    saveState();
+  }
+  window.__phoneticsMarkRead = markPageRead;
 
   /* =========================================================
      7-MODULE VIDEO LEARNING SYSTEM + INSTANT EXAMS + IPA NAMES
@@ -3701,9 +3723,31 @@
     });
   }
 
+  function sectionsHTML() {
+    const items = [
+      ["book", "📖 الكتاب"],
+      ["questions", "❓ بنك الأسئلة"],
+      ["system", "🎓 نظام التعلم (7)"],
+      ["ipa", "🔤 لوحة الأصوات"],
+      ["rules", "⚡ شفرات البصمجة"],
+      ["lab", "🧪 المعمل (100)"]
+    ];
+    return '<div class="toc-group-header">أقسام المادة</div>' +
+      items.map(it => '<button type="button" class="menu-item' + (state.section === it[0] ? ' active' : '') + '" data-sec="' + it[0] + '"><span>' + it[1] + '</span><span>' + (state.section === it[0] ? '✓' : '') + '</span></button>').join('');
+  }
+
+  function bindSectionItems() {
+    tocMenu.querySelectorAll("[data-sec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        closeAllMenus();
+        switchSection(btn.dataset.sec);
+      });
+    });
+  }
+
   function buildTOC() {
     if (state.section === "system") {
-      tocMenu.innerHTML = `
+      tocMenu.innerHTML = sectionsHTML() + `
         <div class="toc-group-header">وحدات نظام التعلم الشامل (7 وحدات)</div>
         ${SYS_MODULES.map(m => `
           <button type="button" class="menu-item ${state.sysMod === m.id ? 'active' : ''}" data-tocsys="${m.id}">
@@ -3721,10 +3765,11 @@
           renderSystemSection();
         });
       });
+      bindSectionItems();
       return;
     }
 
-    tocMenu.innerHTML = TOC_ITEMS.map(item => {
+    tocMenu.innerHTML = sectionsHTML() + TOC_ITEMS.map(item => {
       if (item.type === "group") {
         return `<div class="toc-group-header">${item.title}</div>`;
       }
@@ -3743,6 +3788,7 @@
         renderBookPage();
       });
     });
+    bindSectionItems();
   }
 
   function buildComboMenu() {
@@ -3759,6 +3805,15 @@
       pageComboMenu.innerHTML = SYS_MODULES.map((m, i) => `
         <button type="button" class="page-combo-item ${i === mIdx ? 'active' : ''}" data-jumpsys="${m.id}">
           ${m.title}
+        </button>
+      `).join("");
+    } else if (state.section === "questions") {
+      const list = qFiltered();
+      const cur = Math.min(Math.max(0, Number(state.qIdx) || 0), Math.max(0, list.length - 1));
+      pageInput.value = list.length ? `سؤال ${cur + 1}` : "سؤال";
+      pageComboMenu.innerHTML = list.map((x, i) => `
+        <button type="button" class="page-combo-item ${i === cur ? 'active' : ''}" data-jumpq="${i}">
+          سؤال ${i + 1} · صفحة ${x.page}
         </button>
       `).join("");
     } else {
@@ -3778,6 +3833,16 @@
         saveState();
         syncTopBarUI();
         renderSystemSection();
+      });
+    });
+
+    pageComboMenu.querySelectorAll("[data-jumpq]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pageComboMenu.classList.remove("open");
+        state.qIdx = Number(btn.dataset.jumpq);
+        saveState();
+        syncTopBarUI();
+        qScrollTo(state.qIdx);
       });
     });
 
@@ -3804,20 +3869,7 @@
   }
 
   function syncTopBarUI() {
-    const labels = {
-      book: "📖 الكتاب ▾",
-      system: "🎓 نظام التعلم (7) ▾",
-      ipa: "🔤 لوحة الأصوات ▾",
-      rules: "⚡ البصمجة (25) ▾",
-      lab: "🧪 المعمل (100) ▾"
-    };
-    sectionBtn.textContent = labels[state.section] || "📖 الكتاب ▾";
-
-    sectionMenu.querySelectorAll(".menu-item").forEach(mi => {
-      const isAct = mi.dataset.sec === state.section;
-      mi.classList.toggle("active", isAct);
-      mi.lastElementChild.textContent = isAct ? "✓" : "";
-    });
+    if (questionsBtn) questionsBtn.classList.toggle("active", state.section === "questions");
 
     const langLabels = { "ar-only": "🌐 عربي", "bilingual": "🌐 مزدوج", "en-only": "🌐 English" };
     langBtn.textContent = langLabels[state.lang] || "🌐 مزدوج";
@@ -3842,6 +3894,7 @@
     saveState();
     syncTopBarUI();
     if (sec === "book") renderBookPage();
+    else if (sec === "questions") renderQuestionsBank();
     else if (sec === "system") renderSystemSection();
     else if (sec === "ipa") renderIPAChart();
     else if (sec === "rules") renderDecodingRules();
@@ -3849,25 +3902,17 @@
   }
 
   function closeAllMenus() {
-    sectionMenu.classList.remove("open");
     tocMenu.classList.remove("open");
     langMenu.classList.remove("open");
     pageComboMenu.classList.remove("open");
   }
 
-  sectionBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const was = sectionMenu.classList.contains("open");
-    closeAllMenus();
-    if (!was) sectionMenu.classList.add("open");
-  });
-
-  sectionMenu.querySelectorAll(".menu-item").forEach(mi => {
-    mi.addEventListener("click", () => {
+  if (questionsBtn) {
+    questionsBtn.addEventListener("click", () => {
       closeAllMenus();
-      switchSection(mi.dataset.sec);
+      switchSection(state.section === "questions" ? "book" : "questions");
     });
-  });
+  }
 
   tocBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -3916,6 +3961,14 @@
           saveState();
           syncTopBarUI();
           renderSystemSection();
+        } else if (state.section === "questions") {
+          const list = qFiltered();
+          if (num >= 1 && num <= list.length) {
+            state.qIdx = num - 1;
+            saveState();
+            syncTopBarUI();
+            qScrollTo(state.qIdx);
+          }
         } else if (num >= 1 && num <= PAGES.length) {
           state.section = "book";
           state.page = num - 1;
@@ -3979,6 +4032,169 @@
     }
   }, { passive: true });
 
+  /* ===== بنك الأسئلة: كل أسئلة صفحات الكتاب في مكان واحد ===== */
+  let qBank = null, qBankLoading = null;
+  let qFilter = "1-20";
+  let qShown = 60;
+
+  function qKey(page, i) { return page + ":" + i; }
+  function qSolvedMap() {
+    if (!state.qSolved || typeof state.qSolved !== "object" || Array.isArray(state.qSolved)) state.qSolved = {};
+    return state.qSolved;
+  }
+  function qEsc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function loadQBank() {
+    if (qBank) return Promise.resolve(qBank);
+    if (qBankLoading) return qBankLoading;
+    qBankLoading = fetch("../books/pages/phonetics/study.json", { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("qbank"); return r.json(); })
+      .then(function (j) {
+        const list = [];
+        Object.keys(j || {}).forEach(function (k) {
+          const page = parseInt(k, 10);
+          const raw = j[k] && j[k].questions;
+          const qs = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : null);
+          if (!page || !qs) return;
+          qs.forEach(function (q, i) {
+            if (!q || !q.q || !Array.isArray(q.o) || !q.o.length) return;
+            const c = (typeof q.c === "number" && q.c >= 0 && q.c < q.o.length) ? q.c : 0;
+            list.push({ page: page, i: i, q: q.q, o: q.o, c: c, why: q.why || "" });
+          });
+        });
+        list.sort(function (a, b) { return a.page - b.page || a.i - b.i; });
+        qBank = list;
+        return qBank;
+      })
+      .catch(function () { qBankLoading = null; qBank = []; return qBank; });
+    return qBankLoading;
+  }
+  function qFiltered() {
+    const all = qBank || [];
+    if (qFilter === "all") return all;
+    const p = qFilter.split("-").map(Number);
+    return all.filter(function (x) { return x.page >= p[0] && x.page <= p[1]; });
+  }
+  function qScrollTo(i) {
+    const el = document.getElementById("qbc-" + i);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+  }
+  function qCardHTML(x, i, solved) {
+    const st = solved[qKey(x.page, x.i)];
+    const done = st === "solved" || st === "wrong";
+    const opts = x.o.map(function (o, oi) {
+      let cls = "qb-opt";
+      if (done && oi === x.c) cls += " ok";
+      if (done && st === "wrong" && oi !== x.c) { /* keep the plain look */ }
+      return '<button type="button" class="' + cls + '" data-opt="' + oi + '"' + (done ? " disabled" : "") + '>' + (oi + 1) + '. ' + qEsc(o) + '</button>';
+    }).join("");
+    return '<article class="qb-card" id="qbc-' + i + '" data-qpage="' + x.page + '" data-qi="' + x.i + '">' +
+      '<div class="qb-card-h"><span class="qb-page">صفحة ' + x.page + '</span><span>سؤال ' + (i + 1) + '</span></div>' +
+      '<p class="qb-q">' + qEsc(x.q) + '</p>' +
+      '<div class="qb-opts">' + opts + '</div>' +
+      '<div class="qb-ans"' + (done ? "" : " hidden") + '><b>الإجابة: </b>' + qEsc(x.o[x.c] || "") +
+        (x.why ? '<div class="qb-why">' + qEsc(x.why) + '</div>' : '') + '</div>' +
+      '<button type="button" class="qb-reveal"' + (done ? " hidden" : "") + '>إظهار الإجابة</button>' +
+      '</article>';
+  }
+  function qMetaText() {
+    const all = qBank || [];
+    const solved = qSolvedMap();
+    let n = 0;
+    all.forEach(function (x) { if (solved[qKey(x.page, x.i)] === "solved") n++; });
+    return "الكل: " + all.length + " سؤال · اتحل: " + n + " · فاضل: " + (all.length - n);
+  }
+  function updateQBankMeta() {
+    const el = bookPage.querySelector(".qb-meta");
+    if (el) el.textContent = qMetaText();
+  }
+  function bindQBank() {
+    bookPage.querySelectorAll("[data-qf]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        qFilter = b.dataset.qf;
+        state.qIdx = 0;
+        qShown = 60;
+        saveState();
+        renderQuestionsBank();
+      });
+    });
+    bookPage.querySelectorAll(".qb-card").forEach(function (card) {
+      const page = Number(card.dataset.qpage), qi = Number(card.dataset.qi);
+      const item = (qBank || []).filter(function (x) { return x.page === page && x.i === qi; })[0];
+      if (!item) return;
+      const ans = card.querySelector(".qb-ans");
+      const rev = card.querySelector(".qb-reveal");
+      card.querySelectorAll("[data-opt]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const oi = Number(btn.dataset.opt);
+          const ok = oi === item.c;
+          const solved = qSolvedMap();
+          solved[qKey(page, qi)] = ok ? "solved" : "wrong";
+          saveState();
+          card.querySelectorAll("[data-opt]").forEach(function (b) {
+            b.disabled = true;
+            const o = Number(b.dataset.opt);
+            if (o === item.c) b.classList.add("ok");
+            else if (o === oi) b.classList.add("bad");
+          });
+          if (ans) ans.hidden = false;
+          if (rev) rev.hidden = true;
+          updateQBankMeta();
+        });
+      });
+      if (rev) rev.addEventListener("click", function () {
+        if (ans) ans.hidden = false;
+        rev.hidden = true;
+      });
+    });
+  }
+  function renderQuestionsBank() {
+    bookPage.className = "book-page qbank";
+    bookPage.innerHTML = '<div class="qb-loading">بجيب أسئلة المادة…</div>';
+    bookViewport.scrollTop = 0;
+    loadQBank().then(function () {
+      if (state.section !== "questions") return;
+      const all = qBank || [];
+      if (!all.length) {
+        bookPage.innerHTML = '<div class="qb-empty">ملف الأسئلة مش راضي يفتح دلوقتي. اتأكد إن معاك نت وجرّب تاني.</div>';
+        return;
+      }
+      if (qFilter !== "all" && !qFiltered().length) qFilter = "all";
+      const ranges = [];
+      for (let a = 1; a <= 180; a += 20) {
+        const b = a + 19;
+        let n = 0;
+        all.forEach(function (x) { if (x.page >= a && x.page <= b) n++; });
+        if (n) ranges.push([a, b, n]);
+      }
+      let chips = '<button type="button" class="qb-chip' + (qFilter === "all" ? " active" : "") + '" data-qf="all">الكل (' + all.length + ')</button>';
+      ranges.forEach(function (r) {
+        const key = r[0] + "-" + r[1];
+        chips += '<button type="button" class="qb-chip' + (qFilter === key ? " active" : "") + '" data-qf="' + key + '">ص ' + r[0] + ' – ' + r[1] + ' (' + r[2] + ')</button>';
+      });
+      const list = qFiltered();
+      const solved = qSolvedMap();
+      const upto = Math.min(list.length, qShown);
+      let cards = "";
+      for (let i = 0; i < upto; i++) cards += qCardHTML(list[i], i, solved);
+      const more = list.length > upto
+        ? '<button type="button" class="qb-reveal qb-more">اعرض ' + Math.min(60, list.length - upto) + ' كمان (' + (list.length - upto) + ' فاضل)</button>'
+        : '';
+      bookPage.innerHTML =
+        '<div class="qb-head"><h1>بنك أسئلة الصوتيات</h1>' +
+        '<p>سؤال على كل صفحة من صفحات الكتاب. اختار الإجابة وهتظهر الصح والشرح.</p>' +
+        '<div class="qb-meta">' + qMetaText() + '</div>' +
+        '<div class="qb-chips">' + chips + '</div></div>' + cards + more;
+      const moreBtn = bookPage.querySelector(".qb-more");
+      if (moreBtn) moreBtn.addEventListener("click", function () { qShown += 60; renderQuestionsBank(); });
+      bindQBank();
+      syncTopBarUI();
+    });
+  }
+
   syncTopBarUI();
   switchSection(state.section || "book");
 })();
@@ -3993,6 +4209,15 @@
 (function(){
 var PDF="../books/phonetics.pdf",doc=null,loading=null,zoom=1,N=194,AR=1651/1275,PGR=[1295,1454,504,1314,714,1444,1418,1352,1433,750,1588,938,1636,1586,1574,1578,1544,1546,1537,298,1588,1565,1560,1560,1573,1577,1523,1201,1584,1559,1573,1577,1538,379,1547,1547,1537,1546,1539,1546,1540,1544,867,1588,1542,1537,1505,1503,1540,1545,464,1587,1535,1533,1540,1527,1535,1303,1526,1536,1508,1501,1536,1543,3000,1527,1505,310,1584,1516,1517,1539,1534,1543,1541,935,1585,1507,1556,1563,1539,1536,1541,1542,978,1495,1565,1555,1521,1505,1539,1535,1515,1130,1520,1531,1542,1544,1541,1545,437,1585,1565,1546,1538,1546,1553,1553,579,1584,1525,1527,1554,1549,1544,1541,1542,1542,857,1583,1572,1540,1536,1524,1539,1542,1546,1556,1539,1546,1169,1517,1537,1544,1544,1539,1542,1542,1574,1580,671,1520,1422,1491,1547,1539,1540,1107,1585,1558,1544,1528,1547,1539,1546,1547,1542,1513,1584,1526,1545,1542,1542,1543,1318,1515,1544,1544,1543,1543,1542,1539,1428,1511,1537,1543,1545,1541,1541,1551,1325,714,1539,1560,1527,1566,1563,1548,1553,1563,1575,1573,1571,1570];
 var ov=document.getElementById("pbkOv"),sc=document.getElementById("pbkScroll");
+var markTimer=null;
+sc.addEventListener("scroll",function(){
+ if(markTimer)clearTimeout(markTimer);
+ markTimer=setTimeout(function(){
+  var top=sc.scrollTop+8,best=0,bd=1e9;
+  for(var i=0;i<sc.children.length;i++){var d=Math.abs(sc.children[i].offsetTop-top);if(d<bd){bd=d;best=i;}}
+  if(window.__phoneticsMarkRead)window.__phoneticsMarkRead(best);
+ },900);
+},{passive:true});
 var msg=document.createElement("div");
 msg.style.cssText="position:absolute;left:8px;right:8px;top:52px;z-index:9;display:none;padding:10px 14px;border-radius:10px;background:#8c1d18;color:#fff;font:600 13px system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.45)";
 ov.appendChild(msg);
