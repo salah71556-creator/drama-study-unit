@@ -124,7 +124,11 @@
       ".voc-del{width:26px;height:26px;border:1px solid #e6ddcb;border-radius:50%;background:transparent;color:#8c1d18;font-size:13px;line-height:1;cursor:pointer}" +
       ".voc-empty{font-size:.82em;color:#7b8794;text-align:center;padding:18px 0}" +
       ".voc-g-foot{margin-top:8px}" +
-      ".voc-open{font:inherit;font-size:.78em;padding:7px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#f7f3ea;color:#132238;cursor:pointer}";
+      ".voc-open{font:inherit;font-size:.78em;padding:7px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#f7f3ea;color:#132238;cursor:pointer}" +
+      ".voc-import{border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;padding:12px;margin-bottom:12px}" +
+      ".voc-ta{width:100%;box-sizing:border-box;font:inherit;font-size:.84em;padding:9px 11px;border:1px solid #d8cdb5;border-radius:10px;background:#fff;color:#1e3557;resize:vertical;direction:ltr;text-align:left}" +
+      ".voc-file{font:inherit;font-size:.78em;max-width:100%}" +
+      ".voc-preview{margin-top:10px}";
     document.head.appendChild(s);
   }
 
@@ -396,6 +400,20 @@
       var h = el("div", "voc-h");
       var title = el("h2", null, "المفردات");
       h.appendChild(title);
+      var impBtn = el("button", "voc-x", "⤓");
+      impBtn.type = "button";
+      impBtn.setAttribute("aria-label", "استيراد كلمات");
+      impBtn.title = "استيراد كلمات";
+      impBtn.addEventListener("click", function () {
+        var box = vocEl.querySelector(".voc-import");
+        if (!box) {
+          box = el("div", "voc-import");
+          vocEl.querySelector(".voc-body").insertBefore(box, vocEl.querySelector(".voc-body").firstChild);
+          vImportUI(box);
+        } else if (box.style.display === "none") { box.style.display = ""; }
+        else { box.style.display = "none"; }
+      }, false);
+      h.appendChild(impBtn);
       var x = el("button", "voc-x", "✕");
       x.type = "button";
       x.setAttribute("aria-label", "اقفل المفردات");
@@ -408,6 +426,173 @@
     }
     vocEl.classList.add("on");
     vPaint();
+  }
+
+  /* ===== import: paste, CSV, or xlsx. The xlsx engine is fetched once, when he picks a file ===== */
+  var XLSX_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+  var xlsxP = null;
+  function vXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (xlsxP) return xlsxP;
+    xlsxP = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = XLSX_URL;
+      sc.onload = function () { window.XLSX ? res(window.XLSX) : rej(new Error("no engine")); };
+      sc.onerror = function () { xlsxP = null; rej(new Error("engine failed")); };
+      document.head.appendChild(sc);
+    });
+    return xlsxP;
+  }
+
+  function vSplit(line) {
+    if (line.indexOf("\t") >= 0) return line.split("\t");
+    var out = [], cur = "", q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = !q; } }
+      else if ((c === "," || c === ";") && !q) { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function vNorm(rows) {
+    var d = vLoad();
+    var seen = {};
+    var list = [];
+    rows.forEach(function (r) {
+      if (!r) return;
+      var en = (r[0] || "").toString().trim();
+      var ar = (r[1] || "").toString().trim();
+      var ex = (r[2] || "").toString().trim();
+      var gname = (r[3] || "").toString().trim();
+      if (!en && !ar) return;
+      if (/^(word|english|كلمة)$/i.test(en)) return;
+      var gid = subject || "drama";
+      if (gname) {
+        var found = null;
+        VGROUPS.forEach(function (g) { if (g.name === gname || g.id === gname.toLowerCase()) found = g.id; });
+        if (found) gid = found;
+        else gid = gname.toLowerCase().replace(/\s+/g, "-");
+      }
+      var st = "ok";
+      if (!en || !ar) st = "missing";
+      var key = gid + "|" + en.toLowerCase();
+      if (st === "ok" && (seen[key] || d.words.some(function (w) { return w.group === gid && w.en.toLowerCase() === en.toLowerCase(); }))) st = "dup";
+      if (st === "ok") seen[key] = 1;
+      list.push({ en: en, ar: ar, ex: ex, group: gid, status: st });
+    });
+    return list;
+  }
+
+  function vCommit(list) {
+    var d = vLoad();
+    var added = 0;
+    list.forEach(function (r) {
+      if (r.status !== "ok") return;
+      d.words.push({
+        id: "w" + Date.now() + Math.floor(Math.random() * 10000) + added,
+        en: r.en, ar: r.ar, ex: r.ex || "", group: r.group,
+        box: 0, correct: 0, wrong: 0, last: 0, next: 0
+      });
+      added++;
+    });
+    vSave(d);
+    return added;
+  }
+
+  var vPending = null;
+
+  function vImportUI(box) {
+    box.textContent = "";
+    var ta = el("textarea", "voc-ta");
+    ta.placeholder = "الصق الكلمات هنا، كل كلمة في سطر: الكلمة، المعنى، مثال، المجموعة";
+    ta.rows = 4;
+    box.appendChild(ta);
+
+    var row = el("div", "voc-add");
+    var file = document.createElement("input");
+    file.type = "file";
+    file.accept = ".csv,.txt,.tsv,.xlsx";
+    file.className = "voc-file";
+    row.appendChild(file);
+    var parseBtn = el("button", "voc-save", "استورد");
+    parseBtn.type = "button";
+    row.appendChild(parseBtn);
+    box.appendChild(row);
+
+    var out = el("div", "voc-preview");
+    box.appendChild(out);
+
+    function show(list) {
+      vPending = list;
+      out.textContent = "";
+      if (!list.length) { out.appendChild(el("div", "voc-empty", "مفيش صفوف مفهومة.")); return; }
+      var ok = 0, dup = 0, miss = 0;
+      list.forEach(function (r) { if (r.status === "ok") ok++; else if (r.status === "dup") dup++; else miss++; });
+      out.appendChild(el("div", "voc-meta", ok + " صالحة · " + dup + " مكررة · " + miss + " ناقصة الترجمة"));
+      list.slice(0, 12).forEach(function (r) {
+        var line = el("div", "voc-row");
+        line.appendChild(el("span", "voc-en", r.en || "—"));
+        line.appendChild(el("span", "voc-ar", r.ar || "—"));
+        line.appendChild(el("span", "voc-st" + (r.status === "ok" ? "" : " learning"), r.status === "ok" ? r.group : (r.status === "dup" ? "مكررة" : "ناقصة")));
+        out.appendChild(line);
+      });
+      var go = el("button", "voc-save", "أكد الاستيراد");
+      go.type = "button";
+      go.style.marginTop = "10px";
+      go.addEventListener("click", function () {
+        var n = vCommit(vPending);
+        vPaint();
+        var body = vocEl.querySelector(".voc-body");
+        var msg = el("div", "voc-empty", "اتضاف " + n + " كلمة لقايمتك.");
+        if (body) body.insertBefore(msg, body.firstChild);
+      }, false);
+      out.appendChild(go);
+    }
+
+    parseBtn.addEventListener("click", function () {
+      var text = ta.value.trim();
+      if (!text) { out.textContent = ""; out.appendChild(el("div", "voc-empty", "الصق كلمات الأول، أو اختار ملف.")); return; }
+      var rows = text.split(/\r?\n/).map(vSplit);
+      show(vNorm(rows));
+    }, false);
+
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      out.textContent = "";
+      out.appendChild(el("div", "voc-empty", "بقرأ الملف…"));
+      if (/\.xlsx$/i.test(f.name)) {
+        /* the engine comes down once, here, and stays for the session */
+        vXlsx().then(function (X) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            try {
+              var wb = X.read(new Uint8Array(fr.result), { type: "array" });
+              var ws = wb.Sheets[wb.SheetNames[0]];
+              var rows = X.utils.sheet_to_json(ws, { header: 1, blankrows: false });
+              show(vNorm(rows));
+            } catch (e) {
+              out.textContent = "";
+              out.appendChild(el("div", "voc-empty", "الملف مش مقروء. جرّب تحفظه CSV."));
+            }
+          };
+          fr.readAsArrayBuffer(f);
+        })["catch"](function () {
+          out.textContent = "";
+          out.appendChild(el("div", "voc-empty", "محرك الإكسل محتاج نت أول مرة. حوّل الملف CSV أو الصق الكلمات."));
+        });
+        return;
+      }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var rows = String(rd.result || "").split(/\r?\n/).map(vSplit);
+        show(vNorm(rows));
+      };
+      rd.readAsText(f, "utf-8");
+    }, false);
   }
 
   function vPaint() {
