@@ -428,21 +428,6 @@
     return overlayOpen() ? 'img' : 'txt';
   }
 
-  /* ── the subject's own book, on Drive ────────────────────────────────
-     One clear link in the header of every subject page. It opens that
-     subject's Drive folder (essay: the single merged file he reads) in a
-     new tab, so every file the doctor gave is one tap away; nothing else
-     about the page changes. */
-  var BOOK_LINKS = {
-    drama: 'https://drive.google.com/drive/folders/1rziuLN5mGE-J905V3Dqw9leBW2KhaG_f',
-    criticism: 'https://drive.google.com/drive/folders/1sdSgVB0BkE-6v2_MqjCxV_KpYYLa5XnE',
-    phonetics: 'https://drive.google.com/drive/folders/1mUnm5NJpLzazdnAVc8L04S6AGH0ckY8l',
-    listening: 'https://drive.google.com/drive/folders/1yJ7V7H5kPeNXBTTNvmVV7BTJc9f5qHMd',
-    skills: 'https://drive.google.com/drive/folders/1wmVfOdbNLjSueQsl-_4te9AwjDtDjMLV',
-    translation: 'https://drive.google.com/drive/folders/1WeirA1qvy-JXCU9WpLfcy-c91XQyXwqN',
-    essay: 'https://drive.google.com/file/d/1RnxoWE05cOYlH5D3YaG5UFEVQ7dF156r/view'
-  };
-
   function subjectId() {
     var m = /\/([a-z]+)\/(index\.html)?$/.exec(location.pathname);
     return m ? m[1] : '';
@@ -463,38 +448,8 @@
     }
     if (!first) return;
     if (first.nextElementSibling !== prof) first.insertAdjacentElement('afterend', prof);
-    var link = document.getElementById('bookOnDriveRow');
-    if (link && prof.nextElementSibling !== link) prof.insertAdjacentElement('afterend', link);
   }
 
-  /* one row in the drawer, right under «رفوف الكتب», same shape as the others */
-  function addDrawerLink() {
-    var href = BOOK_LINKS[subjectId()];
-    if (!href || document.getElementById('bookOnDriveRow')) return;
-    var d = document.getElementById('sideDrawer');
-    if (!d) return;
-    var shelf = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
-    if (!shelf) return;
-    var a = document.createElement('a');
-    a.id = 'bookOnDriveRow';
-    a.className = 'drawer-item';
-    a.href = href;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.style.textDecoration = 'none';
-    a.textContent = '\u{1F4D5} الكتاب على الدرايف \u2197';
-    a.setAttribute('aria-label', 'كتاب المادة على الدرايف — يفتح في تاب جديد');
-    /* the book opens for a signed-in account only; otherwise the same Google
-       sign-in the site uses asks for it instead of the file */
-    a.addEventListener('click', function (e) {
-      var acc = window.StudyAccount;
-      if (acc && acc.signedIn && acc.signedIn()) return;
-      e.preventDefault();
-      if (acc && acc.open) acc.open();
-      if (acc && acc.signIn) acc.signIn();
-    });
-    shelf.insertAdjacentElement('afterend', a);
-  }
 
   /* the subject's sections, the way الصوتيات has them: a section appears only
      when that subject's own material has it and the page already has the view */
@@ -518,9 +473,12 @@
     return null;
   }
 
+  /* the rows stand on the page's own study tools; the old drawer rows that used
+     to carry them are gone with the old content */
   function sectionTarget(act) {
     if (act === 'book') return typeof window.go === 'function' || !!document.querySelector('.nav [data-tab="book"]');
-    return !!drawerRowByText(act === 'index' ? 'الفهرس' : 'الأسئلة');
+    var t = window.STUDY_TOOLS;
+    return !!(t && typeof t[act] === 'function');
   }
 
   function runSection(act) {
@@ -530,15 +488,15 @@
       if (b) b.click();
       return;
     }
-    var row = drawerRowByText(act === 'index' ? 'الفهرس' : 'الأسئلة');
-    if (row) row.click();
+    var t = window.STUDY_TOOLS;
+    if (t && typeof t[act] === 'function') { try { t[act](); } catch (e) {} }
   }
 
   function addSectionRows() {
     var list = SECTIONS[subjectId()];
     var d = document.getElementById('sideDrawer');
     if (!list || !d) return;
-    var base = document.getElementById('bookOnDriveRow') || d.querySelector('.drawer-item');
+    var base = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
     if (!base) return;
     var prev = base;
     for (var i = 0; i < list.length; i++) {
@@ -581,7 +539,7 @@
   function addContactLinks() {
     var d = document.getElementById('sideDrawer');
     if (!d || document.getElementById('contactRow-instagram')) return;
-    var last = document.getElementById('bookOnDriveRow') || d.querySelector('.drawer-item');
+    var last = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
     if (!last) return;
     for (var i = 0; i < CONTACTS.length; i++) {
       var c = CONTACTS[i];
@@ -678,13 +636,10 @@
     buildDock();
     dropZoomPair();
     dropAudio();
-    addDrawerLink();
-    setTimeout(addDrawerLink, 900);
     setTimeout(addSectionRows, 1000);
     setTimeout(addSectionRows, 2200);
     document.addEventListener('click', function () {
-      setTimeout(function () { addDrawerLink(); orderDrawer(); }, 120);
-      setTimeout(addDrawerLink, 600);
+      setTimeout(orderDrawer, 120);
       setTimeout(addSectionRows, 150);
       setTimeout(addSectionRows, 700);
     }, true);
@@ -693,7 +648,7 @@
     bindFocus();
     stripAssistant();
     [80, 400, 1200, 2500].forEach(function (t) { setTimeout(stripAssistant, t); });
-    setTimeout(function () { addDrawerLink(); addContactLinks(); orderDrawer(); }, 600);
+    setTimeout(function () { addContactLinks(); orderDrawer(); }, 600);
     setTimeout(orderDrawer, 1500);
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);

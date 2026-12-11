@@ -140,21 +140,6 @@
       drawer.appendChild(divider(''));
     }
 
-    // study tools: only when the page hands them over
-    if (t) {
-      var sec1 = el('div', 'drawer-section');
-      sec1.appendChild(el('h3', 'section-label', 'أدوات الدراسة'));
-      if (t.questions) sec1.appendChild(item('❓ الأسئلة', t.questions));
-      if (t.index) sec1.appendChild(item('📑 الفهرس والشرح', t.index));
-      if (t.mastery) sec1.appendChild(item('🎯 امتحن', t.mastery));
-      if (t.words) sec1.appendChild(item('🔖 المفردات - كلماتي', t.words));
-      if (t.original) sec1.appendChild(item('📄 الصفحة الأصلية', t.original));
-      if (sec1.childNodes.length > 1) {
-        drawer.appendChild(sec1);
-        drawer.appendChild(divider(''));
-      }
-    }
-
     // reading settings: only when the page hands them over
     var set = t && t.settings;
     if (set) {
