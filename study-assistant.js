@@ -91,7 +91,36 @@
       ".sa-close{flex:0 0 auto;margin:0;width:34px;height:34px;border:1px solid #d8cdb5;border-radius:50%;background:#efe7d6;color:#132238;font-size:15px;line-height:1;cursor:pointer}" +
       ".sa-back{position:fixed;inset:0;background:transparent;pointer-events:none;z-index:940}" +
       ".sa-back.on{pointer-events:auto}" +
-      ".sa-sheet{z-index:950}";
+      ".sa-sheet{z-index:950}" +
+      ".voc{position:fixed;inset:0;z-index:1200;background:#fbf7ef;display:none;flex-direction:column;direction:rtl;font-family:inherit}" +
+      ".voc.on{display:flex}" +
+      ".voc-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#132238;color:#fbf7ef}" +
+      ".voc-h h2{margin:0;font-size:1em;font-weight:800;flex:1}" +
+      ".voc-x{width:32px;height:32px;border:1px solid rgba(223,184,76,.5);border-radius:50%;background:transparent;color:#dfb84c;font-size:15px;line-height:1;cursor:pointer}" +
+      ".voc-body{flex:1;overflow:auto;padding:12px 14px 20px}" +
+      ".voc-tools{display:flex;gap:8px;margin-bottom:12px}" +
+      ".voc-search{flex:1;min-width:0;font:inherit;font-size:.85em;padding:9px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#fffdf9;color:#1e3557}" +
+      ".voc-sort{font:inherit;font-size:.8em;padding:9px 8px;border:1px solid #d8cdb5;border-radius:999px;background:#fffdf9;color:#1e3557}" +
+      ".voc-g{border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;padding:12px;margin-bottom:10px}" +
+      ".voc-g-top{display:flex;align-items:baseline;gap:8px}" +
+      ".voc-g-name{font-weight:800;font-size:.95em;color:#132238;flex:1}" +
+      ".voc-g-count{font-size:.78em;color:#7b8794}" +
+      ".voc-bar{height:6px;border-radius:999px;background:#efe7d6;margin:9px 0 7px;overflow:hidden}" +
+      ".voc-bar i{display:block;height:100%;background:#dfb84c}" +
+      ".voc-meta{display:flex;gap:10px;font-size:.74em;color:#5f6b78;flex-wrap:wrap}" +
+      ".voc-add{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}" +
+      ".voc-in{flex:1;min-width:110px;font:inherit;font-size:.84em;padding:9px 11px;border:1px solid #d8cdb5;border-radius:10px;background:#fffdf9;color:#1e3557}" +
+      ".voc-save{font:inherit;font-size:.82em;padding:9px 14px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
+      ".voc-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #efe7d6;font-size:.86em;color:#1d2733}" +
+      ".voc-en{font-weight:700;color:#132238;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".voc-ar{color:#5f6b78;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".voc-st{font-size:.7em;padding:3px 8px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#5f6b78;white-space:nowrap}" +
+      ".voc-st.learned{background:#eaf3e6;border-color:#bcd7b0;color:#3d6b2c}" +
+      ".voc-st.learning{background:#fdf1d8;border-color:#e6cf9b;color:#8a6a1e}" +
+      ".voc-del{width:26px;height:26px;border:1px solid #e6ddcb;border-radius:50%;background:transparent;color:#8c1d18;font-size:13px;line-height:1;cursor:pointer}" +
+      ".voc-empty{font-size:.82em;color:#7b8794;text-align:center;padding:18px 0}" +
+      ".voc-g-foot{margin-top:8px}" +
+      ".voc-open{font:inherit;font-size:.78em;padding:7px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#f7f3ea;color:#132238;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -125,6 +154,14 @@
     WRONG_LABELS.forEach(function (l) { wrongRef.appendChild(chipFor(l)); });
     group.appendChild(wrongRef);
     sheet.appendChild(group);
+
+    var vocabRow = el("div", "sa-group");
+    var vocabBtn = el("button", "voc-open", "المفردات — كلماتي");
+    vocabBtn.type = "button";
+    vocabBtn.style.width = "100%";
+    vocabBtn.addEventListener("click", function () { openVocab(); }, false);
+    vocabRow.appendChild(vocabBtn);
+    sheet.appendChild(vocabRow);
     /* one bar, the way WhatsApp does it: mic inside on the left, the words in the
        middle, the plus on the right, and the plus turns into send once he types */
     var row = el("div", "sa-row");
@@ -243,6 +280,204 @@
       say(outRef, q ? "السؤال اتنسخ. كمّل بيه في " + name + " في التاب الجديد." : "فتحت " + name + " في تاب جديد.");
     }, false);
     return b;
+  }
+
+  /* ===== vocabulary: groups per subject, local only, no network at all ===== */
+  var VKEY = "salah-vocab-v1";
+  var VGROUPS = [
+    { id: "drama", name: "الدراما" },
+    { id: "criticism", name: "النقد" },
+    { id: "phonetics", name: "الصوتيات" }
+  ];
+  var VINTERVAL = [0, 1, 3, 7, 14];
+
+  function vLoad() {
+    var raw = null;
+    try { raw = localStorage.getItem(VKEY); } catch (e) { raw = null; }
+    if (!raw) return { words: [] };
+    try { var d = JSON.parse(raw); return d && d.words ? d : { words: [] }; } catch (e) { return { words: [] }; }
+  }
+  function vSave(d) {
+    try { localStorage.setItem(VKEY, JSON.stringify(d)); } catch (e) {}
+  }
+  function vDay(ts) { return Math.floor(ts / 86400000); }
+  function vState(w) {
+    if (w.box >= VINTERVAL.length - 1) return "learned";
+    if (w.box <= 0 && !w.correct) return "new";
+    return "learning";
+  }
+  function vNext(w) { return (w.next || 0); }
+  function vDue(w) { return vNext(w) <= vDay(Date.now()); }
+  function vLabel(st) { return st === "learned" ? "متعلمة" : (st === "learning" ? "قيد التعلم" : "جديدة"); }
+
+  function vStamp(w, ok) {
+    if (ok) {
+      w.correct = (w.correct || 0) + 1;
+      w.box = Math.min(VINTERVAL.length - 1, (w.box || 0) + 1);
+    } else {
+      w.wrong = (w.wrong || 0) + 1;
+      w.box = 0;
+    }
+    w.last = vDay(Date.now());
+    w.next = w.last + VINTERVAL[w.box];
+    return w;
+  }
+
+  var vocEl = null, vocQuery = "", vocSort = "az";
+
+  function openVocab() {
+    shut();
+    if (!vocEl) {
+      vocEl = el("div", "voc");
+      vocEl.id = "vocScreen";
+      var h = el("div", "voc-h");
+      var title = el("h2", null, "المفردات");
+      h.appendChild(title);
+      var x = el("button", "voc-x", "✕");
+      x.type = "button";
+      x.setAttribute("aria-label", "اقفل المفردات");
+      x.addEventListener("click", function () { vocEl.classList.remove("on"); }, false);
+      h.appendChild(x);
+      vocEl.appendChild(h);
+      var body = el("div", "voc-body");
+      vocEl.appendChild(body);
+      document.body.appendChild(vocEl);
+    }
+    vocEl.classList.add("on");
+    vPaint();
+  }
+
+  function vPaint() {
+    var body = vocEl.querySelector(".voc-body");
+    var d = vLoad();
+    body.textContent = "";
+
+    var tools = el("div", "voc-tools");
+    var search = el("input", "voc-search");
+    search.type = "search";
+    search.placeholder = "ابحث في الكلمات أو المعاني…";
+    search.value = vocQuery;
+    search.addEventListener("input", function () { vocQuery = search.value.trim(); vPaint(); }, false);
+    tools.appendChild(search);
+    var sort = el("select", "voc-sort");
+    [["az", "أبجدي"], ["new", "الجديد أولاً"], ["due", "المستحق أولاً"]].forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      if (vocSort === o[0]) op.selected = true;
+      sort.appendChild(op);
+    });
+    sort.addEventListener("change", function () { vocSort = sort.value; vPaint(); }, false);
+    tools.appendChild(sort);
+    body.appendChild(tools);
+
+    var add = el("div", "voc-add");
+    var en = el("input", "voc-in"); en.type = "text"; en.placeholder = "الكلمة بالإنجليزي";
+    var ar = el("input", "voc-in"); ar.type = "text"; ar.placeholder = "المعنى بالعربي";
+    var gsel = el("select", "voc-sort");
+    VGROUPS.forEach(function (g) {
+      var op = document.createElement("option");
+      op.value = g.id; op.textContent = g.name;
+      if (subject === g.id) op.selected = true;
+      gsel.appendChild(op);
+    });
+    var save = el("button", "voc-save", "أضف");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      var e1 = en.value.trim(), a1 = ar.value.trim();
+      if (!e1 || !a1) { return; }
+      var dd = vLoad();
+      var hit = null;
+      dd.words.forEach(function (w) { if (w.en.toLowerCase() === e1.toLowerCase() && w.group === gsel.value) hit = w; });
+      if (hit) { hit.ar = hit.ar.indexOf(a1) < 0 ? hit.ar + " / " + a1 : hit.ar; }
+      else {
+        dd.words.push({ id: "w" + Date.now() + Math.floor(Math.random() * 1000), en: e1, ar: a1, group: gsel.value, box: 0, correct: 0, wrong: 0, last: 0, next: 0 });
+      }
+      vSave(dd);
+      en.value = ""; ar.value = "";
+      vPaint();
+    }, false);
+    add.appendChild(en); add.appendChild(ar); add.appendChild(gsel); add.appendChild(save);
+    body.appendChild(add);
+
+    var q = vocQuery.toLowerCase();
+    var words = d.words.filter(function (w) {
+      if (!q) return true;
+      return (w.en + " " + w.ar).toLowerCase().indexOf(q) >= 0;
+    });
+
+    VGROUPS.forEach(function (g) {
+      var all = d.words.filter(function (w) { return w.group === g.id; });
+      var nw = 0, lg = 0, ln = 0, due = 0;
+      all.forEach(function (w) {
+        var st = vState(w);
+        if (st === "new") nw++; else if (st === "learning") ln++; else lg++;
+        if (vDue(w)) due++;
+      });
+      var card = el("div", "voc-g");
+      var top = el("div", "voc-g-top");
+      top.appendChild(el("div", "voc-g-name", g.name));
+      top.appendChild(el("div", "voc-g-count", all.length + " كلمة"));
+      card.appendChild(top);
+      var pct = all.length ? Math.round((lg / all.length) * 100) : 0;
+      var bar = el("div", "voc-bar");
+      var fill = el("i");
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      var meta = el("div", "voc-meta");
+      meta.appendChild(el("span", null, lg + " متعلمة"));
+      meta.appendChild(el("span", null, ln + " قيد التعلم"));
+      meta.appendChild(el("span", null, nw + " جديدة"));
+      if (due) meta.appendChild(el("span", null, due + " مستحقة"));
+      card.appendChild(meta);
+
+      var mine = words.filter(function (w) { return w.group === g.id; });
+      if (vocSort === "az") mine.sort(function (a, b) { return a.en.localeCompare(b.en); });
+      else if (vocSort === "new") mine.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
+      else mine.sort(function (a, b) { return vNext(a) - vNext(b); });
+
+      var list = el("div");
+      mine.slice(0, 40).forEach(function (w) {
+        var st = vState(w);
+        var row = el("div", "voc-row");
+        row.appendChild(el("span", "voc-en", w.en));
+        row.appendChild(el("span", "voc-ar", w.ar));
+        var badge = el("span", "voc-st " + st, vLabel(st));
+        badge.title = vDue(w) ? "مستحقة للمراجعة" : "المراجعة بعد " + Math.max(0, vNext(w) - vDay(Date.now())) + " يوم";
+        row.appendChild(badge);
+        var ok = el("button", "voc-open", "عارفها");
+        ok.type = "button";
+        ok.addEventListener("click", function () {
+          var dd = vLoad();
+          dd.words.forEach(function (z) { if (z.id === w.id) vStamp(z, true); });
+          vSave(dd); vPaint();
+        }, false);
+        row.appendChild(ok);
+        var no = el("button", "voc-open", "مش فاكرها");
+        no.type = "button";
+        no.addEventListener("click", function () {
+          var dd = vLoad();
+          dd.words.forEach(function (z) { if (z.id === w.id) vStamp(z, false); });
+          vSave(dd); vPaint();
+        }, false);
+        row.appendChild(no);
+        var del = el("button", "voc-del", "✕");
+        del.type = "button";
+        del.setAttribute("aria-label", "احذف الكلمة");
+        del.addEventListener("click", function () {
+          var dd = vLoad();
+          dd.words = dd.words.filter(function (z) { return z.id !== w.id; });
+          vSave(dd); vPaint();
+        }, false);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+      if (!mine.length) list.appendChild(el("div", "voc-empty", "مفيش كلمات هنا لسه."));
+      card.appendChild(list);
+      body.appendChild(card);
+    });
+
+    if (!d.words.length) body.appendChild(el("div", "voc-empty", "ابدأ بكلمة واحدة. كل حاجة بتتخزن على جهازك، من غير نت."));
   }
 
   function contextText() {
