@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r125-drama-index";
+var VERSION="r126-hires-pages";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=6*60*60*1000; /* 6 hours: revalidate HTML/JS/text at most this often */
 var FILES=["index.html","subjects.json","import/index.html","read/index.html","study-assistant.js","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
@@ -25,7 +25,7 @@ self.addEventListener("fetch",function(e){
   if(r.method!=="GET")return;
   var key=relKey(r.url);
   if(!key)return;
-  var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
+  var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}(-hi)?\.webp$/.test(key);
   var isDoc=/^(index\.html|subjects\.json|import\/index\.html|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|study-assistant\.js|study-audio\.js|study-tap\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
