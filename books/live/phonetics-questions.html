@@ -1,0 +1,3443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light" data-lang="both">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>English Phonetics and Phonology — Written Exercises (Chapters 1–7)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf8f1;
+    --surface: #fffdf9;
+    --surface-2: #f4efe4;
+    --surface-3: #ece4d3;
+    --ink: #132238;
+    --ink-soft: #3a4a63;
+    --ink-muted: #64748b;
+    --navy: #132238;
+    --navy-light: #1e3557;
+    --gold: #b8891e;
+    --gold-soft: rgba(184, 137, 30, 0.14);
+    --border: #dfd6c3;
+    --popover-bg: #fffdf9;
+    --popover-border: #d8ccb4;
+    --shadow: 0 10px 28px rgba(19, 34, 56, 0.14);
+    --shadow-sm: 0 2px 8px rgba(19, 34, 56, 0.06);
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --base-font: 15.5px;
+    --hl-1: #fff2a6;
+    --hl-2: #c8f5d4;
+    --hl-3: #c7ebff;
+    --hl-4: #ffd1e1;
+    --hl-5: #e8d4ff;
+    --hl-6: #ffe0bd;
+    --hl-7: #bff2ea;
+    --hl-8: #ffd9cc;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f1724;
+    --surface: #162234;
+    --surface-2: #1d2c42;
+    --surface-3: #253752;
+    --ink: #f1f5f9;
+    --ink-soft: #cbd5e1;
+    --ink-muted: #94a3b8;
+    --navy: #0b121d;
+    --navy-light: #1e324f;
+    --gold: #eab308;
+    --gold-soft: rgba(234, 179, 8, 0.16);
+    --border: #2b3e5b;
+    --popover-bg: #18263b;
+    --popover-border: #334a6e;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.28);
+    --ok: #4ade80;
+    --ok-bg: rgba(22, 101, 52, 0.38);
+    --err: #f87171;
+    --err-bg: rgba(153, 27, 27, 0.38);
+    --hl-1: rgba(250, 204, 21, 0.32);
+    --hl-2: rgba(74, 222, 128, 0.30);
+    --hl-3: rgba(56, 189, 248, 0.30);
+    --hl-4: rgba(244, 114, 182, 0.32);
+    --hl-5: rgba(192, 132, 252, 0.32);
+    --hl-6: rgba(251, 146, 60, 0.32);
+    --hl-7: rgba(45, 212, 191, 0.30);
+    --hl-8: rgba(251, 113, 133, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    font-size: var(--base-font);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    line-height: 1.62;
+    transition: background 0.25s ease, color 0.25s ease;
+    padding-top: 52px;
+    padding-bottom: 40px;
+  }
+
+  .en, .ipa, code {
+    font-family: 'Noto Sans', 'Inter', system-ui, sans-serif;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .ipa {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  [data-lang="ar"] .lang-en { display: none !important; }
+  [data-lang="en"] .lang-ar { display: none !important; }
+
+  /* Sticky Top Navigation Bar */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 52px;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 2px solid var(--gold);
+    z-index: 990;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.2);
+  }
+
+  .topbar select {
+    flex: 1 1 130px;
+    min-width: 105px;
+    max-width: 310px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 10px;
+    padding: 0 7px;
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .topbar select option, .topbar select optgroup {
+    background: #132238;
+    color: #fff;
+  }
+
+  .nav-btn {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    transition: background 0.18s, transform 0.1s;
+  }
+
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .nav-btn:active { transform: scale(0.95); }
+
+  /* TOP-MOUNTED 8-COLOR HIGHLIGHTER TOOLBAR (NEVER AT BOTTOM) */
+  #hl-toolbar {
+    position: fixed;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 980;
+    background: var(--popover-bg);
+    border: 1px solid var(--popover-border);
+    border-bottom: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 6px 10px;
+    box-shadow: var(--shadow);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    max-width: 96vw;
+    animation: popDown 0.16s ease-out;
+  }
+
+  @keyframes popDown {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  .hl-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(19, 34, 56, 0.28);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+    flex-shrink: 0;
+  }
+
+  .hl-swatch:hover, .hl-swatch:active {
+    transform: scale(1.18);
+  }
+
+  .hl-clear-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  mark.user-hl {
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 2px;
+  }
+  mark.user-hl[data-hl="1"] { background: var(--hl-1); }
+  mark.user-hl[data-hl="2"] { background: var(--hl-2); }
+  mark.user-hl[data-hl="3"] { background: var(--hl-3); }
+  mark.user-hl[data-hl="4"] { background: var(--hl-4); }
+  mark.user-hl[data-hl="5"] { background: var(--hl-5); }
+  mark.user-hl[data-hl="6"] { background: var(--hl-6); }
+  mark.user-hl[data-hl="7"] { background: var(--hl-7); }
+  mark.user-hl[data-hl="8"] { background: var(--hl-8); }
+
+  /* Upper-area Dictionary & Term Popover Card */
+  #dict-popover {
+    position: fixed;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 975;
+    width: min(440px, 94vw);
+    background: var(--popover-bg);
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: popDown 0.16s ease-out;
+  }
+
+  .dict-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+
+  .dict-word-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dict-ipa {
+    background: var(--gold-soft);
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .dict-meaning {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.58;
+  }
+
+  /* Dopamine Celebration Toast */
+  #dopamine-toast {
+    position: fixed;
+    top: 60px;
+    right: 14px;
+    z-index: 985;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(21, 128, 61, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #dopamine-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Tappable English Words & Tappable Arabic Terms */
+  .en-word {
+    cursor: pointer;
+    border-bottom: 1px dotted rgba(184, 137, 30, 0.55);
+    border-radius: 3px;
+    transition: background 0.14s;
+  }
+  .en-word:hover, .en-word:active {
+    background: var(--gold-soft);
+  }
+
+  .ar-term {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 1.5px dashed var(--gold);
+    padding: 0 3px;
+    border-radius: 4px;
+    background: var(--gold-soft);
+  }
+
+  /* Collapsible TOC Drawer */
+  #toc-drawer {
+    display: none;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin: 10px auto 0;
+    max-width: 960px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  #toc-drawer.open { display: block; }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .toc-chap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 10px;
+  }
+
+  .toc-chap-title {
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--gold);
+    margin-bottom: 5px;
+  }
+
+  .toc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .toc-links a {
+    text-decoration: none;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px 7px;
+    transition: all 0.15s;
+  }
+
+  .toc-links a:hover {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 8px 10px 36px;
+  }
+
+  /* Subtle Compact Chapter Anchor Divider */
+  .chapter-section {
+    margin-top: 6px;
+  }
+
+  .chap-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 2px 7px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--gold);
+    scroll-margin-top: 60px;
+  }
+  .chap-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Exercise Card — Compact & Clean */
+  .ex-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-bottom: 11px;
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 62px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .ex-card.card-completed {
+    border-color: var(--ok);
+    box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.16);
+  }
+
+  .ex-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .ex-title-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .ex-num {
+    background: var(--navy);
+    color: #facc15;
+    border-radius: 8px;
+    padding: 1px 8px;
+    font-size: 0.79rem;
+    font-weight: 700;
+  }
+
+  .ex-score-pill {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+  .ex-score-pill.all-done {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  /* Verbatim Textbook Prompt + Clear Goal Breakdown */
+  .ex-prompt {
+    background: var(--surface-2);
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 9px;
+    border-right: 3px solid var(--gold);
+  }
+
+  .en-prompt-text {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.93rem;
+    line-height: 1.54;
+    user-select: text;
+    margin-bottom: 5px;
+  }
+
+  .book-example-box {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin: 5px 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    direction: ltr;
+    text-align: left;
+    user-select: text;
+  }
+
+  .goal-guide {
+    border-top: 1px dashed var(--border);
+    padding-top: 5px;
+    margin-top: 5px;
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+    line-height: 1.56;
+  }
+
+  .goal-tag {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 0.77rem;
+    padding: 0 6px;
+    border-radius: 6px;
+    margin-left: 4px;
+  }
+
+  /* COMPACT SINGLE-LINE ITEM ROWS */
+  .word-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  @media (min-width: 680px) {
+    .word-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+  }
+
+  .word-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+
+  .item-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .word-item.is-correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .word-item.is-wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  @keyframes popSuccess {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.022); }
+    100% { transform: scale(1); }
+  }
+  .pop-anim {
+    animation: popSuccess 0.28s ease-out;
+  }
+
+  .word-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .word-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .item-letter {
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 0.84rem;
+  }
+
+  .status-icon {
+    font-size: 0.92rem;
+    margin-right: 2px;
+  }
+
+  .audio-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+
+  .audio-btn:hover, .audio-btn:active {
+    transform: scale(1.1);
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  /* IPA Readonly Input Box — Compact Inline */
+  .ipa-input-wrap {
+    flex: 1 1 auto;
+    min-width: 115px;
+    max-width: 215px;
+    display: flex;
+    align-items: center;
+    direction: ltr;
+  }
+
+  .ipa-input {
+    width: 100%;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'Noto Sans', 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 0 8px;
+    direction: ltr;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    caret-color: var(--gold);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .ipa-input:focus, .ipa-input.active-ipa {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2.5px var(--gold-soft);
+  }
+
+  .ipa-input::placeholder {
+    color: var(--ink-muted);
+    font-weight: 400;
+    font-size: 0.77rem;
+  }
+
+  /* Inline IPA Keyboard Dock */
+  .ipa-dock {
+    width: 100%;
+    margin-top: 4px;
+    background: var(--surface);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: var(--shadow-sm);
+    direction: ltr;
+    animation: fadeIn 0.14s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ipa-dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .ipa-keys-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3.5px;
+    margin-bottom: 4px;
+  }
+
+  .ipa-key {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: 'Noto Sans', 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: background 0.1s, transform 0.08s;
+  }
+
+  .ipa-key:hover { background: var(--gold-soft); border-color: var(--gold); }
+  .ipa-key:active { transform: scale(0.92); }
+  .ipa-key.fn-key {
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  .ipa-key.close-key {
+    background: var(--err-bg);
+    color: var(--err);
+    border-color: var(--err);
+  }
+
+  /* Compact Select & Text Inputs */
+  .q-select, .q-text {
+    flex: 1 1 auto;
+    min-width: 130px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    outline: none;
+  }
+
+  .q-select:focus, .q-text:focus {
+    border-color: var(--gold);
+  }
+
+  .q-textarea {
+    width: 100%;
+    min-height: 54px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 6px 9px;
+    resize: vertical;
+    outline: none;
+  }
+
+  /* Exercise Controls Bar */
+  .ex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .btn {
+    border-radius: 10px;
+    padding: 5px 11px;
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { border-color: var(--gold); }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-hint {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: rgba(184, 137, 30, 0.4);
+  }
+
+  .btn-answer {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* Hint Box & Model Answer Box */
+  .hint-box {
+    display: none;
+    margin-top: 8px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(184, 137, 30, 0.4);
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-size: 0.86rem;
+    color: var(--ink);
+    line-height: 1.58;
+  }
+  .hint-box.show { display: block; }
+
+  .answer-box {
+    display: none;
+    margin-top: 9px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .answer-box.show { display: block; }
+
+  .answer-box-title {
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 0.89rem;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ans-list {
+    margin: 0;
+    padding-right: 17px;
+    font-size: 0.87rem;
+    line-height: 1.62;
+  }
+  .ans-list li {
+    margin-bottom: 4px;
+  }
+
+  /* SVG Diagram Container */
+  .svg-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Broad vs Narrow Compact Row in Ex 5.1 */
+  .bn-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .bn-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 9px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .bn-row.is-correct {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .bn-row.is-wrong {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .bn-top-flex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .bn-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 200px;
+    direction: ltr;
+  }
+
+  .bn-inputs .ipa-input {
+    font-size: 0.87rem;
+    padding: 0 6px;
+  }
+
+  /* Consonant Classification Chips (Ex 7.1) */
+  .chip-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 7px;
+    margin-bottom: 8px;
+    direction: ltr;
+  }
+
+  .c-chip {
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'Noto Sans', 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.89rem;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .c-chip.selected {
+    background: var(--gold);
+    color: #132238;
+    border-color: var(--gold);
+    transform: scale(1.06);
+  }
+
+  .c-chip.used {
+    opacity: 0.35;
+  }
+
+  .manner-buckets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+
+  .bucket {
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border);
+    border-radius: 11px;
+    padding: 7px;
+    min-height: 60px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .bucket:hover { border-color: var(--gold); }
+  .bucket.is-correct {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .bucket.is-wrong {
+    border-style: solid;
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+
+  .bucket-title {
+    font-weight: 800;
+    font-size: 0.81rem;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .bucket-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    direction: ltr;
+  }
+  .bucket-pill {
+    background: var(--navy);
+    color: #facc15;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-family: 'Noto Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.83rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP NAVIGATION BAR -->
+<header class="topbar">
+  <select id="jump-select" aria-label="الانتقال إلى الفصل أو التمرين">
+    <option value="">📖 اختر الفصل أو التمرين...</option>
+    <optgroup label="Chapter 1: Introduction">
+      <option value="chap-1">Chapter 1: Introduction</option>
+      <option value="ex-1-1">Ex 1.1 — Accent Names (RP / BBC)</option>
+      <option value="ex-1-2">Ex 1.2 — Accent vs. Dialect</option>
+      <option value="ex-1-3">Ex 1.3 — Syllable Strength (Stress)</option>
+      <option value="ex-1-4">Ex 1.4 — Counting Phonemes</option>
+    </optgroup>
+    <optgroup label="Chapter 2: Production & Short Vowels">
+      <option value="chap-2">Chapter 2: Speech Sounds & Short Vowels</option>
+      <option value="ex-2-1">Ex 2.1 — Vocal Tract Articulators (SVG)</option>
+      <option value="ex-2-2">Ex 2.2 — Cardinal Vowel Labels</option>
+      <option value="ex-2-3">Ex 2.3 — Short Vowel Quadrilateral (SVG)</option>
+      <option value="ex-2-4">Ex 2.4 — Short Vowels in Words</option>
+    </optgroup>
+    <optgroup label="Chapter 3: Long Vowels & Diphthongs">
+      <option value="chap-3">Chapter 3: Long Vowels, Diphthongs & Triphthongs</option>
+      <option value="ex-3-1">Ex 3.1 — Diphthong Glides Diagram (SVG)</option>
+      <option value="ex-3-2">Ex 3.2 — Long Vowel Symbols</option>
+      <option value="ex-3-3">Ex 3.3 — Diphthong Symbols</option>
+    </optgroup>
+    <optgroup label="Chapter 4: Voicing & Plosives">
+      <option value="chap-4">Chapter 4: Voicing & Plosives</option>
+      <option value="ex-4-1">Ex 4.1 — Articulation of 'goat' & 'ape'</option>
+      <option value="ex-4-2">Ex 4.2 — Plosive Words Transcription</option>
+    </optgroup>
+    <optgroup label="Chapter 5: Phonemes & Symbols">
+      <option value="chap-5">Chapter 5: Broad vs. Narrow Transcription</option>
+      <option value="ex-5-1">Ex 5.1 — Broad / / vs Narrow [ ] (9 Words)</option>
+    </optgroup>
+    <optgroup label="Chapter 6: Fricatives & Affricates">
+      <option value="chap-6">Chapter 6: Fricatives & Affricates</option>
+      <option value="ex-6-1">Ex 6.1 — Fricatives & Affricates Transcription</option>
+      <option value="ex-6-2">Ex 6.2 — Articulation of 'fishes'</option>
+    </optgroup>
+    <optgroup label="Chapter 7: Nasals & Other Consonants">
+      <option value="chap-7">Chapter 7: Nasals & Other Consonants</option>
+      <option value="ex-7-1">Ex 7.1 — Classify Consonant Phonemes</option>
+      <option value="ex-7-2">Ex 7.2 — Nasals & Non-Rhotic Transcription</option>
+      <option value="ex-7-3">Ex 7.3 — Soft Palate Movements</option>
+    </optgroup>
+  </select>
+
+  <button type="button" class="nav-btn" id="toc-toggle">الفهرس ▾</button>
+  <button type="button" class="nav-btn" id="lang-toggle">🌐 مزدوج</button>
+  <button type="button" class="nav-btn" id="sfx-toggle" title="أصوات التشجيع">🔔</button>
+  <button type="button" class="nav-btn" id="font-dec" aria-label="تصغير الخط">A-</button>
+  <button type="button" class="nav-btn" id="font-inc" aria-label="تكبير الخط">A+</button>
+  <button type="button" class="nav-btn" id="theme-toggle" aria-label="الوضع الليلي">🌙</button>
+</header>
+
+<!-- TOP-MOUNTED 8-COLOR HIGHLIGHTER TOOLBAR (FIXED DIRECTLY UNDER TOPBAR) -->
+<div id="hl-toolbar" role="toolbar" aria-label="أداة التظليل النصي">
+  <button type="button" class="hl-swatch" data-hl="1" style="background:#fff2a6" title="أصفر"></button>
+  <button type="button" class="hl-swatch" data-hl="2" style="background:#c8f5d4" title="أخضر"></button>
+  <button type="button" class="hl-swatch" data-hl="3" style="background:#c7ebff" title="أزرق"></button>
+  <button type="button" class="hl-swatch" data-hl="4" style="background:#ffd1e1" title="وردي"></button>
+  <button type="button" class="hl-swatch" data-hl="5" style="background:#e8d4ff" title="بنفسجي"></button>
+  <button type="button" class="hl-swatch" data-hl="6" style="background:#ffe0bd" title="برتقالي"></button>
+  <button type="button" class="hl-swatch" data-hl="7" style="background:#bff2ea" title="تركواز"></button>
+  <button type="button" class="hl-swatch" data-hl="8" style="background:#ffd9cc" title="خوخي"></button>
+  <button type="button" class="hl-clear-btn" id="hl-clear" title="إزالة التظليل">✕</button>
+</div>
+
+<!-- UPPER-AREA DICTIONARY & TERM POPOVER -->
+<div id="dict-popover" role="dialog" aria-label="معنى ونطق الكلمة">
+  <div class="dict-head">
+    <div class="dict-word-title">
+      <span id="dict-word" class="en">word</span>
+      <span id="dict-ipa" class="dict-ipa ipa">/wɜːd/</span>
+      <button type="button" class="audio-btn" id="dict-speak-btn" title="نطق بريطاني en-GB">🔊</button>
+    </div>
+    <button type="button" class="hl-clear-btn" id="dict-close" aria-label="إغلاق">✕</button>
+  </div>
+  <div id="dict-meaning" class="dict-meaning">المعنى</div>
+</div>
+
+<!-- DOPAMINE CELEBRATION TOAST -->
+<div id="dopamine-toast">🎯 عاش يا بطل!</div>
+
+<!-- COLLAPSIBLE TABLE OF CONTENTS -->
+<div class="container">
+  <nav id="toc-drawer" aria-label="فهرس الفصول والتمارين">
+    <div style="font-weight:800; font-size:0.9rem; color:var(--ink);">📑 فهرس التمارين التحريرية (Chapters 1 – 7)</div>
+    <div class="toc-grid">
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 1: Introduction</div>
+        <div class="toc-links">
+          <a href="#ex-1-1">Ex 1.1</a>
+          <a href="#ex-1-2">Ex 1.2</a>
+          <a href="#ex-1-3">Ex 1.3</a>
+          <a href="#ex-1-4">Ex 1.4</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 2: Speech Sounds &amp; Short Vowels</div>
+        <div class="toc-links">
+          <a href="#ex-2-1">Ex 2.1 (SVG)</a>
+          <a href="#ex-2-2">Ex 2.2</a>
+          <a href="#ex-2-3">Ex 2.3 (SVG)</a>
+          <a href="#ex-2-4">Ex 2.4</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 3: Long Vowels &amp; Diphthongs</div>
+        <div class="toc-links">
+          <a href="#ex-3-1">Ex 3.1 (SVG)</a>
+          <a href="#ex-3-2">Ex 3.2</a>
+          <a href="#ex-3-3">Ex 3.3</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 4: Voicing &amp; Plosives</div>
+        <div class="toc-links">
+          <a href="#ex-4-1">Ex 4.1</a>
+          <a href="#ex-4-2">Ex 4.2</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 5: Phonemes &amp; Symbols</div>
+        <div class="toc-links">
+          <a href="#ex-5-1">Ex 5.1 (Broad &amp; Narrow)</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 6: Fricatives &amp; Affricates</div>
+        <div class="toc-links">
+          <a href="#ex-6-1">Ex 6.1</a>
+          <a href="#ex-6-2">Ex 6.2</a>
+        </div>
+      </div>
+      <div class="toc-chap">
+        <div class="toc-chap-title">Chapter 7: Nasals &amp; Other Consonants</div>
+        <div class="toc-links">
+          <a href="#ex-7-1">Ex 7.1</a>
+          <a href="#ex-7-2">Ex 7.2</a>
+          <a href="#ex-7-3">Ex 7.3</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 1: INTRODUCTION                                   -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-1">
+    <div class="chap-divider">Chapter 1 — Introduction</div>
+
+    <!-- Ex 1.1 -->
+    <article class="ex-card" id="ex-1-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 1.1</span> <span class="en">Accent Names for Teaching British English</span></div>
+        <span class="ex-score-pill" id="score-1-1">0 / 3</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Give three different names that have been used for the accent usually used for teaching the pronunciation of British English.</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اذكر ثلاثة أسماء مختلفة اتقالت على اللكنة اللي بنستخدمها عادةً في تعليم نطق الإنجليزية البريطانية.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> السؤال عايز يتأكد إنك عارف المسمّيات التلاتة المشهورة للهجة البريطانية القياسية في الكتاب (أول ما تكتب اسم صح في كل خانة هينوّر أخضر على طول).</div>
+        </div>
+      </div>
+      <div class="word-grid">
+        <div class="word-item" id="card-1-1-a">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">1)</span> <span class="lang-ar" style="font-size:0.85rem;">الاسم الأول</span><span class="status-icon" id="st-1-1-a"></span></div>
+            <input type="text" class="q-text en" id="in-1-1-a" placeholder="e.g. RP / Received Pronunciation" oninput="liveCheckEx1_1()">
+          </div>
+        </div>
+        <div class="word-item" id="card-1-1-b">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">2)</span> <span class="lang-ar" style="font-size:0.85rem;">الاسم الثاني</span><span class="status-icon" id="st-1-1-b"></span></div>
+            <input type="text" class="q-text en" id="in-1-1-b" placeholder="e.g. BBC pronunciation" oninput="liveCheckEx1_1()">
+          </div>
+        </div>
+        <div class="word-item" id="card-1-1-c">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">3)</span> <span class="lang-ar" style="font-size:0.85rem;">الاسم الثالث</span><span class="status-icon" id="st-1-1-c"></span></div>
+            <input type="text" class="q-text en" id="in-1-1-c" placeholder="e.g. PSP / General British" oninput="liveCheckEx1_1()">
+          </div>
+        </div>
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-1-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-1-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-1-1" onclick="toggleBox('ans-1-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-1-1">💡 <strong>تلميح سريع:</strong> اكتب في كل خانة واحد من دول: <strong>RP</strong> أو <strong>BBC</strong> أو <strong>PSP</strong> (أو <strong>GB</strong>).</div>
+      <div class="answer-box" id="ans-1-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ol class="ans-list">
+          <li><strong class="en">Received Pronunciation (RP)</strong> — النطق المتلقّى أو المعتمد (ده الاسم القديم الأشهر، بس بيتر روتش شايف إنه بيدي إيحاء طبقي).</li>
+          <li><strong class="en">BBC pronunciation</strong> — نطق هيئة الإذاعة البريطانية (ده الاسم اللي المؤلف بيفضّله لأنه واقعي وأدق).</li>
+          <li><strong class="en">Public School Pronunciation (PSP)</strong> أو <strong class="en">General British (GB)</strong> — نطق المدارس الخاصة البريطانية أو الإنجليزية البريطانية العامة.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- Ex 1.2 -->
+    <article class="ex-card" id="ex-1-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 1.2</span> <span class="en">Accent vs. Dialect</span></div>
+        <span class="ex-score-pill" id="score-1-2">0 / 2</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">What is the difference between accent and dialect?</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> إيه الفرق بين اللكنة (accent) واللهجة (dialect)؟</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تفرّق بين حاجتين الناس بتخلط بينهم: واحدة بتخص طريقة نطق الأصوات بس، والتانية أوسع وبتشمل الكلمات والقواعد كمان.</div>
+        </div>
+      </div>
+      <div class="word-grid">
+        <div class="word-item" id="card-1-2-a">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">a)</span> <span class="en">Accent</span><span class="status-icon" id="st-1-2-a"></span></div>
+            <select class="q-select" id="in-1-2-a" onchange="liveCheckEx1_2('a')">
+              <option value="">-- اختر المعنى --</option>
+              <option value="pron">Pronunciation only (اختلاف النطق فقط)</option>
+              <option value="all">Pronunciation, vocabulary &amp; grammar (النطق والكلمات والقواعد)</option>
+            </select>
+          </div>
+        </div>
+        <div class="word-item" id="card-1-2-b">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">b)</span> <span class="en">Dialect</span><span class="status-icon" id="st-1-2-b"></span></div>
+            <select class="q-select" id="in-1-2-b" onchange="liveCheckEx1_2('b')">
+              <option value="">-- اختر المعنى --</option>
+              <option value="pron">Pronunciation only (اختلاف النطق فقط)</option>
+              <option value="all">Pronunciation, vocabulary, grammar &amp; word order</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-1-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-1-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-1-2" onclick="toggleBox('ans-1-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-1-2">💡 <strong>تلميح:</strong> الـ <strong>Accent</strong> تخص الصوت والنطق بس (زي مصري بيتكلم إنجليزي بلكنة مصرية)، أما الـ <strong>Dialect</strong> فتغيّر الكلمات والقواعد كمان (زي الصعيدي والإسكندراني أو البريطاني والأمريكي).</div>
+      <div class="answer-box" id="ans-1-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <p><strong class="en">Accent</strong> refers only to differences in <strong>pronunciation</strong> (اللكنة معناها اختلاف في طريقة نطق الأصوات وبس).</p>
+        <p><strong class="en">Dialect</strong> refers to a variety of a language which is different from others not just in <strong>pronunciation</strong>, but also in such matters as <strong>vocabulary, grammar and word order</strong> (اللهجة أوسع بكتير؛ بتختلف في المفردات والقواعد وترتيب الجملة جنب النطق).</p>
+      </div>
+    </article>
+
+    <!-- Ex 1.3 -->
+    <article class="ex-card" id="ex-1-3">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 1.3</span> <span class="en">Relative Strength of a Syllable</span></div>
+        <span class="ex-score-pill" id="score-1-3">0 / 1</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Which word is used to refer to the relative strength of a syllable?</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> إيه الكلمة اللي بنستخدمها عشان نشير للقوة النسبية للمقطع الصوتي؟</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب منك تكتب اسم المصطلح الإنجليزي اللي بيعبّر عن التشديد أو الضغط على مقطع معين في الكلمة بحيث يبان أقوى من باقي المقاطع.</div>
+        </div>
+      </div>
+      <div class="word-item" id="card-1-3" style="max-width:440px;">
+        <div class="item-main-row">
+          <div class="word-left"><span class="lang-ar" style="font-size:0.86rem;">المصطلح:</span><span class="status-icon" id="st-1-3"></span></div>
+          <input type="text" class="q-text en" id="in-1-3" placeholder="اكتب الكلمة بالإنجليزية..." oninput="liveCheckEx1_3()">
+        </div>
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-1-3')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-1-3')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-1-3" onclick="toggleBox('ans-1-3')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-1-3">💡 <strong>تلميح:</strong> كلمة من 6 حروف أولها <strong>S</strong> ومعناها "النبر الصوتي" (وبنحط لها شرطة فوق <code>ˈ</code> في القاموس).</div>
+      <div class="answer-box" id="ans-1-3">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <p><strong class="en">Stress</strong> — النبر الصوتي: يعني إنك تتكّى على مقطع في الكلمة وتنطقه بصوت أعلى وأوضح وأطول شوية من باقي مقاطع الكلمة.</p>
+      </div>
+    </article>
+
+    <!-- Ex 1.4 -->
+    <article class="ex-card" id="ex-1-4">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 1.4</span> <span class="en">Counting Phonemes (Sounds)</span></div>
+        <span class="ex-score-pill" id="score-1-4">0 / 5</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">How many sounds (phonemes) do you think there are in the following words?</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> تفتكر فيه كام صوت (<span class="ar-term" data-term="phoneme">فونيم</span>) في الكلمات اللي جاية دي؟</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تبطّل تعد الحروف المكتوبة وتعدّ <strong>الأصوات اللي ودنك بتسمعها فعلاً</strong>؛ لأن الإنجليزي مليان حروف بتتكتب وما بتتنطقش أو حرفين بيعملوا صوت واحد.</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-1-4"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-1-4')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-1-4')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-1-4" onclick="toggleBox('ans-1-4')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-1-4">💡 <strong>تلميح:</strong> اضغط على 🔊 واسمع بعناية: حرف <code>e</code> في آخر <code>love</code> صامت، و<code>l</code> في <code>half</code> صامت، و<code>w</code> في <code>wrist</code> صامت، و<code>ough</code> في <code>ought</code> كلها صوت واحد طويل <span class="ipa">/ɔː/</span>!</div>
+      <div class="answer-box" id="ans-1-4">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">love</span></strong> → <strong>3</strong> أصوات: <span class="ipa">/lʌv/</span> (حرف <code>e</code> الأخير مكتوب بس مش بيتنطق).</li>
+          <li><strong>b) <span class="en">half</span></strong> → <strong>3</strong> أصوات: <span class="ipa">/hɑːf/</span> (حرف <code>l</code> صامت، وحرف <code>a</code> عمل حركة طويلة واحدة).</li>
+          <li><strong>c) <span class="en">wrist</span></strong> → <strong>4</strong> أصوات: <span class="ipa">/rɪst/</span> (حرف <code>w</code> في الأول صامت).</li>
+          <li><strong>d) <span class="en">shrink</span></strong> → <strong>5</strong> أصوات: <span class="ipa">/ʃrɪŋk/</span> (الـ <code>sh</code> صوت واحد <span class="ipa">/ʃ/</span>، والـ <code>n</code> قبل الـ <code>k</code> بتتنطق <span class="ipa">/ŋ/</span>).</li>
+          <li><strong>e) <span class="en">ought</span></strong> → <strong>2</strong> صوتين بس: <span class="ipa">/ɔːt/</span> (الأربع حروف <code>ough</code> كلهم طلعوا صوت واحد طويل <span class="ipa">/ɔː/</span> وبعده <span class="ipa">/t/</span>).</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 2: PRODUCTION OF SPEECH SOUNDS & SHORT VOWELS     -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-2">
+    <div class="chap-divider">Chapter 2 — The Production of Speech Sounds &amp; Short Vowels</div>
+
+    <!-- Ex 2.1 -->
+    <article class="ex-card" id="ex-2-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 2.1</span> <span class="en">The Articulators (Vocal Tract Diagram)</span></div>
+        <span class="ex-score-pill" id="score-2-1">0 / 5</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">On the diagram provided, various articulators are indicated by labelled arrows (a–e). Give the names for the articulators.</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> على الرسمة اللي قدامك، فيه أسهم عليها حروف (a–e) بتشاور على أعضاء نطق مختلفة. اكتب أسماء الأعضاء دي.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تحفظ خريطة بقّك من جوه وأسماء الأماكن اللي اللسان والشفة بيلمسوها عشان نطلع كل حرف صح.</div>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 420 255" width="360" role="img" aria-label="Vocal Tract Articulators Diagram">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#b8891e"/>
+            </marker>
+          </defs>
+          <path d="M90,40 C140,15 265,20 315,70 C355,110 360,180 335,235 L245,235 L245,185 C220,185 205,165 205,145 L145,145 C125,145 115,135 115,125 L135,120 L115,112 C110,105 118,95 130,92 L105,72 C100,62 108,48 125,42" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.78"/>
+          <path d="M128,86 C155,64 215,62 252,92 C265,104 268,122 265,142" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4,3" opacity="0.6"/>
+          <path d="M125,113 L134,113 L134,122 L127,122 Z" fill="#b8891e" opacity="0.7"/>
+          <path d="M135,111 C146,105 156,98 168,94 C188,87 212,88 232,96 C244,101 250,112 248,124" fill="none" stroke="#1e3557" stroke-width="3.2"/>
+          <path d="M124,132 L133,132 L133,139 L124,139 Z" fill="#b8891e" opacity="0.7"/>
+          <path d="M138,139 C155,128 182,120 212,126 C234,131 245,152 245,185" fill="rgba(184,137,30,0.22)" stroke="#b8891e" stroke-width="2.5"/>
+          <line x1="265" y1="142" x2="265" y2="235" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+
+          <line x1="295" y1="68" x2="244" y2="103" stroke="#b8891e" stroke-width="2" marker-end="url(#arr)"/>
+          <circle cx="305" cy="62" r="12" fill="#132238"/>
+          <text x="305" y="66" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">a</text>
+
+          <line x1="65" y1="78" x2="142" y2="106" stroke="#b8891e" stroke-width="2" marker-end="url(#arr)"/>
+          <circle cx="54" cy="74" r="12" fill="#132238"/>
+          <text x="54" y="78" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">b</text>
+
+          <line x1="175" y1="195" x2="178" y2="132" stroke="#b8891e" stroke-width="2" marker-end="url(#arr)"/>
+          <circle cx="175" cy="208" r="12" fill="#132238"/>
+          <text x="175" y="212" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">c</text>
+
+          <line x1="195" y1="45" x2="195" y2="85" stroke="#b8891e" stroke-width="2" marker-end="url(#arr)"/>
+          <circle cx="195" cy="33" r="12" fill="#132238"/>
+          <text x="195" y="37" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">d</text>
+
+          <line x1="65" y1="158" x2="114" y2="138" stroke="#b8891e" stroke-width="2" marker-end="url(#arr)"/>
+          <circle cx="54" cy="162" r="12" fill="#132238"/>
+          <text x="54" y="166" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">e</text>
+        </svg>
+      </div>
+
+      <div class="word-grid" id="grid-2-1"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-2-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-2-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-2-1" onclick="toggleBox('ans-2-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-2-1">💡 <strong>تلميح:</strong> السهم (b) بيشاور على الحتة الخشنة اللي ورا سنانك اللي فوق على طول (<span class="en">Alveolar ridge</span>)، و(d) على سقف بقّك العظمي اللي في النص (<span class="en">Hard palate</span>)، و(a) على الحتة الطرية اللي في آخر سقف بقّك من جوه (<span class="en">Soft palate</span>).</div>
+      <div class="answer-box" id="ans-2-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">Soft palate (Velum)</span></strong> — <span class="ar-term" data-term="velum">الحنك الرخو</span>: ده الجزء الطري اللي في آخر سقف بقّك من جوه عند اللهاة؛ بيطلع لفوق يقفل طريق الأنف في الأصوات العادية، وينزل لتحت يفتح طريق الأنف في أصوات الغنّة زي <span class="ipa">/m, n, ŋ/</span>.</li>
+          <li><strong>b) <span class="en">Alveolar ridge</span></strong> — <span class="ar-term" data-term="alveolar">النتوء اللثوي</span>: الحتة البارزة الخشنة اللي ورا سنانك الأمامية اللي فوق مباشرة (اللي لسانك بيخبط فيها لما تقول <span class="ipa">/t, d, n, s, z/</span>).</li>
+          <li><strong>c) <span class="en">Front of tongue</span></strong> — مقدمة اللسان: الجزء من اللسان اللي بيواجه سقف الحلق الصلب.</li>
+          <li><strong>d) <span class="en">Hard palate</span></strong> — <span class="ar-term" data-term="hardpalate">الحنك الصلب</span>: سقف بقّك العظمي الناشف اللي في نص البق.</li>
+          <li><strong>e) <span class="en">Lower lip</span></strong> — الشفة السفلى.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 2.2 -->
+    <article class="ex-card" id="ex-2-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 2.2</span> <span class="en">Cardinal Vowel Descriptive Labels</span></div>
+        <span class="ex-score-pill" id="score-2-2">0 / 5</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Using the descriptive labels introduced for vowel classification, say what the following cardinal vowels are:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> باستخدام المصطلحات الوصفية بتاعة تصنيف الحركات، قول إيه هو وصف الحركات المعيارية (<span class="ar-term" data-term="cardinal">Cardinal vowels</span>) اللي جاية دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب توصف كل حركة بـ 3 حاجات: <strong>1) ارتفاع اللسان</strong> (مقفول <span class="en">close</span> ولا مفتوح <span class="en">open</span>)، <strong>2) مكان اللسان</strong> (قدام <span class="en">front</span> ولا ورا <span class="en">back</span>)، <strong>3) شكل الشفايف</strong> (مدوّرة <span class="en">rounded</span> ولا مفرودة <span class="en">spread</span>).</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-2-2"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-2-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-2-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-2-2" onclick="toggleBox('ans-2-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-2-2">💡 <strong>تلميح:</strong> الحركات اللي قدام <code>[i, e, ɛ, a]</code> شفايفك بتكون مفرودة (<span class="en">spread</span>)، أما الحركات اللي ورا <code>[u, o, ɔ]</code> فشفايفك بتتضم وتبقى مدوّرة (<span class="en">rounded</span>).</div>
+      <div class="answer-box" id="ans-2-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="ipa">[u]</span></strong> → <strong class="en">Close back rounded</strong> (حركة خلفية مقفولة وشفايفها مدوّرة — رقم 8 في المرجع).</li>
+          <li><strong>b) <span class="ipa">[e]</span></strong> → <strong class="en">Close-mid front spread</strong> (حركة أمامية نص مقفولة وشفايفها مفرودة — رقم 2 في المرجع).</li>
+          <li><strong>c) <span class="ipa">[a]</span></strong> → <strong class="en">Open front spread</strong> (حركة أمامية مفتوحة على الآخر وشفايفها مفرودة — رقم 4 في المرجع).</li>
+          <li><strong>d) <span class="ipa">[i]</span></strong> → <strong class="en">Close front spread</strong> (حركة أمامية مقفولة على الآخر وشفايفها مفرودة — رقم 1 في المرجع).</li>
+          <li><strong>e) <span class="ipa">[o]</span></strong> → <strong class="en">Close-mid back rounded</strong> (حركة خلفية نص مقفولة وشفايفها مدوّرة — رقم 7 في المرجع).</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 2.3 -->
+    <article class="ex-card" id="ex-2-3">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 2.3</span> <span class="en">Short Vowels on the Vowel Quadrilateral</span></div>
+        <span class="ex-score-pill" id="score-2-3">0 / 4</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Draw a vowel quadrilateral and indicate on it the correct places for the following English vowels: a) æ b) ʌ c) ɪ d) e</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> ارسم الشكل الرباعي للحركات وحدّد عليه الأماكن الصح للحركات الإنجليزية الأربعة دي: <span class="ipa">/æ/</span>، <span class="ipa">/ʌ/</span>، <span class="ipa">/ɪ/</span>، <span class="ipa">/e/</span>.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تربط مكان النقطة جوه <span class="ar-term" data-term="quadrilateral">الرباعي الصوتي</span> بوصف حركة لسانك جوه بقّك لكل صوت من الأربعة.</div>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 380 215" width="340" role="img" aria-label="English Short Vowels Quadrilateral">
+          <polygon points="60,30 320,30 320,185 155,185" fill="rgba(184,137,30,0.06)" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="92" y1="82" x2="320" y2="82" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.5"/>
+          <line x1="123" y1="134" x2="320" y2="134" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.5"/>
+          <line x1="190" y1="30" x2="237" y2="185" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.5"/>
+
+          <text x="60" y="19" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">Front</text>
+          <text x="190" y="19" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">Central</text>
+          <text x="320" y="19" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">Back</text>
+
+          <circle cx="115" cy="62" r="13" fill="#132238" stroke="#b8891e" stroke-width="2"/>
+          <text x="115" y="67" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">c</text>
+
+          <circle cx="110" cy="108" r="13" fill="#132238" stroke="#b8891e" stroke-width="2"/>
+          <text x="110" y="113" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">d</text>
+
+          <circle cx="142" cy="158" r="13" fill="#132238" stroke="#b8891e" stroke-width="2"/>
+          <text x="142" y="163" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">a</text>
+
+          <circle cx="232" cy="148" r="13" fill="#132238" stroke="#b8891e" stroke-width="2"/>
+          <text x="232" y="153" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="13">b</text>
+        </svg>
+      </div>
+
+      <div class="word-grid" id="grid-2-3"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-2-3')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-2-3')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-2-3" onclick="toggleBox('ans-2-3')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-2-3">💡 <strong>تلميح:</strong> في الناحية الشمال (Front) من فوق لتحت بالترتيب: <span class="ipa">/ɪ/</span> فوق، تحتها <span class="ipa">/e/</span> في النص، وتحتها <span class="ipa">/æ/</span> قريبة من القاع، أما <span class="ipa">/ʌ/</span> ففي النص (<span class="en">Central</span>).</div>
+      <div class="answer-box" id="ans-2-3">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="ipa">/æ/</span></strong>: حركة أمامية تحت النص ومقربة من الفتح (Front, between open-mid and open).</li>
+          <li><strong>b) <span class="ipa">/ʌ/</span></strong>: حركة في نص البق ومفتوحة شوية لتحت (Central, more open than open-mid).</li>
+          <li><strong>c) <span class="ipa">/ɪ/</span></strong>: حركة أمامية مائلة للنص وقريبة من الإغلاق (Front-centralised, just above close-mid).</li>
+          <li><strong>d) <span class="ipa">/e/</span></strong>: حركة أمامية في المنطقة الوسطى بين النص مقفول والنص مفتوح (Front, between close-mid and open-mid).</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 2.4 -->
+    <article class="ex-card" id="ex-2-4">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 2.4</span> <span class="en">Short Vowel Symbols in Words</span></div>
+        <span class="ex-score-pill" id="score-2-4">0 / 8</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Write the symbols for the vowels in the following words:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرموز الصوتية للحركات اللي جوه الكلمات دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تكتب رمز الحركة القصيرة بس (<span class="ipa">ɪ, e, æ, ʌ, ɒ, ʊ</span>) لكل كلمة؛ الهدف إنك ما تتخدعش بالسبيلينج وتسمع الصوت الحقيقي.</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-2-4"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-2-4')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-2-4')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-2-4" onclick="toggleBox('ans-2-4')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-2-4">💡 <strong>تلميح:</strong> اسمع النطق البريطاني بالضغط على 🔊: كلمتين <code>bread</code> و<code>friend</code> فيهم <span class="ipa">/e/</span>، و<code>foot</code> و<code>pull</code> فيهم <span class="ipa">/ʊ/</span>.</div>
+      <div class="answer-box" id="ans-2-4">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">bread</span></strong> → <span class="ipa">/e/</span> (<span class="ipa">/bred/</span>)</li>
+          <li><strong>b) <span class="en">rough</span></strong> → <span class="ipa">/ʌ/</span> (<span class="ipa">/rʌf/</span>)</li>
+          <li><strong>c) <span class="en">foot</span></strong> → <span class="ipa">/ʊ/</span> (<span class="ipa">/fʊt/</span>)</li>
+          <li><strong>d) <span class="en">hymn</span></strong> → <span class="ipa">/ɪ/</span> (<span class="ipa">/hɪm/</span>)</li>
+          <li><strong>e) <span class="en">pull</span></strong> → <span class="ipa">/ʊ/</span> (<span class="ipa">/pʊl/</span>)</li>
+          <li><strong>f) <span class="en">cough</span></strong> → <span class="ipa">/ɒ/</span> (<span class="ipa">/kɒf/</span>)</li>
+          <li><strong>g) <span class="en">mat</span></strong> → <span class="ipa">/æ/</span> (<span class="ipa">/mæt/</span>)</li>
+          <li><strong>h) <span class="en">friend</span></strong> → <span class="ipa">/e/</span> (<span class="ipa">/frend/</span>)</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 3: LONG VOWELS, DIPHTHONGS AND TRIPHTHONGS        -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-3">
+    <div class="chap-divider">Chapter 3 — Long Vowels, Diphthongs and Triphthongs</div>
+
+    <!-- Ex 3.1 -->
+    <article class="ex-card" id="ex-3-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 3.1</span> <span class="en">Diphthong Glides on the Vowel Diagram</span></div>
+        <span class="ex-score-pill" id="score-3-1">0 / 4</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">On the vowel diagram provided, indicate the glides for the diphthongs in the following words: a) fright b) home c) clear d) cow</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> على رسمة الحركات اللي قدامك، حدّد مسار الانزلاق (<span class="ar-term" data-term="diphthong">للحركات المركبة</span>) في الكلمات دي: <span class="en">fright, home, clear, cow</span>.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تكتب رمز الحركة المركبة لكل كلمة (زي <span class="ipa">/aɪ/</span>)، والهدف تفهم السهم على الرسمة بيتحرك منين لفين جوه بقّك.</div>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 380 215" width="340" role="img" aria-label="Diphthong Glides Diagram">
+          <defs>
+            <marker id="glide-arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L7,3.5 z" fill="#b8891e"/>
+            </marker>
+          </defs>
+          <polygon points="60,30 320,30 320,185 155,185" fill="rgba(184,137,30,0.06)" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="92" y1="82" x2="320" y2="82" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.45"/>
+          <line x1="123" y1="134" x2="320" y2="134" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.45"/>
+
+          <line x1="115" y1="62" x2="205" y2="108" stroke="#b8891e" stroke-width="2.5" marker-end="url(#glide-arr)"/>
+          <circle cx="105" cy="56" r="11" fill="#132238"/>
+          <text x="105" y="60" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="12">c</text>
+
+          <line x1="215" y1="108" x2="282" y2="66" stroke="#b8891e" stroke-width="2.5" marker-end="url(#glide-arr)"/>
+          <circle cx="215" cy="108" r="11" fill="#132238"/>
+          <text x="215" y="112" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="12">b</text>
+
+          <line x1="185" y1="176" x2="122" y2="76" stroke="#b8891e" stroke-width="2.5" marker-end="url(#glide-arr)"/>
+          <circle cx="185" cy="176" r="11" fill="#132238"/>
+          <text x="185" y="180" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="12">a</text>
+
+          <line x1="242" y1="176" x2="290" y2="76" stroke="#b8891e" stroke-width="2.5" marker-end="url(#glide-arr)"/>
+          <circle cx="242" cy="176" r="11" fill="#132238"/>
+          <text x="242" y="180" text-anchor="middle" fill="#facc15" font-weight="bold" font-size="12">d</text>
+        </svg>
+      </div>
+
+      <div class="word-grid" id="grid-3-1"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-3-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-3-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-3-1" onclick="toggleBox('ans-3-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-3-1">💡 <strong>تلميح:</strong> <code>fright</code> بتتزحلق لفوق ناحية <span class="ipa">/ɪ/</span>، و<code>home</code> بتبدأ من النص <span class="ipa">/ə/</span> وتروح لـ <span class="ipa">/ʊ/</span>، و<code>clear</code> بترجع للنص <span class="ipa">/ə/</span>، و<code>cow</code> بتطلع لـ <span class="ipa">/ʊ/</span>.</div>
+      <div class="answer-box" id="ans-3-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">fright</span></strong> → <span class="ipa">/aɪ/</span>: بتبدأ من تحت وتطلع لفوق ناحية <span class="ipa">/ɪ/</span>.</li>
+          <li><strong>b) <span class="en">home</span></strong> → <span class="ipa">/əʊ/</span>: بتبدأ من نص البق <span class="ipa">/ə/</span> وتروح لورا ناحية <span class="ipa">/ʊ/</span>.</li>
+          <li><strong>c) <span class="en">clear</span></strong> → <span class="ipa">/ɪə/</span>: بتبدأ من <span class="ipa">/ɪ/</span> وتنزل لنص البق عند الشوا <span class="ipa">/ə/</span>.</li>
+          <li><strong>d) <span class="en">cow</span></strong> → <span class="ipa">/aʊ/</span>: بتبدأ من تحت وتطلع لورا ناحية <span class="ipa">/ʊ/</span>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 3.2 -->
+    <article class="ex-card" id="ex-3-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 3.2</span> <span class="en">Long Vowel Symbols</span></div>
+        <span class="ex-score-pill" id="score-3-2">0 / 9</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Write the symbols for the long vowels in the following words:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرموز الصوتية للحركات الطويلة الموجودة في الكلمات دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تختار واحد من الرموز الطويلة الخمسة (<span class="ipa">iː, ɜː, ɑː, ɔː, uː</span>) لكل كلمة، وما تنساش النقطتين <code>ː</code> بتوع الإطالة!</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-3-2"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-3-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-3-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-3-2" onclick="toggleBox('ans-3-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-3-2">💡 <strong>تلميح:</strong> الكلمات <code>learn, err, curl</code> كلهم فيهم نفس الصوت الطويل الوسطي <span class="ipa">/ɜː/</span> (وحرف r مش بيتنطق في البريطاني).</div>
+      <div class="answer-box" id="ans-3-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">broad</span></strong> → <span class="ipa">/ɔː/</span> (<span class="ipa">/brɔːd/</span>)</li>
+          <li><strong>b) <span class="en">ward</span></strong> → <span class="ipa">/ɔː/</span> (<span class="ipa">/wɔːd/</span>)</li>
+          <li><strong>c) <span class="en">calf</span></strong> → <span class="ipa">/ɑː/</span> (<span class="ipa">/kɑːf/</span>)</li>
+          <li><strong>d) <span class="en">learn</span></strong> → <span class="ipa">/ɜː/</span> (<span class="ipa">/lɜːn/</span>)</li>
+          <li><strong>e) <span class="en">cool</span></strong> → <span class="ipa">/uː/</span> (<span class="ipa">/kuːl/</span>)</li>
+          <li><strong>f) <span class="en">team</span></strong> → <span class="ipa">/iː/</span> (<span class="ipa">/tiːm/</span>)</li>
+          <li><strong>g) <span class="en">err</span></strong> → <span class="ipa">/ɜː/</span> (<span class="ipa">/ɜː/</span>)</li>
+          <li><strong>h) <span class="en">seal</span></strong> → <span class="ipa">/iː/</span> (<span class="ipa">/siːl/</span>)</li>
+          <li><strong>i) <span class="en">curl</span></strong> → <span class="ipa">/ɜː/</span> (<span class="ipa">/kɜːl/</span>)</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 3.3 -->
+    <article class="ex-card" id="ex-3-3">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 3.3</span> <span class="en">Diphthong Symbols</span></div>
+        <span class="ex-score-pill" id="score-3-3">0 / 9</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Write the symbols for the diphthongs in the following words:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرموز الصوتية للحركات المركبة (<span class="ar-term" data-term="diphthong">Diphthongs</span>) في الكلمات دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تكتب رمز الحركة المركبة (اللي بتتكون من حركتين ورا بعض في نفس المقطع) لكل كلمة من التسعة على النطق البريطاني.</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-3-3"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-3-3')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-3-3')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-3-3" onclick="toggleBox('ans-3-3')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-3-3">💡 <strong>تلميح:</strong> في البريطاني، <code>tone</code> بتتكتب <span class="ipa">/əʊ/</span> (بشوا في الأول)، و<code>hair</code> بتتكتب <span class="ipa">/eə/</span> بدون حرف r.</div>
+      <div class="answer-box" id="ans-3-3">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">tone</span></strong> → <span class="ipa">/əʊ/</span> (<span class="ipa">/təʊn/</span>)</li>
+          <li><strong>b) <span class="en">style</span></strong> → <span class="ipa">/aɪ/</span> (<span class="ipa">/staɪl/</span>)</li>
+          <li><strong>c) <span class="en">out</span></strong> → <span class="ipa">/aʊ/</span> (<span class="ipa">/aʊt/</span>)</li>
+          <li><strong>d) <span class="en">way</span></strong> → <span class="ipa">/eɪ/</span> (<span class="ipa">/weɪ/</span>)</li>
+          <li><strong>e) <span class="en">beer</span></strong> → <span class="ipa">/ɪə/</span> (<span class="ipa">/bɪə/</span>)</li>
+          <li><strong>f) <span class="en">coil</span></strong> → <span class="ipa">/ɔɪ/</span> (<span class="ipa">/kɔɪl/</span>)</li>
+          <li><strong>g) <span class="en">hair</span></strong> → <span class="ipa">/eə/</span> (<span class="ipa">/heə/</span>)</li>
+          <li><strong>h) <span class="en">why</span></strong> → <span class="ipa">/aɪ/</span> (<span class="ipa">/waɪ/</span>)</li>
+          <li><strong>i) <span class="en">prey</span></strong> → <span class="ipa">/eɪ/</span> (<span class="ipa">/preɪ/</span>)</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 4: VOICING AND CONSONANTS (PLOSIVES)              -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-4">
+    <div class="chap-divider">Chapter 4 — Voicing and Consonants (Plosives)</div>
+
+    <!-- Ex 4.1 -->
+    <article class="ex-card" id="ex-4-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 4.1</span> <span class="en">Articulation of 'goat' and 'ape'</span></div>
+        <span class="ex-score-pill" id="score-4-1">0 / 2</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Write brief descriptions of the actions of the articulators and the respiratory system in the words given below. Your description should start and finish with the position for normal breathing. Here is a description of the pronunciation of the word 'bee' biː as an example:</div>
+        <div class="book-example-box en en-prompt-text">Starting from the position for normal breathing, the lips are closed and the lungs are compressed to create air pressure in the vocal tract. The tongue moves to the position for a close front vowel, with the front of the tongue raised close to the hard palate. The vocal folds are brought close together and voicing begins; the lips then open, releasing the compressed air. Voicing continues for the duration of an iː vowel. Then the lung pressure is lowered, voicing ceases and the articulators return to the normal breathing position.<br><strong>Words to describe: (a) goat; (b) ape.</strong></div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب وصف مختصر لحركة أعضاء النطق والجهاز التنفسي في الكلمات اللي تحت، بحيث تبدأ وصفك من وضع التنفس الطبيعي وتنتهي بالرجوع للتنفس الطبيعي (ومدّيك مثال جاهز على كلمة <span class="en">bee</span>).</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تتتبع بالترتيب اللي بيحصل جوه بقّك وحنجرتك والرئتين في كل صوت: فين الهوا بيتحبس، وإمتى <span class="ar-term" data-term="vocalfolds">الأحبال الصوتية</span> بتتهز، وإمتى الهوا بينفجر ويخرج.</div>
+        </div>
+      </div>
+      <div class="word-grid">
+        <div class="word-item" id="card-4-1-a">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">a)</span> <span class="en">goat</span> <span class="ipa">/ɡəʊt/</span> <button type="button" class="audio-btn" onclick="speakWord('goat')">🔊</button><span class="status-icon" id="st-4-1-a"></span></div>
+            <select class="q-select" id="in-4-1-a" onchange="liveCheckEx4_1('a')">
+              <option value="">-- اختر تسلسل النطق --</option>
+              <option value="ok">Velar closure (/ɡ/) → /əʊ/ → Alveolar closure (/t/)</option>
+              <option value="no1">Bilabial closure (/p/) → /eɪ/ → Velar closure (/k/)</option>
+            </select>
+          </div>
+          <textarea class="q-textarea" id="txt-4-1-a" placeholder="مساحة لكتابة وصفك بإيدك (اختياري)..."></textarea>
+        </div>
+        <div class="word-item" id="card-4-1-b">
+          <div class="item-main-row">
+            <div class="word-left"><span class="item-letter">b)</span> <span class="en">ape</span> <span class="ipa">/eɪp/</span> <button type="button" class="audio-btn" onclick="speakWord('ape')">🔊</button><span class="status-icon" id="st-4-1-b"></span></div>
+            <select class="q-select" id="in-4-1-b" onchange="liveCheckEx4_1('b')">
+              <option value="">-- اختر تسلسل النطق --</option>
+              <option value="no1">Alveolar closure (/t/) → /aɪ/ → Velar release (/ɡ/)</option>
+              <option value="ok">Open tract + voicing (/eɪ/) → Bilabial closure (/p/)</option>
+            </select>
+          </div>
+          <textarea class="q-textarea" id="txt-4-1-b" placeholder="مساحة لكتابة وصفك بإيدك (اختياري)..."></textarea>
+        </div>
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-4-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-4-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-4-1" onclick="toggleBox('ans-4-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-4-1">💡 <strong>تلميح:</strong> في كل الأصوات الفموية <span class="ar-term" data-term="velum">الحنك الرخو</span> بيكون مرفوع لفوق عشان يقفل طريق الأنف. كلمة <code>goat</code> بتبدأ بقفلة ورا عند <span class="ipa">/ɡ/</span> وتخلص بقفلة قدام عند <span class="ipa">/t/</span>، أما <code>ape</code> بتبدأ مفتوحة بحركة <span class="ipa">/eɪ/</span> وتقفل بالشفايف في الآخر عند <span class="ipa">/p/</span>.</div>
+      <div class="answer-box" id="ans-4-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <p><strong>a) <span class="en">goat</span> <span class="ipa">/ɡəʊt/</span>:</strong></p>
+        <ul class="ans-list">
+          <li><strong>1. البداية وقفل الهوا (<span class="ipa">/ɡ/</span>):</strong> يرتفع <span class="ar-term" data-term="velum">الحنك الرخو</span> (الحتة الطرية في آخر سقف البق) عشان يقفل طريق الأنف، ويرجع مؤخر اللسان يلمس الحنك الرخو ويقفل طريق البق تماماً (<span class="en">velar closure</span>). الرئتين بتضغط الهوا، وتبدأ <span class="ar-term" data-term="vocalfolds">الأحبال الصوتية</span> تتهز قبل الانفجار بلحظة.</li>
+          <li><strong>2. الانفجار والحركة (<span class="ipa">/əʊ/</span>):</strong> ينزل مؤخر اللسان فجأة فيخرج الهوا المضغوط، وتكمّل الأحبال الصوتية اهتزازها عشان تطلع الحركة المركبة <span class="ipa">/əʊ/</span> مع تدوير الشفايف في آخرها.</li>
+          <li><strong>3. القفلة الأخيرة والرجوع للتنفس (<span class="ipa">/t/</span>):</strong> تقف الأحبال الصوتية عن الاهتزاز (لأن <span class="ipa">/t/</span> صوت <span class="ar-term" data-term="voiceless">مهموس</span>)، ويطلع طرف اللسان يخبط في <span class="ar-term" data-term="alveolar">النتوء اللثوي</span> ورا السنان اللي فوق فيحبس الهوا، وبعدين يبعد فيطلع الهوا، وترجع كل الأعضاء لوضع التنفس الطبيعي.</li>
+        </ul>
+        <p><strong>b) <span class="en">ape</span> <span class="ipa">/eɪp/</span>:</strong></p>
+        <ul class="ans-list">
+          <li><strong>1. الحركة المركبة (<span class="ipa">/eɪ/</span>):</strong> يرتفع الحنك الرخو لقفل الأنف، وتقرب الأحبال الصوتية وتبدأ تتهز مع خروج الهوا من البق المفتوح، ويتزحلق اللسان من موضع <span class="ipa">/e/</span> لـ <span class="ipa">/ɪ/</span>.</li>
+          <li><strong>2. القفلة الشفوية (<span class="ipa">/p/</span>):</strong> يقف اهتزاز الأحبال الصوتية، وتنطبق الشفتين على بعض (<span class="en">bilabial closure</span>) وتحبس الهوا وراهم.</li>
+          <li><strong>3. الانفجار والرجوع للتنفس:</strong> تتفتح الشفتين فجأة فيخرج الهوا، وبعدين ينزل الحنك الرخو وتبعد الأحبال الصوتية عن بعض للرجوع للتنفس الطبيعي.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 4.2 -->
+    <article class="ex-card" id="ex-4-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 4.2</span> <span class="en">Transcribe Words (Plosives &amp; Vowels)</span></div>
+        <span class="ex-score-pill" id="score-4-2">0 / 9</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Transcribe the following words:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرسم الصوتي (<span class="en">Transcription</span>) للكلمات اللي جاية دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تكتب كل كلمة بالرموز الصوتية زي ما بتتنطق في البريطاني (حروف صامتة زي <code>b</code> في <code>doubt</code> أو <code>r</code> في <code>bored</code> بتتشال خالص).</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-4-2"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-4-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-4-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-4-2" onclick="toggleBox('ans-4-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-4-2">💡 <strong>تلميح:</strong> في اللهجة البريطانية (<span class="ar-term" data-term="nonrhotic">غير الراءية</span>)، حرف <code>r</code> مش بيتنطق لو جه بعده ساكن أو في آخر الكلمة، يعني <code>bored</code> تبقى <span class="ipa">/bɔːd/</span> و<code>guard</code> تبقى <span class="ipa">/ɡɑːd/</span>.</div>
+      <div class="answer-box" id="ans-4-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">bake</span></strong> → <span class="ipa">/beɪk/</span></li>
+          <li><strong>b) <span class="en">goat</span></strong> → <span class="ipa">/ɡəʊt/</span></li>
+          <li><strong>c) <span class="en">doubt</span></strong> → <span class="ipa">/daʊt/</span> (حرف <code>b</code> صامت)</li>
+          <li><strong>d) <span class="en">bought</span></strong> → <span class="ipa">/bɔːt/</span></li>
+          <li><strong>e) <span class="en">tick</span></strong> → <span class="ipa">/tɪk/</span></li>
+          <li><strong>f) <span class="en">bough</span></strong> → <span class="ipa">/baʊ/</span></li>
+          <li><strong>g) <span class="en">bored</span></strong> → <span class="ipa">/bɔːd/</span></li>
+          <li><strong>h) <span class="en">guard</span></strong> → <span class="ipa">/ɡɑːd/</span></li>
+          <li><strong>i) <span class="en">pea</span></strong> → <span class="ipa">/piː/</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 5: PHONEMES AND SYMBOLS (BROAD VS NARROW)         -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-5">
+    <div class="chap-divider">Chapter 5 — Phonemes and Symbols (Broad vs. Narrow)</div>
+
+    <!-- Ex 5.1 -->
+    <article class="ex-card" id="ex-5-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 5.1</span> <span class="en">Phonemic / / vs. Narrow Phonetic [ ] Transcription</span></div>
+        <span class="ex-score-pill" id="score-5-1">0 / 18</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">The words in the following list should be transcribed first phonemically, then (in square brackets) phonetically. In your phonetic transcription you should use the following diacritics:
+- b, d, g pronounced without voicing are transcribed b̥, d̥, g̊
+- p, t, k pronounced with aspiration are transcribed pʰ, tʰ, kʰ
+- iː, aː, oː, ɜː, uː when shortened by a following fortis consonant should be transcribed iˑ, aˑ, oˑ, ɜˑ, uˑ
+- i, e, æ, ʌ, ɒ, u, ə when shortened by a following fortis consonant should be transcribed ĭ, ĕ, æ̆, ʌ̆, ɒ̆, ŭ, ə̆. Use the same mark for diphthongs, placing the diacritic on the first part of the diphthong.</div>
+        <div class="book-example-box en en-prompt-text">Example spelling: 'peat'; phonemic: piːt phonetic: pʰiˑt<br><strong>Words for transcription:</strong> a) speed  b) partake  c) book  d) goat  e) car  f) bad  g) appeared  h) toast  i) stalk</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> الكلمات اللي في القايمة دي لازم تتكتب الأول رسم صوتي عام (<span class="en">phonemic</span>)، وبعدين بين قوسين مربعين <span class="ipa">[ ]</span> رسم صوتي دقيق (<span class="en">phonetic</span>) باستخدام علامات التشكيل اللي فوق.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف تتقن 3 قواعد في النطق الدقيق:
+            <br>1) <span class="ar-term" data-term="aspiration">النفخ الهوائي</span> (<span class="ipa">pʰ, tʰ, kʰ</span>): لو جم في أول مقطع منبور، إلا لو قبلهم <span class="ipa">s</span> (زي <code>speed</code> و<code>stalk</code> مفيهمش نفخ).
+            <br>2) <span class="ar-term" data-term="devoicing">إضعاف الجهر</span> (<span class="ipa">b̥, d̥, ɡ̊</span>): لما <span class="ipa">b, d, ɡ</span> ييجوا في أول الكلمة أو آخرها.
+            <br>3) <span class="ar-term" data-term="clipping">تقصير الحركة</span> (<span class="ipa">ˑ</span> للطويل، و<span class="ipa">̆</span> للقصير والمركب): لو جه بعدهم صوت مهموس قوي (<span class="ipa">p, t, k, f, θ, s, ʃ, tʃ</span>).
+          </div>
+        </div>
+      </div>
+      <div class="bn-grid" id="grid-5-1"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-5-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-5-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-5-1" onclick="toggleBox('ans-5-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-5-1">💡 <strong>تلميح سريع:</strong> كل العلامات (<span class="ipa">ʰ, ̥, ̊, ˑ, ̆</span>) موجودة في الصف الأول في لوحة IPA المدمجة أول ما تضغط على أي خانة!</div>
+      <div class="answer-box" id="ans-5-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح التفصيلي</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">speed</span></strong> → Broad: <span class="ipa">/spiːd/</span> | Narrow: <span class="ipa">[spiːd̥]</span> (مفيش نفخ بعد <span class="ipa">/s/</span>، والـ <span class="ipa">/d/</span> في الآخر بتفقد جهرها <span class="ipa">[d̥]</span>).</li>
+          <li><strong>b) <span class="en">partake</span></strong> → Broad: <span class="ipa">/pɑːteɪk/</span> | Narrow: <span class="ipa">[pʰɑːtʰeˑɪk]</span> (نفخ على <span class="ipa">[pʰ]</span> و<span class="ipa">[tʰ]</span>، وتقصير <span class="ipa">[eˑɪ]</span> قبل <span class="ipa">/k/</span>).</li>
+          <li><strong>c) <span class="en">book</span></strong> → Broad: <span class="ipa">/bʊk/</span> | Narrow: <span class="ipa">[b̥ʊ̆k]</span> (إضعاف جهر <span class="ipa">[b̥]</span> في الأول، وتقصير <span class="ipa">[ʊ̆]</span> قبل <span class="ipa">/k/</span>).</li>
+          <li><strong>d) <span class="en">goat</span></strong> → Broad: <span class="ipa">/ɡəʊt/</span> | Narrow: <span class="ipa">[ɡ̊ə̆ʊt]</span> (إضعاف جهر <span class="ipa">[ɡ̊]</span> في الأول، وتقصير <span class="ipa">[ə̆ʊ]</span> قبل <span class="ipa">/t/</span>).</li>
+          <li><strong>e) <span class="en">car</span></strong> → Broad: <span class="ipa">/kɑː/</span> | Narrow: <span class="ipa">[kʰɑː]</span> (نفخ على <span class="ipa">[kʰ]</span> في أول المقطع المنبور، والحركة <span class="ipa">[ɑː]</span> طويلة كاملة).</li>
+          <li><strong>f) <span class="en">bad</span></strong> → Broad: <span class="ipa">/bæd/</span> | Narrow: <span class="ipa">[b̥æd̥]</span> (إضعاف جهر <span class="ipa">[b̥]</span> في الأول و<span class="ipa">[d̥]</span> في الآخر).</li>
+          <li><strong>g) <span class="en">appeared</span></strong> → Broad: <span class="ipa">/əpɪəd/</span> | Narrow: <span class="ipa">[əpʰɪəd̥]</span> (نفخ على <span class="ipa">[pʰ]</span> في المقطع التاني المنبور، وإضعاف <span class="ipa">[d̥]</span> في الآخر).</li>
+          <li><strong>h) <span class="en">toast</span></strong> → Broad: <span class="ipa">/təʊst/</span> | Narrow: <span class="ipa">[tʰə̆ʊst]</span> (نفخ على <span class="ipa">[tʰ]</span> في الأول، وتقصير <span class="ipa">[ə̆ʊ]</span> قبل <span class="ipa">/st/</span>).</li>
+          <li><strong>i) <span class="en">stalk</span></strong> → Broad: <span class="ipa">/stɔːk/</span> | Narrow: <span class="ipa">[stɔˑk]</span> (مفيش نفخ بعد <span class="ipa">/s/</span>، وتقصير <span class="ipa">[ɔˑ]</span> قبل <span class="ipa">/k/</span>).</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 6: FRICATIVES AND AFFRICATES                      -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-6">
+    <div class="chap-divider">Chapter 6 — Fricatives and Affricates</div>
+
+    <!-- Ex 6.1 -->
+    <article class="ex-card" id="ex-6-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 6.1</span> <span class="en">Transcribe Fricatives and Affricates</span></div>
+        <span class="ex-score-pill" id="score-6-1">0 / 8</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Transcribe the following words phonemically:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرسم الصوتي الفونيمي للكلمات دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> مطلوب تكتب رموز الأصوات الاحتكاكية (<span class="ipa">f, v, θ, ð, s, z, ʃ, ʒ, h</span>) والانفجارية الاحتكاكية (<span class="ipa">tʃ, dʒ</span>) جوه الكلمات التمانية دي بدقة.</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-6-1"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-6-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-6-1')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-6-1" onclick="toggleBox('ans-6-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-6-1">💡 <strong>تلميح:</strong> ركّز في الفرق بين <span class="ipa">/θ/</span> (زي الثاء في <code>sixth</code>) و<span class="ipa">/ð/</span> (زي الذال في <code>these</code> و<code>others</code>)، وصوت <span class="ipa">/ʒ/</span> (زي الجيم المعطشة في <code>measure</code>).</div>
+      <div class="answer-box" id="ans-6-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">fishes</span></strong> → <span class="ipa">/fɪʃɪz/</span></li>
+          <li><strong>b) <span class="en">shaver</span></strong> → <span class="ipa">/ʃeɪvə/</span></li>
+          <li><strong>c) <span class="en">sixth</span></strong> → <span class="ipa">/sɪksθ/</span> (حرف <code>x</code> بيتفك لـ <span class="ipa">/ks/</span> وبعده <span class="ipa">/θ/</span>)</li>
+          <li><strong>d) <span class="en">these</span></strong> → <span class="ipa">/ðiːz/</span></li>
+          <li><strong>e) <span class="en">achieves</span></strong> → <span class="ipa">/ətʃiːvz/</span></li>
+          <li><strong>f) <span class="en">others</span></strong> → <span class="ipa">/ʌðəz/</span></li>
+          <li><strong>g) <span class="en">measure</span></strong> → <span class="ipa">/meʒə/</span></li>
+          <li><strong>h) <span class="en">ahead</span></strong> → <span class="ipa">/əhed/</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 6.2 -->
+    <article class="ex-card" id="ex-6-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 6.2</span> <span class="en">Articulator Movements in 'fishes'</span></div>
+        <span class="ex-score-pill" id="score-6-2">0 / 1</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Following the style introduced in Exercise 1 for Chapter 4, describe the movements of the articulators in the first word of the above list.</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> على نفس طريقة التمرين الأول في الفصل الرابع، اوصف حركات أعضاء النطق في أول كلمة في القايمة اللي فوق (اللي هي كلمة <span class="en">fishes</span>).</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف إنك تتابع إزاي الشفة السفلى واللسان <span class="ar-term" data-term="vocalfolds">والأحبال الصوتية</span> بيتحركوا بالتبادل بين الهمس والجهر في كلمة <span class="en">fishes</span> <span class="ipa">/fɪʃɪz/</span>.</div>
+        </div>
+      </div>
+      <div class="word-item" id="card-6-2">
+        <div class="item-main-row">
+          <div class="word-left"><span class="en">fishes</span> <span class="ipa">/fɪʃɪz/</span> <button type="button" class="audio-btn" onclick="speakWord('fishes')">🔊</button><span class="status-icon" id="st-6-2"></span></div>
+          <select class="q-select" id="in-6-2" onchange="liveCheckEx6_2()">
+            <option value="">-- اختر التسلسل الصحيح للكلمة --</option>
+            <option value="ok">/f/ (voiceless) → /ɪ/ (voiced) → /ʃ/ (voiceless) → /ɪ/ (voiced) → /z/ (voiced)</option>
+            <option value="no">/p/ (bilabial) → /iː/ → /θ/ (dental) → /e/ → /ɡ/ (velar)</option>
+          </select>
+        </div>
+        <textarea class="q-textarea" id="txt-6-2" placeholder="مساحة لكتابة وصفك بإيدك (اختياري)..."></textarea>
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-6-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-6-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-6-2" onclick="toggleBox('ans-6-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-6-2">💡 <strong>تلميح:</strong> الكلمة ماشية بالتبادل: <span class="ipa">/f/</span> مهموس (الشفة اللي تحت مع السنان اللي فوق)، بعدين <span class="ipa">/ɪ/</span> مجهور، بعدين <span class="ipa">/ʃ/</span> مهموس (ورا اللثة)، بعدين <span class="ipa">/ɪ/</span> مجهور، بعدين <span class="ipa">/z/</span> مجهور (عند اللثة).</div>
+      <div class="answer-box" id="ans-6-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح التفصيلي</div>
+        <ol class="ans-list">
+          <li><strong><span class="ipa">/f/</span> (<span class="ar-term" data-term="fricative">احتكاكي</span> شفوي أسناني مهموس):</strong> يرتفع <span class="ar-term" data-term="velum">الحنك الرخو</span> لقفل الأنف طول الكلمة. تقرب الشفة السفلى من السنان العليا وتسيب فتحة ضيقة يعمل فيها الهوا صوت احتكاك، والأحبال الصوتية مفتوحة ومش بتتهز.</li>
+          <li><strong><span class="ipa">/ɪ/</span> (حركة قصيرة مجهورة):</strong> تبعد الشفة السفلى، وياخد اللسان وضعه قدام ومرفوع شوية، وتبدأ الأحبال الصوتية تتهز.</li>
+          <li><strong><span class="ipa">/ʃ/</span> (احتكاكي لثوي حنكي مهموس):</strong> يقف اهتزاز الأحبال الصوتية، ويرجع اللسان شوية ورا <span class="ar-term" data-term="alveolar">النتوء اللثوي</span> مع تدوير خفيف للشفايف عشان يعمل صوت الشين.</li>
+          <li><strong><span class="ipa">/ɪ/</span> (حركة قصيرة مجهورة):</strong> ينزل اللسان شوية وترجع الشفايف عادية، وترجع الأحبال الصوتية تتهز تاني.</li>
+          <li><strong><span class="ipa">/z/</span> (احتكاكي لثوي مجهور):</strong> يقرب نصل اللسان من النتوء اللثوي مع استمرار اهتزاز الأحبال الصوتية (اللي بيضعف في الآخر قبل ما نرجع للتنفس الطبيعي).</li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- CHAPTER 7: NASALS AND OTHER CONSONANTS                    -->
+  <!-- ========================================================= -->
+  <section class="chapter-section" id="chap-7">
+    <div class="chap-divider">Chapter 7 — Nasals and Other Consonants</div>
+
+    <!-- Ex 7.1 -->
+    <article class="ex-card" id="ex-7-1">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 7.1</span> <span class="en">List All Consonant Phonemes by Manner of Articulation</span></div>
+        <span class="ex-score-pill" id="score-7-1">0 / 24</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">List all the consonant phonemes of the BBC accent, grouped according to manner of articulation.</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب كل الصوامت (<span class="ar-term" data-term="phoneme">الفونيمات الساكنة</span>) بتاعة اللكنة البريطانية (<span class="en">BBC</span>)، متقسمة حسب طريقة النطق (<span class="en">manner of articulation</span>).</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف تجمع الـ 24 صوت ساكن في الـ 6 مجموعات بتوعهم (اضغط على أي رمز من الصندوق اللي فوق وبعدين اضغط على مجموعته هينزل فيها ويتصحح فوراً!).</div>
+        </div>
+      </div>
+
+      <div class="chip-bank" id="chip-bank-7-1"></div>
+      <div class="manner-buckets" id="buckets-7-1"></div>
+
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-7-1')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx7_1()">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-7-1" onclick="toggleBox('ans-7-1')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-7-1">💡 <strong>تقسيمة الـ 24 صوت:</strong> 6 انفجارية (<span class="en">Plosives</span>)، 9 احتكاكية (<span class="en">Fricatives</span>)، 2 انفجارية احتكاكية (<span class="en">Affricates</span>)، 3 أنفية (<span class="en">Nasals</span>)، 1 جانبي (<span class="en">Lateral</span>)، و3 انسيابية (<span class="en">Approximants</span>).</div>
+      <div class="answer-box" id="ans-7-1">
+        <div class="answer-box-title">✅ الإجابة النموذجية (All 24 BBC Consonants)</div>
+        <ul class="ans-list">
+          <li><strong>Plosives (6) — انفجارية:</strong> <span class="ipa">/p, b, t, d, k, ɡ/</span> (الهوا بيتحبس تماماً وبعدين ينفجر).</li>
+          <li><strong>Fricatives (9) — احتكاكية:</strong> <span class="ipa">/f, v, θ, ð, s, z, ʃ, ʒ, h/</span> (الهوا بيعدي من ممر ضيق فيعمل صوت احتكاك أو صفير).</li>
+          <li><strong>Affricates (2) — انفجارية احتكاكية:</strong> <span class="ipa">/tʃ, dʒ/</span> (بتبدأ بقفلة انفجارية وتنتهي باحتكاك).</li>
+          <li><strong>Nasals (3) — أنفية:</strong> <span class="ipa">/m, n, ŋ/</span> (البق مقفول والهوا بيخرج من الأنف).</li>
+          <li><strong>Lateral approximant (1) — جانبي:</strong> <span class="ipa">/l/</span> (طرف اللسان قافل النص والهوا بيخرج من جناب اللسان).</li>
+          <li><strong>Approximants (3) — انسيابية:</strong> <span class="ipa">/r, j, w/</span> (الأعضاء بتقرب من بعض بس من غير ما تقفل ولا تعمل احتكاك).</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 7.2 -->
+    <article class="ex-card" id="ex-7-2">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 7.2</span> <span class="en">Transcribe Words (Nasals &amp; Non-Rhotic /r/)</span></div>
+        <span class="ex-score-pill" id="score-7-2">0 / 8</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">Transcribe the following words phonemically:</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> اكتب الرسم الصوتي الفونيمي للكلمات دي:</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف تختبر قاعدتين مهمين في الفصل السابع: إمتى نكتب <span class="ipa">/ŋ/</span> لوحدها وإمتى <span class="ipa">/ŋɡ/</span>، وإمتى حرف <code>r</code> بيتنطق أو بيتشال في البريطاني.</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-7-2"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-7-2')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-7-2')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-7-2" onclick="toggleBox('ans-7-2')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-7-2">💡 <strong>تلميح:</strong> كلمة <code>anger</code> كلمة واحدة مش متقسمة فبننطق فيها الجيم <span class="ipa">/æŋɡə/</span>، أما <code>steering</code> أصلها <code>steer</code> + <code>ing</code> فبتاخد <span class="ipa">/ŋ/</span> من غير <span class="ipa">ɡ</span> (<span class="ipa">/stɪərɪŋ/</span>).</div>
+      <div class="answer-box" id="ans-7-2">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">sofa</span></strong> → <span class="ipa">/səʊfə/</span></li>
+          <li><strong>b) <span class="en">verse</span></strong> → <span class="ipa">/vɜːs/</span> (حرف <code>r</code> مش بيتنطق عشان بعده ساكن)</li>
+          <li><strong>c) <span class="en">steering</span></strong> → <span class="ipa">/stɪərɪŋ/</span> (نطقنا <span class="ipa">/r/</span> عشان بعدها حركة، و<span class="ipa">/ŋ/</span> لوحدها عشان <code>-ing</code> لاحقة)</li>
+          <li><strong>d) <span class="en">breadcrumb</span></strong> → <span class="ipa">/bredkrʌm/</span> (حرف <code>b</code> الأخير صامت)</li>
+          <li><strong>e) <span class="en">square</span></strong> → <span class="ipa">/skweə/</span></li>
+          <li><strong>f) <span class="en">anger</span></strong> → <span class="ipa">/æŋɡə/</span> (نطقنا <span class="ipa">/ŋɡ/</span> لأن الكلمة كلها جذر واحد)</li>
+          <li><strong>g) <span class="en">bought</span></strong> → <span class="ipa">/bɔːt/</span></li>
+          <li><strong>h) <span class="en">nineteen</span></strong> → <span class="ipa">/naɪntiːn/</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Ex 7.3 -->
+    <article class="ex-card" id="ex-7-3">
+      <div class="ex-header">
+        <div class="ex-title-badge"><span class="ex-num">Ex 7.3</span> <span class="en">Soft Palate Movements</span></div>
+        <span class="ex-score-pill" id="score-7-3">0 / 3</span>
+      </div>
+      <div class="ex-prompt">
+        <div class="lang-en en en-prompt-text">When the vocal tract is in its resting position for normal breathing, the soft palate is usually lowered. Describe what movements are carried out by the soft palate in the pronunciation of the following words:
+a) banner  b) mid  c) angle</div>
+        <div class="lang-ar goal-guide">
+          <div><span class="goal-tag">ترجمة السؤال</span> لما الجهاز النطقي بيكون في وضع الراحة للتنفس الطبيعي، <span class="ar-term" data-term="velum">الحنك الرخو</span> بيكون نازل لتحت. اوصف إيه الحركات اللي بيعملها الحنك الرخو أثناء نطق الكلمات التلاتة دول: <span class="en">banner, mid, angle</span>.</div>
+          <div><span class="goal-tag">المطلوب والهدف</span> الهدف بسيط جداً: <span class="ar-term" data-term="velum">الحنك الرخو</span> عامل زي بوابة الأنف — بينزل لتحت (<span class="en">lowered</span>) <strong>بس</strong> وقت الأصوات الأنفية <span class="ipa">/m, n, ŋ/</span>، وبيطلع لفوق (<span class="en">raised</span>) في أي صوت تاني في الكلمة!</div>
+        </div>
+      </div>
+      <div class="word-grid" id="grid-7-3"></div>
+      <div class="ex-actions">
+        <button type="button" class="btn btn-hint" onclick="toggleBox('hint-7-3')">💡 تلميح</button>
+        <button type="button" class="btn" onclick="resetEx('ex-7-3')">↺ مسح</button>
+        <button type="button" class="btn btn-answer" data-ans-btn="ans-7-3" onclick="toggleBox('ans-7-3')">👁️ إظهار الإجابة النموذجية والشرح</button>
+      </div>
+      <div class="hint-box" id="hint-7-3">💡 <strong>القاعدة السحرية:</strong> شوف فين الصوت الأنفي (<span class="ipa">m</span> أو <span class="ipa">n</span> أو <span class="ipa">ŋ</span>) في الكلمة: عنده بالظبط الحنك الرخو بينزل (<span class="en">lowered</span>) عشان يمرر الهوا من الأنف، وقبله وبعده بيكون مرفوع (<span class="en">raised</span>)!</div>
+      <div class="answer-box" id="ans-7-3">
+        <div class="answer-box-title">✅ الإجابة النموذجية والشرح</div>
+        <ul class="ans-list">
+          <li><strong>a) <span class="en">banner</span> <span class="ipa">/bænə/</span>:</strong> يرتفع <span class="ar-term" data-term="velum">الحنك الرخو</span> (<span class="en">raised</span>) عشان يقفل الأنف وقت نطق <span class="ipa">/b/</span> و<span class="ipa">/æ/</span>، وبعدين ينزل لتحت (<span class="en">lowered</span>) عشان الهوا يخرج من الأنف وقت نطق <span class="ipa">/n/</span>، وبعدين يطلع لفوق تاني (<span class="en">raised</span>) لنطق الحركة <span class="ipa">/ə/</span>.</li>
+          <li><strong>b) <span class="en">mid</span> <span class="ipa">/mɪd/</span>:</strong> يفضل الحنك الرخو نازل لتحت (<span class="en">lowered</span>) في الأول لنطق الصوت الأنفي <span class="ipa">/m/</span>، وبعدين يترفع لفوق (<span class="en">raised</span>) ويقفل طريق الأنف طول نطق <span class="ipa">/ɪ/</span> و<span class="ipa">/d/</span>.</li>
+          <li><strong>c) <span class="en">angle</span> <span class="ipa">/æŋɡl/</span>:</strong> يترفع الحنك الرخو (<span class="en">raised</span>) في الأول لنطق <span class="ipa">/æ/</span>، وبعدين ينزل لتحت (<span class="en">lowered</span>) لنطق <span class="ipa">/ŋ/</span> (ومؤخر اللسان لسه لامس الحنك الرخو)، وبعدين يترفع لفوق تاني (<span class="en">raised</span>) عشان يحبس الهوا ويطلقه في <span class="ipa">/ɡ/</span> و<span class="ipa">/l/</span>.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   1. COMPREHENSIVE DICTIONARY (en-GB) & PLAIN ARABIC TERM EXPLANATIONS
+   ===================================================================== */
+const WORD_DICT = {
+  give: { ipa: '/ɡɪv/', ar: 'اذكر / أعطِ' },
+  three: { ipa: '/θriː/', ar: 'ثلاثة' },
+  different: { ipa: '/ˈdɪfrənt/', ar: 'مختلفة' },
+  names: { ipa: '/neɪmz/', ar: 'أسماء / مسميات' },
+  that: { ipa: '/ðæt/', ar: 'التي' },
+  have: { ipa: '/hæv/', ar: 'قد (فعل مساعد)' },
+  been: { ipa: '/biːn/', ar: 'كانت' },
+  used: { ipa: '/juːzd/', ar: 'مستخدمة' },
+  for: { ipa: '/fɔː/', ar: 'لـ / لأجل' },
+  the: { ipa: '/ðə/', ar: 'الـ (أداة التعريف)' },
+  accent: { ipa: '/ˈæksənt/', ar: 'لكنة — طريقة نطق الأصوات فقط دون تغيير الكلمات أو القواعد.' },
+  usually: { ipa: '/ˈjuːʒuəli/', ar: 'عادةً' },
+  teaching: { ipa: '/ˈtiːtʃɪŋ/', ar: 'تدريس / تعليم' },
+  pronunciation: { ipa: '/prəˌnʌnsiˈeɪʃn/', ar: 'نطق' },
+  of: { ipa: '/ɒv/', ar: 'من / لـ' },
+  british: { ipa: '/ˈbrɪtɪʃ/', ar: 'بريطاني' },
+  english: { ipa: '/ˈɪŋɡlɪʃ/', ar: 'اللغة الإنجليزية' },
+  received: { ipa: '/rɪˈsiːvd/', ar: 'متلقّى / معتمد' },
+  bbc: { ipa: '/ˌbiː biː ˈsiː/', ar: 'هيئة الإذاعة البريطانية' },
+  public: { ipa: '/ˈpʌblɪk/', ar: 'عام / خاص (في بريطانيا)' },
+  school: { ipa: '/skuːl/', ar: 'مدرسة' },
+  general: { ipa: '/ˈdʒenrəl/', ar: 'عام' },
+  what: { ipa: '/wɒt/', ar: 'ما / ماذا' },
+  is: { ipa: '/ɪz/', ar: 'يكون' },
+  difference: { ipa: '/ˈdɪfrəns/', ar: 'فرق / اختلاف' },
+  between: { ipa: '/bɪˈtwiːn/', ar: 'بين' },
+  and: { ipa: '/ænd/', ar: 'و' },
+  dialect: { ipa: '/ˈdaɪəlekt/', ar: 'لهجة — تشمل اختلاف المفردات والقواعد وترتيب الجملة إلى جانب النطق.' },
+  refers: { ipa: '/rɪˈfɜːz/', ar: 'يشير إلى' },
+  only: { ipa: '/ˈəʊnli/', ar: 'فقط' },
+  to: { ipa: '/tuː/', ar: 'إلى' },
+  differences: { ipa: '/ˈdɪfrənsɪz/', ar: 'اختلافات' },
+  in: { ipa: '/ɪn/', ar: 'في' },
+  variety: { ipa: '/vəˈraɪəti/', ar: 'تنوّع / صورة من صور اللغة' },
+  language: { ipa: '/ˈlæŋɡwɪdʒ/', ar: 'لغة' },
+  which: { ipa: '/wɪtʃ/', ar: 'أي / التي' },
+  from: { ipa: '/frɒm/', ar: 'من' },
+  others: { ipa: '/ˈʌðəz/', ar: 'آخرون / غيرها' },
+  not: { ipa: '/nɒt/', ar: 'ليس' },
+  just: { ipa: '/dʒʌst/', ar: 'فقط' },
+  but: { ipa: '/bʌt/', ar: 'ولكن' },
+  also: { ipa: '/ˈɔːlsəʊ/', ar: 'أيضاً' },
+  such: { ipa: '/sʌtʃ/', ar: 'مثل' },
+  matters: { ipa: '/ˈmætəz/', ar: 'أمور / جوانب' },
+  as: { ipa: '/æz/', ar: 'مثل / كـ' },
+  vocabulary: { ipa: '/vəˈkæbjələri/', ar: 'مفردات / كلمات' },
+  grammar: { ipa: '/ˈɡræmə/', ar: 'قواعد النحو' },
+  word: { ipa: '/wɜːd/', ar: 'كلمة' },
+  order: { ipa: '/ˈɔːdə/', ar: 'ترتيب' },
+  refer: { ipa: '/rɪˈfɜː/', ar: 'يشير إلى' },
+  relative: { ipa: '/ˈrelətɪv/', ar: 'نسبي' },
+  strength: { ipa: '/streŋθ/', ar: 'قوة' },
+  syllable: { ipa: '/ˈsɪləbl/', ar: 'مقطع صوتي' },
+  stress: { ipa: '/stres/', ar: 'النبر الصوتي (قوة وبروز المقطع)' },
+  how: { ipa: '/haʊ/', ar: 'كم / كيف' },
+  many: { ipa: '/ˈmeni/', ar: 'عديد / كم عدد' },
+  sounds: { ipa: '/saʊndz/', ar: 'أصوات' },
+  phonemes: { ipa: '/ˈfəʊniːmz/', ar: 'فونيمات (أصوات أساسية تفرق في المعنى)' },
+  do: { ipa: '/duː/', ar: 'هل (فعل مساعد)' },
+  you: { ipa: '/juː/', ar: 'أنت' },
+  think: { ipa: '/θɪŋk/', ar: 'تعتقد' },
+  there: { ipa: '/ðeə/', ar: 'هناك' },
+  are: { ipa: '/ɑː/', ar: 'يوجد / يكونون' },
+  following: { ipa: '/ˈfɒləʊɪŋ/', ar: 'التالية' },
+  words: { ipa: '/wɜːdz/', ar: 'كلمات' },
+  love: { ipa: '/lʌv/', ar: 'حب / يحب (3 أصوات)' },
+  half: { ipa: '/hɑːf/', ar: 'نصف (3 أصوات)' },
+  wrist: { ipa: '/rɪst/', ar: 'معصم اليد (4 أصوات)' },
+  shrink: { ipa: '/ʃrɪŋk/', ar: 'ينكمش (5 أصوات)' },
+  ought: { ipa: '/ɔːt/', ar: 'ينبغي (صوتان فقط)' },
+  on: { ipa: '/ɒn/', ar: 'على' },
+  diagram: { ipa: '/ˈdaɪəɡræm/', ar: 'رسم توضيحي' },
+  provided: { ipa: '/prəˈvaɪdɪd/', ar: 'المرفق / المعطى' },
+  various: { ipa: '/ˈveəriəs/', ar: 'مختلفة / متنوعة' },
+  articulators: { ipa: '/ɑːˈtɪkjəleɪtəz/', ar: 'أعضاء النطق' },
+  indicated: { ipa: '/ˈɪndɪkeɪtɪd/', ar: 'مشار إليها' },
+  by: { ipa: '/baɪ/', ar: 'بواسطة' },
+  labelled: { ipa: '/ˈleɪbld/', ar: 'معلّمة بحروف' },
+  arrows: { ipa: '/ˈærəʊz/', ar: 'أسهم' },
+  soft: { ipa: '/sɒft/', ar: 'رخو / طري' },
+  palate: { ipa: '/ˈpælət/', ar: 'سقف الحلق' },
+  velum: { ipa: '/ˈviːləm/', ar: 'الحنك الرخو (الجزء الطري في آخر سقف الفم)' },
+  alveolar: { ipa: '/ˌælviˈəʊlə/', ar: 'لثوي (النتوء الخشن خلف الأسنان العليا)' },
+  ridge: { ipa: '/rɪdʒ/', ar: 'نتوء / حافة' },
+  front: { ipa: '/frʌnt/', ar: 'مقدمة / أمامي' },
+  tongue: { ipa: '/tʌŋ/', ar: 'لسان' },
+  hard: { ipa: '/hɑːd/', ar: 'صلب / عظمي' },
+  lower: { ipa: '/ˈləʊə/', ar: 'سفلي / يخفض' },
+  lip: { ipa: '/lɪp/', ar: 'شفة' },
+  using: { ipa: '/ˈjuːzɪŋ/', ar: 'باستخدام' },
+  descriptive: { ipa: '/dɪˈskrɪptɪv/', ar: 'وصفي' },
+  labels: { ipa: '/ˈleɪblz/', ar: 'مسميات / ألقاب' },
+  introduced: { ipa: '/ˌɪntrəˈdjuːst/', ar: 'تم تقديمها' },
+  vowel: { ipa: '/ˈvaʊəl/', ar: 'حركة / صوت متحرك' },
+  classification: { ipa: '/ˌklæsɪfɪˈkeɪʃn/', ar: 'تصنيف' },
+  say: { ipa: '/seɪ/', ar: 'اذكر / قل' },
+  cardinal: { ipa: '/ˈkɑːdɪnl/', ar: 'معياري / مرجعي' },
+  vowels: { ipa: '/ˈvaʊəlz/', ar: 'حركات / أصوات متحركة' },
+  close: { ipa: '/kləʊs/', ar: 'مغلق (اللسان قريب من سقف الفم)' },
+  back: { ipa: '/bæk/', ar: 'خلفي' },
+  rounded: { ipa: '/ˈraʊndɪd/', ar: 'مستدير الشفتين' },
+  mid: { ipa: '/mɪd/', ar: 'وسط / منتصف' },
+  spread: { ipa: '/spred/', ar: 'مفرود الشفتين' },
+  open: { ipa: '/ˈəʊpən/', ar: 'مفتوح' },
+  draw: { ipa: '/drɔː/', ar: 'ارسم' },
+  quadrilateral: { ipa: '/ˌkwɒdrɪˈlætərəl/', ar: 'شكل رباعي' },
+  indicate: { ipa: '/ˈɪndɪkeɪt/', ar: 'حدّد / وضّح' },
+  it: { ipa: '/ɪt/', ar: 'هو / عليه' },
+  correct: { ipa: '/kəˈrekt/', ar: 'صحيح' },
+  places: { ipa: '/ˈpleɪsɪz/', ar: 'أماكن / مواضع' },
+  central: { ipa: '/ˈsentrəl/', ar: 'مركزي / وسطي' },
+  more: { ipa: '/mɔː/', ar: 'أكثر' },
+  than: { ipa: '/ðæn/', ar: 'من' },
+  centralised: { ipa: '/ˈsentrəlaɪzd/', ar: 'مائل نحو الوسط' },
+  above: { ipa: '/əˈbʌv/', ar: 'أعلى / فوق' },
+  write: { ipa: '/raɪt/', ar: 'اكتب' },
+  symbols: { ipa: '/ˈsɪmblz/', ar: 'رموز' },
+  bread: { ipa: '/bred/', ar: 'خبز' },
+  rough: { ipa: '/rʌf/', ar: 'خشن' },
+  foot: { ipa: '/fʊt/', ar: 'قدم' },
+  hymn: { ipa: '/hɪm/', ar: 'ترنيمة' },
+  pull: { ipa: '/pʊl/', ar: 'يسحب' },
+  cough: { ipa: '/kɒf/', ar: 'يكح / سعال' },
+  mat: { ipa: '/mæt/', ar: 'سجادة صغيرة' },
+  friend: { ipa: '/frend/', ar: 'صديق' },
+  glides: { ipa: '/ɡlaɪdz/', ar: 'انزلاقات صوتية' },
+  diphthongs: { ipa: '/ˈdɪfθɒŋz/', ar: 'حركات مركبة' },
+  fright: { ipa: '/fraɪt/', ar: 'خوف / فزع' },
+  home: { ipa: '/həʊm/', ar: 'منزل' },
+  clear: { ipa: '/klɪə/', ar: 'واضح' },
+  cow: { ipa: '/kaʊ/', ar: 'بقرة' },
+  long: { ipa: '/lɒŋ/', ar: 'طويل' },
+  broad: { ipa: '/brɔːd/', ar: 'عريض / واسع' },
+  ward: { ipa: '/wɔːd/', ar: 'جناح مستشفى / وصي' },
+  calf: { ipa: '/kɑːf/', ar: 'عجل / سمانة الساق' },
+  learn: { ipa: '/lɜːn/', ar: 'يتعلم' },
+  cool: { ipa: '/kuːl/', ar: 'بارد / رائع' },
+  team: { ipa: '/tiːm/', ar: 'فريق' },
+  err: { ipa: '/ɜː/', ar: 'يخطئ' },
+  seal: { ipa: '/siːl/', ar: 'ختم / فقمة' },
+  curl: { ipa: '/kɜːl/', ar: 'تجعيدة شعر' },
+  tone: { ipa: '/təʊn/', ar: 'نغمة' },
+  style: { ipa: '/staɪl/', ar: 'أسلوب' },
+  out: { ipa: '/aʊt/', ar: 'خارج' },
+  way: { ipa: '/weɪ/', ar: 'طريق' },
+  beer: { ipa: '/bɪə/', ar: 'جعة' },
+  coil: { ipa: '/kɔɪl/', ar: 'ملف / لفة' },
+  hair: { ipa: '/heə/', ar: 'شعر' },
+  why: { ipa: '/waɪ/', ar: 'لماذا' },
+  prey: { ipa: '/preɪ/', ar: 'فريسة' },
+  brief: { ipa: '/briːf/', ar: 'موجز / مختصر' },
+  descriptions: { ipa: '/dɪˈskrɪpʃnz/', ar: 'أوصاف' },
+  actions: { ipa: '/ˈækʃnz/', ar: 'حركات / أفعال' },
+  respiratory: { ipa: '/rɪˈspɪrətri/', ar: 'تنفسي' },
+  system: { ipa: '/ˈsɪstəm/', ar: 'جهاز / نظام' },
+  given: { ipa: '/ˈɡɪvn/', ar: 'المعطاة' },
+  below: { ipa: '/bɪˈləʊ/', ar: 'أدناه / بالأسفل' },
+  your: { ipa: '/jɔː/', ar: 'الخاص بك' },
+  description: { ipa: '/dɪˈskrɪpʃn/', ar: 'وصف' },
+  should: { ipa: '/ʃʊd/', ar: 'ينبغي أن' },
+  start: { ipa: '/stɑːt/', ar: 'يبدأ' },
+  finish: { ipa: '/ˈfɪnɪʃ/', ar: 'ينتهي' },
+  with: { ipa: '/wɪð/', ar: 'بـ / مع' },
+  position: { ipa: '/pəˈzɪʃn/', ar: 'وضع / موضع' },
+  normal: { ipa: '/ˈnɔːml/', ar: 'طبيعي' },
+  breathing: { ipa: '/ˈbriːðɪŋ/', ar: 'تنفس' },
+  here: { ipa: '/hɪə/', ar: 'هنا' },
+  bee: { ipa: '/biː/', ar: 'نحلة' },
+  example: { ipa: '/ɪɡˈzɑːmpl/', ar: 'مثال' },
+  starting: { ipa: '/ˈstɑːtɪŋ/', ar: 'بدءاً' },
+  lips: { ipa: '/lɪps/', ar: 'الشفتان' },
+  closed: { ipa: '/kləʊzd/', ar: 'مغلقتان' },
+  lungs: { ipa: '/lʌŋz/', ar: 'الرئتان' },
+  compressed: { ipa: '/kəmˈprest/', ar: 'مضغوطة' },
+  create: { ipa: '/kriˈeɪt/', ar: 'يُحدث / يولّد' },
+  air: { ipa: '/eə/', ar: 'هواء' },
+  pressure: { ipa: '/ˈpreʃə/', ar: 'ضغط' },
+  vocal: { ipa: '/ˈvəʊkl/', ar: 'صوتي' },
+  tract: { ipa: '/trækt/', ar: 'مجرى / قناة' },
+  moves: { ipa: '/muːvz/', ar: 'يتحرك' },
+  raised: { ipa: '/reɪzd/', ar: 'مرتفع' },
+  folds: { ipa: '/fəʊldz/', ar: 'ثنايا / أحبال' },
+  brought: { ipa: '/brɔːt/', ar: 'مقرّبة' },
+  together: { ipa: '/təˈɡeðə/', ar: 'معاً' },
+  voicing: { ipa: '/ˈvɔɪsɪŋ/', ar: 'جهر (اهتزاز الأحبال الصوتية)' },
+  begins: { ipa: '/bɪˈɡɪnz/', ar: 'يبدأ' },
+  then: { ipa: '/ðen/', ar: 'ثم' },
+  releasing: { ipa: '/rɪˈliːsɪŋ/', ar: 'مُطلِقاً' },
+  continues: { ipa: '/kənˈtɪnjuːz/', ar: 'يستمر' },
+  duration: { ipa: '/djʊˈreɪʃn/', ar: 'مدة' },
+  an: { ipa: '/æn/', ar: 'أداة نكرة' },
+  lung: { ipa: '/lʌŋ/', ar: 'رئة' },
+  lowered: { ipa: '/ˈləʊəd/', ar: 'منخفض' },
+  ceases: { ipa: '/ˈsiːsɪz/', ar: 'يتوقف' },
+  return: { ipa: '/rɪˈtɜːn/', ar: 'يعود' },
+  describe: { ipa: '/dɪˈskraɪb/', ar: 'اوصف' },
+  goat: { ipa: '/ɡəʊt/', ar: 'ماعز' },
+  ape: { ipa: '/eɪp/', ar: 'قرد كبير' },
+  transcribe: { ipa: '/trænˈskraɪb/', ar: 'اكتب الرسم الصوتي' },
+  bake: { ipa: '/beɪk/', ar: 'يخبز' },
+  doubt: { ipa: '/daʊt/', ar: 'شك' },
+  bought: { ipa: '/bɔːt/', ar: 'اشترى' },
+  tick: { ipa: '/tɪk/', ar: 'تكة / علامة صح' },
+  bough: { ipa: '/baʊ/', ar: 'غصن شجرة' },
+  bored: { ipa: '/bɔːd/', ar: 'شاعر بالملل' },
+  guard: { ipa: '/ɡɑːd/', ar: 'حارس' },
+  pea: { ipa: '/piː/', ar: 'بازلاء' },
+  list: { ipa: '/lɪst/', ar: 'قائمة / اذكر' },
+  be: { ipa: '/biː/', ar: 'يكون' },
+  transcribed: { ipa: '/trænˈskraɪbd/', ar: 'مكتوبة بالرسم الصوتي' },
+  first: { ipa: '/fɜːst/', ar: 'أولاً' },
+  phonemically: { ipa: '/fəˈniːmɪkli/', ar: 'فونيمياً (رسم عام / /)' },
+  square: { ipa: '/skweə/', ar: 'مربع / ميدان' },
+  brackets: { ipa: '/ˈbrækɪts/', ar: 'أقواس' },
+  phonetically: { ipa: '/fəˈnetɪkli/', ar: 'صوتياً بدقة (رسم دقيق [ ])' },
+  use: { ipa: '/juːz/', ar: 'استخدم' },
+  diacritics: { ipa: '/ˌdaɪəˈkrɪtɪks/', ar: 'علامات تشكيل صوتية دقيقة' },
+  pronounced: { ipa: '/prəˈnaʊnst/', ar: 'منطوقة' },
+  without: { ipa: '/wɪˈðaʊt/', ar: 'بدون' },
+  aspiration: { ipa: '/ˌæspəˈreɪʃn/', ar: 'نفخ هوائي بعد الصوت' },
+  when: { ipa: '/wen/', ar: 'عندما' },
+  shortened: { ipa: '/ˈʃɔːtnd/', ar: 'مقصّرة' },
+  fortis: { ipa: '/ˈfɔːtɪs/', ar: 'قوي / مهموس' },
+  consonant: { ipa: '/ˈkɒnsənənt/', ar: 'صامت / حرف ساكن' },
+  same: { ipa: '/seɪm/', ar: 'نفس' },
+  mark: { ipa: '/mɑːk/', ar: 'علامة' },
+  placing: { ipa: '/ˈpleɪsɪŋ/', ar: 'وضع' },
+  diacritic: { ipa: '/ˌdaɪəˈkrɪtɪk/', ar: 'علامة تشكيل صوتية' },
+  part: { ipa: '/pɑːt/', ar: 'جزء' },
+  spelling: { ipa: '/ˈspelɪŋ/', ar: 'تهجئة' },
+  peat: { ipa: '/piːt/', ar: 'خث / تربة نباتية' },
+  phonemic: { ipa: '/fəˈniːmɪk/', ar: 'فونيمي (رسم عام)' },
+  phonetic: { ipa: '/fəˈnetɪk/', ar: 'صوتي دقيق' },
+  transcription: { ipa: '/trænˈskrɪpʃn/', ar: 'رسم صوتي' },
+  speed: { ipa: '/spiːd/', ar: 'سرعة' },
+  partake: { ipa: '/pɑːˈteɪk/', ar: 'يشارك' },
+  book: { ipa: '/bʊk/', ar: 'كتاب' },
+  car: { ipa: '/kɑː/', ar: 'سيارة' },
+  bad: { ipa: '/bæd/', ar: 'سيء' },
+  appeared: { ipa: '/əˈpɪəd/', ar: 'ظهر' },
+  toast: { ipa: '/təʊst/', ar: 'خبز محمص' },
+  stalk: { ipa: '/stɔːk/', ar: 'ساق نبات / يطارد' },
+  fishes: { ipa: '/ˈfɪʃɪz/', ar: 'أسماك' },
+  shaver: { ipa: '/ˈʃeɪvə/', ar: 'ماكينة حلاقة' },
+  sixth: { ipa: '/sɪksθ/', ar: 'السادس' },
+  these: { ipa: '/ðiːz/', ar: 'هؤلاء' },
+  achieves: { ipa: '/əˈtʃiːvz/', ar: 'يحقق' },
+  measure: { ipa: '/ˈmeʒə/', ar: 'يقيس / مقياس' },
+  ahead: { ipa: '/əˈhed/', ar: 'أمام / للأمام' },
+  style: { ipa: '/staɪl/', ar: 'أسلوب' },
+  exercise: { ipa: '/ˈeksəsaɪz/', ar: 'تمرين' },
+  chapter: { ipa: '/ˈtʃæptə/', ar: 'فصل' },
+  movements: { ipa: '/ˈmuːvmənts/', ar: 'حركات' },
+  all: { ipa: '/ɔːl/', ar: 'جميع / كل' },
+  grouped: { ipa: '/ɡruːpt/', ar: 'مقسّمة في مجموعات' },
+  according: { ipa: '/əˈkɔːdɪŋ/', ar: 'وفقاً لـ / حسب' },
+  manner: { ipa: '/ˈmænə/', ar: 'طريقة' },
+  articulation: { ipa: '/ɑːˌtɪkjəˈleɪʃn/', ar: 'نطق / مخارج الحروف' },
+  sofa: { ipa: '/ˈsəʊfə/', ar: 'أريكة / كنبة' },
+  verse: { ipa: '/vɜːs/', ar: 'بيت شعر / آية' },
+  steering: { ipa: '/ˈstɪərɪŋ/', ar: 'توجيه / قيادة' },
+  breadcrumb: { ipa: '/ˈbredkrʌm/', ar: 'فتات الخبز' },
+  anger: { ipa: '/ˈæŋɡə/', ar: 'غضب' },
+  nineteen: { ipa: '/ˌnaɪnˈtiːn/', ar: 'تسعة عشر' },
+  its: { ipa: '/ɪts/', ar: 'الخاص به' },
+  resting: { ipa: '/ˈrestɪŋ/', ar: 'راحة' },
+  carried: { ipa: '/ˈkærid/', ar: 'مُنفّذة' },
+  banner: { ipa: '/ˈbænə/', ar: 'لافتة' },
+  angle: { ipa: '/ˈæŋɡl/', ar: 'زاوية' },
+  velar: { ipa: '/ˈviːlə/', ar: 'طبقي (من عند الحنك الرخو)' },
+  closure: { ipa: '/ˈkləʊʒə/', ar: 'إغلاق تام لمجرى الهواء' },
+  bilabial: { ipa: '/ˌbaɪˈleɪbiəl/', ar: 'شفوي (بالشفتين معاً)' },
+  voiceless: { ipa: '/ˈvɔɪsləs/', ar: 'مهموس (بلا اهتزاز أحبال صوتية)' },
+  voiced: { ipa: '/vɔɪst/', ar: 'مجهور (باهتزاز الأحبال الصوتية)' },
+  dental: { ipa: '/ˈdentl/', ar: 'أسناني' },
+  sequence: { ipa: '/ˈsiːkwəns/', ar: 'تسلسل / تتابع' }
+};
+
+const TERM_GLOSSARY = {
+  velum: {
+    title: 'الحنك الرخو (Soft palate / Velum)',
+    ipa: '/ˈviːləm/',
+    desc: 'الجزء الطري اللي في آخر سقف بقّك من جوه عند اللهاة. بيشتغل زي بوابة: لما يطلع لفوق (raised) بيقفل طريق الأنف فيخرج الهوا من البق، ولما ينزل لتحت (lowered) بيفتح طريق الأنف فيطلع صوت أنفي زي /m, n, ŋ/.'
+  },
+  alveolar: {
+    title: 'النتوء اللثوي (Alveolar ridge)',
+    ipa: '/ˌælviˈəʊlə rɪdʒ/',
+    desc: 'الحتة البارزة الخشنة اللي ورا سنانك الأمامية اللي فوق على طول. جرب تلمسها بطرف لسانك وإنت بتقول /t/ أو /d/ أو /n/.'
+  },
+  hardpalate: {
+    title: 'الحنك الصلب (Hard palate)',
+    ipa: '/hɑːd ˈpælət/',
+    desc: 'سقف بقّك العظمي الناشف اللي في نص الفم بين اللثة والحنك الرخو.'
+  },
+  vocalfolds: {
+    title: 'الأحبال الصوتية (Vocal folds)',
+    ipa: '/ˈvəʊkl fəʊldz/',
+    desc: 'وترين جوه الحنجرة في رقبتك: لما يقربوا ويتهزوا يطلع صوت مجهور (زي الزنّة في /z/ و/v/ وكل الحركات)، ولما يبعدوا يطلع هوا مهموس بدون زنّة (زي /s/ و/f/).'
+  },
+  phoneme: {
+    title: 'الفونيم (Phoneme)',
+    ipa: '/ˈfəʊniːm/',
+    desc: 'أصغر وحدة صوتية في اللغة لو غيّرتها يتغير معنى الكلمة (زي الفرق بين /p/ في pin و/b/ في bin).'
+  },
+  cardinal: {
+    title: 'الحركات المعيارية (Cardinal vowels)',
+    ipa: '/ˈkɑːdɪnl ˈvaʊəlz/',
+    desc: 'نظام قياسي عالمي من 8 حركات أساسية بيستخدمه علماء الصوتيات كمرجع يقيسوا عليه حركات أي لغة في الدنيا.'
+  },
+  quadrilateral: {
+    title: 'الرباعي الصوتي (Vowel quadrilateral)',
+    ipa: '/ˌkwɒdrɪˈlætərəl/',
+    desc: 'خريطة رباعية بتمثل مساحة حركة اللسان جوه بقّك: الشمال يعني اللسان قدام (Front)، اليمين يعني ورا (Back)، فوق يعني اللسان قريب من سقف البق (Close)، وتحت يعني الفك مفتوح (Open).'
+  },
+  diphthong: {
+    title: 'الحركة المركبة (Diphthong)',
+    ipa: '/ˈdɪfθɒŋ/',
+    desc: 'صوت متحرك بيتكون من حركتين ورا بعض في نفس المقطع؛ اللسان بيتزحلق فيه من صوت للتاني بسرعة (زي /aɪ/ في eye).'
+  },
+  nonrhotic: {
+    title: 'لهجة غير راءية (Non-rhotic accent)',
+    ipa: '/nɒn ˈrəʊtɪk/',
+    desc: 'يعني لهجة مش بتنطق حرف r غير لو جه بعدها صوت متحرك (Vowel)؛ زي الإنجليزية البريطانية BBC: بننطق r في red لكن بنشيلها في car وbored.'
+  },
+  aspiration: {
+    title: 'النفخ الهوائي (Aspiration [ʰ])',
+    ipa: '/ˌæspəˈreɪʃn/',
+    desc: 'دفعة هوا خفيفة شبه الـ h بتطلع بعد /p, t, k/ لما ييجوا في أول مقطع منبور (زي pen [pʰen])، لكن بتختفي لو قبلهم /s/ (زي spin).'
+  },
+  devoicing: {
+    title: 'إضعاف الجهر (Devoicing [̥])',
+    ipa: '/diːˈvɔɪsɪŋ/',
+    desc: 'لما الأصوات المجهورة /b, d, ɡ/ تيجي في أول الكلمة أو آخرها، اهتزاز الأحبال الصوتية فيها بيضعف فبنحط تحتها دايرة صغيرة [b̥, d̥, ɡ̊].'
+  },
+  clipping: {
+    title: 'تقصير الحركة (Pre-fortis clipping [ˑ / ̆])',
+    ipa: '/priː ˈfɔːtɪs ˈklɪpɪŋ/',
+    desc: 'أي حركة طويلة أو قصيرة بتقصر شوية في الزمن لما ييجي بعدها صوت مهموس قوي (/p, t, k, f, θ, s, ʃ, tʃ/)، فبنحط نص نقطة [ˑ] للطويل أو قوس صغير [̆] للقصير.'
+  },
+  fricative: {
+    title: 'صامت احتكاكي (Fricative)',
+    ipa: '/ˈfrɪkətɪv/',
+    desc: 'صوت بيطلع لما الهوا يعدي من ممر ضيق جداً فيعمل صوت احتكاك أو صفير مستمر (زي /f, v, θ, ð, s, z, ʃ, ʒ, h/).'
+  },
+  voiceless: {
+    title: 'مهموس (Voiceless / Fortis)',
+    ipa: '/ˈvɔɪsləs/',
+    desc: 'صوت بيطلع من غير ما الأحبال الصوتية تتهز (زي /p, t, k, f, s/).'
+  }
+};
+
+const EX_DATA = {
+  '1.4': [
+    { id: '1-4-a', letter: 'a)', word: 'love', ans: '3' },
+    { id: '1-4-b', letter: 'b)', word: 'half', ans: '3' },
+    { id: '1-4-c', letter: 'c)', word: 'wrist', ans: '4' },
+    { id: '1-4-d', letter: 'd)', word: 'shrink', ans: '5' },
+    { id: '1-4-e', letter: 'e)', word: 'ought', ans: '2' }
+  ],
+  '2.1': [
+    { id: '2-1-a', letter: 'a)', label: 'Arrow (a)', ans: 'Soft palate / Velum' },
+    { id: '2-1-b', letter: 'b)', label: 'Arrow (b)', ans: 'Alveolar ridge' },
+    { id: '2-1-c', letter: 'c)', label: 'Arrow (c)', ans: 'Front of tongue' },
+    { id: '2-1-d', letter: 'd)', label: 'Arrow (d)', ans: 'Hard palate' },
+    { id: '2-1-e', letter: 'e)', label: 'Arrow (e)', ans: 'Lower lip' }
+  ],
+  '2.2': [
+    { id: '2-2-a', letter: 'a)', sym: '[u]', ans: 'close back rounded' },
+    { id: '2-2-b', letter: 'b)', sym: '[e]', ans: 'close-mid front spread' },
+    { id: '2-2-c', letter: 'c)', sym: '[a]', ans: 'open front spread' },
+    { id: '2-2-d', letter: 'd)', sym: '[i]', ans: 'close front spread' },
+    { id: '2-2-e', letter: 'e)', sym: '[o]', ans: 'close-mid back rounded' }
+  ],
+  '2.3': [
+    { id: '2-3-a', letter: 'a)', sym: '/æ/', ans: 'Front, between open-mid and open' },
+    { id: '2-3-b', letter: 'b)', sym: '/ʌ/', ans: 'Central, more open than open-mid' },
+    { id: '2-3-c', letter: 'c)', sym: '/ɪ/', ans: 'Front-centralised, just above close-mid' },
+    { id: '2-3-d', letter: 'd)', sym: '/e/', ans: 'Front, between close-mid and open-mid' }
+  ],
+  '2.4': [
+    { id: '2-4-a', letter: 'a)', word: 'bread', ans: ['/e/', 'e'] },
+    { id: '2-4-b', letter: 'b)', word: 'rough', ans: ['/ʌ/', 'ʌ'] },
+    { id: '2-4-c', letter: 'c)', word: 'foot', ans: ['/ʊ/', 'ʊ'] },
+    { id: '2-4-d', letter: 'd)', word: 'hymn', ans: ['/ɪ/', 'ɪ'] },
+    { id: '2-4-e', letter: 'e)', word: 'pull', ans: ['/ʊ/', 'ʊ'] },
+    { id: '2-4-f', letter: 'f)', word: 'cough', ans: ['/ɒ/', 'ɒ'] },
+    { id: '2-4-g', letter: 'g)', word: 'mat', ans: ['/æ/', 'æ'] },
+    { id: '2-4-h', letter: 'h)', word: 'friend', ans: ['/e/', 'e'] }
+  ],
+  '3.1': [
+    { id: '3-1-a', letter: 'a)', word: 'fright', ans: ['/aɪ/', 'aɪ'] },
+    { id: '3-1-b', letter: 'b)', word: 'home', ans: ['/əʊ/', 'əʊ'] },
+    { id: '3-1-c', letter: 'c)', word: 'clear', ans: ['/ɪə/', 'ɪə'] },
+    { id: '3-1-d', letter: 'd)', word: 'cow', ans: ['/aʊ/', 'aʊ'] }
+  ],
+  '3.2': [
+    { id: '3-2-a', letter: 'a)', word: 'broad', ans: ['/ɔː/', 'ɔː'] },
+    { id: '3-2-b', letter: 'b)', word: 'ward', ans: ['/ɔː/', 'ɔː'] },
+    { id: '3-2-c', letter: 'c)', word: 'calf', ans: ['/ɑː/', 'ɑː'] },
+    { id: '3-2-d', letter: 'd)', word: 'learn', ans: ['/ɜː/', 'ɜː'] },
+    { id: '3-2-e', letter: 'e)', word: 'cool', ans: ['/uː/', 'uː'] },
+    { id: '3-2-f', letter: 'f)', word: 'team', ans: ['/iː/', 'iː'] },
+    { id: '3-2-g', letter: 'g)', word: 'err', ans: ['/ɜː/', 'ɜː'] },
+    { id: '3-2-h', letter: 'h)', word: 'seal', ans: ['/iː/', 'iː'] },
+    { id: '3-2-i', letter: 'i)', word: 'curl', ans: ['/ɜː/', 'ɜː'] }
+  ],
+  '3.3': [
+    { id: '3-3-a', letter: 'a)', word: 'tone', ans: ['/əʊ/', 'əʊ'] },
+    { id: '3-3-b', letter: 'b)', word: 'style', ans: ['/aɪ/', 'aɪ'] },
+    { id: '3-3-c', letter: 'c)', word: 'out', ans: ['/aʊ/', 'aʊ'] },
+    { id: '3-3-d', letter: 'd)', word: 'way', ans: ['/eɪ/', 'eɪ'] },
+    { id: '3-3-e', letter: 'e)', word: 'beer', ans: ['/ɪə/', 'ɪə'] },
+    { id: '3-3-f', letter: 'f)', word: 'coil', ans: ['/ɔɪ/', 'ɔɪ'] },
+    { id: '3-3-g', letter: 'g)', word: 'hair', ans: ['/eə/', 'eə'] },
+    { id: '3-3-h', letter: 'h)', word: 'why', ans: ['/aɪ/', 'aɪ'] },
+    { id: '3-3-i', letter: 'i)', word: 'prey', ans: ['/eɪ/', 'eɪ'] }
+  ],
+  '4.2': [
+    { id: '4-2-a', letter: 'a)', word: 'bake', ans: ['/beɪk/', 'beɪk'] },
+    { id: '4-2-b', letter: 'b)', word: 'goat', ans: ['/ɡəʊt/', 'ɡəʊt'] },
+    { id: '4-2-c', letter: 'c)', word: 'doubt', ans: ['/daʊt/', 'daʊt'] },
+    { id: '4-2-d', letter: 'd)', word: 'bought', ans: ['/bɔːt/', 'bɔːt'] },
+    { id: '4-2-e', letter: 'e)', word: 'tick', ans: ['/tɪk/', 'tɪk'] },
+    { id: '4-2-f', letter: 'f)', word: 'bough', ans: ['/baʊ/', 'baʊ'] },
+    { id: '4-2-g', letter: 'g)', word: 'bored', ans: ['/bɔːd/', 'bɔːd'] },
+    { id: '4-2-h', letter: 'h)', word: 'guard', ans: ['/ɡɑːd/', 'ɡɑːd'] },
+    { id: '4-2-i', letter: 'i)', word: 'pea', ans: ['/piː/', 'piː'] }
+  ],
+  '5.1': [
+    { id: '5-1-a', letter: 'a)', word: 'speed', broad: ['/spiːd/', 'spiːd'], narrow: ['[spiːd̥]', 'spiːd̥'] },
+    { id: '5-1-b', letter: 'b)', word: 'partake', broad: ['/pɑːteɪk/', 'pɑːteɪk'], narrow: ['[pʰɑːtʰeˑɪk]', 'pʰɑːtʰeˑɪk'] },
+    { id: '5-1-c', letter: 'c)', word: 'book', broad: ['/bʊk/', 'bʊk'], narrow: ['[b̥ʊ̆k]', 'b̥ʊ̆k'] },
+    { id: '5-1-d', letter: 'd)', word: 'goat', broad: ['/ɡəʊt/', 'ɡəʊt'], narrow: ['[ɡ̊ə̆ʊt]', 'ɡ̊ə̆ʊt'] },
+    { id: '5-1-e', letter: 'e)', word: 'car', broad: ['/kɑː/', 'kɑː'], narrow: ['[kʰɑː]', 'kʰɑː'] },
+    { id: '5-1-f', letter: 'f)', word: 'bad', broad: ['/bæd/', 'bæd'], narrow: ['[b̥æd̥]', 'b̥æd̥'] },
+    { id: '5-1-g', letter: 'g)', word: 'appeared', broad: ['/əpɪəd/', 'əpɪəd'], narrow: ['[əpʰɪəd̥]', 'əpʰɪəd̥'] },
+    { id: '5-1-h', letter: 'h)', word: 'toast', broad: ['/təʊst/', 'təʊst'], narrow: ['[tʰə̆ʊst]', 'tʰə̆ʊst'] },
+    { id: '5-1-i', letter: 'i)', word: 'stalk', broad: ['/stɔːk/', 'stɔːk'], narrow: ['[stɔˑk]', 'stɔˑk'] }
+  ],
+  '6.1': [
+    { id: '6-1-a', letter: 'a)', word: 'fishes', ans: ['/fɪʃɪz/', 'fɪʃɪz'] },
+    { id: '6-1-b', letter: 'b)', word: 'shaver', ans: ['/ʃeɪvə/', 'ʃeɪvə'] },
+    { id: '6-1-c', letter: 'c)', word: 'sixth', ans: ['/sɪksθ/', 'sɪksθ'] },
+    { id: '6-1-d', letter: 'd)', word: 'these', ans: ['/ðiːz/', 'ðiːz'] },
+    { id: '6-1-e', letter: 'e)', word: 'achieves', ans: ['/ətʃiːvz/', 'ətʃiːvz'] },
+    { id: '6-1-f', letter: 'f)', word: 'others', ans: ['/ʌðəz/', 'ʌðəz'] },
+    { id: '6-1-g', letter: 'g)', word: 'measure', ans: ['/meʒə/', 'meʒə'] },
+    { id: '6-1-h', letter: 'h)', word: 'ahead', ans: ['/əhed/', 'əhed'] }
+  ],
+  '7.2': [
+    { id: '7-2-a', letter: 'a)', word: 'sofa', ans: ['/səʊfə/', 'səʊfə'] },
+    { id: '7-2-b', letter: 'b)', word: 'verse', ans: ['/vɜːs/', 'vɜːs'] },
+    { id: '7-2-c', letter: 'c)', word: 'steering', ans: ['/stɪərɪŋ/', 'stɪərɪŋ'] },
+    { id: '7-2-d', letter: 'd)', word: 'breadcrumb', ans: ['/bredkrʌm/', 'bredkrʌm'] },
+    { id: '7-2-e', letter: 'e)', word: 'square', ans: ['/skweə/', 'skweə'] },
+    { id: '7-2-f', letter: 'f)', word: 'anger', ans: ['/æŋɡə/', 'æŋɡə'] },
+    { id: '7-2-g', letter: 'g)', word: 'bought', ans: ['/bɔːt/', 'bɔːt'] },
+    { id: '7-2-h', letter: 'h)', word: 'nineteen', ans: ['/naɪntiːn/', 'naɪntiːn'] }
+  ]
+};
+
+/* =====================================================================
+   2. WEB AUDIO API DOPAMINE SOUND EFFECTS & CELEBRATION ENGINE
+   ===================================================================== */
+let soundEnabled = true;
+let audioCtx = null;
+let streakCount = 0;
+const CHEER_MESSAGES = [
+  '🎯 عاش يا بطل! صح الصح!',
+  '🔥 الله ينور عليك! كمل!',
+  '⚡ دماغك شغالة نار!',
+  '🌟 مية مية يا عالمي!',
+  '🚀 إجابة في الجون!',
+  '💎 برنس الصوتيات!'
+];
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playDopamineDing() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pitchBoost = Math.min(streakCount, 8) * 35;
+    const notes = [587.33 + pitchBoost, 880 + pitchBoost];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.065 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.065);
+      osc.stop(now + idx * 0.065 + 0.36);
+    });
+  } catch (e) {}
+}
+
+function playExerciseFanfare() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const chord = [523.25, 659.25, 783.99, 1046.50];
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+      gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.075 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.075);
+      osc.stop(now + idx * 0.075 + 0.58);
+    });
+  } catch (e) {}
+}
+
+function playSoftWrongTone() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(165, now + 0.18);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.21);
+  } catch (e) {}
+}
+
+let toastTimer = null;
+function triggerDopamineToast(customText) {
+  const toast = document.getElementById('dopamine-toast');
+  if (!toast) return;
+  toast.textContent = customText || CHEER_MESSAGES[streakCount % CHEER_MESSAGES.length];
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1750);
+}
+
+function updateCardScore(cardId, scoreId, doneCount, totalCount) {
+  const pill = document.getElementById(scoreId);
+  const card = document.getElementById(cardId);
+  if (pill) {
+    pill.textContent = `${doneCount} / ${totalCount}`;
+    pill.classList.toggle('all-done', doneCount === totalCount);
+  }
+  if (card) {
+    const wasCompleted = card.classList.contains('card-completed');
+    if (doneCount === totalCount && !wasCompleted) {
+      card.classList.add('card-completed');
+      playExerciseFanfare();
+      triggerDopamineToast('🏆 وحش! قفّلت التمرين كله 100%!');
+    } else if (doneCount < totalCount) {
+      card.classList.remove('card-completed');
+    }
+  }
+}
+
+/* =====================================================================
+   3. RENDER DYNAMIC COMPACT EXERCISE ROWS
+   ===================================================================== */
+function makeCompactLeft(id, letter, word) {
+  return `
+    <div class="word-left">
+      <span class="word-label"><span class="item-letter">${letter}</span> <span class="en">${word}</span></span>
+      <button type="button" class="audio-btn" onclick="speakWord('${word}')" title="نطق بريطاني en-GB">🔊</button>
+      <span class="status-icon" id="st-${id}"></span>
+    </div>
+  `;
+}
+
+function renderAllGrids() {
+  document.getElementById('grid-1-4').innerHTML = EX_DATA['1.4'].map(it => `
+    <div class="word-item" id="card-${it.id}">
+      <div class="item-main-row">
+        ${makeCompactLeft(it.id, it.letter, it.word)}
+        <select class="q-select" id="in-${it.id}" onchange="liveCheckSelect('1.4', '${it.id}')">
+          <option value="">-- عدد الأصوات --</option>
+          <option value="2">2 sounds</option>
+          <option value="3">3 sounds</option>
+          <option value="4">4 sounds</option>
+          <option value="5">5 sounds</option>
+          <option value="6">6 sounds</option>
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  const opts2_1 = ['Soft palate / Velum', 'Alveolar ridge', 'Front of tongue', 'Hard palate', 'Lower lip'];
+  document.getElementById('grid-2-1').innerHTML = EX_DATA['2.1'].map(it => `
+    <div class="word-item" id="card-${it.id}">
+      <div class="item-main-row">
+        <div class="word-left"><span class="word-label"><span class="item-letter">${it.letter}</span> <span class="en">${it.label}</span></span><span class="status-icon" id="st-${it.id}"></span></div>
+        <select class="q-select en" id="in-${it.id}" onchange="liveCheckSelect('2.1', '${it.id}')">
+          <option value="">-- Select articulator --</option>
+          ${opts2_1.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  const opts2_2 = [
+    'close back rounded',
+    'close-mid front spread',
+    'open front spread',
+    'close front spread',
+    'close-mid back rounded'
+  ];
+  document.getElementById('grid-2-2').innerHTML = EX_DATA['2.2'].map(it => `
+    <div class="word-item" id="card-${it.id}">
+      <div class="item-main-row">
+        <div class="word-left"><span class="word-label"><span class="item-letter">${it.letter}</span> <span class="ipa">${it.sym}</span></span><span class="status-icon" id="st-${it.id}"></span></div>
+        <select class="q-select en" id="in-${it.id}" onchange="liveCheckSelect('2.2', '${it.id}')">
+          <option value="">-- Select description --</option>
+          ${opts2_2.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  const opts2_3 = [
+    'Front, between open-mid and open',
+    'Central, more open than open-mid',
+    'Front-centralised, just above close-mid',
+    'Front, between close-mid and open-mid'
+  ];
+  document.getElementById('grid-2-3').innerHTML = EX_DATA['2.3'].map(it => `
+    <div class="word-item" id="card-${it.id}">
+      <div class="item-main-row">
+        <div class="word-left"><span class="word-label"><span class="item-letter">${it.letter}</span> <span class="ipa">${it.sym}</span></span><span class="status-icon" id="st-${it.id}"></span></div>
+        <select class="q-select en" id="in-${it.id}" onchange="liveCheckSelect('2.3', '${it.id}')">
+          <option value="">-- Select position --</option>
+          ${opts2_3.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `).join('');
+
+  ['2.4', '3.1', '3.2', '3.3', '4.2', '6.1', '7.2'].forEach(exKey => {
+    const gridEl = document.getElementById('grid-' + exKey.replace('.', '-'));
+    gridEl.innerHTML = EX_DATA[exKey].map(it => `
+      <div class="word-item" id="card-${it.id}">
+        <div class="item-main-row">
+          ${makeCompactLeft(it.id, it.letter, it.word)}
+          <div class="ipa-input-wrap">
+            <input type="text" readonly inputmode="none" class="ipa-input" data-ex="${exKey}" data-item="${it.id}" id="in-${it.id}" placeholder="IPA...">
+          </div>
+        </div>
+      </div>
+    `).join('');
+  });
+
+  document.getElementById('grid-5-1').innerHTML = EX_DATA['5.1'].map(it => `
+    <div class="bn-row" id="card-${it.id}">
+      <div class="bn-top-flex">
+        ${makeCompactLeft(it.id, it.letter, it.word)}
+        <div class="bn-inputs">
+          <input type="text" readonly inputmode="none" class="ipa-input" data-ex="5.1" data-item="${it.id}" data-kind="broad" id="in-${it.id}-b" placeholder="Broad / /">
+          <input type="text" readonly inputmode="none" class="ipa-input" data-ex="5.1" data-item="${it.id}" data-kind="narrow" id="in-${it.id}-n" placeholder="Narrow [ ]">
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const items7_3 = [
+    { id: '7-3-a', letter: 'a)', word: 'banner' },
+    { id: '7-3-b', letter: 'b)', word: 'mid' },
+    { id: '7-3-c', letter: 'c)', word: 'angle' }
+  ];
+  document.getElementById('grid-7-3').innerHTML = items7_3.map(it => `
+    <div class="word-item" id="card-${it.id}">
+      <div class="item-main-row">
+        ${makeCompactLeft(it.id, it.letter, it.word)}
+        <select class="q-select en" id="in-${it.id}" onchange="liveCheckEx7_3('${it.id}')">
+          <option value="">-- Soft palate movement --</option>
+          <option value="r-l-r">Raised → Lowered (/n/) → Raised</option>
+          <option value="l-r">Lowered (/m/) → Raised (/ɪd/)</option>
+          <option value="r-l-r2">Raised → Lowered (/ŋ/) → Raised</option>
+        </select>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =====================================================================
+   4. INSTANT LIVE VALIDATION LOGIC (PER-ITEM IMMEDIATELY)
+   ===================================================================== */
+function normIpa(str) {
+  return (str || '').trim().replace(/\s+/g, '').replace(/g/g, 'ɡ');
+}
+
+function markItemState(cardEl, stEl, isCorrect, isWrong) {
+  if (!cardEl) return;
+  const wasCorrect = cardEl.classList.contains('is-correct');
+  cardEl.classList.remove('is-correct', 'is-wrong', 'pop-anim');
+  if (isCorrect) {
+    cardEl.classList.add('is-correct');
+    if (stEl) stEl.textContent = '✅';
+    if (!wasCorrect) {
+      streakCount++;
+      cardEl.classList.add('pop-anim');
+      playDopamineDing();
+      triggerDopamineToast();
+    }
+  } else if (isWrong) {
+    streakCount = 0;
+    cardEl.classList.add('is-wrong');
+    if (stEl) stEl.textContent = '❌';
+    playSoftWrongTone();
+  } else {
+    if (stEl) stEl.textContent = '';
+  }
+}
+
+function liveCheckIpaInput(inputEl, isFinalBlur) {
+  const exKey = inputEl.getAttribute('data-ex');
+  const itemId = inputEl.getAttribute('data-item');
+  if (!exKey || !itemId) return;
+
+  if (exKey === '5.1') {
+    liveCheckEx5_1(itemId, isFinalBlur);
+    return;
+  }
+
+  const items = EX_DATA[exKey];
+  const it = items.find(x => x.id === itemId);
+  if (!it) return;
+
+  const val = normIpa(inputEl.value);
+  const validSet = it.ans.map(normIpa);
+  const card = document.getElementById('card-' + itemId);
+  const st = document.getElementById('st-' + itemId);
+
+  if (val && validSet.includes(val)) {
+    markItemState(card, st, true, false);
+    closeIpaDock(false);
+  } else if (isFinalBlur && val.length > 0) {
+    markItemState(card, st, false, true);
+  } else if (!val) {
+    markItemState(card, st, false, false);
+  }
+
+  const doneCount = items.filter(x => document.getElementById('card-' + x.id).classList.contains('is-correct')).length;
+  updateCardScore('ex-' + exKey.replace('.', '-'), 'score-' + exKey.replace('.', '-'), doneCount, items.length);
+}
+
+function liveCheckEx5_1(itemId, isFinalBlur) {
+  const it = EX_DATA['5.1'].find(x => x.id === itemId);
+  if (!it) return;
+  const bInp = document.getElementById('in-' + itemId + '-b');
+  const nInp = document.getElementById('in-' + itemId + '-n');
+  const card = document.getElementById('card-' + itemId);
+  const st = document.getElementById('st-' + itemId);
+
+  const bOk = it.broad.map(normIpa).includes(normIpa(bInp.value));
+  const nOk = it.narrow.map(normIpa).includes(normIpa(nInp.value));
+
+  bInp.style.borderColor = bOk ? 'var(--ok)' : (isFinalBlur && bInp.value ? 'var(--err)' : '');
+  nInp.style.borderColor = nOk ? 'var(--ok)' : (isFinalBlur && nInp.value ? 'var(--err)' : '');
+
+  if (bOk && nOk) {
+    markItemState(card, st, true, false);
+    closeIpaDock(false);
+  } else if (isFinalBlur && (bInp.value || nInp.value)) {
+    markItemState(card, st, false, true);
+  } else {
+    card.classList.remove('is-correct', 'is-wrong');
+    if (st) st.textContent = (bOk || nOk) ? '⏳' : '';
+  }
+
+  let doneCount = 0;
+  EX_DATA['5.1'].forEach(x => {
+    if (x.broad.map(normIpa).includes(normIpa(document.getElementById('in-' + x.id + '-b').value))) doneCount++;
+    if (x.narrow.map(normIpa).includes(normIpa(document.getElementById('in-' + x.id + '-n').value))) doneCount++;
+  });
+  updateCardScore('ex-5-1', 'score-5-1', doneCount, EX_DATA['5.1'].length * 2);
+}
+
+function liveCheckSelect(exKey, itemId) {
+  const items = EX_DATA[exKey];
+  const it = items.find(x => x.id === itemId);
+  const val = document.getElementById('in-' + itemId).value;
+  const card = document.getElementById('card-' + itemId);
+  const st = document.getElementById('st-' + itemId);
+
+  if (!val) {
+    markItemState(card, st, false, false);
+  } else if (val === it.ans) {
+    markItemState(card, st, true, false);
+  } else {
+    markItemState(card, st, false, true);
+  }
+
+  const doneCount = items.filter(x => document.getElementById('card-' + x.id).classList.contains('is-correct')).length;
+  updateCardScore('ex-' + exKey.replace('.', '-'), 'score-' + exKey.replace('.', '-'), doneCount, items.length);
+}
+
+function liveCheckEx1_1() {
+  const ids = ['1-1-a', '1-1-b', '1-1-c'];
+  const patterns = [/rp|received/, /bbc/, /psp|public school|general british|\bgb\b/];
+  let usedPatterns = new Set();
+  let doneCount = 0;
+
+  ids.forEach(id => {
+    const val = document.getElementById('in-' + id).value.trim().toLowerCase();
+    const card = document.getElementById('card-' + id);
+    const st = document.getElementById('st-' + id);
+    let matchedIdx = -1;
+    patterns.forEach((rx, idx) => {
+      if (!usedPatterns.has(idx) && rx.test(val)) matchedIdx = idx;
+    });
+    if (matchedIdx !== -1) {
+      usedPatterns.add(matchedIdx);
+      markItemState(card, st, true, false);
+      doneCount++;
+    } else {
+      card.classList.remove('is-correct', 'is-wrong');
+      if (st) st.textContent = '';
+    }
+  });
+  updateCardScore('ex-1-1', 'score-1-1', doneCount, 3);
+}
+
+function liveCheckEx1_2(part) {
+  const expected = part === 'a' ? 'pron' : 'all';
+  const val = document.getElementById('in-1-2-' + part).value;
+  const card = document.getElementById('card-1-2-' + part);
+  const st = document.getElementById('st-1-2-' + part);
+  if (!val) markItemState(card, st, false, false);
+  else if (val === expected) markItemState(card, st, true, false);
+  else markItemState(card, st, false, true);
+
+  const done = ['a', 'b'].filter(p => document.getElementById('card-1-2-' + p).classList.contains('is-correct')).length;
+  updateCardScore('ex-1-2', 'score-1-2', done, 2);
+}
+
+function liveCheckEx1_3() {
+  const val = document.getElementById('in-1-3').value.trim().toLowerCase();
+  const card = document.getElementById('card-1-3');
+  const st = document.getElementById('st-1-3');
+  const ok = val === 'stress' || val === 'word stress';
+  if (ok) {
+    markItemState(card, st, true, false);
+    updateCardScore('ex-1-3', 'score-1-3', 1, 1);
+  } else {
+    card.classList.remove('is-correct', 'is-wrong');
+    if (st) st.textContent = '';
+    updateCardScore('ex-1-3', 'score-1-3', 0, 1);
+  }
+}
+
+function liveCheckEx4_1(part) {
+  const val = document.getElementById('in-4-1-' + part).value;
+  const card = document.getElementById('card-4-1-' + part);
+  const st = document.getElementById('st-4-1-' + part);
+  if (!val) markItemState(card, st, false, false);
+  else if (val === 'ok') markItemState(card, st, true, false);
+  else markItemState(card, st, false, true);
+
+  const done = ['a', 'b'].filter(p => document.getElementById('card-4-1-' + p).classList.contains('is-correct')).length;
+  updateCardScore('ex-4-1', 'score-4-1', done, 2);
+}
+
+function liveCheckEx6_2() {
+  const val = document.getElementById('in-6-2').value;
+  const card = document.getElementById('card-6-2');
+  const st = document.getElementById('st-6-2');
+  if (!val) {
+    markItemState(card, st, false, false);
+    updateCardScore('ex-6-2', 'score-6-2', 0, 1);
+  } else if (val === 'ok') {
+    markItemState(card, st, true, false);
+    updateCardScore('ex-6-2', 'score-6-2', 1, 1);
+  } else {
+    markItemState(card, st, false, true);
+    updateCardScore('ex-6-2', 'score-6-2', 0, 1);
+  }
+}
+
+function liveCheckEx7_3(itemId) {
+  const expectedMap = { '7-3-a': 'r-l-r', '7-3-b': 'l-r', '7-3-c': 'r-l-r2' };
+  const val = document.getElementById('in-' + itemId).value;
+  const card = document.getElementById('card-' + itemId);
+  const st = document.getElementById('st-' + itemId);
+  if (!val) markItemState(card, st, false, false);
+  else if (val === expectedMap[itemId]) markItemState(card, st, true, false);
+  else markItemState(card, st, false, true);
+
+  const done = Object.keys(expectedMap).filter(id => document.getElementById('card-' + id).classList.contains('is-correct')).length;
+  updateCardScore('ex-7-3', 'score-7-3', done, 3);
+}
+
+/* =====================================================================
+   5. EXERCISE 7.1 INTERACTIVE CONSONANT CLASSIFIER (INSTANT FEEDBACK)
+   ===================================================================== */
+const ALL_24_CONSONANTS = ['p','b','t','d','k','ɡ','f','v','θ','ð','s','z','ʃ','ʒ','h','tʃ','dʒ','m','n','ŋ','l','r','j','w'];
+const MANNER_GROUPS = [
+  { key: 'plosives', title: 'Plosives (6) — انفجارية', ans: ['p','b','t','d','k','ɡ'] },
+  { key: 'fricatives', title: 'Fricatives (9) — احتكاكية', ans: ['f','v','θ','ð','s','z','ʃ','ʒ','h'] },
+  { key: 'affricates', title: 'Affricates (2) — انفجارية احتكاكية', ans: ['tʃ','dʒ'] },
+  { key: 'nasals', title: 'Nasals (3) — أنفية', ans: ['m','n','ŋ'] },
+  { key: 'lateral', title: 'Lateral approximant (1) — جانبي', ans: ['l'] },
+  { key: 'approximants', title: 'Approximants (3) — انسيابية', ans: ['r','j','w'] }
+];
+let selectedChip7_1 = null;
+let bucketState7_1 = { plosives: [], fricatives: [], affricates: [], nasals: [], lateral: [], approximants: [] };
+
+function renderEx7_1() {
+  const usedSet = new Set(Object.values(bucketState7_1).flat());
+  document.getElementById('chip-bank-7-1').innerHTML = ALL_24_CONSONANTS.map(c => {
+    const isSel = selectedChip7_1 === c ? 'selected' : '';
+    const isUsed = usedSet.has(c) ? 'used' : '';
+    return `<button type="button" class="c-chip ${isSel} ${isUsed}" onclick="selectChip7_1('${c}')">${c}</button>`;
+  }).join('');
+
+  let correctTotal = 0;
+  document.getElementById('buckets-7-1').innerHTML = MANNER_GROUPS.map(g => {
+    const arr = bucketState7_1[g.key];
+    const allInGroupValid = arr.every(sym => g.ans.includes(sym));
+    const isComplete = allInGroupValid && arr.length === g.ans.length;
+    const hasWrong = arr.some(sym => !g.ans.includes(sym));
+    if (allInGroupValid) correctTotal += arr.length;
+    const cls = isComplete ? 'is-correct' : (hasWrong ? 'is-wrong' : '');
+    return `
+      <div class="bucket ${cls}" onclick="placeChip7_1('${g.key}')">
+        <div class="bucket-title">${g.title} ${isComplete ? '✅' : ''}</div>
+        <div class="bucket-items">
+          ${arr.map(sym => `<span class="bucket-pill" onclick="event.stopPropagation(); removeChip7_1('${g.key}','${sym}')" title="اضغط للإزالة">${sym} ✕</span>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateCardScore('ex-7-1', 'score-7-1', correctTotal, 24);
+}
+
+function selectChip7_1(c) {
+  selectedChip7_1 = (selectedChip7_1 === c) ? null : c;
+  renderEx7_1();
+}
+
+function placeChip7_1(bucketKey) {
+  if (!selectedChip7_1) return;
+  const g = MANNER_GROUPS.find(x => x.key === bucketKey);
+  const sym = selectedChip7_1;
+  Object.keys(bucketState7_1).forEach(k => {
+    bucketState7_1[k] = bucketState7_1[k].filter(x => x !== sym);
+  });
+  bucketState7_1[bucketKey].push(sym);
+  selectedChip7_1 = null;
+
+  if (g && g.ans.includes(sym)) {
+    streakCount++;
+    playDopamineDing();
+    triggerDopamineToast();
+  } else {
+    streakCount = 0;
+    playSoftWrongTone();
+  }
+  renderEx7_1();
+}
+
+function removeChip7_1(bucketKey, sym) {
+  bucketState7_1[bucketKey] = bucketState7_1[bucketKey].filter(x => x !== sym);
+  renderEx7_1();
+}
+
+function resetEx7_1() {
+  selectedChip7_1 = null;
+  bucketState7_1 = { plosives: [], fricatives: [], affricates: [], nasals: [], lateral: [], approximants: [] };
+  renderEx7_1();
+}
+
+/* =====================================================================
+   6. INLINE IPA KEYBOARD DOCK (ZERO NATIVE MOBILE KEYBOARD POPUP)
+   ===================================================================== */
+const IPA_ROWS = [
+  ['/', '[', ']', 'ˈ', 'ˌ', 'ː', 'ˑ', '̆', 'ʰ', '̥', '̊', '̩', '̪', 'ɫ', 'ʔ'],
+  ['ɪ', 'e', 'æ', 'ʌ', 'ɒ', 'ʊ', 'ə', 'iː', 'ɜː', 'ɑː', 'ɔː', 'uː'],
+  ['eɪ', 'aɪ', 'ɔɪ', 'əʊ', 'aʊ', 'ɪə', 'eə', 'ʊə'],
+  ['p', 'b', 't', 'd', 'k', 'ɡ', 'f', 'v', 'θ', 'ð', 's', 'z', 'ʃ', 'ʒ', 'h', 'tʃ', 'dʒ', 'm', 'n', 'ŋ', 'l', 'r', 'j', 'w']
+];
+
+let activeIpaInput = null;
+let activeIpaDock = null;
+
+function closeIpaDock(validateBlur = false) {
+  if (activeIpaInput && validateBlur) {
+    liveCheckIpaInput(activeIpaInput, true);
+  }
+  if (activeIpaDock) {
+    activeIpaDock.remove();
+    activeIpaDock = null;
+  }
+  if (activeIpaInput) {
+    activeIpaInput.classList.remove('active-ipa');
+    activeIpaInput = null;
+  }
+}
+
+function openIpaDock(inputEl) {
+  if (activeIpaInput === inputEl && activeIpaDock) return;
+  closeIpaDock(true);
+  activeIpaInput = inputEl;
+  activeIpaInput.classList.add('active-ipa');
+
+  const containerCard = inputEl.closest('.word-item') || inputEl.closest('.bn-row');
+  const dock = document.createElement('div');
+  dock.className = 'ipa-dock';
+  dock.innerHTML = `
+    <div class="ipa-dock-head">
+      <span>IPA Keyboard</span>
+      <div style="display:flex; gap:5px;">
+        <button type="button" class="ipa-key fn-key" data-act="bksp">⌫</button>
+        <button type="button" class="ipa-key fn-key" data-act="clr">Clear</button>
+        <button type="button" class="ipa-key close-key" data-act="close">✕</button>
+      </div>
+    </div>
+    ${IPA_ROWS.map(row => `
+      <div class="ipa-keys-row">
+        ${row.map(sym => `<button type="button" class="ipa-key" data-sym="${sym}">${sym}</button>`).join('')}
+      </div>
+    `).join('')}
+  `;
+
+  dock.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const btn = e.target.closest('button');
+    if (!btn || !activeIpaInput) return;
+    const sym = btn.getAttribute('data-sym');
+    const act = btn.getAttribute('data-act');
+    if (sym) {
+      activeIpaInput.value += sym;
+      liveCheckIpaInput(activeIpaInput, false);
+    } else if (act === 'bksp') {
+      const chars = Array.from(activeIpaInput.value);
+      chars.pop();
+      activeIpaInput.value = chars.join('');
+      liveCheckIpaInput(activeIpaInput, false);
+    } else if (act === 'clr') {
+      activeIpaInput.value = '';
+      liveCheckIpaInput(activeIpaInput, false);
+    } else if (act === 'close') {
+      closeIpaDock(true);
+    }
+  });
+
+  containerCard.appendChild(dock);
+  activeIpaDock = dock;
+}
+
+document.addEventListener('pointerdown', e => {
+  const inp = e.target.closest('.ipa-input');
+  if (inp) {
+    e.preventDefault();
+    openIpaDock(inp);
+    return;
+  }
+  if (activeIpaDock && !e.target.closest('.ipa-dock')) {
+    closeIpaDock(true);
+  }
+});
+
+document.addEventListener('focusin', e => {
+  if (e.target && e.target.classList && e.target.classList.contains('ipa-input')) {
+    e.target.blur();
+  }
+});
+
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('show');
+  if (id.startsWith('ans-')) {
+    const btn = document.querySelector(`[data-ans-btn="${id}"]`);
+    if (btn) {
+      btn.textContent = el.classList.contains('show') ? '🙈 إخفاء الإجابة النموذجية' : '👁️ إظهار الإجابة النموذجية والشرح';
+    }
+  }
+}
+
+function resetEx(cardId) {
+  const card = document.getElementById(cardId);
+  if (!card) return;
+  card.classList.remove('card-completed');
+  card.querySelectorAll('input, textarea').forEach(el => {
+    el.value = '';
+    el.style.borderColor = '';
+  });
+  card.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
+  card.querySelectorAll('.word-item, .bn-row').forEach(el => {
+    el.classList.remove('is-correct', 'is-wrong');
+    el.style.borderColor = '';
+  });
+  card.querySelectorAll('.status-icon').forEach(el => { el.textContent = ''; });
+  const scoreEl = card.querySelector('.ex-score-pill');
+  if (scoreEl) {
+    const total = scoreEl.textContent.split('/')[1].trim();
+    scoreEl.textContent = `0 / ${total}`;
+    scoreEl.classList.remove('all-done');
+  }
+  closeIpaDock(false);
+}
+
+/* =====================================================================
+   7. AUTO-WRAP EVERY SINGLE ENGLISH WORD FOR TAP PRONUNCIATION & MEANING
+   ===================================================================== */
+function enhanceAllEnglishWords(rootEl) {
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !/[A-Za-z]{2,}/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = node.parentElement;
+      if (!p) return NodeFilter.FILTER_REJECT;
+      if (p.closest('script, style, select, option, input, textarea, svg, .ipa, .ipa-dock, .c-chip, .bucket-pill, .en-word, #dict-popover')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) nodes.push(n);
+
+  nodes.forEach(tNode => {
+    const text = tNode.nodeValue;
+    const regex = /\b([A-Za-z]{2,})\b/g;
+    let lastIdx = 0;
+    let match;
+    const frag = document.createDocumentFragment();
+    let changed = false;
+
+    while ((match = regex.exec(text)) !== null) {
+      changed = true;
+      if (match.index > lastIdx) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+      }
+      const span = document.createElement('span');
+      span.className = 'en-word';
+      span.textContent = match[1];
+      frag.appendChild(span);
+      lastIdx = regex.lastIndex;
+    }
+    if (changed) {
+      if (lastIdx < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      tNode.parentNode.replaceChild(frag, tNode);
+    }
+  });
+}
+
+/* =====================================================================
+   8. BRITISH ENGLISH SPEECH (en-GB) & WORD / TERM POPOVER
+   ===================================================================== */
+function speakWord(word) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = 'en-GB';
+    utter.rate = 0.88;
+    const voices = window.speechSynthesis.getVoices();
+    const gbVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'));
+    if (gbVoice) utter.voice = gbVoice;
+    window.speechSynthesis.speak(utter);
+  } catch (err) {}
+}
+
+const dictPopover = document.getElementById('dict-popover');
+let currentDictWord = '';
+
+document.addEventListener('click', e => {
+  const termEl = e.target.closest('.ar-term');
+  if (termEl) {
+    const key = termEl.getAttribute('data-term');
+    const info = TERM_GLOSSARY[key];
+    if (info) {
+      currentDictWord = info.title.replace(/.*\(([^)]+)\).*/, '$1');
+      document.getElementById('dict-word').textContent = info.title;
+      document.getElementById('dict-ipa').textContent = info.ipa;
+      document.getElementById('dict-meaning').textContent = info.desc;
+      dictPopover.style.display = 'block';
+      speakWord(currentDictWord);
+    }
+    return;
+  }
+
+  const wEl = e.target.closest('.en-word');
+  if (wEl) {
+    const raw = wEl.textContent.trim().toLowerCase().replace(/[^a-z]/g, '');
+    const entry = WORD_DICT[raw];
+    currentDictWord = wEl.textContent.trim();
+    document.getElementById('dict-word').textContent = currentDictWord;
+    document.getElementById('dict-ipa').textContent = entry ? entry.ipa : '/en-GB/';
+    document.getElementById('dict-meaning').textContent = entry
+      ? entry.ar
+      : 'كلمة إنجليزية — اضغط على 🔊 لسماع النطق البريطاني.';
+    dictPopover.style.display = 'block';
+    speakWord(currentDictWord);
+    return;
+  }
+
+  if (!e.target.closest('#dict-popover')) {
+    dictPopover.style.display = 'none';
+  }
+});
+
+document.getElementById('dict-close').addEventListener('click', () => {
+  dictPopover.style.display = 'none';
+});
+
+document.getElementById('dict-speak-btn').addEventListener('click', () => {
+  if (currentDictWord) speakWord(currentDictWord);
+});
+
+/* =====================================================================
+   9. TOP-MOUNTED 8-COLOR HIGHLIGHTER SYSTEM (NEVER AT BOTTOM)
+   ===================================================================== */
+const hlToolbar = document.getElementById('hl-toolbar');
+let savedSelectionRange = null;
+
+function updateHighlighterToolbar() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+    hlToolbar.style.display = 'none';
+    savedSelectionRange = null;
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const common = range.commonAncestorContainer;
+  const hostEl = common.nodeType === 1 ? common : common.parentElement;
+  if (!hostEl || hostEl.closest('.topbar') || hostEl.closest('#hl-toolbar') || hostEl.closest('.ipa-dock')) {
+    hlToolbar.style.display = 'none';
+    return;
+  }
+  savedSelectionRange = range.cloneRange();
+  hlToolbar.style.display = 'flex';
+}
+
+document.addEventListener('selectionchange', updateHighlighterToolbar);
+document.addEventListener('mouseup', () => setTimeout(updateHighlighterToolbar, 15));
+document.addEventListener('touchend', () => setTimeout(updateHighlighterToolbar, 30));
+
+function applyHighlightColor(colorIdx) {
+  if (!savedSelectionRange) return;
+  const range = savedSelectionRange;
+  const root = range.commonAncestorContainer.nodeType === 1
+    ? range.commonAncestorContainer
+    : range.commonAncestorContainer.parentElement;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const p = node.parentElement;
+      if (!p || p.closest('#hl-toolbar') || p.closest('.topbar') || p.closest('button') || p.closest('select')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+
+  const textNodes = [];
+  let n;
+  while ((n = walker.nextNode())) textNodes.push(n);
+
+  textNodes.forEach(tNode => {
+    let start = (tNode === range.startContainer) ? range.startOffset : 0;
+    let end = (tNode === range.endContainer) ? range.endOffset : tNode.nodeValue.length;
+    if (start >= end) return;
+    const targetText = tNode.splitText(start);
+    if (end - start < targetText.nodeValue.length) {
+      targetText.splitText(end - start);
+    }
+    const mark = document.createElement('mark');
+    mark.className = 'user-hl';
+    mark.setAttribute('data-hl', colorIdx);
+    targetText.parentNode.insertBefore(mark, targetText);
+    mark.appendChild(targetText);
+  });
+
+  window.getSelection().removeAllRanges();
+  hlToolbar.style.display = 'none';
+  savedSelectionRange = null;
+}
+
+function clearSelectionHighlights() {
+  if (!savedSelectionRange) return;
+  const root = savedSelectionRange.commonAncestorContainer.nodeType === 1
+    ? savedSelectionRange.commonAncestorContainer
+    : savedSelectionRange.commonAncestorContainer.parentElement;
+  const marks = root.querySelectorAll('mark.user-hl');
+  marks.forEach(m => {
+    if (savedSelectionRange.intersectsNode(m)) {
+      const parent = m.parentNode;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+      parent.normalize();
+    }
+  });
+  if (root.closest && root.closest('mark.user-hl')) {
+    const m = root.closest('mark.user-hl');
+    const parent = m.parentNode;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+    parent.normalize();
+  }
+  window.getSelection().removeAllRanges();
+  hlToolbar.style.display = 'none';
+  savedSelectionRange = null;
+}
+
+hlToolbar.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const swatch = e.target.closest('.hl-swatch');
+  if (swatch) {
+    applyHighlightColor(swatch.getAttribute('data-hl'));
+    return;
+  }
+  if (e.target.closest('#hl-clear')) {
+    clearSelectionHighlights();
+  }
+});
+
+/* =====================================================================
+   10. TOPBAR CONTROLS (JUMP, TOC, LANG, SFX, FONT, THEME)
+   ===================================================================== */
+document.getElementById('jump-select').addEventListener('change', e => {
+  const targetId = e.target.value;
+  if (!targetId) return;
+  const el = document.getElementById(targetId);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+const tocDrawer = document.getElementById('toc-drawer');
+const tocBtn = document.getElementById('toc-toggle');
+tocBtn.addEventListener('click', () => {
+  const open = tocDrawer.classList.toggle('open');
+  tocBtn.textContent = open ? 'الفهرس ▴' : 'الفهرس ▾';
+});
+
+tocDrawer.addEventListener('click', e => {
+  if (e.target.tagName === 'A') {
+    tocDrawer.classList.remove('open');
+    tocBtn.textContent = 'الفهرس ▾';
+  }
+});
+
+const langModes = [
+  { code: 'both', label: '🌐 مزدوج' },
+  { code: 'ar', label: 'عربي فقط' },
+  { code: 'en', label: 'English فقط' }
+];
+let langIdx = 0;
+const langBtn = document.getElementById('lang-toggle');
+langBtn.addEventListener('click', () => {
+  langIdx = (langIdx + 1) % langModes.length;
+  document.documentElement.setAttribute('data-lang', langModes[langIdx].code);
+  langBtn.textContent = langModes[langIdx].label;
+});
+
+const sfxBtn = document.getElementById('sfx-toggle');
+sfxBtn.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  sfxBtn.textContent = soundEnabled ? '🔔' : '🔕';
+  if (soundEnabled) playDopamineDing();
+});
+
+let currentFontPx = 15.5;
+document.getElementById('font-dec').addEventListener('click', () => {
+  currentFontPx = Math.max(13, currentFontPx - 1);
+  document.documentElement.style.setProperty('--base-font', currentFontPx + 'px');
+});
+document.getElementById('font-inc').addEventListener('click', () => {
+  currentFontPx = Math.min(21, currentFontPx + 1);
+  document.documentElement.style.setProperty('--base-font', currentFontPx + 'px');
+});
+
+const themeBtn = document.getElementById('theme-toggle');
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeBtn.textContent = isDark ? '🌙' : '☀️';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderAllGrids();
+  renderEx7_1();
+  enhanceAllEnglishWords(document.querySelector('.container'));
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+});
+</script>
+</body>
+</html>

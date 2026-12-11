@@ -101,6 +101,63 @@
     }
   }
 
+  /* ── the book itself ─────────────────────────────────────────────────
+     Each subject page carries the doctor's own HTML file, untouched, in a
+     frame under our header: his text, his layout, his controls. Nothing is
+     restyled and nothing is rewritten; the file is served as it was. */
+  var LIVE_BOOKS = {
+    drama: 'drama.html', criticism: 'criticism.html', essay: 'essay.html',
+    listening: 'listening.html', skills: 'skills.html',
+    translation: 'translation.html', phonetics: 'phonetics.html'
+  };
+  /* phonetics came with a second file: the written exercises */
+  var LIVE_EXTRA = { phonetics: { file: 'phonetics-questions.html', label: '\u{1F9EA} أسئلة الكتاب', back: '\u{1F4D6} الكتاب' } };
+
+  function liveFrame() { return document.getElementById('bkLiveBook'); }
+
+  function mountLiveBook() {
+    var id = subjectId(), file = LIVE_BOOKS[id];
+    if (!file || liveFrame()) return;
+    var f = document.createElement('iframe');
+    f.id = 'bkLiveBook';
+    f.className = 'bk-live-book';
+    f.title = '\u0627\u0644\u0643\u062a\u0627\u0628';
+    f.src = new URL('../books/live/' + file, location.href).href;
+    document.body.appendChild(f);
+    document.body.classList.add('has-live-book');
+    f.addEventListener('load', function () {
+      bindFrameFocus(f);
+      if (document.body.classList.contains('bk-focus')) { focusFrame(false); focusFrame(true); }
+    });
+    /* his file brings its own page bar, so our counter would lie */
+    var counters = document.querySelectorAll('.pg-pill, .bk-header .bk-pager');
+    for (var c = 0; c < counters.length; c++) counters[c].style.display = 'none';
+    addLiveExtraRow();
+  }
+
+  function addLiveExtraRow() {
+    var extra = LIVE_EXTRA[subjectId()];
+    var d = document.getElementById('sideDrawer');
+    if (!extra || !d || document.getElementById('sec-liveExtra')) return;
+    var base = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
+    if (!base) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drawer-item';
+    b.id = 'sec-liveExtra';
+    b.textContent = extra.label;
+    b.addEventListener('click', function () {
+      var f = liveFrame();
+      if (!f) return;
+      var onQuestions = f.getAttribute('data-view') === 'questions';
+      f.src = new URL('../books/live/' + (onQuestions ? LIVE_BOOKS[subjectId()] : extra.file), location.href).href;
+      f.setAttribute('data-view', onQuestions ? 'book' : 'questions');
+      b.textContent = onQuestions ? extra.label : extra.back;
+      if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
+    });
+    base.insertAdjacentElement('afterend', b);
+  }
+
   /* ── the cluster becomes one docked bar at the bottom ──────────────── */
   function buildDock() {
     if (document.getElementById('bkDock')) return;
@@ -587,7 +644,82 @@
       if (e.target === document.documentElement || isChrome(e.target) || isInteractive(e.target)) return;
       if (tapStart && (Math.abs(e.clientX - tapStart.x) > 8 || Math.abs(e.clientY - tapStart.y) > 8)) return;
       if (hasSelection() || popoverOpen()) return;
-      document.body.classList.toggle('bk-focus');
+      toggleFocus();
+    }, false);
+  }
+
+  /* ── focus hides both bars: ours and the book's own ───────────────────
+     The book is his file, so nothing in it is edited: its top bar is hidden
+     and the reading area that sat under it moves up, then both come back
+     exactly as they were. */
+  var frameTap = null;
+
+  function toggleFocus() {
+    var on = document.body.classList.toggle('bk-focus');
+    focusFrame(on);
+  }
+
+  function frameDoc() {
+    var f = liveFrame();
+    if (!f) return null;
+    try { return f.contentDocument || (f.contentWindow && f.contentWindow.document); } catch (e) { return null; }
+  }
+
+  function focusFrame(on) {
+    var f = liveFrame(), d = frameDoc();
+    if (!f || !d || !d.body) return;
+    var win = f.contentWindow, doc = d;
+    if (on) {
+      if (doc.documentElement.getAttribute('data-bk-focus') === '1') return;
+      var vw = doc.documentElement.clientWidth, all = doc.body.querySelectorAll('*');
+      var bars = [], i, el, cs, r;
+      for (i = 0; i < all.length; i++) {
+        el = all[i]; cs = win.getComputedStyle(el); r = el.getBoundingClientRect();
+        if (cs.position === 'fixed' && r.top <= 2 && r.height > 0 && r.height < 140 && r.width >= vw * 0.7) bars.push({ el: el, h: Math.round(r.height) });
+      }
+      if (!bars.length) return;
+      var h = 0;
+      for (i = 0; i < bars.length; i++) h = Math.max(h, bars[i].h);
+      for (i = 0; i < bars.length; i++) {
+        el = bars[i].el;
+        el.setAttribute('data-bk-display', el.style.display || '');
+        el.style.display = 'none';
+      }
+      for (i = 0; i < all.length; i++) {
+        el = all[i]; cs = win.getComputedStyle(el);
+        if (cs.position === 'fixed' && Math.abs(parseFloat(cs.top) - h) < 2) {
+          el.setAttribute('data-bk-top', el.style.top || '');
+          el.style.top = '0px';
+        }
+      }
+      doc.documentElement.setAttribute('data-bk-focus', '1');
+    } else {
+      if (doc.documentElement.getAttribute('data-bk-focus') !== '1') return;
+      var hid = doc.querySelectorAll('[data-bk-display]');
+      for (var j = 0; j < hid.length; j++) { hid[j].style.display = hid[j].getAttribute('data-bk-display'); hid[j].removeAttribute('data-bk-display'); }
+      var mv = doc.querySelectorAll('[data-bk-top]');
+      for (j = 0; j < mv.length; j++) { mv[j].style.top = mv[j].getAttribute('data-bk-top'); mv[j].removeAttribute('data-bk-top'); }
+      doc.documentElement.removeAttribute('data-bk-focus');
+    }
+  }
+
+  /* the same tap works inside the book: a tap on the page, not on his controls */
+  function bindFrameFocus(f) {
+    var d = frameDoc();
+    if (!d || d.__bkFocusBound) return;
+    d.__bkFocusBound = true;
+    d.addEventListener('pointerdown', function (e) { frameTap = { x: e.clientX, y: e.clientY }; }, true);
+    d.addEventListener('click', function (e) {
+      var t = e.target;
+      if (frameTap && (Math.abs(e.clientX - frameTap.x) > 8 || Math.abs(e.clientY - frameTap.y) > 8)) return;
+      if (t && t.closest && t.closest('button,a,input,select,textarea,label,[contenteditable="true"],[role="button"]')) return;
+      /* his cards and tiles are clickable: a tap on one is his, not ours */
+      for (var n = t, hops = 0; n && n.nodeType === 1 && hops < 4; n = n.parentElement, hops++) {
+        if (d.defaultView.getComputedStyle(n).cursor === 'pointer') return;
+      }
+      var sel = d.getSelection && d.getSelection();
+      if (sel && String(sel).length) return;
+      toggleFocus();
     }, false);
   }
 
@@ -647,6 +779,9 @@
     // loadAudioManifest();
     bindFocus();
     stripAssistant();
+    mountLiveBook();
+    setTimeout(mountLiveBook, 900);
+    setTimeout(mountLiveBook, 2000);
     [80, 400, 1200, 2500].forEach(function (t) { setTimeout(stripAssistant, t); });
     setTimeout(function () { addContactLinks(); orderDrawer(); }, 600);
     setTimeout(orderDrawer, 1500);
