@@ -326,7 +326,6 @@
             b.classList.add("right");
           } else {
             b.classList.add("wrong");
-            try { if (window.Mistakes) window.Mistakes.add({ q: q.q, opts: q.o, correct: q.c, chosen: oi, page: pageIndex(), src: "audio" }); } catch (e) {}
             var right = out.querySelectorAll(".sa-pod-o");
             Array.prototype.forEach.call(right, function (n) {
               if (n.textContent === q.o[q.c]) n.classList.add("right");
