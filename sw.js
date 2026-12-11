@@ -1,6 +1,9 @@
-/* Study site: offline cache for the subject picker and its pages. */
-var VERSION="r26-reader-port";
+/* Study site: offline cache for the subject picker and its pages.
+   Repeat visits are served from the cache. Updates reach the device by
+   bumping VERSION here, which installs a new cache and drops the old one. */
+var VERSION="r27-cache";
 var CACHE="drama-"+VERSION;
+var DOC_MAX_AGE=6*60*60*1000; /* 6 hours: revalidate HTML/JS/text at most this often */
 var FILES=["./","index.html","criticism/","criticism/index.html","drama/","drama/index.html","drama/reader/reader.js","drama/reader/port-init.js","phonetics/","phonetics/index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","vendor/pdf.min.js","vendor/pdf.worker.min.js","books/criticism.pdf","books/drama.pdf"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
@@ -22,20 +25,25 @@ self.addEventListener("fetch",function(e){
   if(r.method!=="GET")return;
   var key=relKey(r.url);
   if(!key)return;
-  if(!/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|manifest\.webmanifest|icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf|books\/pages\/[0-9]{3}\.webp|books\/pages\/[a-z]+\/text\.json|drama\/reader\/[a-z0-9.-]+\.js)$/.test(key))return;
-  var fresh=/^(index\.html|drama\/index\.html|drama\/reader\/[a-z0-9.-]+\.js)$/.test(key);
+  var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
+  var isDoc=/^(index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|books\/pages\/[a-z]+\/text\.json)$/.test(key);
+  var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
+  if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){
-    if(fresh)return fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
-      if(resp&&resp.ok)c.put(key,resp.clone());
-      return resp;
-    }).catch(function(){return c.match(key,{ignoreSearch:true}).then(function(hit){return hit||new Response("offline",{status:503});});});
     return c.match(key,{ignoreSearch:true}).then(function(hit){
-      var net=fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
+      var usable=false;
+      if(hit){
+        if(isImage||isStatic)usable=true;
+        else{
+          var d=Date.parse(hit.headers.get("date")||"");
+          usable=!isNaN(d)&&(Date.now()-d)<DOC_MAX_AGE;
+        }
+      }
+      if(usable)return hit;
+      return fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
         if(resp&&resp.ok)c.put(key,resp.clone());
         return resp;
-      }).catch(function(){return null;});
-      if(hit){e.waitUntil(net);return hit;}
-      return net.then(function(resp){return resp||new Response("offline",{status:503});});
+      }).catch(function(){return hit||new Response("offline",{status:503});});
     });
   }));
 });
