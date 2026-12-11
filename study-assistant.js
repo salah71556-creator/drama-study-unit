@@ -287,12 +287,9 @@
         view.classList.add("sa-airow");
         sheet.appendChild(view);
       }
-      if (zoom) {
-        var bar = document.querySelector(".top .bar-group") || document.querySelector(".top");
-        if (bar && zoom.parentNode !== bar) {
-          zoom.classList.add("sa-zoom");
-          bar.appendChild(zoom);
-        }
+      if (zoom && zoom.parentNode !== sheet) {
+        zoom.classList.add("sa-zoom");
+        if (sheet) sheet.appendChild(zoom);
       }
     }
   }
