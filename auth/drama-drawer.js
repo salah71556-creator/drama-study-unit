@@ -104,6 +104,123 @@
     return a;
   }
 
+
+  /* ── the page's own bar: picker in the middle, menu, bell, account ──── */
+  function accountName() {
+    try {
+      var s = window.StudySync && window.StudySync.status && window.StudySync.status();
+      if (s && s.name) return s.name;
+      if (s && s.email) return String(s.email).split('@')[0];
+    } catch (e) {}
+    try { if (window.StudyAccount && !window.StudyAccount.signedIn()) return 'حسابك'; } catch (e) {}
+    return 'حسابك';
+  }
+  function initial(name) {
+    var t = String(name || '').trim();
+    return t ? t.charAt(0) : 'S';
+  }
+
+  function buildBar() {
+    var h = document.querySelector('.bk-header');
+    if (!h || document.getElementById('dramaBar')) return;
+    var i, kids = h.children;
+    for (i = 0; i < kids.length; i++) kids[i].style.display = 'none';
+
+    var wrap = el('div', 'drama-bar');
+    wrap.id = 'dramaBar';
+
+    var menu = el('button', 'drama-icon-btn drama-menu-btn', '\u22EE');
+    menu.type = 'button';
+    menu.id = 'dramaMenuBtn';
+    menu.setAttribute('aria-label', 'القائمة');
+    menu.addEventListener('click', function () { open(); });
+
+    var pick = el('button', 'drama-picker');
+    pick.type = 'button';
+    pick.id = 'dramaPickerBtn';
+    pick.innerHTML = '<span>اختر الوحدة أو الفصل</span><span class="caret">\u02C7</span>';
+    pick.addEventListener('click', openPicker);
+
+    var acts = el('div', 'drama-acts');
+    var bell = el('button', 'drama-icon-btn');
+    bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 15h14l-1.4-2.1c-.4-.5-.6-1.1-.6-1.7V8a5 5 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 18a2.4 2.4 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    bell.type = 'button';
+    bell.id = 'dramaBellBtn';
+    bell.setAttribute('aria-label', 'الإشعارات');
+    bell.addEventListener('click', function () { toast('مفيش إشعارات جديدة'); });
+    var av = el('button', 'drama-avatar');
+    av.type = 'button';
+    av.id = 'dramaAvatarBtn';
+    av.setAttribute('aria-label', 'الحساب');
+    var ini = el('span', 'ini', 'S');
+    ini.id = 'dramaAvatarIni';
+    ini.style.lineHeight = '1';
+    av.appendChild(ini);
+    av.appendChild(el('span', 'dot'));
+    av.addEventListener('click', function () { open(); });
+    acts.appendChild(bell); acts.appendChild(av);
+
+    wrap.appendChild(menu); wrap.appendChild(pick); wrap.appendChild(acts);
+    h.appendChild(wrap);
+
+    var nm = accountName();
+    ini.textContent = initial(nm);
+    var nmEl = document.getElementById('drama-user-name');
+    if (nmEl) nmEl.textContent = nm;
+  }
+
+  function toast(text) {
+    var t = document.getElementById('dramaToast');
+    if (!t) {
+      t = el('div', 'drama-toast');
+      t.id = 'dramaToast';
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add('on');
+    clearTimeout(t.__t);
+    t.__t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  /* the picker: the book's own table of contents, grouped as it is */
+  function openPicker() {
+    var d = book();
+    if (!d) return;
+    var sheet = document.getElementById('dramaPicker');
+    if (sheet) { sheet.classList.add('open'); return; }
+    sheet = el('div', 'drama-sheet');
+    sheet.id = 'dramaPicker';
+    var card = el('div', 'drama-sheet-card');
+    var hd = el('div', 'drama-sheet-hd');
+    hd.appendChild(el('strong', '', 'اختر الوحدة أو الفصل'));
+    var x = el('button', 'drama-sheet-x', '\u2715');
+    x.type = 'button';
+    x.addEventListener('click', function () { sheet.classList.remove('open'); });
+    hd.appendChild(x);
+    card.appendChild(hd);
+    var list = el('div', 'drama-sheet-list');
+    var nodes = d.querySelectorAll('#tocMenu .toc-group-header, #tocMenu .menu-item[data-page]');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.classList.contains('toc-group-header')) {
+        list.appendChild(el('div', 'drama-sheet-group', n.textContent));
+      } else {
+        var b = el('button', 'drama-sheet-row');
+        b.type = 'button';
+        b.textContent = (n.querySelector('span') ? n.querySelector('span').textContent : n.textContent);
+        (function (page) {
+          b.addEventListener('click', function () { goPage(page); sheet.classList.remove('open'); });
+        })(parseInt(n.getAttribute('data-page'), 10));
+        list.appendChild(b);
+      }
+    }
+    card.appendChild(list);
+    sheet.appendChild(card);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('open'); });
+    document.body.appendChild(sheet);
+    sheet.classList.add('open');
+  }
+
   /* ── the panel ──────────────────────────────────────────────────────── */
   function section(title, rows) {
     var sec = el('div', 'drawer-section');
@@ -137,10 +254,15 @@
     DRW.appendChild(x);
 
     var hd = el('div', 'drawer-header');
-    hd.appendChild(el('div', 'avatar-circle', 'S'));
+    var av = el('div', 'avatar-circle', 'S');
+    av.id = 'dramaDrawerInitial';
+    hd.appendChild(av);
     var meta = el('div', 'user-meta');
-    meta.appendChild(el('strong', 'user-name', 'صلاح'));
-    meta.appendChild(el('span', 'course-tag', 'مرحباً بك • مقرر الدراما (د. رانيا)'));
+    var nm = el('strong', 'user-name', '');
+    nm.id = 'drama-user-name';
+    meta.appendChild(nm);
+    var tag = el('span', 'course-tag', 'مرحباً بك • مقرر الدراما');
+    meta.appendChild(tag);
     hd.appendChild(meta);
     DRW.appendChild(hd);
 
@@ -159,11 +281,6 @@
 
     DRW.appendChild(section('🗂️ ملحقات (غير مقررة)', [
       nav('📁 الوحدات غير المقررة (ماكبث، بيت الدمية...)', { muted: true, act: function () { goPage(80); close(); } })
-    ]));
-
-    DRW.appendChild(section('💬 مجتمع المادة', [
-      contactRow('wa', 'جروب واتساب المادة', 'https://wa.me/201024206263', WA_PATH),
-      contactRow('ig', 'انستغرام المادة', 'https://www.instagram.com/salaheldein.ahmed/', IG_PATH)
     ]));
 
     /* reading settings: they drive the book's own theme, language and font */
@@ -235,6 +352,13 @@
 
   function sync() {
     accountState();
+    var nm = accountName();
+    var nmEl = document.getElementById('drama-user-name');
+    if (nmEl) nmEl.textContent = nm;
+    var ini = document.getElementById('dramaAvatarIni');
+    if (ini) ini.textContent = initial(nm);
+    var din = document.getElementById('dramaDrawerInitial');
+    if (din) din.textContent = initial(nm);
     var s = bookState();
     var t = document.getElementById('dark-mode-toggle');
     if (t) t.checked = !!s.dark;
@@ -272,10 +396,13 @@
     if (ready) return;
     ready = true;
     bindAvatar();
+    buildBar();
     clearBookBar();
     var f = document.getElementById('bkLiveBook');
     if (f) f.addEventListener('load', function () { clearBookBar(); sync(); });
     setTimeout(bindAvatar, 800);
+    setTimeout(buildBar, 800);
+    setTimeout(buildBar, 2000);
     setTimeout(clearBookBar, 800);
   }
 
