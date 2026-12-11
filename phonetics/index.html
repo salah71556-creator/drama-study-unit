@@ -4174,5 +4174,62 @@ document.addEventListener("click",function(e){
 <script src="../study-assistant.js?v=35" defer></script>
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
+<script>
+/* original-book chapters inside the index menu: the file holds the page offset of each chapter,
+   and the overlay scrolls to that child. Nothing here changes the book itself. */
+(function(){
+  var data=null, loading=null;
+  function load(){
+    if(data)return Promise.resolve(data);
+    if(loading)return loading;
+    loading=fetch("original-index.json",{cache:"force-cache"}).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){data=j;return j;}).catch(function(){loading=null;return null;});
+    return loading;
+  }
+  function openAt(p0){
+    var open=document.getElementById("pbkOpen");
+    if(open)try{open.click();}catch(e){}
+    setTimeout(function(){
+      var sc=document.getElementById("pbkScroll");
+      if(!sc)return;
+      var i=Math.max(0,Math.min(sc.children.length-1,p0));
+      var el=sc.children[i];
+      if(el)sc.scrollTop=el.offsetTop;
+    },420);
+  }
+  function append(menu){
+    if(menu.querySelector("[data-origchap]"))return;
+    if(!data||!data.chapters||!data.chapters.length)return;
+    var h=document.createElement("div");
+    h.className="toc-group-header";
+    h.textContent="الكتاب الأصلي — "+data.chapters.length+" فصل";
+    menu.appendChild(h);
+    data.chapters.forEach(function(ch,ix){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="menu-item";
+      b.setAttribute("data-origchap",String(ix));
+      var sp=document.createElement("span");
+      sp.textContent=ch.t||ch.title||("فصل "+(ix+1));
+      b.appendChild(sp);
+      b.addEventListener("click",function(){
+        menu.classList.remove("open");
+        openAt(Number(ch.p0)||0);
+      },false);
+      menu.appendChild(b);
+    });
+  }
+  function watch(){
+    var menu=document.getElementById("tocMenu");
+    if(!menu)return;
+    load().then(function(){ append(menu); });
+    new MutationObserver(function(){
+      if(data&&data.chapters&&!menu.querySelector("[data-origchap]"))append(menu);
+    }).observe(menu,{childList:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch,{once:true});
+  else watch();
+})();
+</script>
 </body>
 </html>
