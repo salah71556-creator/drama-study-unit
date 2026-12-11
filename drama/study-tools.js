@@ -367,6 +367,7 @@
       if (i === k && i !== q.correct) c.classList.add("bad");
     });
     if (k === q.correct) quiz.right++;
+    else mstAdd({ q: q.q, opts: q.opts, correct: q.correct, chosen: k, page: q.page, src: "quiz" });
     quiz.nextBtn.disabled = false;
     quiz.nextBtn.textContent = (quiz.i + 1 >= quiz.qs.length) ? "شوف النتيجة" : "التالي";
     quiz.nextBtn.focus && quiz.nextBtn.focus();
@@ -944,6 +945,257 @@
     body.appendChild(row);
   }
 
+  /* ---------- 4. mistake tracker ---------- */
+  var LS_MST = "drama_full_mistakes_v1";
+  var H6 = 6 * 3600 * 1000, D1 = 24 * 3600 * 1000, D7 = 7 * D1;
+
+  function mstRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_MST) || "{}");
+      return (o && o.items) || [];
+    } catch (e) { return []; }
+  }
+  function mstWrite(items) {
+    try { localStorage.setItem(LS_MST, JSON.stringify({ v: 1, items: items.slice(-200) })); } catch (e) {}
+  }
+  function mstKey(m) { return String(m.page) + "|" + String(m.q).slice(0, 90); }
+  function mstOpen() { return mstRead().filter(function (x) { return !x.fixed; }); }
+  function mstDue() {
+    var now = Date.now();
+    return mstOpen().filter(function (x) { return (x.dueAt || 0) <= now; });
+  }
+  function mstAdd(m) {
+    if (!m || !m.q || !m.opts || m.opts.length < 2 || typeof m.correct !== "number") return;
+    var items = mstRead(), k = mstKey(m), hit = null, i;
+    for (i = 0; i < items.length; i++) if (items[i].key === k && !items[i].fixed) { hit = items[i]; break; }
+    if (hit) {
+      hit.chosen = m.chosen; hit.tries = (hit.tries || 1) + 1; hit.at = Date.now();
+      hit.stage = 0; hit.dueAt = Date.now() + H6;
+    } else {
+      items.push({
+        key: k, q: String(m.q), opts: m.opts.slice(0, 6), correct: m.correct, chosen: m.chosen,
+        page: (typeof m.page === "number" ? m.page : page()), src: m.src || "",
+        at: Date.now(), stage: 0, dueAt: Date.now() + H6, tries: 1, fixed: false
+      });
+    }
+    mstWrite(items);
+    mstRefresh();
+  }
+  function mstFix(item) {
+    var items = mstRead();
+    for (var i = 0; i < items.length; i++) if (items[i].key === item.key && !items[i].fixed) {
+      items[i].fixed = true; items[i].fixedAt = Date.now();
+    }
+    mstWrite(items);
+    mstRefresh();
+  }
+  function mstMiss(item) {
+    var items = mstRead();
+    for (var i = 0; i < items.length; i++) if (items[i].key === item.key && !items[i].fixed) {
+      var it = items[i];
+      it.tries = (it.tries || 1) + 1;
+      it.stage = Math.min(2, (it.stage || 0) + 1);
+      it.dueAt = Date.now() + (it.stage >= 2 ? D7 : D1);
+    }
+    mstWrite(items);
+    mstRefresh();
+  }
+
+  function mstRefresh() {
+    var n = mstOpen().length, d = mstDue().length;
+    var lab = document.getElementById("mstCount");
+    if (lab) { lab.textContent = n ? String(n) : ""; lab.hidden = !n; }
+    var badge = document.getElementById("mstBadge");
+    if (badge) { badge.textContent = n ? String(n) : ""; badge.hidden = !n; }
+    var sub = document.getElementById("mstSub");
+    if (sub) {
+      sub.textContent = n
+        ? (n === 1 ? "خطأ واحد مفتوح" : (n + " أخطاء مفتوحة")) + (d ? (" · " + (d === 1 ? "واحد مستني النهارده" : (d + " مستنيين النهارده"))) : " · مفيش حاجة مستحقة دلوقتي")
+        : "مفيش أخطاء مفتوحة. اللي بتغلط فيه بيتسجل هنا لوحده.";
+    }
+    var btn = document.getElementById("mstGo");
+    if (btn) btn.disabled = !n;
+  }
+
+  function mstCard() {
+    var host = document.getElementById("p-review");
+    if (!host || document.getElementById("mstCard")) return;
+    var card = el("div", "mst-card");
+    card.id = "mstCard";
+    var top = el("div", "mst-top");
+    var ttl = el("div", "mst-tt");
+    ttl.appendChild(el("span", "mst-t", "أخطائي"));
+    var cnt = el("span", "mst-count");
+    cnt.id = "mstCount";
+    ttl.appendChild(cnt);
+    top.appendChild(ttl);
+    card.appendChild(top);
+    var sub = el("div", "mst-sub");
+    sub.id = "mstSub";
+    card.appendChild(sub);
+    var go = el("button", "mst-go", "راجع أخطائي");
+    go.type = "button";
+    go.id = "mstGo";
+    go.addEventListener("click", function () { openMistakes(); });
+    card.appendChild(go);
+    var deckTop = host.querySelector(".deck-top");
+    if (deckTop && deckTop.parentNode === host) host.insertBefore(card, deckTop);
+    else host.insertBefore(card, host.firstChild);
+    mstRefresh();
+  }
+
+  var mstRun = null;
+  function openMistakes() {
+    var list = mstOpen().sort(function (a, b) { return (a.dueAt || 0) - (b.dueAt || 0); });
+    if (!list.length) { toast(msg("مفيش أخطاء مفتوحة.", "No open mistakes.")); return; }
+    mstRun = { list: list, i: 0, answered: false, right: 0 };
+    renderMistake();
+  }
+  function renderMistake() {
+    var s = sheet("stMst");
+    s.panel.innerHTML = "";
+    var it = mstRun.list[mstRun.i];
+    var h = head("راجع أخطاءك", null);
+    var sub = el("div", "st-sub st-subchip");
+    sub.appendChild(el("span", null, "سؤال " + (mstRun.i + 1) + " من " + mstRun.list.length));
+    h.node.querySelector(".st-head-t").appendChild(sub);
+    h.x.addEventListener("click", function () { closeSheet("stMst"); mstRun = null; });
+    s.panel.appendChild(h.node);
+
+    var bar = el("div", "st-qbar");
+    var fill = el("i");
+    fill.style.width = Math.round((mstRun.i / mstRun.list.length) * 100) + "%";
+    bar.appendChild(fill);
+    s.panel.appendChild(bar);
+
+    var card = el("div", "st-qcard");
+    card.appendChild(el("div", "st-qtext", it.q));
+    var src = el("div", "st-qsrc");
+    var pb = el("button", "st-chip", "ص " + (it.page + 1));
+    pb.type = "button";
+    pb.addEventListener("click", function () { closeSheet("stMst"); jumpTo(it.page, true); });
+    src.appendChild(el("span", null, "من "));
+    src.appendChild(pb);
+    card.appendChild(src);
+
+    var opts = el("div", "st-opts");
+    var order = it.opts.map(function (o, k) { return k; });
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    order.forEach(function (k) {
+      var b = el("button", "st-opt");
+      b.type = "button";
+      b.appendChild(el("span", "st-lt", "ABCD"[order.indexOf(k)] || String(k + 1)));
+      b.appendChild(el("span", "st-ot", it.opts[k]));
+      b.addEventListener("click", function () { mstAnswer(k, b, opts, it); });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    var fb = el("div", "st-mfb");
+    fb.hidden = true;
+    card.appendChild(fb);
+    var next = el("button", "st-primary st-next", "التالي");
+    next.type = "button";
+    next.hidden = true;
+    next.addEventListener("click", function () {
+      mstRun.i++;
+      if (mstRun.i >= mstRun.list.length) { finishMistakes(); return; }
+      renderMistake();
+    });
+    card.appendChild(next);
+    s.panel.appendChild(card);
+    openSheet("stMst");
+  }
+  function mstAnswer(k, btn, opts, it) {
+    if (mstRun.answered) return;
+    mstRun.answered = true;
+    var right = (k === it.correct);
+    Array.prototype.forEach.call(opts.children, function (c, idx) {
+      var real = null;
+      Array.prototype.forEach.call(c.children, function () {});
+      if (c.classList.contains("st-opt")) {
+        if (c === btn) c.classList.add(right ? "ok" : "bad");
+      }
+    });
+    if (!right) {
+      Array.prototype.forEach.call(opts.children, function (c) {
+        if (c.textContent.replace(/^[A-D]\s*/, "").trim() === String(it.opts[it.correct]).trim()) c.classList.add("ok");
+      });
+    }
+    var fb = btn.parentNode.parentNode.querySelector(".st-mfb");
+    if (fb) {
+      fb.hidden = false;
+      fb.textContent = right
+        ? "تمام. اتقفلت من قائمة الأخطاء."
+        : ("الإجابة الصح: " + it.opts[it.correct] + ". هترجع تاني " + (it.stage >= 2 ? "قبل الامتحان" : "بكرة") + ".");
+      fb.className = "st-mfb " + (right ? "ok" : "bad");
+    }
+    if (right) { mstRun.right++; mstFix(it); } else mstMiss(it);
+    var next = btn.parentNode.parentNode.querySelector(".st-next");
+    if (next) { next.hidden = false; next.textContent = (mstRun.i + 1 >= mstRun.list.length) ? "شوف النتيجة" : "التالي"; }
+  }
+  function finishMistakes() {
+    var s = sheet("stMst");
+    s.panel.innerHTML = "";
+    var h = head("خلّصت مراجعة الأخطاء", null);
+    h.x.addEventListener("click", function () { closeSheet("stMst"); mstRun = null; });
+    s.panel.appendChild(h.node);
+    var box = el("div", "st-resbox ok");
+    box.appendChild(el("div", "st-score", mstRun.right + " / " + mstRun.list.length));
+    box.appendChild(el("div", "st-verdict", mstRun.right ? "اللي جاوبته صح اتشال من القائمة." : "لسه محتاجين مراجعة. جرّب تاني بعد شوية."));
+    s.panel.appendChild(box);
+    var done = el("button", "st-primary", "تمام");
+    done.type = "button";
+    done.addEventListener("click", function () { closeSheet("stMst"); mstRun = null; mstRefresh(); });
+    s.panel.appendChild(done);
+    mstRefresh();
+    openSheet("stMst");
+  }
+
+  /* catches a wrong answer wherever the site asks a multiple-choice question */
+  function mstHook() {
+    document.addEventListener("click", function (ev) {
+      var opt = ev.target && ev.target.closest ? ev.target.closest(".opt[data-c]") : null;
+      if (!opt) return;
+      if (opt.getAttribute("data-c") === "1") return;
+      var qbox = opt.closest(".q");
+      if (!qbox) return;
+      var qt = qbox.querySelector(".q-txt");
+      var all = qbox.querySelectorAll(".opt");
+      if (!qt || all.length < 2) return;
+      var opts = [], correct = -1, chosen = -1, i;
+      for (i = 0; i < all.length; i++) {
+        var ot = all[i].querySelector(".ot");
+        opts.push(ot ? ot.textContent : all[i].textContent);
+        if (all[i].getAttribute("data-c") === "1") correct = i;
+        if (all[i] === opt) chosen = i;
+      }
+      if (correct < 0 || chosen < 0) return;
+      var go = qbox.querySelector(".goto");
+      var page = null;
+      if (go) { var m = /gotoBook\((\d+)\)/.exec(go.getAttribute("onclick") || ""); if (m) page = parseInt(m[1], 10); }
+      mstAdd({ q: qt.textContent, opts: opts, correct: correct, chosen: chosen, page: (page == null ? page0() : page), src: "book" });
+    }, true);
+  }
+  function page0() { return (window.S && typeof S.page === "number") ? S.page : 0; }
+
+  function addMstBadge() {
+    var tab = document.querySelector('.nav button[data-tab="review"]');
+    if (!tab || document.getElementById("mstBadge")) return;
+    var b = el("span", "mst-badge");
+    b.id = "mstBadge";
+    b.hidden = true;
+    tab.appendChild(b);
+    mstRefresh();
+  }
+
+  window.Mistakes = {
+    add: mstAdd,
+    open: mstOpen,
+    due: mstDue,
+    refresh: mstRefresh,
+    _clear: function () { try { localStorage.removeItem(LS_MST); } catch (e) {} mstRefresh(); }
+  };
+
   /* ---------- wiring ---------- */
   function addIndexButton() {
     var bar = document.querySelector(".top");
@@ -985,6 +1237,7 @@
   function boot() {
     addIndexButton();
     addMasteryButton();
+    try { mstCard(); mstHook(); addMstBadge(); } catch (e) {}
     voiceBox();
     loadData().then(function () { refreshGateHint(); }).catch(function () {});
     var orig = window.go;
@@ -992,6 +1245,7 @@
       var w = function (tab) {
         var r = orig.apply(this, arguments);
         if (tab === "book") { refreshGateHint(); voiceBox(); }
+        if (tab === "review") { try { mstCard(); mstRefresh(); } catch (e) {} }
         return r;
       };
       w.__stGo = true;
@@ -1011,6 +1265,7 @@
 
   window.StudyTools = {
     index: openIndex,
+    mistakes: openMistakes,
     blockMove: blockMove,
     photo: photoIntro,
     _photoResult: showPhotoResult,
