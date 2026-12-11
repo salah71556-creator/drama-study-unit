@@ -66,7 +66,7 @@
       ".sa-fab:active{transform:translateY(-50%) scale(.96)}" +
       ".sa-fab.on{opacity:0;pointer-events:none}" +
       /* the button itself becomes the panel: it grows out of the same edge spot it sits in */
-      ".sa-sheet{position:fixed;right:0;top:52%;left:auto;bottom:auto;width:min(340px,calc(100vw - 26px));max-height:78vh;overflow:auto;" +
+      ".sa-sheet{position:fixed;right:0;top:52%;left:auto;bottom:auto;width:min(300px,calc(100vw - 46px));max-height:min(56vh,380px);overflow:auto;" +
       "background:#fbf7ef;border:1px solid #d8cdb5;border-right:0;border-radius:18px 0 0 18px;box-shadow:-6px 10px 34px rgba(19,34,56,.2);" +
       "transform:translateY(-50%) scale(.08);transform-origin:100% 50%;opacity:0;pointer-events:none;" +
       "transition:transform .26s cubic-bezier(.2,.8,.25,1),opacity .16s ease;z-index:950;padding:0 0 14px}" +
@@ -78,7 +78,7 @@
       ".sa-strip{display:flex;gap:6px;padding:10px 12px 8px;align-items:center}" +
       ".sa-sq{flex:0 0 auto;font:inherit;font-size:.78em;padding:8px 12px;border-radius:999px;border:1px solid #d8cdb5;background:#fffdf9;color:#1e3557;cursor:pointer;white-space:nowrap}" +
       ".sa-sq-more{background:#132238;color:#dfb84c;border-color:#132238;margin-inline-start:auto}" +
-      ".sa-more{display:none;padding:0 0 4px}" +
+      ".sa-more{display:none;padding:0 0 4px;max-height:44vh;overflow:auto}" +
       ".sa-more.on{display:block}" +
       ".sa-head{padding:2px 16px 10px;border-bottom:1px solid #e6ddcb}" +
       ".sa-head .sa-t{margin:0;font-size:1.02em;letter-spacing:.2px}" +
