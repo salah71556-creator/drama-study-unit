@@ -55,19 +55,32 @@
     return 0;
   }
 
+  var texts = null, textsLoading = null;
+  function loadTexts() {
+    if (texts) return Promise.resolve(texts);
+    if (textsLoading) return textsLoading;
+    textsLoading = fetch("../books/pages/" + book + "/text.json", { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("text"); return r.json(); })
+      .then(function (j) { texts = j; return j; })
+      .catch(function () { textsLoading = null; texts = null; return null; });
+    return textsLoading;
+  }
+
+  function domText(idx) {
+    try {
+      var nodes = document.querySelectorAll("#bookWrap .bk-page, .bk-page");
+      var n = nodes[idx] || nodes[0];
+      return n ? String(n.innerText || n.textContent || "").replace(/\s+/g, " ").trim() : "";
+    } catch (e) { return ""; }
+  }
+
   function pageText() {
-    return new Promise(function (res) {
-      var idx = pageIndex();
-      try {
-        if (typeof window.loadTexts === "function") {
-          window.loadTexts().then(function (list) {
-            var t = String((list && list[idx]) || "").replace(/\s+/g, " ").trim();
-            res(t.length >= 60 ? t.slice(0, 12000) : "");
-          }).catch(function () { res(""); });
-          return;
-        }
-      } catch (e) {}
-      res("");
+    var idx = pageIndex();
+    return loadTexts().then(function (list) {
+      var t = String((list && list[idx]) || "").replace(/\s+/g, " ").trim();
+      if (t.length >= 60) return t.slice(0, 12000);
+      var d = domText(idx);
+      return d.length >= 60 ? d.slice(0, 12000) : "";
     });
   }
 
