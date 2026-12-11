@@ -942,7 +942,7 @@ function ensureQSub(sub){
   var c=$("#qp-book");
   if(BOOK_QUESTIONS.length){fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});}
   else{c.innerHTML='<div class="empty"><span class="ar-only">بجهّز أسئلة الكتاب…</span><span class="en-only">Loading…</span></div>';
-   loadPart("book").then(function(ok){if(ok&&BOOK_QUESTIONS.length)fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});else c.innerHTML='<div class="empty"><span class="ar-only">لم تُضف أسئلة الكتاب بعد.</span><span class="en-only">No book questions yet.</span></div>';});}
+   loadPart("book").then(function(ok){if(ok&&BOOK_QUESTIONS.length)fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});else c.innerHTML=retryBox("setSub('questions','book')","مش قادر أجيب أسئلة الكتاب.");});}
  }
  else if(sub==="train"){
   var ct=$("#qp-train");
