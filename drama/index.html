@@ -3153,32 +3153,17 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
     {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",           n:"questions",p:"p-questions",go:function(){go("questions");}},
     {k:"تدريبات",  t:"اختبر نفسك",    s:"تدريبات تفاعلية على الوحدة",   n:"train",  p:"p-questions",go:function(){setQTab("train");}},
     {k:"المراجعة", t:"المراجعة",      s:"بطاقات الاسترجاع",             n:"deck",   p:"p-review",go:function(){go("review");}},
-    {k:"شيتات",   t:"الشيتات",       s:"ورقة لكل صفحة: كلمات وإجابة الامتحان", n:"sheets", go:function(){location.href="../sheets/?subject=drama";}},
     {k:"اللغة",    t:"اللغة",         s:function(){var l=document.getElementById("langLabel");return l?("دلوقتي: "+l.textContent):"ثنائي / عربي / إنجليزي";}, go:function(){cycleLang();}},
     {k:"إعدادات",  t:"إعدادات المادة", s:"المظهر، الخط، اللغة",           go:function(){openSettings();}}
   ];
 
   function arr(name){ try{ return (typeof window[name]!=="undefined" && window[name] && window[name].length)||0; }catch(e){ return 0; } }
-  function sheetCounts(){
-    try{ var c=JSON.parse(sessionStorage.getItem("scSheets")||"null"); return c||null; }catch(e){ return null; }
-  }
-  function loadSheetCounts(){
-    if(window.__scSheets) return;
-    window.__scSheets=1;
-    fetch("../sheets/out/index.json",{cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(list){
-      var c={};
-      (list||[]).forEach(function(x){ if(x&&x.subject) c[x.subject]=(c[x.subject]||0)+1; });
-      try{ sessionStorage.setItem("scSheets",JSON.stringify(c)); }catch(e){}
-      if(sheet && sheet.classList.contains("on")) paintRows();
-    }).catch(function(){});
-  }
   function count(it){
     if(it.n==="pages") return arr("BOOK_PAGES");
     if(it.n==="summary") return arr("SUMMARY");
     if(it.n==="questions") return arr("BOOK_QUESTIONS")+arr("QUIZ_QUESTIONS");
     if(it.n==="train") return arr("TRAIN_QUESTIONS");
     if(it.n==="deck") return arr("DECK")||arr("BASE_CARDS");
-    if(it.n==="sheets"){ var c=sheetCounts(); return c?(c[SUBJECT]||0):null; }
     return null;
   }
 
@@ -3244,7 +3229,6 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
   }
   function open(){
     build();
-    loadSheetCounts();
     paintRows();
     requestAnimationFrame(function(){
       back.style.opacity="1"; back.style.pointerEvents="auto";
