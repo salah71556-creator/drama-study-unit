@@ -1,0 +1,60 @@
+/* The drama course drawer (his spec). It replaces the site drawer on the drama
+   page only: the course map, the study tools, the reading settings and the
+   account rows live here, so the book's own top bar can stay out of the way. */
+
+#drama-drawer{position:fixed;top:56px;left:0;bottom:0;width:304px;max-width:86vw;
+  background:#FAF8F5;color:#1E293B;border-top-right-radius:16px;border-bottom-right-radius:16px;
+  box-shadow:4px 0 20px rgba(0,0,0,.15);transform:translateX(-100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:999;display:flex;flex-direction:column;
+  padding:16px 14px 14px;overflow-y:auto;text-align:right;
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif}
+#drama-drawer.open{transform:translateX(0)}
+
+#drama-drawer .drama-close{position:absolute;top:12px;left:12px;width:28px;height:28px;border-radius:8px;
+  border:1px solid #E2E8F0;background:#FFFDF9;color:#64748B;font-size:15px;line-height:1;cursor:pointer}
+
+#drama-drawer .drawer-header{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;
+  border-bottom:1px solid #E2E8F0;margin-bottom:14px}
+#drama-drawer .avatar-circle{width:46px;height:46px;border-radius:50%;background:#9A7B3E;color:#0F1E36;
+  font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 46px}
+#drama-drawer .user-meta{display:flex;flex-direction:column;min-width:0}
+#drama-drawer .user-name{font-size:14px;color:#0F1E36}
+#drama-drawer .course-tag{font-size:11.5px;color:#64748B;line-height:1.6}
+
+#drama-drawer .drawer-section{margin:0 0 14px}
+#drama-drawer .section-label{font-size:12px;color:#8A6D3B;font-weight:700;margin:0 0 6px;padding:0 2px}
+#drama-drawer .nav-item{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;
+  padding:11px 8px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:600;color:#1E293B;
+  text-align:right;cursor:pointer;text-decoration:none;line-height:1.5}
+#drama-drawer .nav-item:hover{background:#EFECE6}
+#drama-drawer .nav-item .arrow{margin-inline-start:auto;color:#94A3B8;font-size:16px;line-height:1}
+#drama-drawer .nav-item .badge-count{margin-inline-start:auto;background:rgba(154,123,62,.14);color:#8A6D3B;
+  font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+#drama-drawer .nav-item.muted{color:#64748B}
+
+#drama-drawer .setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 8px;font-size:13px;font-weight:600}
+#drama-drawer select{font:inherit;font-size:12.5px;padding:5px 8px;border-radius:8px;
+  border:1px solid #D8D2C4;background:#FFFDF9;color:#1E293B;cursor:pointer}
+#drama-drawer .font-controls{display:inline-flex;align-items:center;gap:6px}
+#drama-drawer .font-controls button{width:30px;height:30px;border-radius:8px;border:1px solid #D8D2C4;
+  background:#FFFDF9;font:inherit;font-weight:700;color:#0F1E36;cursor:pointer}
+#drama-drawer .font-controls button:active{background:#EFECE6}
+#drama-drawer .font-controls span{font-size:12px;color:#64748B}
+
+#drama-drawer input[type=checkbox]{width:38px;height:22px;appearance:none;-webkit-appearance:none;
+  background:#D8D2C4;border-radius:999px;position:relative;cursor:pointer;transition:background .18s;flex:0 0 38px}
+#drama-drawer input[type=checkbox]:checked{background:#9A7B3E}
+#drama-drawer input[type=checkbox]::after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:transform .18s}
+#drama-drawer input[type=checkbox]:checked::after{transform:translateX(-16px)}
+
+#drama-drawer .drawer-footer{margin-top:auto;padding-top:12px;border-top:1px solid #E2E8F0;
+  display:flex;flex-direction:column;gap:2px}
+#drama-drawer .nav-item.danger{color:#B91C1C}
+
+/* the shared drawer still exists on this page (its rows do the work), but it is
+   the drama drawer that opens */
+#sideDrawer{display:none !important}
+
+#drama-drawer .nav-item[hidden]{display:none !important}
