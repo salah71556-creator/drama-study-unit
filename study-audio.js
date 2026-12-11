@@ -191,7 +191,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "tts", turns: part })
       }).then(function (r) {
-        if (r.status !== 200) throw new Error("tts");
+        if (r.status !== 200) throw new Error("tts" + r.status);
         return r.blob();
       });
     }
@@ -239,9 +239,11 @@
         S.playing = false;
         if (ui) { ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629"; ui.play.classList.remove("on"); }
       });
-    }).catch(function () {
+    }).catch(function (e) {
       if (token !== S.token) return;
-      meta("الصوت مش جاهز دلوقتي. جرّب تاني بعد شوية.");
+      var code = (e && e.message) || "";
+      if (code === "tts429") meta("الصفحة دي لسه بيتجهز صوتها. الأسئلة شغالة عادي. جرّب تاني بعد شوية.");
+      else meta("الصوت مش جاهز دلوقتي. جرّب تاني بعد شوية.");
       S.playing = false;
       if (ui) { ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629"; ui.play.classList.remove("on"); }
     });
