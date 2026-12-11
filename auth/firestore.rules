@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Paste this in Firebase console: Build > Firestore Database > Rules > Publish.
+// Each signed-in person can only read and write their own folder, and each
+// document must be a small sync record. Everything else is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read, write: if false;
+
+      match /keys/{keyId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['v', 't', 'd', 'del', 'enc'])
+          && request.resource.data.t is number
+          && request.resource.data.d is string
+          && request.resource.data.d.size() <= 40
+          && request.resource.data.t > 0
+          && (!request.resource.data.keys().hasAny(['del']) || request.resource.data.del == true)
+          && (!request.resource.data.keys().hasAny(['enc']) || request.resource.data.enc in ['json', 'raw']);
+
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Nothing else in this database is reachable from the browser.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

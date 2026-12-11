@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار كارت الحساب</title>
+<link rel="stylesheet" href="../study-account.css">
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    background: #f6f4ee;
+    color: #1d1b16;
+    font: 16px/1.8 system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+  }
+  .page { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-size: 20px; margin: 8px 0 2px; }
+  .meta { color: #6b6558; font-size: 13px; margin: 0 0 14px; }
+  .card {
+    background: #fff; border: 1px solid #e6e2d8; border-radius: 12px;
+    padding: 16px; margin: 12px 0; font-size: 15px;
+  }
+  .note { color: #6b6558; font-size: 12.5px; margin-top: 22px; }
+  .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+  .links a { color: #1f6f4a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>مادة الدراما</h1>
+  <p class="meta">المقرر · فصل أول</p>
+
+  <!-- the one line a page needs -->
+  <div data-study-account></div>
+
+  <div class="card">الفصل الأول: نشأة الدراما عند الإغريق. المسرح نشأ من طقوس دينية…</div>
+  <div class="card">أسئلة المحاضرة · ٦ أسئلة</div>
+
+  <p class="note" id="probe">—</p>
+  <p class="links">
+    <a href="?state=unconfigured">مفيش مشروع</a>
+    <a href="?state=signedout">مسجّلش دخول</a>
+    <a href="?state=signedin">مسجّل دخول</a>
+    <a href="?state=offline">الخدمة واقفة</a>
+  </p>
+</div>
+
+<script src="../firebase-config.js"></script>
+<script>
+  (function () {
+    var state = new URLSearchParams(location.search).get('state') || 'signedout';
+    var session = 'study_sync_session_v1';
+    var shadow = 'study_sync_shadow_v1';
+    var prog = JSON.stringify({ c1: true, c2: true });
+
+    if (state !== 'unconfigured') {
+      window.STUDY_FIREBASE_CONFIG = {
+        apiKey: 'fake-key-for-layout-test',
+        authDomain: 'demo-project.firebaseapp.com',
+        projectId: 'demo-project',
+        appId: '1:0:web:0'
+      };
+    }
+
+    if (new URLSearchParams(location.search).get('theme') === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+      document.documentElement.style.colorScheme = 'dark';
+      document.body.style.background = '#0f1012';
+      document.body.style.color = '#ececec';
+    }
+
+    localStorage.clear();
+    localStorage.setItem('drama_full_progress', prog);
+
+    if (state === 'signedin') {
+      localStorage.setItem(shadow, JSON.stringify({ drama_full_progress: prog }));
+      localStorage.setItem(session, JSON.stringify({
+        uid: 'u1', email: 'salah@example.com', name: 'صلاح',
+        device: 'd1', lastSync: Date.now() - 3 * 60 * 1000
+      }));
+    }
+
+    if (state === 'offline') {
+      // Simulates: the service is down / the phone has no connection.
+      try { Object.defineProperty(navigator, 'onLine', { get: function () { return false; }, configurable: true }); } catch (e) {}
+      localStorage.setItem(session, JSON.stringify({
+        uid: 'u1', email: 'salah@example.com', name: 'صلاح',
+        device: 'd1', lastSync: Date.now() - 40 * 60 * 60 * 1000
+      }));
+    }
+
+    if (state === 'paused') {
+      localStorage.setItem(session, JSON.stringify({
+        uid: 'u1', email: 'salah@example.com', name: 'صلاح',
+        device: 'd1', lastSync: Date.now() - 40 * 60 * 60 * 1000
+      }));
+    }
+  })();
+</script>
+<script src="../study-account.js"></script>
+<script>
+  // Report what actually happened, so the screenshot proves it rather than implying it.
+  setTimeout(function () {
+    var el = document.querySelector('[data-study-account]');
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    var probe = document.getElementById('probe');
+    probe.textContent =
+      'حالة: ' + (window.StudySync ? window.StudySync.status().status : 'مفيش محرّك') +
+      ' · كارت: ' + (el && el.offsetHeight > 0 ? 'ظاهر' : 'مخفي') +
+      ' · مفاتيح: ' + keys.length +
+      ' · طلبات خارجية: ' + performance.getEntriesByType('resource')
+        .filter(function (r) { return r.name.indexOf('gstatic') !== -1 || r.name.indexOf('googleapis') !== -1; }).length;
+    document.title = 'probe:' + probe.textContent;
+  }, 5000);
+</script>
+</body>
+</html>
