@@ -141,7 +141,14 @@
       var book = document.getElementById("p-book");
       ctxHost = book || home;
       build(home, HOME_LABELS, "مساعد المادة");
-      build(book, BOOK_LABELS, "مساعد الكتاب");
+      var bar = book && book.querySelector(".ai-bar");
+      if (bar && bar.parentNode) {
+        var holder = el("div");
+        bar.parentNode.insertBefore(holder, bar.nextSibling);
+        build(holder, BOOK_LABELS, "مساعد الكتاب");
+      } else {
+        build(book, BOOK_LABELS, "مساعد الكتاب");
+      }
       return;
     }
     if (subject === "phonetics") {
