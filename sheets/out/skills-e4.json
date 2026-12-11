@@ -1,0 +1,40 @@
+{
+ "id": "skills-e4",
+ "subject": "skills",
+ "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي",
+ "bookPage": 15,
+ "source": {"kind": "exercise", "book": "مهارات اللغة والقراءة النقدية — د. إسلام الصادي", "page": 15, "note": "تمرين 4: كلمات الشعر وإيحاءاتها"},
+ "srcNote": "تمرين 4: كلمات الشعر وإيحاءاتها",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "كلمات لسه ليها إيحاء",
+ "words": [{"en": "love"}, {"en": "death"}, {"en": "mother"}, {"en": "heart"}, {"en": "king"}, {"en": "woe"}],
+ "situation": "دراسة على 500 سنة شعر إنجليزي: كلمات زي love و death لسه بتمس المشاعر، وكلمات زي king و woe بقت قديمة وضعيفة.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {"en": "love", "ar": "*أقوى إيحاء* لأنه إحساس كل إنسان", "ex": "زي love في أغنية"},
+  {"en": "death", "ar": "*خوف وحقيقة* محدش يهرب منها", "ex": "زي الموت في القصيدة"},
+  {"en": "mother", "ar": "*حنان وأمان* من غير شرح", "ex": "زي صورة الأم"},
+  {"en": "heart", "ar": "*مركز الإحساس* في التعبير الشعري", "ex": "زي heartbroken"},
+  {"en": "king", "ar": "*إيحاؤه ضعف* وبقى قديم الطراز", "ex": "زي ملك في حكاية قديمة"},
+  {"en": "woe", "ar": "*كلمة قديمة* بقت تبان مصطنعة", "ex": "زي woe is me"}
+ ],
+ "exam": [
+  {"en": "love", "line": "a *universal feeling*, still strong today."},
+  {"en": "death", "line": "an *eternal human experience*, still strong."},
+  {"en": "mother", "line": "carries *warmth and safety* at once."},
+  {"en": "heart", "line": "the *centre of feeling* in poetry."},
+  {"en": "king", "line": "a *weakened, old-fashioned* connotation now."},
+  {"en": "woe", "line": "an *archaic* word for sorrow."}
+ ],
+ "ztona": [
+  {"en": "love", "ar": "الحب"},
+  {"en": "death", "ar": "الموت"},
+  {"en": "mother", "ar": "الأم"},
+  {"en": "heart", "ar": "القلب"},
+  {"en": "king", "ar": "الملك"},
+  {"en": "woe", "ar": "الحزن القديم"}
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
