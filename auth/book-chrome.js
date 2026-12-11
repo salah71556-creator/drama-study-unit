@@ -89,6 +89,34 @@
   }
   function click(id) { var b = document.getElementById(id); if (b) { b.click(); return true; } return false; }
 
+  /* ── the cluster becomes one docked bar at the bottom ──────────────── */
+  function buildDock() {
+    if (document.getElementById('bkDock')) return;
+    var bar = document.querySelector('.ai-bar');
+    var fm = document.getElementById('fmBtn');
+    if (!bar && !fm) return;
+    var src = [];
+    if (bar) [].forEach.call(bar.querySelectorAll('button'), function (b) { src.push(b); });
+    if (fm) src.push(fm);
+    function pick(word) {
+      for (var i = 0; i < src.length; i++) {
+        if (src[i].textContent.replace(/\s+/g, '').indexOf(word) === 0) return src.splice(i, 1)[0];
+      }
+      return null;
+    }
+    var dock = document.createElement('div');
+    dock.className = 'bk-dock';
+    dock.id = 'bkDock';
+    ['ترجم', 'لخص', 'اسمع', 'اسأل', 'تركيز'].forEach(function (w) {
+      var b = pick(w);
+      if (b) dock.appendChild(b);
+    });
+    src.forEach(function (b) { dock.appendChild(b); });   // anything else keeps a home
+    document.body.appendChild(dock);
+    document.body.classList.add('has-dock');
+    if (bar) bar.style.display = 'none';
+  }
+
   /* ── the header's dialogue button and its player ─────────────────────
      Only on a subject that has per-page audio; the button is disabled on a
      page with no file rather than playing nothing. */
@@ -307,11 +335,12 @@
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
-    pad: padClearOfFloats
+    pad: padClearOfFloats, dock: buildDock
   };
 
   function boot() {
     build();
+    buildDock();
     loadAudioManifest();
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);

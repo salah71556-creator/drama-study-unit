@@ -146,3 +146,34 @@
   cursor: pointer;
   padding: 4px;
 }
+
+/* ── design pass: contrast, tap targets, one docked bar ───────────────── */
+/* gold is for borders, icons and rules; text on navy is cream */
+.bk-header .bk-lesson,
+.bk-header .pg-pill,
+.bk-header .page-input,
+.bk-header .page-select,
+.bk-header .page-drop-btn,
+.bk-header .page-go-btn{color:#FAF8F5 !important}
+.bk-header .pg-pill{background:rgba(250,248,245,.10);border-color:rgba(223,184,76,.55)}
+
+/* 44px targets in the header */
+.bk-header .pg-step{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.bk-header .bk-pager{gap:6px}
+
+/* the zoom pair: 44px each, 8px apart, clear of the dock */
+.pz{display:flex;flex-direction:column;gap:8px !important;left:10px !important;bottom:68px !important}
+.pz button{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;padding:0 !important}
+
+/* the floating cluster becomes one docked bar */
+.bk-dock{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:950;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;
+  background:#132238;border-top:1px solid #D4AF37;direction:rtl}
+.bk-dock>button{flex:0 1 auto;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;padding:0 14px;border-radius:999px;border:1px solid rgba(223,184,76,.55);
+  background:rgba(250,248,245,.06);color:#FAF8F5;font:800 13px inherit;cursor:pointer;position:static !important}
+.bk-dock>button:active{opacity:.85}
+/* the pill keeps its left corner, lifted clear of the dock */
+body.has-dock .back-shelves-fab{bottom:68px}
+.bk-dock>#fmBtn{background:rgba(250,248,245,.06) !important;color:#FAF8F5 !important;border:1px solid rgba(223,184,76,.55) !important}
