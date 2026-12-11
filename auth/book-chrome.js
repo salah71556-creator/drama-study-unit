@@ -429,15 +429,17 @@
   }
 
   /* ── the subject's own book, on Drive ────────────────────────────────
-     One clear link in the header of every subject page. It opens the
-     doctor's file in a new tab; nothing else about the page changes. */
+     One clear link in the header of every subject page. It opens that
+     subject's Drive folder (essay: the single merged file he reads) in a
+     new tab, so every file the doctor gave is one tap away; nothing else
+     about the page changes. */
   var BOOK_LINKS = {
-    drama: 'https://drive.google.com/file/d/1WMSUfafyZz9mGqGOsyF_vg_tKATrqGNE/view',
-    criticism: 'https://drive.google.com/file/d/1pgRtbatmFCLaJinKKgaOJ0mPdbm694Sg/view',
-    phonetics: 'https://drive.google.com/file/d/1PNnuGAECHSTWvvrcVYZVzEYyVxdnOdFZ/view',
-    listening: 'https://drive.google.com/file/d/1S_CvLbrcllVJ-4E8eqg-IJXfJ-2-QCyD/view',
-    skills: 'https://drive.google.com/file/d/1nBzK3VIDQSnagKxl4533Arh6MoK2gJRe/view',
-    translation: 'https://drive.google.com/file/d/117qL2S8TJVWvBBv9XzvRNiXSebEfUuhk/view',
+    drama: 'https://drive.google.com/drive/folders/1rziuLN5mGE-J905V3Dqw9leBW2KhaG_f',
+    criticism: 'https://drive.google.com/drive/folders/1sdSgVB0BkE-6v2_MqjCxV_KpYYLa5XnE',
+    phonetics: 'https://drive.google.com/drive/folders/1mUnm5NJpLzazdnAVc8L04S6AGH0ckY8l',
+    listening: 'https://drive.google.com/drive/folders/1yJ7V7H5kPeNXBTTNvmVV7BTJc9f5qHMd',
+    skills: 'https://drive.google.com/drive/folders/1wmVfOdbNLjSueQsl-_4te9AwjDtDjMLV',
+    translation: 'https://drive.google.com/drive/folders/1WeirA1qvy-JXCU9WpLfcy-c91XQyXwqN',
     essay: 'https://drive.google.com/file/d/1RnxoWE05cOYlH5D3YaG5UFEVQ7dF156r/view'
   };
 
