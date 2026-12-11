@@ -2621,6 +2621,31 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
 .av-mic.rec{background:#c0392b;color:#fff}
 .av-send{flex:0 0 auto;padding:0 16px;height:44px;background:#1e3557;color:#dfb84c}
 </style>
+<div id="asstView" role="dialog" aria-label="مساعد الكتاب" data-no-word="1">
+  <div class="av-hd">
+    <button class="av-back" type="button" aria-label="رجوع">›</button>
+    <span class="av-tt"><b>مساعد الكتاب</b><span class="av-sub">الصفحة الحالية</span></span>
+  </div>
+  <div class="av-modes" role="group" aria-label="طريقة الإجابة">
+    <button class="av-mode on" type="button" data-m="maqrar">من المقرر</button>
+    <button class="av-mode" type="button" data-m="teacher">مدرّس عام</button>
+    <button class="av-mode" type="button" data-m="platform">مساعد المنصة</button>
+  </div>
+  <div class="av-chips">
+    <button class="av-chip" type="button" data-q="اشرح المقطع">اشرح المقطع</button>
+    <button class="av-chip" type="button" data-q="ترجم بأسلوب أبسط">ترجم بأسلوب أبسط</button>
+    <button class="av-chip" type="button" data-q="اديني مثالًا">اديني مثالًا</button>
+    <button class="av-chip" type="button" data-q="اسألني عنه">اسألني عنه</button>
+    <button class="av-chip" type="button" data-q="اربطه بما قبله">اربطه بما قبله</button>
+    <button class="av-chip" type="button" data-q="إيه المتوقع ييجي منه في الامتحان؟">إيه المتوقع في الامتحان؟</button>
+  </div>
+  <div class="av-out">اسأل عن الصفحة اللي قدامك.</div>
+  <div class="av-row">
+    <button class="av-mic" type="button" aria-label="اتكلم">🎙</button>
+    <input type="text" placeholder="اسأل عن اللي قدامك…" autocomplete="off" data-no-word="1">
+    <button class="av-send" type="button">اسأل</button>
+  </div>
+</div>
 <script id="asst-view-js">
 (function () {
   var WORKER = "https://study-ai.salah-study.workers.dev";
@@ -2733,31 +2758,5 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   });
 })();
 </script>
-<div id="asstView" role="dialog" aria-label="مساعد الكتاب" data-no-word="1">
-  <div class="av-hd">
-    <button class="av-back" type="button" aria-label="رجوع">›</button>
-    <span class="av-tt"><b>مساعد الكتاب</b><span class="av-sub">الصفحة الحالية</span></span>
-  </div>
-  <div class="av-modes" role="group" aria-label="طريقة الإجابة">
-    <button class="av-mode on" type="button" data-m="maqrar">من المقرر</button>
-    <button class="av-mode" type="button" data-m="teacher">مدرّس عام</button>
-    <button class="av-mode" type="button" data-m="platform">مساعد المنصة</button>
-  </div>
-  <div class="av-chips">
-    <button class="av-chip" type="button" data-q="اشرح المقطع">اشرح المقطع</button>
-    <button class="av-chip" type="button" data-q="ترجم بأسلوب أبسط">ترجم بأسلوب أبسط</button>
-    <button class="av-chip" type="button" data-q="اديني مثالًا">اديني مثالًا</button>
-    <button class="av-chip" type="button" data-q="اسألني عنه">اسألني عنه</button>
-    <button class="av-chip" type="button" data-q="اربطه بما قبله">اربطه بما قبله</button>
-    <button class="av-chip" type="button" data-q="إيه المتوقع ييجي منه في الامتحان؟">إيه المتوقع في الامتحان؟</button>
-  </div>
-  <div class="av-out">اسأل عن الصفحة اللي قدامك.</div>
-  <div class="av-row">
-    <button class="av-mic" type="button" aria-label="اتكلم">🎙</button>
-    <input type="text" placeholder="اسأل عن اللي قدامك…" autocomplete="off" data-no-word="1">
-    <button class="av-send" type="button">اسأل</button>
-  </div>
-</div>
-
 </body>
 </html>
