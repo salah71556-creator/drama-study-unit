@@ -140,7 +140,7 @@ function applyManifest(m){
       total:s.pages||0,
       key:pr.key||"",
       mode:pr.mode||"pagesRead",
-      open:!!s.folder,
+      open:!!s.folder && (s.state||"ready")!=="soon",
       term:s.term||""
     };
   });

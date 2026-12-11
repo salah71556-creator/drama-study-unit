@@ -2,7 +2,12 @@
   "schema": 1,
   "updated": "2026-12-11",
   "terms": [
-    { "id": "y1-t1", "year": "السنة الأولى", "term": "الترم الأول", "order": 1 }
+    {
+      "id": "y1-t1",
+      "year": "السنة الأولى",
+      "term": "الترم الأول",
+      "order": 1
+    }
   ],
   "subjects": [
     {
@@ -11,9 +16,13 @@
       "doctor": "د. رانيا",
       "label": "DRAMA",
       "folder": "drama/",
+      "state": "ready",
       "cover": "c1",
       "pages": 89,
-      "progress": { "key": "drama_full_progress", "mode": "pagesRead" },
+      "progress": {
+        "key": "drama_full_progress",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     },
     {
@@ -22,9 +31,13 @@
       "doctor": "د. فاطمة",
       "label": "PHONETICS",
       "folder": "phonetics/",
+      "state": "ready",
       "cover": "c2",
       "pages": 194,
-      "progress": { "key": "phonetics_complete_38_unified_v1", "mode": "phonetics" },
+      "progress": {
+        "key": "phonetics_complete_38_unified_v1",
+        "mode": "phonetics"
+      },
       "term": "y1-t1"
     },
     {
@@ -33,9 +46,13 @@
       "doctor": "د. رغدة",
       "label": "CRITICISM",
       "folder": "criticism/",
+      "state": "ready",
       "cover": "c3",
       "pages": 109,
-      "progress": { "key": "lit_mod1_progress", "mode": "pagesRead" },
+      "progress": {
+        "key": "lit_mod1_progress",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     },
     {
@@ -44,9 +61,13 @@
       "doctor": "د. مروة",
       "label": "LISTENING",
       "folder": "listening/",
+      "state": "ready",
       "cover": "c4",
       "pages": 92,
-      "progress": { "key": "listening_speaking_marwa_merged_v1", "mode": "pagesRead" },
+      "progress": {
+        "key": "listening_speaking_marwa_merged_v1",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     },
     {
@@ -55,9 +76,13 @@
       "doctor": "د. إسلام",
       "label": "SKILLS",
       "folder": "skills/",
+      "state": "ready",
       "cover": "c5",
       "pages": 67,
-      "progress": { "key": "language_skills_dr_islam_elsady_full_p1_85_v1", "mode": "pagesRead" },
+      "progress": {
+        "key": "language_skills_dr_islam_elsady_full_p1_85_v1",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     },
     {
@@ -66,9 +91,13 @@
       "doctor": "د. سارة",
       "label": "ESSAY",
       "folder": "essay/",
+      "state": "ready",
       "cover": "c6",
       "pages": 60,
-      "progress": { "key": "essay_writing_complete_unified_v1", "mode": "pagesRead" },
+      "progress": {
+        "key": "essay_writing_complete_unified_v1",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     },
     {
@@ -77,9 +106,13 @@
       "doctor": "د. حمدي",
       "label": "TRANSLATION",
       "folder": "translation/",
+      "state": "ready",
       "cover": "c7",
       "pages": 4,
-      "progress": { "key": "translation_unified_book_v1", "mode": "pagesRead" },
+      "progress": {
+        "key": "translation_unified_book_v1",
+        "mode": "pagesRead"
+      },
       "term": "y1-t1"
     }
   ]
