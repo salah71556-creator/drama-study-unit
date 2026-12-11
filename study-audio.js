@@ -103,7 +103,63 @@
     return Math.max(200000, Math.round(3163 * chars + 36885 * turns.length - 39408));
   }
 
-  function mb(n) { return (n / 1000000).toFixed(1); }
+  function mb(n) { return n < 1000000 ? Math.max(1, Math.round(n / 1000)) + " \u0643\u064a\u0644\u0648" : (n / 1000000).toFixed(1) + " \u0645\u064a\u062c\u0627"; }
+
+  /* Pages that were encoded once on the server have a small mp3 instead of the
+     multi-megabyte audio the worker sends. sizes.json says which pages have one and
+     how big it is, so the size is exact before anything downloads. */
+  var asize = null, asizeLoading = null;
+  function loadAudioSizes() {
+    if (asize) return Promise.resolve(asize);
+    if (asizeLoading) return asizeLoading;
+    asizeLoading = fetch("../books/audio/" + book + "/sizes.json", { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("sizes"); return r.json(); })
+      .then(function (j) { asize = j || {}; return asize; })
+      .catch(function () { asizeLoading = null; asize = {}; return asize; });
+    return asizeLoading;
+  }
+
+  function staticFor(pk) {
+    var k = storeKey();
+    if (k === null || !asize || !asize[k]) return null;
+    return {
+      url: new URL("../books/audio/" + book + "/" + ("00" + (parseInt(k, 10) + 1)).slice(-3) + ".mp3", location.href).href,
+      bytes: asize[k]
+    };
+  }
+
+  /* plays the small file straight from the device when it is already saved */
+  function playStatic(st, token) {
+    var pk = pageKeyNow();
+    S.playing = true;
+    if (ui) { ui.play.textContent = "\u23f9 \u0648\u0642\u0651\u0641"; ui.play.classList.add("on"); }
+    (getCached(st.url) || Promise.resolve(null)).then(function (blob) {
+      if (blob) return blob;
+      if (!navigator.onLine) throw new Error("offline");
+      return fetch(st.url, { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("mp3");
+        return r.blob();
+      }).then(function (b) {
+        putCached(st.url, b).then(function () { idxPut(pk, 0, st.url, b.size, 1); if (ui) dlRefresh(); }).catch(function () {});
+        return b;
+      });
+    }).then(function (blob) {
+      if (token !== S.token) return;
+      var url = URL.createObjectURL(blob);
+      S.urls.push(url);
+      var a = new Audio(url);
+      S.audio = a;
+      a.addEventListener("timeupdate", function () { if (a.duration) bar((a.currentTime / a.duration) * 100); }, false);
+      a.addEventListener("ended", function () { stopPlayUI(); meta(""); bar(100); }, false);
+      a.addEventListener("error", function () { meta("الصوت وقف. جرّب تاني."); stopPlayUI(); }, false);
+      meta("شغال\u2026");
+      a.play().catch(function () { meta("المتصفح منع التشغيل. دوس على الزرار تاني."); stopPlayUI(); });
+    }).catch(function (e) {
+      if (token !== S.token) return;
+      meta((e && e.message) === "offline" ? "الصوت ده مش متنزّل على جهازك. الكتاب شغال عادي." : "الصوت مش جاهز دلوقتي. جرّب تاني.");
+      stopPlayUI();
+    });
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -549,6 +605,8 @@
     /* a page he already saved plays straight from the device, with no network at all */
     var keys = savedKeys(idxGet(pk));
     if (keys) { playSaved(keys, token); return; }
+    var st = staticFor(pk);
+    if (st) { playStatic(st, token); return; }
     if (!navigator.onLine) { meta("الصوت ده مش متنزّل على جهازك. الكتاب شغال عادي."); return; }
     S.busy = true;
     S.pk = pk;
@@ -609,9 +667,11 @@
     }
     dlReset();
     /* the size on the button itself, so he sees it before he taps anything */
+    var st2 = staticFor(pk);
+    if (st2) { ui.dl.textContent = "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a (" + mb(st2.bytes) + ")"; return; }
     var kk = storeKey();
     var turns = kk !== null && store && store[kk] && store[kk].podcast && store[kk].podcast.turns;
-    if (turns && turns.length) ui.dl.textContent = "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a (" + mb(estBytes(turns)) + " \u0645\u064a\u062c\u0627)";
+    if (turns && turns.length) ui.dl.textContent = "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a (" + mb(estBytes(turns)) + ")";
   }
 
   function dlAsk() {
@@ -619,6 +679,14 @@
     if (!cachesOk()) { meta("المتصفح ده مش بيسيبني أحفظ الصوت على الجهاز. جرّب من كروم أو سفاري."); return; }
     var pk = pageKeyNow();
     if (savedKeys(idxGet(pk))) { dlRefresh(); return; }
+    var st0 = staticFor(pk);
+    if (st0) {
+      if (!navigator.onLine) { meta("الصوت محتاج نت أول مرة عشان ينزل. الكتاب شغال عادي."); return; }
+      S.dlPlan = { pk: pk, staticUrl: st0.url, est: st0.bytes };
+      meta("الصوت ده " + mb(st0.bytes) + "، بينزل مرة واحدة وبعدها بيشتغل من غير نت.");
+      if (ui) { ui.dl.hidden = true; ui.dlYes.hidden = false; ui.dlNo.hidden = false; }
+      return;
+    }
     meta("بجيب حجم الصوت\u2026");
     getScript().then(function (script) {
       if (!script || !script.turns || !script.turns.length) { meta("الصفحة دي مفيهاش نص كفاية."); return; }
@@ -648,6 +716,28 @@
     if (!plan) return;
     if (ui) { ui.dl.hidden = false; ui.dl.disabled = true; ui.dlYes.hidden = true; ui.dlNo.hidden = true; }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    if (plan.staticUrl) {
+      meta("بنزّل الصوت\u2026");
+      bar(10);
+      fetch(plan.staticUrl, { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("mp3");
+        return r.blob();
+      }).then(function (b) {
+        return putCached(plan.staticUrl, b).then(function () { return b.size; });
+      }).then(function (n) {
+        idxPut(plan.pk, 0, plan.staticUrl, n, 1);
+        S.dlPlan = null;
+        bar(0);
+        dlRefresh();
+        meta("اتحفظ على جهازك (" + mb(n) + "). بيشتغل من غير نت.");
+      }).catch(function (e) {
+        S.dlPlan = null;
+        bar(0);
+        dlRefresh();
+        meta(dlErr(e));
+      });
+      return;
+    }
     var turns = plan.turns, total = Math.ceil(turns.length / CHUNK), done = 0, got = 0;
     var chain = Promise.resolve();
     meta("بنزّل الصوت\u2026 0%");
@@ -954,6 +1044,7 @@
     }
     S.page = pageIndex();
     loadStore().then(function () { if (ui) dlRefresh(); }).catch(function () {});
+    loadAudioSizes().then(function () { if (ui) dlRefresh(); }).catch(function () {});
   }
 
   /* sits inside the assistant card, so there is still only one entry on the page */
