@@ -1,6 +1,6 @@
 /* المهارات: offline shell for this subject. Data and page images under
    books/pages/skills/ are cached by the root service worker. */
-var VERSION="r133-ai-sheet";
+var VERSION="r135-ai-sheet";
 var CACHE="sub-"+VERSION;
 var FILES=["index.html","study-assistant.js","study-audio.js","study-tap.js"];
 self.addEventListener("install",function(e){

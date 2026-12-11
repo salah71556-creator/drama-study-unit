@@ -165,6 +165,25 @@
   }
 
   /* ---------- the sheet ---------- */
+  /* one delegated handler on document, in the capture phase: a re-rendered button is a new node, but
+     every click still passes through here, so nothing needs rebinding when the reader redraws the page */
+  var api = {};
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#openAiBtn") || t.closest(".ai-fab-btn")) {
+      e.preventDefault(); e.stopPropagation();
+      if (api.open) api.open();
+      return;
+    }
+    if (t.closest("#closeAiBtn")) { e.stopPropagation(); if (api.close) api.close(); return; }
+    var tab = t.closest(".model-tab");
+    if (tab) { e.stopPropagation(); if (api.model) api.model(tab); return; }
+    if (t.closest(".chip") || t.closest(".suggestion-chip") || t.closest(".send-btn")) {
+      if (api.beforePrompt) api.beforePrompt();
+    }
+  }, true);
+
   function build() {
     var wrap = el("div");
     wrap.id = "aiSheetHost";
@@ -206,6 +225,7 @@
       sheet.setAttribute("aria-hidden", "true");
       fab.setAttribute("aria-expanded", "false");
     window.openAiSheet = openSheet;
+    api.open = openSheet; api.close = closeSheet;
     /* the reader can re-write the page when a tab opens, which drops every listener but keeps inline
        attributes: the button carries one so it still opens the sheet after that */
     fab.setAttribute("onclick", "window.openAiSheet&&window.openAiSheet()");
@@ -224,6 +244,10 @@
     scrim.addEventListener("click", closeSheet, false);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); }, false);
 
+    api.model = function (tab) {
+      try { localStorage.setItem(MKEY, tab.getAttribute("data-model")); } catch (e) {}
+      syncModel();
+    };
     for (var t = 0; t < tabs.length; t++) {
       tabs[t].addEventListener("click", function () {
         try { localStorage.setItem(MKEY, this.getAttribute("data-model")); } catch (e) {}
@@ -296,9 +320,13 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build, { once: true });
   else build();
+  /* the sheet lives on body, outside anything the reader redraws; if it ever goes, it comes back whole */
   try {
     new MutationObserver(function () {
-      if (!document.getElementById("aiSheetHost")) setTimeout(function () { if (!document.getElementById("aiSheetHost")) build(); }, 60);
+      var host = document.getElementById("aiSheetHost");
+      if (!host) { setTimeout(function () { if (!document.getElementById("aiSheetHost")) build(); }, 60); return; }
+      if (host.parentNode !== document.body) { document.body.appendChild(host); return; }
+      if (host !== document.body.lastElementChild) document.body.appendChild(host);
     }).observe(document.body, { childList: true });
   } catch (e) {}
 })();
