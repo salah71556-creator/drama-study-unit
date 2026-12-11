@@ -374,43 +374,6 @@ body.focus-mode #readerHost{height:100%!important}
 body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000}
 .ai-note{color:#556070;text-align:center;padding:18px 6px}
 </style>
-<style>
-/* wider page scan on the book screen: the words stay exactly as they are, only the frame gets out of the way */
-#p-book #bookWrap{width:auto;margin-inline:-12px}
-#p-book .bk-page.pdfp{border-radius:0;border-left:0;border-right:0}
-@media(min-width:700px){
-  #p-book #bookWrap{max-width:760px;margin-inline:auto}
-  #p-book .bk-page.pdfp{border-radius:10px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
-}
-</style>
-<style>
-/* the focus control moves up into the bar instead of floating over the page */
-#fmBtn.sa-fm{position:static!important;left:auto!important;bottom:auto!important;margin:0;padding:6px 12px;font-size:12.5px;border-radius:999px;background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);box-shadow:none}
-</style>
-<style>
-/* reader controls live in the bar and in settings, never over the page */
-.top .sa-zoom{position:static!important;inset:auto!important;margin:0!important;transform:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:6px}
-.top .sa-zoom *{position:static!important}
-</style>
-<style>
-.top{flex-wrap:nowrap!important;gap:8px}
-.top .bar-group{flex-wrap:nowrap!important;min-width:0}
-.top .sa-zoom{position:static!important;inset:auto!important;margin:0!important;transform:none!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:4px;flex:0 0 auto}
-.top .sa-zoom *{position:static!important}
-.top .sa-zoom > *:not(button){display:none!important}
-.top .sa-zoom button{background:var(--nv2,#1e3557);color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:999px;width:30px;height:30px;font-size:16px;line-height:1;padding:0}
-.top .page-input,.top .page-combo-wrap input{white-space:nowrap;width:auto;min-width:92px}
-</style>
-<style>
-.top{flex-wrap:nowrap!important;gap:8px;overflow:hidden}
-.top .bar-group{flex-wrap:nowrap!important;min-width:0}
-.page-input{white-space:nowrap!important;min-width:84px;text-align:center}
-#pageComboWrap{flex:0 0 auto}
-.sa-zoom{position:static!important;inset:auto!important;margin:10px 0 0!important;padding:10px 0 0!important;border-top:1px solid #e6ddcb;transform:none!important;background:none!important;box-shadow:none!important;border-left:0!important;border-right:0!important;border-bottom:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:10px;justify-content:center}
-.sa-zoom *{position:static!important}
-.sa-zoom > *:not(button){display:none!important}
-.sa-zoom button{width:34px;height:34px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#132238;font-size:18px;line-height:1;padding:0}
-</style>
 </head>
 <body class="lm-bi fs-md">
 
@@ -2499,6 +2462,6 @@ body:not([data-dtab="book"]) .pg-step{display:none!important}
 </style>
 <script id="reader-port-bundle" src="reader/reader.js?v=r25" defer></script>
 <script id="reader-port-init" src="reader/port-init.js?v=r25" defer></script>
-<script src="../study-assistant.js?v=14" defer></script>
+<script src="../study-assistant.js?v=15" defer></script>
 </body>
 </html>
