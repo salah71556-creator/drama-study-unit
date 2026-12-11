@@ -1520,7 +1520,7 @@ init();
 <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
 <a class="pbk-back" href="../">‹ المواد</a>
 <script>
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"}).catch(function(){});});}
 </script>
 <script>
 (function(){
