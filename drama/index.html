@@ -2444,22 +2444,6 @@ function asstAsk(){
 
 </script>
 <!-- reader port: bundled reading view, mounted into his book panel -->
-<style id="reader-port-css">
-#bookWrap>article{display:none!important}
-#p-book .ai-bar{display:none!important}
-#p-book .pz{display:none!important}
-#adobeScrub{display:none!important}
-#readerHost{display:block;width:100%}
-/* the reader bar shows only where a page is showing */
-/* outside the book tab the bar keeps its look and loses its words */
-body:not([data-dtab="book"]) .pg-nav{display:none!important}
-body:not([data-dtab="book"]) #pgPill{display:none!important}
-body:not([data-dtab="book"]) .lang-btn{display:none!important}
-body:not([data-dtab="book"]) .pg-step{display:none!important}
-/* quiz groups in the questions tab */
-.qgroup{margin:16px 2px 8px;padding:9px 12px;border-radius:12px;background:rgba(19,34,56,.06);border-inline-start:4px solid var(--gd);font:800 14px inherit;color:var(--nv)}
-.qgroup-body{margin-bottom:6px}
-</style>
 <style id="study-tools-css">
 /* ===== study tools: index, gates, voice explain ===== */
 .st-idxbtn{display:inline-flex;align-items:center;gap:6px;background:var(--nv2);color:#dfb84c;border:1px solid rgba(223,184,76,.45);border-radius:999px;min-height:34px;padding:0 12px;font:800 13px inherit;cursor:pointer;white-space:nowrap}
