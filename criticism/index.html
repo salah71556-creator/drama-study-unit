@@ -1923,5 +1923,20 @@ setInterval(function(){
 <script src="../study-audio.js?v=10" defer></script>
 <script src="../study-tap.js?v=1" defer></script>
 <script src="study-tools.js?v=1" defer></script>
+<script>
+/* He opens a subject and finds the book: no landing page in the way. Everything the landing page
+   held stays in the bar below (الرئيسية with إعدادات المادة, الملخص, الأسئلة, المراجعة), and a link
+   can still ask for a specific tab with ?tab=home. */
+(function(){
+  function want(){ var m=/[?&]tab=([a-z]+)/.exec(location.search); return m?m[1]:"book"; }
+  function enter(){
+    var t=want();
+    var b=document.querySelector('.nav button[data-tab="'+t+'"]')||document.querySelector('.nav button[data-tab="book"]');
+    if(b && !b.classList.contains("on")) b.click();
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",enter);
+  else enter();
+})();
+</script>
 </body>
 </html>
