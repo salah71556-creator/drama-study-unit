@@ -395,6 +395,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     <span class="pg-pill" id="pgPill">صفحة <bdi dir="ltr">1</bdi></span>
     <button type="button" class="pg-step" id="nextPgBtn" onclick="changePage(1)" aria-label="الصفحة التالية">›</button>
   </div>
+  <div data-study-account></div>
 </div>
 
 <div class="wrap" id="wrap">
@@ -3278,5 +3279,33 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
 .top{position:fixed !important;left:0;right:0;bottom:0 !important;top:auto !important;z-index:960 !important;background:#132238;box-shadow:0 -6px 18px rgba(19,34,56,.18)}
 body{padding-bottom:58px !important}
 </style>
+
+<link rel="stylesheet" href="../auth/study-account.css">
+<script src="../auth/firebase-config.js"></script>
+<script src="../auth/study-account.js"></script>
+<script>
+/* the drawer's study rows, wired to this page's own handlers */
+(function () {
+  function currentFont() {
+    var order = ['sm', 'md', 'lg'];
+    for (var i = 0; i < order.length; i++) if (document.body.classList.contains('fs-' + order[i])) return order[i];
+    return 'md';
+  }
+  window.STUDY_TOOLS = {
+    questions: function () { go('questions'); },
+    settings: {
+      dark: function () { return document.body.classList.contains('dk'); },
+      setDark: function (v) { setTheme(v ? 'dark' : 'light'); },
+      fontStep: function (d) {
+        var order = ['sm', 'md', 'lg'];
+        var i = Math.max(0, Math.min(2, order.indexOf(currentFont()) + d));
+        setFont(order[i]);
+      },
+      lang: function () { var l = document.getElementById('langLabel'); return l ? l.textContent.trim() : 'ثنائي'; },
+      cycleLang: function () { cycleLang(); }
+    }
+  };
+})();
+</script>
 </body>
 </html>
