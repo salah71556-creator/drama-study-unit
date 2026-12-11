@@ -124,6 +124,9 @@ body[data-bookview="img"] .bk-page.pdfp .pgtext{display:none!important}
 .bk-page.pdfp .pgframe{position:relative;display:block;overflow:hidden;background:#fff}
 .bk-page.pdfp .pgtext{display:block;padding:14px 14px 4px}
 .bk-page.pdfp .pgtext p{margin:0 0 7px}
+.bk-page.pdfp .pgtext p.pg-li{margin:0 0 2px;line-height:1.6}
+.bk-page.pdfp .pgtext p.pg-hd{margin:10px 0 4px;font-weight:800;letter-spacing:.2px;line-height:1.45}
+.bk-page.pdfp .pgtext p.pg-hd:first-child{margin-top:0}
 .bk-page.pdfp .pgtext .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.65;direction:ltr;text-align:left}
 .bk-page.pdfp .pgtext .pg-ar{font-size:15px;line-height:1.8;color:var(--tx);direction:rtl;text-align:right;margin-bottom:13px}
 .bk-page.pdfp .pgtext .pg-h{font:800 .78em inherit;color:var(--gd);margin-bottom:10px}
@@ -450,8 +453,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
       </div>
       <button type="button" id="fmBtn" aria-label="وضع التركيز" data-no-word="1">تركيز</button>
 <div id="bookWrap"></div>
-      <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
-      <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
+            <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
         <div class="adobe-thumb" id="adobeThumb" role="slider" aria-label="التنقل السريع بين الصفحات" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
           <i></i><i></i><i></i>
           <div class="adobe-badge" id="adobeBadge"><bdi dir="ltr">1</bdi></div>
@@ -742,22 +744,40 @@ function fillPageText(el,i){
  if(box&&box.getAttribute("data-filled")==="1")return;
  if(!box){box=document.createElement("div");box.className="pgtext";el.appendChild(box);}
  pgLoadTexts().then(function(list){
-  var t=String(list[i]||"")
-   .replace(/\bNOTES\b/g," ")
-   .replace(/\bDrama and its Forms\b/g," ")
-   .replace(/\s+/g," ").trim();
-  if(t.length<80){box.innerHTML='<p class="pg-ar" style="color:#8a8f98;font-size:14px">الصفحة دي ملهاش نص مستخرج، شوفها في وضع «صورة».</p>';box.style.display="block";box.setAttribute("data-filled","1");return;}
-  t=t.replace(/^Introduction\s*/i,"");            /* the running head the extractor repeats */
-  t=t.replace(/([a-z])([A-Z][a-z])/g,"$1 $2");      /* a head glued to the first word */
-  if(t.length>9000)t=t.slice(0,9000);
-  var parts=t.split(/(?<=[.!?])\s+/);
-  var html='';
-  for(var k=0;k<parts.length;k++){
-   var en=parts[k].trim();if(!en)continue;
-   var ar=pgArabic(en);
-   html+='<p class="pg-en">'+esc(en)+'</p>';
-   if(ar)html+='<p class="pg-ar">'+esc(ar)+'</p>';
+  var raw=String(list[i]||"");
+  if(raw.replace(/\s+/g,"").length<40){box.innerHTML='<p class="pg-ar" style="color:#8a8f98;font-size:14px">الصفحة دي ملهاش نص مستخرج، شوفها في وضع «صورة».</p>';box.style.display="block";box.setAttribute("data-filled","1");return;}
+  var lines=raw.split("\n"), html="", para=null;
+  function flush(){
+   if(para===null)return;
+   var t=para.replace(/\s+/g," ").trim(); para=null;
+   if(!t)return;
+   var parts=t.split(/(?<=[.!?])\s+/);
+   for(var k=0;k<parts.length;k++){
+    var en=parts[k].trim(); if(!en)continue;
+    var ar=pgArabic(en);
+    html+='<p class="pg-en">'+esc(en)+'</p>';
+    if(ar)html+='<p class="pg-ar">'+esc(ar)+'</p>';
+   }
   }
+  for(var n=0;n<lines.length;n++){
+   var line=lines[n];
+   var body=line.trim();
+   if(!body){flush();continue;}
+   var indent=(line.length-line.replace(/^\s+/,"").length)/2;
+   var pad=indent>0?' style="padding-inline-start:'+Math.round(indent*14)+'px"':'';
+   var item=/^(\d+(\.\d+)*)\s+\S/.test(body);
+   var upper=body.length<80&&body.replace(/[^A-Za-z]/g,"").length>3&&(body.replace(/[^A-Z]/g,"").length/body.replace(/[^A-Za-z]/g,"").length)>0.75;
+   if(item||upper){                       /* a numbered item or a heading: its own line, never merged */
+    flush();
+    html+='<p class="pg-en '+(upper?"pg-hd":"pg-li")+'"'+pad+'>'+esc(body)+'</p>';
+    var arl=pgArabic(body);
+    if(arl)html+='<p class="pg-ar"'+pad+'>'+esc(arl)+'</p>';
+   }else{
+    para=(para===null)?body:para+" "+body;
+    if(/[.!?:;”"’)]$/.test(body))flush();
+   }
+  }
+  flush();
   box.innerHTML=html;
   box.style.display="block";
   box.setAttribute("data-filled","1");

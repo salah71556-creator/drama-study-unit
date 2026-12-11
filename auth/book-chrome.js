@@ -369,6 +369,7 @@
       timer = setTimeout(function () {
         held = true;
         if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
+        setTimeout(function () { held = false; }, 900);   /* a press that opens the drawer must not eat the next tap */
       }, HOLD);
     }, true);
     ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(function (ev) {
@@ -392,10 +393,17 @@
     pad: padClearOfFloats, dock: buildDock
   };
 
+  /* the floating +/− pair sat on top of the page text; pinch-zoom stays */
+  function dropZoomPair() {
+    var els = document.querySelectorAll('.pz');
+    for (var i = 0; i < els.length; i++) els[i].parentNode.removeChild(els[i]);
+  }
+
   function boot() {
     build();
     buildDock();
     bindAvatarSwitch();
+    dropZoomPair();
     loadAudioManifest();
     padClearOfFloats();
     window.addEventListener('resize', padClearOfFloats);
