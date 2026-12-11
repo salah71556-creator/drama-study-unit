@@ -40,14 +40,15 @@
     try { localStorage.setItem(KEY + id, JSON.stringify(data)); } catch (e) { /* quota or private mode */ }
   }
 
-  function revOf(id, list) {
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].v || '';
-    return '';
+  function entryOf(id, list) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
   }
 
   function fetchSheet(id) {
     return index().catch(function () { return []; }).then(function (list) {
-      var rev = revOf(id, list);
+      var e = entryOf(id, list) || {};
+      var rev = e.v || '';
       var key = KEY + id + ':' + rev;
       var hit = cached(key);
       if (hit) return { sheet: hit, fromCache: true };
@@ -57,8 +58,8 @@
     });
   }
 
-  // index is small (~2 KB) and changes as sheets land: keep it for 6 hours only
-  var INDEX_TTL = 6 * 60 * 60 * 1000;
+  // index is small (~7 KB) and changes as sheets land: keep it for 10 minutes only
+  var INDEX_TTL = 10 * 60 * 1000;
   function index() {
     if (!indexPromise) {
       var hit = null;
