@@ -118,11 +118,16 @@ body.dk .focus{border-inline-start-color:var(--gd)}
 /* the scans carry a wide blank notes margin on one side. Each page is drawn cropped to its printed text block
    (PAGE_CROP) at the screen width, so the type is about twice the size it was when the whole page had to fit.
    Never scale the page on one axis: a horizontal stretch distorts every glyph and pulls the letters apart. */
+.viewseg{display:flex;gap:0;background:#f3ead8;border:1px solid #e0d6c2;border-radius:999px;padding:3px;margin:8px 12px 10px;direction:rtl;position:sticky;top:4px;z-index:40}
+.viewseg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:#5a6675;font:800 14px inherit;cursor:pointer;transition:background .15s,color .15s}
+.viewseg button.on{background:#0F1E36;color:#f7f3ea}
+body[data-bookview="txt"] .bk-page.pdfp .pgframe{display:none!important}
+body[data-bookview="img"] .bk-page.pdfp .pgtext{display:none!important}
 .bk-page.pdfp{position:relative;overflow:visible}
 .bk-page.pdfp .pgframe{position:relative;display:block;overflow:hidden;background:#fff}
 .bk-page.pdfp .pgtext{display:block;padding:14px 14px 4px}
 .bk-page.pdfp .pgtext p{margin:0 0 7px}
-.bk-page.pdfp .pgtext .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.7;direction:ltr;text-align:left}
+.bk-page.pdfp .pgtext .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.65;direction:ltr;text-align:left}
 .bk-page.pdfp .pgtext .pg-ar{font-size:15px;line-height:1.8;color:var(--tx);direction:rtl;text-align:right;margin-bottom:13px}
 .bk-page.pdfp .pgtext .pg-h{font:800 .78em inherit;color:var(--gd);margin-bottom:10px}
 .bk-page.pdfp canvas,.bk-page.pdfp img.pgimg{transform:none;max-width:none}
@@ -447,6 +452,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
         <div class="asst-out" id="asstOut" hidden></div>
       </div>
       <button type="button" id="fmBtn" aria-label="وضع التركيز" data-no-word="1">تركيز</button>
+<div class="viewseg" id="viewSeg" data-no-word="1" role="group" aria-label="طريقة العرض"><button type="button" data-v="img" class="on">صورة</button><button type="button" data-v="txt">نص</button></div>
 <div id="bookWrap"></div>
       <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
       <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
@@ -744,7 +750,7 @@ function fillPageText(el,i){
    .replace(/\bNOTES\b/g," ")
    .replace(/\bDrama and its Forms\b/g," ")
    .replace(/\s+/g," ").trim();
-  if(t.length<80){box.style.display="none";box.setAttribute("data-filled","1");return;}
+  if(t.length<80){box.innerHTML='<p class="pg-ar" style="color:#8a8f98;font-size:14px">الصفحة دي ملهاش نص مستخرج، شوفها في وضع «صورة».</p>';box.style.display="block";box.setAttribute("data-filled","1");return;}
   t=t.replace(/^Introduction\s*/i,"");            /* the running head the extractor repeats */
   t=t.replace(/([a-z])([A-Z][a-z])/g,"$1 $2");      /* a head glued to the first word */
   if(t.length>9000)t=t.slice(0,9000);
@@ -761,6 +767,24 @@ function fillPageText(el,i){
   box.setAttribute("data-filled","1");
  }).catch(function(){box.style.display="none";});
 }
+(function(){
+ var KEY="bookView_drama";
+ var seg=document.getElementById("viewSeg");
+ function apply(v,save){
+  if(v!=="img"&&v!=="txt")v="img";
+  document.body.setAttribute("data-bookview",v);
+  if(seg){var bs=seg.querySelectorAll("button");for(var i=0;i<bs.length;i++){bs[i].classList.toggle("on",bs[i].getAttribute("data-v")===v);}}
+  if(save){try{localStorage.setItem(KEY,v);}catch(e){}}
+  if(typeof relayoutBook==="function")relayoutBook();
+  var w=document.getElementById("wrap");
+  if(w){ if(v==="txt"){ w.scrollTop=0; } else { var f=document.querySelector("#bookWrap .bk-page"); if(f){ w.scrollTop=f.offsetTop-8; } } }
+  
+ }
+ if(seg){seg.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-v]");if(!b)return;e.preventDefault();e.stopPropagation();apply(b.getAttribute("data-v"),true);},true);}
+ var saved="img";try{saved=localStorage.getItem(KEY)||"img";}catch(e){}
+ apply(saved,false);
+ window.__setBookView=apply;
+})();
 function fillBookPage(el){
  if(!el||el.getAttribute("data-filled")==="1")return;
  el.setAttribute("data-filled","1");

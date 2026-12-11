@@ -273,10 +273,16 @@ body:not(.show-book-counter) .pg-nav{display:none!important}
 .prog.bars{flex-direction:column;gap:10px}
 .prog.bars>div{text-align:start;padding:12px 14px}
 .prog.bars small{margin:0 0 8px;font-size:.8em;display:block}
+.viewseg{display:flex;gap:0;background:#f3ead8;border:1px solid #e0d6c2;border-radius:999px;padding:3px;margin:8px 12px 10px;direction:rtl;position:sticky;top:4px;z-index:40}
+.viewseg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:#5a6675;font:800 14px inherit;cursor:pointer;transition:background .15s,color .15s}
+.viewseg button.on{background:#0F1E36;color:#f7f3ea}
+body[data-bookview="txt"] .bk-page.pdfp .pgframe{display:none}
+body[data-bookview="txt"] #bookWrap{display:none}
+body[data-bookview="img"] #bookText{display:none}
 #bookWrap{overflow-x:auto}
 #bookText{padding:14px 14px 4px}
 #bookText p{margin:0 0 7px}
-#bookText .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.7;direction:ltr;text-align:left}
+#bookText .pg-en{font-family:Georgia,"Times New Roman",serif;color:var(--en);font-size:16px;line-height:1.65;direction:ltr;text-align:left}
 #bookText .pg-ar{font-size:15px;line-height:1.8;color:var(--tx);direction:rtl;text-align:right;margin-bottom:13px}
 #bookText .pg-h{font:800 .78em inherit;color:var(--gd);margin-bottom:10px}
 #bookWrap canvas{display:block;margin:0 auto;border-radius:6px;background:#fff;box-shadow:var(--sh)}
@@ -513,6 +519,7 @@ body.dk .st-phsubject{color:var(--gd)}
     </section>
 
     <section class="panel" id="p-book"><div class="ai-bar" data-no-word="1"><button type="button" data-ai="translate">ترجم</button><button type="button" data-ai="summary">لخص</button></div>
+<div class="viewseg" id="viewSeg" data-no-word="1" role="group" aria-label="طريقة العرض"><button type="button" data-v="img" class="on">صورة</button><button type="button" data-v="txt">نص</button></div>
 <div id="bookWrap"></div><div id="bookText"></div></section>
 
     <section class="panel" id="p-summary">
@@ -673,7 +680,7 @@ function fillBookText(pg){
   var t=String(list[pg]||"")
    .replace(/\bNOTES\b/g," ")
    .replace(/\s+/g," ").trim();
-  if(t.length<80){box.innerHTML="";return;}
+  if(t.length<80){box.innerHTML='<p class="pg-ar" style="color:#8a8f98;font-size:14px">الصفحة دي ملهاش نص مستخرج، شوفها في وضع «صورة».</p>';return;}
   if(t.length>9000)t=t.slice(0,9000);
   var parts=t.split(/(?<=[.!?])\s+/);
   var html='';
@@ -686,6 +693,24 @@ function fillBookText(pg){
   box.innerHTML=html;
  }).catch(function(){box.innerHTML="";});
 }
+(function(){
+ var KEY="bookView_criticism";
+ var seg=document.getElementById("viewSeg");
+ function apply(v,save){
+  if(v!=="img"&&v!=="txt")v="img";
+  document.body.setAttribute("data-bookview",v);
+  if(seg){var bs=seg.querySelectorAll("button");for(var i=0;i<bs.length;i++){bs[i].classList.toggle("on",bs[i].getAttribute("data-v")===v);}}
+  if(save){try{localStorage.setItem(KEY,v);}catch(e){}}
+  if(typeof relayoutBook==="function")relayoutBook();
+  if(typeof paintPage==="function")paintPage();
+  var w=document.getElementById("wrap");
+  if(w){ if(v==="txt"){ w.scrollTop=0; } else { var f=document.querySelector("#bookWrap canvas"); if(f){ w.scrollTop=f.offsetTop-8; } } }
+ }
+ if(seg){seg.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-v]");if(!b)return;e.preventDefault();e.stopPropagation();apply(b.getAttribute("data-v"),true);},true);}
+ var saved="img";try{saved=localStorage.getItem(KEY)||"img";}catch(e){}
+ apply(saved,false);
+ window.__setBookView=apply;
+})();
 function paintPage(){
  var wrap=$("#bookWrap");
  if(!wrap)return;
