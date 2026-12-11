@@ -1927,42 +1927,86 @@ setInterval(function(){
 <script src="../study-tap.js?v=1" defer></script>
 <script src="study-tools.js?v=1" defer></script>
 <script>
-/* What a subject contains is one list, not a row of tabs. The list opens from the circle at the
-   bottom (the assistant-placement work calls window.openSubjectContents); until that is wired, the
-   small «محتويات المادة» pill at the bottom of the book opens it. Every entry is the exact call the
-   old tab made, so nothing was rebuilt and nothing became unreachable. */
+/* What a subject holds is one short list by kind, not a second home page and not a row of tabs.
+   The circle calls window.openSubjectContents(). Rows with nothing behind them are left out entirely. */
 (function(){
   "use strict";
+  var SUBJECT="criticism";
   var ITEMS=[
-    {k:"الكتاب",   t:"الكتاب",        s:"صفحات المقرر كاملة",              go:function(){go("book");}},
-    {k:"الملخص",   t:"الملخص",        s:"ملخص كل وحدة",                    go:function(){go("summary");}},
-    {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",              go:function(){go("questions");}},
-    {k:"المراجعة", t:"المراجعة",      s:"بطاقات الاسترجاع",                go:function(){go("review");}},
-    {k:"شيتات",   t:"الشيتات",       s:"ورقة لكل صفحة: كلمات، الفرق بالبلدي، وإجابة الامتحان", go:function(){location.href="../sheets/?subject=criticism";}},
+    {k:"الكتاب",   t:"الكتاب",        s:"يكمّل من آخر صفحة وقفت عندها", n:"pages",  go:function(){go("book");}},
+    {k:"الملخص",   t:"الملخص",        s:"ملخص كل وحدة",                 n:"summary",p:"p-summary",go:function(){go("summary");}},
+    {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",           n:"questions",p:"p-questions",go:function(){go("questions");}},
+    {k:"المراجعة", t:"المراجعة",      s:"بطاقات الاسترجاع",             n:"deck",   p:"p-review",go:function(){go("review");}},
+    {k:"شيتات",   t:"الشيتات",       s:"ورقة لكل صفحة: كلمات وإجابة الامتحان", n:"sheets", go:function(){location.href="../sheets/?subject=criticism";}},
     {k:"اللغة",    t:"اللغة",         s:function(){var l=document.getElementById("langLabel");return l?("دلوقتي: "+l.textContent):"ثنائي / عربي / إنجليزي";}, go:function(){cycleLang();}},
-    {k:"إعدادات",  t:"إعدادات المادة", s:"المظهر، الخط، اللغة",             go:function(){openSettings();}},
-    {k:"نظرة عامة",t:"التقدّم",       s:"القراءة والبطاقات اللي عرفتها",   go:function(){go("home");}}
+    {k:"إعدادات",  t:"إعدادات المادة", s:"المظهر، الخط، اللغة",           go:function(){openSettings();}}
   ];
-  window.SUBJECT_CONTENTS=ITEMS;
-  var sheet=null, back=null;
+
+  function arr(name){ try{ return (typeof window[name]!=="undefined" && window[name] && window[name].length)||0; }catch(e){ return 0; } }
+  function sheetCounts(){
+    try{ var c=JSON.parse(sessionStorage.getItem("scSheets")||"null"); return c||null; }catch(e){ return null; }
+  }
+  function loadSheetCounts(){
+    if(window.__scSheets) return;
+    window.__scSheets=1;
+    fetch("../sheets/out/index.json",{cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(list){
+      var c={};
+      (list||[]).forEach(function(x){ if(x&&x.subject) c[x.subject]=(c[x.subject]||0)+1; });
+      try{ sessionStorage.setItem("scSheets",JSON.stringify(c)); }catch(e){}
+      if(sheet && sheet.classList.contains("on")) paintRows();
+    }).catch(function(){});
+  }
+  function count(it){
+    if(it.n==="pages") return arr("BOOK_PAGES");
+    if(it.n==="summary") return arr("SUMMARY");
+    if(it.n==="questions") return arr("BOOK_QUESTIONS")+arr("QUIZ_QUESTIONS");
+    if(it.n==="train") return arr("TRAIN_QUESTIONS");
+    if(it.n==="deck") return arr("DECK")||arr("BASE_CARDS");
+    if(it.n==="sheets"){ var c=sheetCounts(); return c?(c[SUBJECT]||0):null; }
+    return null;
+  }
+
+  var sheet=null, back=null, listEl=null;
   function build(){
     if(sheet) return;
     back=document.createElement("div");
     back.style.cssText="position:fixed;inset:0;background:rgba(19,34,56,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:1200";
     sheet=document.createElement("div");
     sheet.id="scSheet";
-    sheet.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#f7f3ea;border-radius:20px 20px 0 0;padding:14px 14px 22px;transform:translateY(102%);transition:transform .22s;z-index:1201;max-height:82vh;overflow:auto;box-shadow:0 -8px 30px rgba(19,34,56,.25)";
+    sheet.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:60vh;display:flex;flex-direction:column;background:#f7f3ea;border-radius:20px 20px 0 0;padding:12px 14px 16px;transform:translateY(102%);transition:transform .22s;z-index:1201;pointer-events:none;box-shadow:0 -8px 30px rgba(19,34,56,.25)";
+    var top=document.createElement("div");
+    top.style.cssText="flex:0 0 auto";
     var grip=document.createElement("div");
-    grip.style.cssText="width:40px;height:4px;border-radius:2px;background:#d8cdb6;margin:0 auto 10px";
-    sheet.appendChild(grip);
+    grip.style.cssText="width:40px;height:4px;border-radius:2px;background:#d8cdb6;margin:0 auto 8px";
+    top.appendChild(grip);
+    var head=document.createElement("div");
+    head.style.cssText="display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px";
     var h=document.createElement("div");
     h.textContent="محتويات المادة";
-    h.style.cssText="font:800 1.05em system-ui,-apple-system,'Segoe UI',sans-serif;color:#132238;margin:0 4px 10px";
-    sheet.appendChild(h);
+    h.style.cssText="font:800 1.02em system-ui,-apple-system,'Segoe UI',sans-serif;color:#132238";
+    var x=document.createElement("button");
+    x.type="button"; x.setAttribute("aria-label","اقفل"); x.textContent="×";
+    x.style.cssText="background:transparent;border:0;color:#7b8794;font-size:22px;line-height:1;padding:2px 6px;cursor:pointer";
+    x.addEventListener("click",close,false);
+    head.appendChild(h); head.appendChild(x);
+    top.appendChild(head);
+    sheet.appendChild(top);
+    listEl=document.createElement("div");
+    listEl.style.cssText="flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0";
+    sheet.appendChild(listEl);
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    back.addEventListener("click",close,false);
+  }
+  function paintRows(){
+    if(!listEl) return;
+    listEl.innerHTML="";
     ITEMS.forEach(function(it){
+      var n=count(it);
+      var panelThere = it.p ? !!document.getElementById(it.p) : true;
+      if(it.n && n===0 && !panelThere) return;   /* nothing behind it at all: leave the row out */
       var b=document.createElement("button");
       b.type="button"; b.className="sc-row";
-      b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fffdf9;border:1px solid #e6ddcb;border-radius:14px;padding:12px 13px;margin-bottom:9px;font:inherit;color:#1d2733;cursor:pointer";
+      b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fffdf9;border:1px solid #e6ddcb;border-radius:14px;padding:11px 13px;margin-bottom:9px;font:inherit;color:#1d2733;cursor:pointer";
       var chip=document.createElement("span");
       chip.textContent=it.k;
       chip.style.cssText="flex:0 0 auto;background:rgba(184,137,30,.12);color:#8a6714;border-radius:9px;padding:4px 9px;font-size:.72em;font-weight:700";
@@ -1973,16 +2017,34 @@ setInterval(function(){
       s.style.cssText="display:block;color:#7b8794;font-size:.78em;margin-top:2px";
       box.appendChild(t); box.appendChild(s);
       b.appendChild(chip); b.appendChild(box);
-      b.addEventListener("click",function(){ close(); setTimeout(function(){ try{ it.go(); }catch(e){} },180); },false);
-      sheet.appendChild(b);
+      if(n!=null && n>0){
+        var c=document.createElement("span"); c.textContent=String(n);
+        c.style.cssText="flex:0 0 auto;color:#132238;font-weight:800;font-size:.86em;background:rgba(19,34,56,.06);border-radius:8px;padding:3px 8px";
+        b.appendChild(c);
+      }
+      b.addEventListener("click",function(){ close(); setTimeout(function(){ try{ it.go(); }catch(e){} },170); },false);
+      listEl.appendChild(b);
     });
-    document.body.appendChild(back); document.body.appendChild(sheet);
-    back.addEventListener("click",close,false);
   }
-  function open(){ build(); requestAnimationFrame(function(){ back.style.opacity="1"; back.style.pointerEvents="auto"; sheet.style.transform="translateY(0)"; }); }
-  function close(){ if(!sheet) return; back.style.opacity="0"; back.style.pointerEvents="none"; sheet.style.transform="translateY(102%)"; }
+  function open(){
+    build();
+    loadSheetCounts();
+    paintRows();
+    requestAnimationFrame(function(){
+      back.style.opacity="1"; back.style.pointerEvents="auto";
+      sheet.style.transform="translateY(0)"; sheet.style.pointerEvents="auto";
+      sheet.classList.add("on");
+    });
+  }
+  function close(){
+    if(!sheet) return;
+    back.style.opacity="0"; back.style.pointerEvents="none";
+    sheet.style.transform="translateY(102%)"; sheet.style.pointerEvents="none";
+    sheet.classList.remove("on");
+  }
   window.openSubjectContents=open;
-  /* stopgap until the circle owns it: a control in the book bar, same shape as «المواد» and «ثنائي» */
+  window.SUBJECT_CONTENTS=ITEMS;
+
   function topBtn(){
     if(document.getElementById("scTopBtn")) return;
     var bar=document.querySelector(".top");
@@ -1992,8 +2054,8 @@ setInterval(function(){
     b.style.cssText="width:30px;padding:0;justify-content:center;cursor:pointer";
     b.innerHTML='<span class="ico sm"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>';
     b.addEventListener("click",open,false);
-    var back=bar.querySelector("a.back-subj");
-    if(back && back.nextSibling) bar.insertBefore(b, back.nextSibling); else bar.appendChild(b);
+    var backA=bar.querySelector("a.back-subj");
+    if(backA && backA.nextSibling) bar.insertBefore(b, backA.nextSibling); else bar.appendChild(b);
   }
   var st=document.createElement("style");
   st.textContent=".nav{display:none !important}.top .lang-btn{display:none !important}";
