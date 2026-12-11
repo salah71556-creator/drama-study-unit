@@ -2610,7 +2610,9 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
 .av-tt{flex:1;min-width:0}
 .av-tt b{display:block;font:800 16px inherit}
 .av-tt span{display:block;font:600 11.5px inherit;opacity:.62;margin-top:2px}
-.av-modes{display:flex;gap:7px;padding:10px 14px 4px;flex-wrap:wrap}
+.av-modes{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
+.av-mlabel{font:700 11.5px inherit;opacity:.6}
+.av-mode-sel{border:1px solid rgba(19,34,56,.2);background:transparent;color:inherit;border-radius:999px;padding:6px 10px;font:800 12px inherit}
 .av-mode{border:1px solid rgba(19,34,56,.2);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:800 12px inherit;cursor:pointer}
 .av-mode.on{background:#1e3557;color:#dfb84c;border-color:#1e3557}
 .av-chips{display:flex;gap:7px;padding:8px 14px;flex-wrap:wrap}
@@ -2629,10 +2631,13 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
     <button class="av-back" type="button" aria-label="رجوع">›</button>
     <span class="av-tt"><b>مساعد الكتاب</b><span class="av-sub">الصفحة الحالية</span></span>
   </div>
-  <div class="av-modes" role="group" aria-label="طريقة الإجابة">
-    <button class="av-mode on" type="button" data-m="maqrar">من المقرر</button>
-    <button class="av-mode" type="button" data-m="teacher">مدرّس عام</button>
-    <button class="av-mode" type="button" data-m="platform">مساعد المنصة</button>
+  <div class="av-modes">
+    <label class="av-mlabel" for="avMode">طريقة الإجابة</label>
+    <select class="av-mode-sel" id="avMode">
+      <option value="maqrar">من المقرر</option>
+      <option value="teacher">مدرّس عام</option>
+      <option value="platform">مساعد المنصة</option>
+    </select>
   </div>
   <div class="av-chips">
     <button class="av-chip" type="button" data-q="اشرح المقطع">اشرح المقطع</button>
@@ -2703,13 +2708,10 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   entry.addEventListener("click", open);
   view.querySelector(".av-back").addEventListener("click", close);
 
-  view.querySelectorAll(".av-mode").forEach(function (b) {
-    b.addEventListener("click", function () {
-      view.querySelectorAll(".av-mode").forEach(function (x) { x.classList.remove("on"); });
-      b.classList.add("on");
-      mode = b.getAttribute("data-m") || "maqrar";
-    });
-  });
+  var modeSel = document.getElementById("avMode");
+  if (modeSel) {
+    modeSel.addEventListener("change", function () { mode = modeSel.value || "maqrar"; });
+  }
   view.querySelectorAll(".av-chip").forEach(function (c) {
     c.addEventListener("click", function () {
       inp.value = c.getAttribute("data-q") || c.textContent.trim();
