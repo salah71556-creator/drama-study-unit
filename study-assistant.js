@@ -1,0 +1,165 @@
+/* Study assistant: small contextual controls inside the page, never a floating button.
+   Talks to the existing worker: POST {mode:"assistant", m, q, ctx} -> {text} | {error}. */
+(function () {
+  "use strict";
+  var WORKER = "https://study-ai.salah-study.workers.dev";
+  var subject = (function () {
+    var m = location.pathname.match(/\/(drama|criticism|phonetics)\//);
+    return m ? m[1] : null;
+  })();
+
+  var BOOK_LABELS = [
+    "اشرح المقطع",
+    "ترجم بأسلوب أبسط",
+    "اديني مثالًا",
+    "اسألني عنه",
+    "اربطه بما قبله",
+    "إيه المتوقع ييجي منه في الامتحان؟"
+  ];
+  var WRONG_LABELS = [
+    "ليه إجابتي غلط؟",
+    "إيه الفكرة اللي أنا ملخبط فيها؟",
+    "اعمل لي سؤالًا مشابهًا",
+    "رجعني للصفحة اللي فيها الإجابة",
+    "اشرح الفرق بين اختياري والإجابة الصحيحة"
+  ];
+  var HOME_LABELS = ["اشرحلي الفكرة دي", "اديني مثال", "اسألني سؤال", "لخص النقطة دي"];
+
+  var ctxCache = null;
+  var ctxHost = null;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function style() {
+    if (document.getElementById("saStyle")) return;
+    var s = el("style");
+    s.id = "saStyle";
+    s.textContent =
+      ".sa-wrap{margin:14px 12px;padding:12px;border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;font-family:inherit}" +
+      ".sa-t{font-weight:700;font-size:.95em;color:#132238;margin:0 0 8px}" +
+      ".sa-chips{display:flex;flex-wrap:wrap;gap:6px}" +
+      ".sa-chip{font:inherit;font-size:.82em;padding:6px 10px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#1d2733;cursor:pointer;line-height:1.2}" +
+      ".sa-chip:active{background:#efe7d6}" +
+      ".sa-row{display:flex;gap:6px;margin-top:10px}" +
+      ".sa-in{flex:1;min-width:0;font:inherit;font-size:.85em;padding:8px 10px;border:1px solid #d8cdb5;border-radius:10px;background:#fff;color:#1d2733}" +
+      ".sa-go{font:inherit;font-size:.85em;padding:8px 14px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
+      ".sa-out{margin-top:10px;font-size:.88em;line-height:1.7;color:#1d2733;white-space:pre-wrap;word-wrap:break-word}" +
+      ".sa-out:empty{display:none}" +
+      ".sa-sub{margin:12px 0 6px;font-size:.8em;color:#7b8794}";
+    document.head.appendChild(s);
+  }
+
+  function build(host, labels, heading) {
+    if (!host || host.querySelector(".sa-wrap")) return;
+    style();
+    var wrap = el("div", "sa-wrap");
+    wrap.appendChild(el("p", "sa-t", heading));
+    var chips = el("div", "sa-chips");
+    labels.forEach(function (label) {
+      var b = el("button", "sa-chip", label);
+      b.type = "button";
+      b.addEventListener("click", function () { ask(label, out, input); }, false);
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+    if (labels === BOOK_LABELS) {
+      wrap.appendChild(el("div", "sa-sub", "لو إجابتك غلط:"));
+      var chips2 = el("div", "sa-chips");
+      WRONG_LABELS.forEach(function (label) {
+        var b = el("button", "sa-chip", label);
+        b.type = "button";
+        b.addEventListener("click", function () { ask(label, out, input); }, false);
+        chips2.appendChild(b);
+      });
+      wrap.appendChild(chips2);
+    }
+    var row = el("div", "sa-row");
+    var input = el("input", "sa-in");
+    input.type = "text";
+    input.setAttribute("placeholder", "اسأل عن اللي قدامك…");
+    var go = el("button", "sa-go", "اسأل");
+    go.type = "button";
+    row.appendChild(input);
+    row.appendChild(go);
+    wrap.appendChild(row);
+    var out = el("div", "sa-out");
+    wrap.appendChild(out);
+    go.addEventListener("click", function () { ask(input.value.trim(), out, input); }, false);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); ask(input.value.trim(), out, input); }
+    }, false);
+    host.appendChild(wrap);
+  }
+
+  function contextText() {
+    if (ctxCache !== null) return ctxCache;
+    var src = ctxHost || document.querySelector("main") || document.body;
+    var t = "";
+    try { t = (src.innerText || src.textContent || "").replace(/\s+/g, " ").trim(); } catch (e) { t = ""; }
+    if (t.length > 4000) t = t.slice(0, 4000);
+    ctxCache = t;
+    return t;
+  }
+
+  function say(node, text) { node.textContent = text; }
+
+  function ask(q, out, input) {
+    if (!q || q.length < 2) { say(out, "اكتب سؤالك الأول."); return; }
+    if (!navigator.onLine) { say(out, "المساعد محتاج نت. باقي المذاكرة شغالة عادي."); return; }
+    say(out, "بفكر…");
+    var body;
+    try {
+      body = JSON.stringify({ mode: "assistant", m: "", q: q, ctx: contextText() });
+    } catch (e) { say(out, "حصلت مشكلة، جرّب تاني."); return; }
+    fetch(WORKER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body
+    }).then(function (r) {
+      return r.json().then(function (j) { return { s: r.status, j: j }; }).catch(function () { return { s: r.status, j: {} }; });
+    }).then(function (res) {
+      if (res.s === 200 && res.j && res.j.text) { say(out, res.j.text); return; }
+      var e = res.j && res.j.error;
+      if (e === "limit_hour" || e === "limit_day" || e === "limit_global" || e === "gemini_quota") {
+        say(out, "وصلنا للحد المسموح دلوقتي. جرّب بعد شوية أو بكرة.");
+      } else {
+        say(out, "حصلت مشكلة، جرّب تاني.");
+      }
+    }).catch(function () {
+      say(out, "مش قادر أوصل للمساعد دلوقتي. جرّب تاني.");
+    });
+  }
+
+  function start() {
+    if (subject === "drama" || subject === "criticism") {
+      var home = document.getElementById("p-home");
+      var book = document.getElementById("p-book");
+      ctxHost = book || home;
+      build(home, HOME_LABELS, "مساعد المادة");
+      build(book, BOOK_LABELS, "مساعد الكتاب");
+      return;
+    }
+    if (subject === "phonetics") {
+      var m = document.querySelector("main");
+      ctxHost = m;
+      var host = el("div");
+      if (m && m.parentNode) m.parentNode.insertBefore(host, m);
+      build(host, BOOK_LABELS, "مساعد الكتاب");
+      return;
+    }
+    var main = document.querySelector("main");
+    ctxHost = main;
+    build(main, HOME_LABELS, "مساعد المذاكرة");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
