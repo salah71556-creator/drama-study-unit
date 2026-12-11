@@ -1143,10 +1143,12 @@
     }
     build();
     if (subject) { vCaptureSetup(); lockBind(); lockPaint(); }
+    /* fill this subject's word group from its own file while he is still reading the page */
+    if (subject) setTimeout(function () { vSeed(); }, 1200);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { start(); setTimeout(function () { vSeed(); }, 1200); }, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
     start();
   }
