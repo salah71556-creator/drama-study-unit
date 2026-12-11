@@ -1564,7 +1564,7 @@ function qBuild(sub){
  order.forEach(function(g){
   var head=document.createElement("div");
   head.className="qgroup";head.setAttribute("data-no-word","1");
-  head.textContent=g+" — "+byg[g].length+" أسئلة";
+  head.innerHTML=(g.length>20)?(g+"<br>"+byg[g].length+" أسئلة"):(g+" — "+byg[g].length+" أسئلة");
   box.appendChild(head);
   var wrap=document.createElement("div");
   box.appendChild(wrap);
