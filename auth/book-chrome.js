@@ -431,27 +431,24 @@
     return m ? m[1] : '';
   }
 
-  function addBookLink() {
+  /* one row in the drawer, right under «رفوف الكتب», same shape as the others */
+  function addDrawerLink() {
     var href = BOOK_LINKS[subjectId()];
-    if (!href || document.getElementById('bookOnDrive')) return;
-    var hdr = document.querySelector('.top') || document.querySelector('.top-bar') ||
-              document.querySelector('.bk-header');
-    if (!hdr) return;
+    if (!href || document.getElementById('bookOnDriveRow')) return;
+    var d = document.getElementById('sideDrawer');
+    if (!d) return;
+    var shelf = d.querySelector('.drawer-item');
+    if (!shelf) return;
     var a = document.createElement('a');
-    a.id = 'bookOnDrive';
+    a.id = 'bookOnDriveRow';
+    a.className = 'drawer-item';
     a.href = href;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = 'الكتاب ↗';
-    a.setAttribute('dir', 'rtl');
+    a.style.textDecoration = 'none';
+    a.textContent = '\u{1F4D5} الكتاب على الدرايف \u2197';
     a.setAttribute('aria-label', 'كتاب المادة على الدرايف — يفتح في تاب جديد');
-    a.style.cssText = 'background:#1e3557;color:#dfb84c;border:1px solid rgba(223,184,76,.45);' +
-      'border-radius:999px;min-height:32px;padding:0 12px;display:inline-flex;align-items:center;' +
-      'font:800 12.5px/1 system-ui,Tahoma,sans-serif;text-decoration:none;white-space:nowrap;' +
-      'margin:0 4px;flex:0 0 auto';
-    var acct = hdr.querySelector('.acct') || hdr.querySelector('[data-study-account]');
-    if (acct && acct.parentNode === hdr) hdr.insertBefore(a, acct);
-    else hdr.appendChild(a);
+    shelf.insertAdjacentElement('afterend', a);
   }
 
   window.BookChrome = {
@@ -497,8 +494,12 @@
     buildDock();
     dropZoomPair();
     dropAudio();
-    addBookLink();
-    setTimeout(addBookLink, 900);
+    addDrawerLink();
+    setTimeout(addDrawerLink, 900);
+    document.addEventListener('click', function () {
+      setTimeout(addDrawerLink, 120);
+      setTimeout(addDrawerLink, 600);
+    }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
     padClearOfFloats();
