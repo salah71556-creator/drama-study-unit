@@ -185,13 +185,18 @@
     var all = S.turns || [];
     var part = all.slice(i * CHUNK, i * CHUNK + CHUNK);
     if (!part.length) return Promise.resolve(null);
-    return fetch(WORKER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "tts", turns: part })
-    }).then(function (r) {
-      if (r.status !== 200) throw new Error("tts");
-      return r.blob();
+    function once() {
+      return fetch(WORKER, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "tts", turns: part })
+      }).then(function (r) {
+        if (r.status !== 200) throw new Error("tts");
+        return r.blob();
+      });
+    }
+    return once().catch(function () {
+      return new Promise(function (res) { window.setTimeout(res, 6000); }).then(once);
     }).then(function (blob) {
       S.chunks = S.chunks || {};
       S.chunks[i] = URL.createObjectURL(blob);
@@ -202,6 +207,7 @@
 
   function playFrom(i, token) {
     if (token !== S.token) return;
+    S.idx = i;
     var total = Math.ceil((S.turns || []).length / CHUNK);
     if (i >= total) {
       S.playing = false;
@@ -264,12 +270,13 @@
       if (token !== S.token) return;
       if (!script) { meta("الصفحة دي مفيهاش نص كفاية."); S.busy = false; return; }
       S.turns = script.turns;
-      S.chunks = {};
+      if (!S.chunks) S.chunks = {};
+      if (S.idx >= Math.ceil(script.turns.length / CHUNK)) S.idx = 0;
       S.playing = true;
       S.busy = false;
       ui.play.textContent = "\u23f9 \u0648\u0642\u0651\u0641";
       ui.play.classList.add("on");
-      playFrom(0, token);
+      playFrom(S.idx || 0, token);
     }).catch(function (e) {
       ui.play.disabled = false;
       S.busy = false;
