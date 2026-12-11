@@ -339,18 +339,43 @@
      keep the avatar as it was. */
   var VIEW_WORD = { img: 'وضع الصورة', txt: 'وضع النص' };
 
+  /* some subjects carry their page as authored study text and keep the real
+     page in a full-screen «الكتاب الأصلي» overlay: there the same tap flips
+     between that text and the real page, and nothing authored is replaced. */
+  function origOverlay() { return document.getElementById('origOv'); }
+  function overlayOpen() {
+    var o = origOverlay();
+    return !!o && getComputedStyle(o).display !== 'none';
+  }
+  function canFlip() {
+    return typeof window.__setBookView === 'function' || !!origOverlay();
+  }
+
   function flipView() {
-    if (typeof window.__setBookView !== 'function') return false;
-    var now = (typeof window.__bookView === 'function') ? window.__bookView() : 'img';
-    var next = now === 'txt' ? 'img' : 'txt';
-    window.__setBookView(next, true);
-    if (typeof window.toast === 'function') window.toast(VIEW_WORD[next]);
+    if (typeof window.__setBookView === 'function') {
+      var now = (typeof window.__bookView === 'function') ? window.__bookView() : 'img';
+      var next = now === 'txt' ? 'img' : 'txt';
+      window.__setBookView(next, true);
+      if (typeof window.toast === 'function') window.toast(VIEW_WORD[next]);
+      return true;
+    }
+    if (!origOverlay()) return false;
+    if (overlayOpen()) {
+      var close = document.getElementById('origClose');
+      if (close) close.click(); else origOverlay().style.display = 'none';
+      if (typeof window.toast === 'function') window.toast(VIEW_WORD.txt);
+      return true;
+    }
+    var open = document.getElementById('origBookBtn');
+    if (!open) return false;
+    open.click();
+    if (typeof window.toast === 'function') window.toast(VIEW_WORD.img);
     return true;
   }
 
   function labelAvatar() {
     var b = document.getElementById('profileBtn');
-    if (!b || typeof window.__setBookView !== 'function') return;
+    if (!b || !canFlip()) return;
     b.setAttribute('aria-label', 'تبديل العرض: صورة أو نص — اضغط مطوّلاً للقائمة الشخصية');
     b.setAttribute('title', 'اضغط لتبديل الصورة والنص');
   }
@@ -359,7 +384,7 @@
     var HOLD = 500, timer = null, held = false;
     function hit(e) {
       var b = e.target && e.target.closest ? e.target.closest('#profileBtn') : null;
-      return (b && typeof window.__setBookView === 'function') ? b : null;
+      return (b && canFlip()) ? b : null;
     }
     function clear() { clearTimeout(timer); timer = null; }
     document.addEventListener('pointerdown', function (e) {
