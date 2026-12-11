@@ -136,6 +136,7 @@
       sec1.appendChild(el('h3', 'section-label', 'أدوات الدراسة'));
       if (t.questions) sec1.appendChild(item('❓ الأسئلة', t.questions));
       if (t.index) sec1.appendChild(item('📑 الفهرس والشرح', t.index));
+      if (t.mastery) sec1.appendChild(item('🎯 امتحن', t.mastery));
       if (t.words) sec1.appendChild(item('🔖 المفردات - كلماتي', t.words));
       if (t.original) sec1.appendChild(item('📄 الصفحة الأصلية', t.original));
       if (sec1.childNodes.length > 1) {

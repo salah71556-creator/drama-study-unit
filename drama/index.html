@@ -3293,6 +3293,7 @@ body:not([data-dtab="book"]) #wrap{padding-left:16px;padding-right:16px}
     shelf: function () { location.href = new URL('../', location.href).href; },
     questions: function () { go('questions'); },
     index: function () { var b = document.getElementById('stIdxBtn'); if (b) b.click(); else go('summary'); },
+    mastery: function () { var b = document.getElementById('stMasBtn'); if (b) b.click(); },
     words: function () { if (window.StudyAssistant) StudyAssistant.vocab(); },
     settings: {
       dark: function () { return document.body.classList.contains('dk'); },
