@@ -1925,13 +1925,15 @@
 /* 390: the top bar has five controls; shrink them and let the bar scroll sideways as a last resort
    so nothing is ever cut off at the edge */
 @media (max-width:430px){
-  .top-bar{gap:2px;padding:0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .top-bar{gap:2px;padding:0 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .top-bar::-webkit-scrollbar{display:none}
-  .top-bar .ctrl-btn{height:30px;padding:0 5px;font-size:11px;border-radius:6px}
-  .top-bar .back-subj{height:30px;padding:0 8px;font-size:11px}
-  .bar-group{gap:3px;flex:0 0 auto}
-  .page-combo-wrap{max-width:78px}
-  .page-input{width:34px;padding:0 2px}
+  .top-bar .ctrl-btn{height:30px;padding:0 4px;font-size:10.5px;border-radius:6px;letter-spacing:0}
+  .top-bar .back-subj{height:30px;padding:0 7px;font-size:10.5px}
+  .bar-group{gap:2px;flex:0 0 auto}
+  .bar-group .ctrl-btn{padding:0 3px}
+  .page-combo-wrap{max-width:62px}
+  .page-input{width:28px;padding:0 1px;font-size:10.5px}
+  .page-drop-btn{padding:0 3px}
 }
 </style>
 </head>
