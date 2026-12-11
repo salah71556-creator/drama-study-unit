@@ -260,7 +260,10 @@
 #aiSheetHost .send-btn:active{transform: scale(0.92);}
 
 #aiSheetHost,#aiSheetHost *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:right;float:none;max-width:none;min-width:0}
-#aiSheetHost{direction:rtl}
+#aiSheetHost{direction:rtl;width:100%;max-width:100vw;overflow:visible}
+#aiSheetHost .ai-bottom-sheet{width:100vw;max-width:100vw;left:0;right:auto}
+#aiSheetHost .chat-conversation{width:100%;max-width:100%;overflow-x:hidden}
+#aiSheetHost .msg-bubble{max-width:88%}
 #aiSheetHost .sheet-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;direction:rtl}
 #aiSheetHost .chips-scroll-container{direction:rtl;justify-content:flex-start;flex-wrap:nowrap}
 #aiSheetHost .chip{flex:0 0 auto}
@@ -270,5 +273,6 @@
 #aiSheetHost header,#aiSheetHost footer{position:static}
 /* hosting only: his round button replaces the old sparkle, and nothing of his may reach the page itself */
 body .sa-fab,body .ai-shortcut-wrapper{display:none!important}
+body.ai-sheet-open .back-shelves-btn,body.ai-sheet-open .ai-fab-btn{opacity:0;pointer-events:none}
 #aiSheetHost{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (max-height:720px){#aiSheetHost .ai-bottom-sheet{min-height:380px}}

@@ -194,6 +194,9 @@
       sheet.setAttribute("aria-hidden", "false");
       fab.setAttribute("aria-expanded", "true");
       document.body.classList.add("ai-sheet-open");
+      /* RTL scroll containers start at the far end in Chrome: put the chips back at their first item */
+      var chips = sheet.querySelector(".chips-scroll-container");
+      if (chips) { try { chips.scrollLeft = 0; } catch (e) {} }
       setTimeout(function () { try { input.focus(); } catch (e) {} }, 320);
       paintContext();
     }
