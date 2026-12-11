@@ -1,0 +1,124 @@
+{
+ "id": "criticism-41",
+ "subject": "criticism",
+ "book": "كتاب النقد",
+ "bookPage": 41,
+ "source": {
+  "kind": "prose",
+  "book": "كتاب النقد",
+  "page": 41,
+  "note": "الوحدة الثانية: تعريف التراجيديا عند أرسطو"
+ },
+ "srcNote": "الوحدة الثانية: تعريف التراجيديا عند أرسطو",
+ "groupNo": "1",
+ "groupLabel": "المجموعة الأولى",
+ "theme": "تعريف التراجيديا",
+ "words": [
+  {
+   "en": "mimesis"
+  },
+  {
+   "en": "action"
+  },
+  {
+   "en": "magnitude"
+  },
+  {
+   "en": "embellished language"
+  },
+  {
+   "en": "pity and fear"
+  },
+  {
+   "en": "catharsis"
+  }
+ ],
+ "situation": "تعريف أرسطو للتراجيديا كلمة كلمة: محاكاة لعمل، كامل وبحجم مناسب، بلغة مزينة، وبتوصل للتطهير.",
+ "diffTitle": "الفروق في المعنى",
+ "diffEn": "Connotations",
+ "diff": [
+  {
+   "en": "mimesis",
+   "ar": "*محاكاة* للعمل، مش حكاية شخص",
+   "ex": "زي تمثيل الحياة"
+  },
+  {
+   "en": "action",
+   "ar": "*العمل* اللي بيحصل، مش الشخص نفسه",
+   "ex": "زي قرار البطل"
+  },
+  {
+   "en": "magnitude",
+   "ar": "*حجم مناسب*: مش قصير ولا طويل أوي",
+   "ex": "زي مسرحية في ساعة"
+  },
+  {
+   "en": "embellished language",
+   "ar": "*لغة مزينة* بإيقاع وغناء",
+   "ex": "زي الكورس"
+  },
+  {
+   "en": "pity and fear",
+   "ar": "*الشفقة والخوف* اللي بيحسهم المشاهد",
+   "ex": "زي خوف على البطل"
+  },
+  {
+   "en": "catharsis",
+   "ar": "*التطهير*: التفريغ في الآخر",
+   "ex": "زي راحة بعد المسرحية"
+  }
+ ],
+ "exam": [
+  {
+   "en": "mimesis",
+   "line": "the *imitation* of an action."
+  },
+  {
+   "en": "action",
+   "line": "what the hero *does*, not who he is."
+  },
+  {
+   "en": "magnitude",
+   "line": "the *right length and size* of the action."
+  },
+  {
+   "en": "embellished language",
+   "line": "language with *rhythm and song* throughout."
+  },
+  {
+   "en": "pity and fear",
+   "line": "the emotions the hero *arouses*."
+  },
+  {
+   "en": "catharsis",
+   "line": "the *purgation* of those emotions."
+  }
+ ],
+ "ztona": [
+  {
+   "en": "mimesis",
+   "ar": "المحاكاة"
+  },
+  {
+   "en": "action",
+   "ar": "العمل"
+  },
+  {
+   "en": "magnitude",
+   "ar": "الحجم"
+  },
+  {
+   "en": "embellished language",
+   "ar": "لغة مزينة"
+  },
+  {
+   "en": "pity and fear",
+   "ar": "الشفقة والخوف"
+  },
+  {
+   "en": "catharsis",
+   "ar": "التطهير"
+  }
+ ],
+ "footerNote": "المصطلحات زي ما الكتاب كتبها."
+}
