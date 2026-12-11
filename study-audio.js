@@ -14,9 +14,96 @@
   })();
   if (!book) return;
 
-  var S = { page: -1, token: 0, audio: null, urls: [], chunks: null, idx: 0, playing: false, qsPage: -1, busy: false, say: 0, rate: 1, cs: 20, skip: {} };
+  var S = { page: -1, token: 0, audio: null, urls: [], chunks: null, idx: 0, playing: false, qsPage: -1, busy: false, say: 0, rate: 1, cs: 20, skip: {}, pk: "", dlPlan: null };
   var store = null, storeLoading = null;
   var ui = null;
+
+  /* ---------- audio saved on the device: download once, then play with no network ----------
+     Chunks are kept in Cache Storage, never in a "drama-*" cache: sw.js deletes every
+     "drama-*" cache when it updates, which would silently throw away what he downloaded. */
+  var ACACHE = "saudio-1";
+  var AIDX = "saudio-index-1";
+  var ACAP = 150 * 1024 * 1024;
+
+  function cachesOk() { return !!(window.caches && window.caches.open); }
+
+  /* the key carries a fingerprint of the script, so a page whose dialogue was rewritten
+     is a different entry instead of playing the old voices */
+  function chunkKey(pk, i, part) {
+    var txt = "", h = 5381, j;
+    for (j = 0; j < part.length; j++) txt += (part[j] && part[j].t) || "";
+    for (j = 0; j < txt.length; j++) h = (((h << 5) + h) ^ txt.charCodeAt(j)) >>> 0;
+    return new URL("./__saudio/" + pk + "/" + i + "-" + h.toString(36) + txt.length.toString(36), location.href).href;
+  }
+
+  function pageKeyNow() {
+    var k = storeKey();
+    return k !== null ? book + "/" + k : book + "/L" + pageIndex();
+  }
+
+  function idxRead() { try { return JSON.parse(localStorage.getItem(AIDX) || "{}") || {}; } catch (e) { return {}; } }
+  function idxWrite(o) { try { localStorage.setItem(AIDX, JSON.stringify(o)); } catch (e) {} }
+  function idxGet(pk) { return idxRead()[pk] || null; }
+  function idxDrop(pk) { var o = idxRead(); delete o[pk]; idxWrite(o); }
+
+  function dropPage(rec) {
+    if (!cachesOk() || !rec || !rec.keys) return;
+    caches.open(ACACHE).then(function (c) {
+      Object.keys(rec.keys).forEach(function (i) { c.delete(rec.keys[i]); });
+    }).catch(function () {});
+  }
+
+  function idxPut(pk, i, key, bytes, total) {
+    var o = idxRead(), rec = o[pk] || { keys: {}, total: total, bytes: 0, at: 0 };
+    rec.total = total;
+    if (!rec.keys[i]) { rec.keys[i] = key; rec.bytes = (rec.bytes || 0) + (bytes || 0); }
+    rec.at = Date.now();
+    o[pk] = rec;
+    /* keep the device from filling up: the oldest pages go first */
+    var all = Object.keys(o), sum = 0, x;
+    for (x = 0; x < all.length; x++) sum += o[all[x]].bytes || 0;
+    if (sum > ACAP) {
+      all.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); });
+      for (x = 0; x < all.length && sum > ACAP; x++) {
+        if (all[x] === pk) continue;
+        sum -= o[all[x]].bytes || 0;
+        dropPage(o[all[x]]);
+        delete o[all[x]];
+      }
+    }
+    idxWrite(o);
+  }
+
+  function savedKeys(rec) {
+    if (!rec || !rec.total || !rec.keys) return null;
+    var out = [], i;
+    for (i = 0; i < rec.total; i++) { if (!rec.keys[i]) return null; out.push(rec.keys[i]); }
+    return out;
+  }
+
+  function getCached(key) {
+    if (!cachesOk()) return Promise.resolve(null);
+    return caches.open(ACACHE).then(function (c) { return c.match(key); })
+      .then(function (r) { return r ? r.blob() : null; })
+      .catch(function () { return null; });
+  }
+
+  function putCached(key, blob) {
+    if (!cachesOk()) return Promise.reject(new Error("nocache"));
+    return caches.open(ACACHE).then(function (c) {
+      return c.put(key, new Response(blob, { headers: { "Content-Type": "audio/wav", "x-size": String(blob.size) } }));
+    });
+  }
+
+  /* how big a page is before anything downloads: fitted against real chunks from all
+     three books, lands within about a tenth of the real size */
+  function estBytes(turns) {
+    var chars = 0, i;
+    for (i = 0; i < turns.length; i++) chars += String(turns[i].t || "").length;
+    return Math.max(200000, Math.round(3163 * chars + 36885 * turns.length - 39408));
+  }
+
+  function mb(n) { return (n / 1000000).toFixed(1); }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -39,6 +126,7 @@
       ".sa-pod-bars{margin-top:8px;height:4px;border-radius:999px;background:#e9e2d3;overflow:hidden}" +
       ".sa-pod-fill{height:100%;width:0;background:#b8891e;transition:width .25s linear}" +
       ".sa-pod-say{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}" +
+      ".sa-pod-dl{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}" +
       ".sa-pod-say .sa-pod-btn{font-size:.8em;padding:6px 12px}" +
       ".sa-pod-rate{font-size:.78em;color:#5d6b7a;background:none;border:0;cursor:pointer;padding:4px 6px}" +
       ".sa-pod-qs{margin-top:10px}" +
@@ -258,8 +346,10 @@
     ui.qs.textContent = "\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0635\u0641\u062d\u0629";
     meta("");
     bar(0);
+    S.pk = ""; S.dlPlan = null;
     ui.qsOut.hidden = true;
     ui.qsOut.textContent = "";
+    dlRefresh();
   }
 
   function stopAudio() {
@@ -306,10 +396,7 @@
     return S.pending[i];
   }
 
-  function doFetchChunk(i) {
-    var all = S.turns || [];
-    var part = all.slice(i * S.cs, i * S.cs + S.cs);
-    if (!part.length) return Promise.resolve(null);
+  function netChunk(part) {
     function once() {
       return fetch(WORKER, {
         method: "POST",
@@ -322,12 +409,72 @@
     }
     return once().catch(function () {
       return new Promise(function (res) { window.setTimeout(res, 6000); }).then(once);
-    }).then(function (blob) {
-      S.chunks = S.chunks || {};
-      S.chunks[i] = URL.createObjectURL(blob);
-      S.urls.push(S.chunks[i]);
-      return S.chunks[i];
     });
+  }
+
+  function doFetchChunk(i) {
+    var all = S.turns || [];
+    var part = all.slice(i * S.cs, i * S.cs + S.cs);
+    if (!part.length) return Promise.resolve(null);
+    var pk = S.pk || pageKeyNow();
+    var total = Math.ceil(all.length / S.cs);
+    var key = chunkKey(pk, i, part);
+    var keep = S.cs === CHUNK;   /* only full-size chunks are worth keeping */
+    return (keep ? getCached(key) : Promise.resolve(null)).then(function (hit) {
+      if (hit) { idxPut(pk, i, key, hit.size, total); return URL.createObjectURL(hit); }
+      return netChunk(part).then(function (blob) {
+        /* what he already listened to online stays on the device: the page then plays
+           with no network next time without downloading anything again */
+        if (keep) putCached(key, blob).then(function () {
+          idxPut(pk, i, key, blob.size, total);
+          if (ui) dlRefresh();
+        }).catch(function () {});
+        return URL.createObjectURL(blob);
+      });
+    }).then(function (url) {
+      S.chunks = S.chunks || {};
+      S.chunks[i] = url;
+      S.urls.push(url);
+      return url;
+    });
+  }
+
+  function stopPlayUI() {
+    S.playing = false;
+    if (!ui) return;
+    ui.play.textContent = "\ud83c\udfa7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629";
+    ui.play.classList.remove("on");
+  }
+
+  /* plays the saved chunks in order, touching the network for nothing */
+  function playSaved(keys, token) {
+    var i = 0;
+    S.playing = true;
+    if (ui) { ui.play.textContent = "\u23f9 \u0648\u0642\u0651\u0641"; ui.play.classList.add("on"); }
+    function step() {
+      if (token !== S.token) return;
+      if (i >= keys.length) { stopPlayUI(); meta(""); bar(100); return; }
+      getCached(keys[i]).then(function (blob) {
+        if (token !== S.token) return;
+        if (!blob) throw new Error("miss");
+        var url = URL.createObjectURL(blob);
+        S.urls.push(url);
+        var a = new Audio(url);
+        S.audio = a;
+        a.addEventListener("timeupdate", function () {
+          if (a.duration) bar(((i + a.currentTime / a.duration) / keys.length) * 100);
+        }, false);
+        a.addEventListener("ended", function () { i++; step(); }, false);
+        a.addEventListener("error", function () { meta("الصوت وقف. جرّب تاني."); stopPlayUI(); }, false);
+        meta("بيقرأ من جهازك، من غير نت…");
+        a.play().catch(function () { meta("المتصفح منع التشغيل. دوس على الزرار تاني."); stopPlayUI(); });
+      }).catch(function () {
+        if (token !== S.token) return;
+        meta("جزء من الصوت مش موجود على الجهاز. نزّله تاني.");
+        stopPlayUI();
+      });
+    }
+    step();
   }
 
   function playFrom(i, token) {
@@ -397,10 +544,14 @@
       return;
     }
     if (S.busy) return;
-    if (!navigator.onLine) { meta("الصوت محتاج نت. الكتاب شغال عادي."); return; }
+    var token = ++S.token;
+    var pk = pageKeyNow();
+    /* a page he already saved plays straight from the device, with no network at all */
+    var keys = savedKeys(idxGet(pk));
+    if (keys) { playSaved(keys, token); return; }
+    if (!navigator.onLine) { meta("الصوت ده مش متنزّل على جهازك. الكتاب شغال عادي."); return; }
     S.busy = true;
-    S.token++;
-    var token = S.token;
+    S.pk = pk;
     ui.play.disabled = true;
     meta("بجهّز الصفحة\u2026");
     getScript().then(function (script) {
@@ -420,6 +571,115 @@
       ui.play.disabled = false;
       S.busy = false;
       meta(errLine(e && e.message));
+    });
+  }
+
+  /* ---------- the download control ---------- */
+
+  function dlReset() {
+    if (!ui) return;
+    ui.dlYes.hidden = true;
+    ui.dlNo.hidden = true;
+    ui.dl.hidden = false;
+    ui.dl.disabled = false;
+    ui.dl.textContent = "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a";
+    ui.dl.classList.remove("on");
+  }
+
+  /* shows whether this page is already on the device, and how big it is */
+  function dlRefresh() {
+    if (!ui) return;
+    var pk = pageKeyNow();
+    var rec = idxGet(pk);
+    if (rec && savedKeys(rec)) {
+      ui.dl.disabled = true;
+      ui.dl.textContent = "\u2713 \u0627\u0644\u0635\u0648\u062a \u0645\u062d\u0641\u0648\u0638";
+      ui.dl.classList.add("on");
+      ui.dlYes.hidden = true;
+      ui.dlNo.hidden = true;
+      /* the browser can clear saved audio on its own; do not claim it is there if it is not */
+      var keys = savedKeys(rec);
+      if (cachesOk()) caches.open(ACACHE).then(function (c) {
+        return Promise.all(keys.map(function (k) { return c.match(k).then(function (r) { return !!r; }); }));
+      }).then(function (has) {
+        if (pageKeyNow() !== pk || !ui) return;
+        for (var i = 0; i < has.length; i++) if (!has[i]) { idxDrop(pk); dlReset(); return; }
+      }).catch(function () {});
+      return;
+    }
+    dlReset();
+    /* the size on the button itself, so he sees it before he taps anything */
+    var kk = storeKey();
+    var turns = kk !== null && store && store[kk] && store[kk].podcast && store[kk].podcast.turns;
+    if (turns && turns.length) ui.dl.textContent = "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a (" + mb(estBytes(turns)) + " \u0645\u064a\u062c\u0627)";
+  }
+
+  function dlAsk() {
+    sync();
+    if (!cachesOk()) { meta("المتصفح ده مش بيسيبني أحفظ الصوت على الجهاز. جرّب من كروم أو سفاري."); return; }
+    var pk = pageKeyNow();
+    if (savedKeys(idxGet(pk))) { dlRefresh(); return; }
+    meta("بجيب حجم الصوت\u2026");
+    getScript().then(function (script) {
+      if (!script || !script.turns || !script.turns.length) { meta("الصفحة دي مفيهاش نص كفاية."); return; }
+      if (!navigator.onLine) { meta("الصوت محتاج نت أول مرة عشان ينزل. الكتاب شغال عادي."); return; }
+      S.dlPlan = { pk: pk, turns: script.turns, est: estBytes(script.turns) };
+      meta("الصوت ده حوالي " + mb(S.dlPlan.est) + " ميجا، بينزل مرة واحدة وبعدها بيشتغل من غير نت.");
+      if (ui) { ui.dl.hidden = true; ui.dlYes.hidden = false; ui.dlNo.hidden = false; }
+    }).catch(function (e) { meta(errLine(e && e.message)); });
+  }
+
+  function dlCancel() {
+    S.dlPlan = null;
+    meta("");
+    dlRefresh();
+  }
+
+  function dlErr(e) {
+    var m = (e && e.message) || "";
+    if (m === "nocache") return "المتصفح ده مش بيسيبني أحفظ الصوت على الجهاز.";
+    if (/quota/i.test(String((e && e.name) || "") + " " + m)) return "مساحة الجهاز مش كفاية. امسح صوت صفحات قديمة وجرّب تاني.";
+    if (!navigator.onLine || /tts0|Failed to fetch|NetworkError/.test(m)) return "النت فصل في النص. جرّب تاني.";
+    return "مش قادر أنزّل الصوت دلوقتي. جرّب تاني.";
+  }
+
+  function dlGo() {
+    var plan = S.dlPlan;
+    if (!plan) return;
+    if (ui) { ui.dl.hidden = false; ui.dl.disabled = true; ui.dlYes.hidden = true; ui.dlNo.hidden = true; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    var turns = plan.turns, total = Math.ceil(turns.length / CHUNK), done = 0, got = 0;
+    var chain = Promise.resolve();
+    meta("بنزّل الصوت\u2026 0%");
+    bar(1);
+    for (var i = 0; i < total; i++) (function (i) {
+      chain = chain.then(function () {
+        var part = turns.slice(i * CHUNK, i * CHUNK + CHUNK);
+        var key = chunkKey(plan.pk, i, part);
+        return getCached(key).then(function (hit) {
+          if (hit) { return hit.size; }
+          return netChunk(part).then(function (blob) {
+            return putCached(key, blob).then(function () { return blob.size; });
+          });
+        }).then(function (n) {
+          got += n;
+          done++;
+          idxPut(plan.pk, i, key, n, total);
+          meta("بنزّل الصوت\u2026 " + Math.round((done / total) * 100) + "%");
+          bar((done / total) * 100);
+        });
+      });
+    })(i);
+    chain.then(function () {
+      S.dlPlan = null;
+      bar(0);
+      dlRefresh();
+      meta("اتحفظ على جهازك (" + mb(got) + " ميجا). بيشتغل من غير نت.");
+    }).catch(function (e) {
+      S.dlPlan = null;
+      bar(0);
+      dlRefresh();
+      meta(dlErr(e));
     });
   }
 
@@ -667,14 +927,24 @@
     bPairs.hidden = true;
     sayRow.appendChild(bSay); sayRow.appendChild(bPairs); sayRow.appendChild(bRate);
     var qsOut = el("div", "sa-pod-qs"); qsOut.hidden = true;
-    box.appendChild(row); box.appendChild(sayRow); box.appendChild(m); box.appendChild(bars); box.appendChild(qsOut);
+    var dlRow = el("div", "sa-pod-dl");
+    var bDl = el("button", "sa-pod-btn", "\u2b07\ufe0f \u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u062a");
+    var bYes = el("button", "sa-pod-btn on", "\u064a\u0646\u0632\u0644");
+    var bNo = el("button", "sa-pod-btn", "\u0644\u0623");
+    bDl.type = "button"; bYes.type = "button"; bNo.type = "button";
+    bYes.hidden = true; bNo.hidden = true;
+    dlRow.appendChild(bDl); dlRow.appendChild(bYes); dlRow.appendChild(bNo);
+    box.appendChild(row); box.appendChild(sayRow); box.appendChild(dlRow); box.appendChild(m); box.appendChild(bars); box.appendChild(qsOut);
     host.appendChild(box);
-    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut, sayBtn: bSay, rateBtn: bRate, pairsBtn: bPairs };
+    ui = { box: box, play: bPlay, qs: bQs, meta: m, bars: bars, fill: fill, qsOut: qsOut, sayBtn: bSay, rateBtn: bRate, pairsBtn: bPairs, dl: bDl, dlYes: bYes, dlNo: bNo };
     bPlay.addEventListener("click", togglePlay, false);
     bQs.addEventListener("click", toggleQs, false);
     bSay.addEventListener("click", sayToggle, false);
     bRate.addEventListener("click", sayRate, false);
     bPairs.addEventListener("click", playPairs, false);
+    bDl.addEventListener("click", dlAsk, false);
+    bYes.addEventListener("click", dlGo, false);
+    bNo.addEventListener("click", dlCancel, false);
     if (book === "phonetics") {
       loadPairs().then(function (all) {
         var key = storeKey();
@@ -683,6 +953,7 @@
       });
     }
     S.page = pageIndex();
+    loadStore().then(function () { if (ui) dlRefresh(); }).catch(function () {});
   }
 
   /* sits inside the assistant card, so there is still only one entry on the page */
@@ -708,6 +979,12 @@
       window.setTimeout(place, 900);
     }, true);
     window.addEventListener("scroll", function () { if (ui) sync(); }, { passive: true });
+    /* the page label is rewritten on every page turn, so it is the one reliable signal
+       that the open page changed: without it the panel keeps the old page's audio state */
+    var pill = document.getElementById("pgPill");
+    if (pill && window.MutationObserver) {
+      new MutationObserver(function () { if (ui) sync(); }).observe(pill, { childList: true, characterData: true, subtree: true });
+    }
     /* the phonetics reader scrolls its own container and swaps the page in place, so a page
        change can happen with no window scroll: follow it, so questions never lag the page */
     var bv = document.getElementById("bookViewport");
