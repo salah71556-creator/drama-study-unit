@@ -451,6 +451,72 @@
     shelf.insertAdjacentElement('afterend', a);
   }
 
+  /* the subject's sections, the way الصوتيات has them: a section appears only
+     when that subject's own material has it and the page already has the view */
+  var SECTIONS = {
+    drama: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
+    criticism: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F9EA} المعمل', 'questions']],
+    listening: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
+    skills: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index'], ['\u{1F9EA} المعمل', 'questions']],
+    translation: [['\u{1F4D6} الكتاب', 'book']],
+    essay: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F9EA} المعمل', 'questions']]
+  };
+
+  function drawerRowByText(word) {
+    var d = document.getElementById('sideDrawer');
+    if (!d) return null;
+    var rows = d.querySelectorAll('.drawer-item');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].id === 'bookOnDriveRow' || rows[i].id.indexOf('sec-') === 0) continue;
+      if (rows[i].textContent.indexOf(word) >= 0) return rows[i];
+    }
+    return null;
+  }
+
+  function sectionTarget(act) {
+    if (act === 'book') return typeof window.go === 'function' || !!document.querySelector('.nav [data-tab="book"]');
+    return !!drawerRowByText(act === 'index' ? 'الفهرس' : 'الأسئلة');
+  }
+
+  function runSection(act) {
+    if (act === 'book') {
+      if (typeof window.go === 'function') { window.go('book'); return; }
+      var b = document.querySelector('.nav [data-tab="book"]');
+      if (b) b.click();
+      return;
+    }
+    var row = drawerRowByText(act === 'index' ? 'الفهرس' : 'الأسئلة');
+    if (row) row.click();
+  }
+
+  function addSectionRows() {
+    var list = SECTIONS[subjectId()];
+    var d = document.getElementById('sideDrawer');
+    if (!list || !d) return;
+    var base = document.getElementById('bookOnDriveRow') || d.querySelector('.drawer-item');
+    if (!base) return;
+    var prev = base;
+    for (var i = 0; i < list.length; i++) {
+      var label = list[i][0], act = list[i][1];
+      var id = 'sec-' + act;
+      if (document.getElementById(id)) { prev = document.getElementById(id); continue; }
+      if (!sectionTarget(act)) continue;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'drawer-item';
+      b.id = id;
+      b.textContent = label;
+      b.setAttribute('data-act', act);
+      b.addEventListener('click', function (ev) {
+        var a = ev.currentTarget.getAttribute('data-act');
+        if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
+        setTimeout(function () { runSection(a); }, 180);
+      });
+      prev.insertAdjacentElement('afterend', b);
+      prev = b;
+    }
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel,
@@ -496,9 +562,13 @@
     dropAudio();
     addDrawerLink();
     setTimeout(addDrawerLink, 900);
+    setTimeout(addSectionRows, 1000);
+    setTimeout(addSectionRows, 2200);
     document.addEventListener('click', function () {
       setTimeout(addDrawerLink, 120);
       setTimeout(addDrawerLink, 600);
+      setTimeout(addSectionRows, 150);
+      setTimeout(addSectionRows, 700);
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
