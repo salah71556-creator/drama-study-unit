@@ -54,12 +54,14 @@
     if (!b) return false;
     var host = b.parentElement;
     if (!host) return false;
+    host.classList.remove('bk-hidden');
     host.classList.add('bk-menu-host');
     b.click();
     setTimeout(function () {
       document.addEventListener('click', function off(e) {
-        if (host.contains(e.target)) return;
+        if (e.target === b) return;
         host.classList.remove('bk-menu-host');
+        host.classList.add('bk-hidden');
         document.removeEventListener('click', off, true);
       }, true);
     }, 0);
@@ -87,11 +89,176 @@
   }
   function click(id) { var b = document.getElementById(id); if (b) { b.click(); return true; } return false; }
 
+  /* ── the header's dialogue button and its player ─────────────────────
+     Only on a subject that has per-page audio; the button is disabled on a
+     page with no file rather than playing nothing. */
+  var audioSizes = null, audioBtn = null, playerBar = null, audioEl = null, curPage = null, speedIdx = 0;
+  var speeds = [1, 1.2, 1.5];
+
+  function subject() {
+    var m = /\/([a-z]+)\/(index\.html)?$/.exec(location.pathname);
+    return m ? m[1] : (window.STUDY_SUBJECT || '');
+  }
+  function audioUrl(file) { return new URL('../books/audio/' + subject() + '/' + file, location.href).href; }
+  function mp3For(page) {
+    if (!audioSizes) return null;
+    if (!audioSizes[String(page - 1)]) return null;
+    return audioUrl(('00' + page).slice(-3) + '.mp3');
+  }
+  function pageNum() {
+    if (typeof window.STUDY_PAGE === 'function') { try { var v = window.STUDY_PAGE(); if (v) return v; } catch (e) {} }
+    var el = document.getElementById('pgPill');
+    var m = el && /(\d+)/.exec(el.textContent);
+    if (m) return +m[1];
+    var inp = document.getElementById('pageInput');
+    m = inp && /(\d+)/.exec(inp.value || '');
+    if (m) return +m[1];
+    var sel = document.getElementById('pageSelect');
+    m = sel && /(\d+)/.exec(sel.value || '');
+    if (m) return +m[1];
+    return 1;
+  }
+  function fmt(sec) {
+    if (!isFinite(sec)) return '00:00';
+    var m = Math.floor(sec / 60).toString().padStart(2, '0');
+    var s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+  }
+  function loadPageDialogue(pageNumber, audioSrc) {
+    var lab = document.getElementById('dialoguePageLabel');
+    if (lab) lab.textContent = 'حوار صوتي • ص ' + pageNumber;
+    if (audioEl && audioSrc) audioEl.src = audioSrc;
+    var seek = document.getElementById('audioSeekBar');
+    if (seek) seek.value = 0;
+    var t = document.getElementById('audioTimeDisplay');
+    if (t) t.textContent = '00:00 / 00:00';
+  }
+  window.loadPageDialogue = loadPageDialogue;
+
+  function closePlayer() {
+    if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+    if (playerBar) playerBar.hidden = true;
+    if (audioBtn) audioBtn.classList.remove('playing');
+  }
+
+  function buildPlayer() {
+    if (playerBar) return;
+    playerBar = document.createElement('div');
+    playerBar.className = 'dialogue-player-bar';
+    playerBar.id = 'dialoguePlayerBar';
+    playerBar.hidden = true;
+    playerBar.innerHTML =
+      '<div class="player-top-info">' +
+        '<span class="hosts-badge">🎧 <span id="dialoguePageLabel">حوار صوتي • ص 1</span></span>' +
+        '<span class="audio-time" id="audioTimeDisplay">00:00 / 00:00</span>' +
+        '<button type="button" class="close-player-btn" id="closeDialogueBtn" aria-label="إغلاق">✕</button>' +
+      '</div>' +
+      '<div class="player-controls-row">' +
+        '<button type="button" class="play-circle-btn" id="playPauseDialogueBtn">▶</button>' +
+        '<button type="button" class="speed-pill-btn" id="speedDialogueBtn">1x</button>' +
+        '<input class="audio-seek-bar" id="audioSeekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="التقدم">' +
+      '</div>' +
+      '<audio id="pageDialogueAudio" preload="none"></audio>';
+    document.body.appendChild(playerBar);
+    audioEl = document.getElementById('pageDialogueAudio');
+
+    document.getElementById('closeDialogueBtn').addEventListener('click', closePlayer);
+    document.getElementById('playPauseDialogueBtn').addEventListener('click', function () {
+      var b = document.getElementById('playPauseDialogueBtn');
+      if (audioEl.paused) {
+        audioEl.play();
+        b.textContent = '⏸';
+        if (audioBtn) audioBtn.classList.add('playing');
+      } else {
+        audioEl.pause();
+        b.textContent = '▶';
+        if (audioBtn) audioBtn.classList.remove('playing');
+      }
+    });
+    document.getElementById('speedDialogueBtn').addEventListener('click', function () {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      audioEl.playbackRate = speeds[speedIdx];
+      this.textContent = speeds[speedIdx] + 'x';
+    });
+    audioEl.addEventListener('timeupdate', function () {
+      if (audioEl.duration) {
+        document.getElementById('audioSeekBar').value = (audioEl.currentTime / audioEl.duration) * 100;
+        document.getElementById('audioTimeDisplay').textContent = fmt(audioEl.currentTime) + ' / ' + fmt(audioEl.duration);
+      }
+    });
+    document.getElementById('audioSeekBar').addEventListener('input', function () {
+      if (audioEl.duration) audioEl.currentTime = (this.value / 100) * audioEl.duration;
+    });
+  }
+
+  function syncAudioPage() {
+    if (!audioBtn) return;
+    var p = pageNum();
+    if (p === curPage) return;
+    curPage = p;
+    var src = mp3For(p);
+    if (!src) {
+      audioBtn.disabled = true;
+      audioBtn.setAttribute('aria-disabled', 'true');
+      audioBtn.title = 'مفيش حوار صوتي للصفحة دي';
+      if (playerBar && !playerBar.hidden) closePlayer();
+      return;
+    }
+    audioBtn.disabled = false;
+    audioBtn.removeAttribute('aria-disabled');
+    audioBtn.title = 'الحوار الصوتي';
+    loadPageDialogue(p, src);
+  }
+
+  function buildAudio() {
+    var hdr = document.querySelector('.bk-header');
+    if (!hdr) return;
+    audioBtn = document.createElement('button');
+    audioBtn.type = 'button';
+    audioBtn.id = 'audioDialogueBtn';
+    audioBtn.className = 'header-audio-btn';
+    audioBtn.setAttribute('aria-label', 'الحوار الصوتي');
+    audioBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1z"/><path d="M20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>';
+    /* the circle and the account sit together at the far left */
+    var acct = hdr.querySelector('[data-study-account]');
+    if (acct) {
+      var left = document.createElement('div');
+      left.className = 'bk-left';
+      acct.parentNode.insertBefore(left, acct);
+      left.appendChild(audioBtn);
+      left.appendChild(acct);
+    } else {
+      hdr.appendChild(audioBtn);
+    }
+    buildPlayer();
+    audioBtn.addEventListener('click', function () {
+      playerBar.hidden = false;
+      audioBtn.classList.add('playing');
+      try { audioEl.play(); } catch (e) {}
+      document.getElementById('playPauseDialogueBtn').textContent = '⏸';
+    });
+    syncAudioPage();
+    setInterval(syncAudioPage, 400);
+  }
+
+  function loadAudioManifest() {
+    var url = new URL('../books/audio/' + subject() + '/sizes.json', location.href).href;
+    fetch(url, { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('no audio');
+      return r.json();
+    }).then(function (j) {
+      if (!j || !Object.keys(j).length) return;
+      audioSizes = j;
+      buildAudio();
+    }).catch(function () { /* this subject has no per-page audio: no button */ });
+  }
+
   window.BookChrome = {
     shelf: shelfUrl, go: goToBookshelves, reading: reading,
     openMenu: openMenuPanel, click: click, cycleLang: cycleLangMenu, langLabel: langLabel
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
+  function boot() { build(); loadAudioManifest(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

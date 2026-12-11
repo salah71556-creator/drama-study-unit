@@ -17,11 +17,17 @@
 /* controls the page scripts add to the bar belong to the drawer now, not the header */
 .bk-header .st-idxbtn,.bk-header .st-masbtn,.bk-header .back-subj{display:none !important}
 .bk-header .bk-pager{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.bk-header .bk-left{display:inline-flex;align-items:center;flex:0 0 auto}
 .bk-header .bk-pager .page-combo-wrap{max-width:none}
+/* the counter and its picker are what the header holds; the jump box is the same choice twice */
+.bk-header .bk-pager .page-jump-wrap{display:none !important}
+.bk-header .bk-pager .page-select{direction:ltr;text-align:center}
 
 /* the page content starts under the header: the band the old bar reserved is gone */
 #wrap.wrap{top:56px !important;bottom:0 !important}
 #bookViewport.book-viewport{top:56px !important}
+
+.bk-header .bk-hidden{display:none !important}
 
 /* a list that used to drop from the bar opens as a panel under the header */
 .bk-menu-host{display:block !important;position:fixed !important;top:58px !important;right:8px !important;left:8px !important;z-index:1250 !important}
@@ -38,3 +44,105 @@
 .back-shelves-fab:active{transform:scale(.97)}
 .back-shelves-fab[hidden]{display:none !important}
 .back-shelves-fab svg{flex:0 0 auto}
+
+/* ── الحوار الصوتي في الهيدر (his spec) ─────────────────────────────── */
+.header-audio-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #132542;
+  border: 1.5px solid #9A7B3E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-right: 8px;
+  padding: 0;
+  flex: 0 0 auto;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.header-audio-btn.playing {
+  background-color: #1D355E;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+  border-color: #D4AF37;
+}
+.header-audio-btn:disabled { opacity: .45; cursor: default; }
+
+.dialogue-player-bar {
+  position: fixed;
+  top: 64px;
+  left: 12px;
+  right: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  background-color: #0F1E36;
+  color: #FAF8F5;
+  border: 1.5px solid #9A7B3E;
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 26px rgba(15, 30, 54, 0.32);
+  z-index: 1050;
+  direction: rtl;
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
+}
+.dialogue-player-bar[hidden] { display: none; }
+.player-top-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.hosts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #FAF8F5;
+}
+.audio-time {
+  color: #CBD5E1;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.player-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  direction: ltr;
+}
+.play-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #9A7B3E;
+  color: #0F1E36;
+  border: none;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.speed-pill-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FAF8F5;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.audio-seek-bar {
+  flex: 1;
+  accent-color: #D4AF37;
+  height: 4px;
+  cursor: pointer;
+}
+.close-player-btn {
+  background: none;
+  border: none;
+  color: #CBD5E1;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 4px;
+}
