@@ -3807,7 +3807,7 @@
         </button>
       `).join("");
     } else {
-      pageInput.value = `صفحة ${state.page + 1}`;
+      pageInput.value = `${state.page + 1} / ${PAGES.length}`;
       pageComboMenu.innerHTML = PAGES.map((_, i) => `
         <button type="button" class="page-combo-item ${i === state.page ? 'active' : ''}" data-jump="${i}">
           صفحة ${i + 1}
