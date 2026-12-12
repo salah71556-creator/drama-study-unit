@@ -12,6 +12,59 @@
   function goToBookshelves() { location.href = shelfUrl(); }
   window.goToBookshelves = goToBookshelves;
 
+  /* ── the book page's own header block: type only, no markup touched ──────
+     The four elements the reviewer named, mapped to the classes the book files
+     really use: .syllabus-badge-bar (the green box), .spb-main (its badge),
+     .spb-sub (the unit line), .chapter-kicker (the gold chip that repeated the
+     unit and the title), h1.book-title, and the banner's bottom rule. */
+  var BOOK_TYPE = [
+    '.syllabus-badge-bar{background:none !important;border:0 !important;box-shadow:none !important;',
+    'padding:0 0 8px !important;gap:10px !important;border-radius:0 !important;min-height:0 !important}',
+    '.syllabus-badge-bar .spb-main{font-size:11px !important;font-weight:800 !important;letter-spacing:0;',
+    'background:none !important;border:0 !important;padding:0 !important;color:#0f766e !important}',
+    '.syllabus-badge-bar .spb-sub{font-size:11px !important;font-weight:700 !important;color:#7b8794 !important;',
+    'background:none !important;border:0 !important;padding:0 !important}',
+    '.chapter-kicker{display:none !important}',
+    '.chapter-banner{border-bottom:2px solid var(--gold,#b8891e) !important;padding-bottom:8px !important;margin-bottom:14px !important}',
+    'h1.book-title{font-size:21px !important;line-height:1.35 !important;font-weight:800 !important;',
+    'unicode-bidi:plaintext !important;text-align:start !important;margin:0 !important;color:#132238 !important}',
+    'body.dark-mode h1.book-title{color:#F4F6F9 !important}',
+    'body.dark-mode .syllabus-badge-bar .spb-main{color:#5EEAD4 !important;background:rgba(45,212,191,.14) !important;',
+    'padding:2px 8px !important;border-radius:999px !important}',
+    'body.dark-mode .syllabus-badge-bar .spb-sub{color:#9CA6B5 !important}',
+    'body.dark-mode .chapter-kicker{color:#E2B857 !important}',
+    'body.dark-mode .chapter-banner{border-bottom-color:#8A6D2F !important}'
+  ].join('');
+  function paintBookDoc(doc) {
+    try {
+      if (!doc || !doc.documentElement) return;
+      if (doc.getElementById('bkBookType')) return;
+      var st = doc.createElement('style');
+      st.id = 'bkBookType';
+      st.textContent = BOOK_TYPE;
+      (doc.head || doc.documentElement).appendChild(st);
+    } catch (e) {}
+  }
+  function paintBookFrames() {
+    var frs = document.querySelectorAll('iframe');
+    for (var i = 0; i < frs.length; i++) {
+      var f = frs[i], src = f.src || '';
+      if (src.indexOf('/books/live/') < 0) continue;
+      var d = null;
+      try { d = f.contentDocument; } catch (e) { d = null; }
+      if (d) paintBookDoc(d);
+      if (!f.getAttribute('data-bk-type')) {
+        f.setAttribute('data-bk-type', '1');
+        f.addEventListener('load', function () {
+          try { paintBookDoc(this.contentDocument); } catch (e) {}
+        });
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintBookFrames);
+  window.addEventListener('load', paintBookFrames);
+  [400, 1200, 2600, 5000].forEach(function (t) { setTimeout(paintBookFrames, t); });
+
   var btn = null;
 
   /* the reading page: everything but the subject's home panel */

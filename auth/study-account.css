@@ -140,6 +140,7 @@
   text-align: right;
 }
 .drawer-item { justify-content: flex-start; gap: 10px; }
+.drawer-item .set-ico{flex:0 0 auto;display:block}
 .drawer-item:hover { background-color: #EFECE6; }
 .drawer-item[hidden] { display: none !important; }
 
