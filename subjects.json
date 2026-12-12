@@ -18,7 +18,6 @@
       "folder": "drama/",
       "state": "ready",
       "cover": "c1",
-      "pages": 130,
       "progress": {
         "key": "drama_full_progress",
         "mode": "pagesRead"
@@ -33,7 +32,6 @@
       "folder": "phonetics/",
       "state": "ready",
       "cover": "c2",
-      "pages": 38,
       "progress": {
         "key": "phonetics_complete_38_unified_v1",
         "mode": "phonetics"
@@ -48,7 +46,6 @@
       "folder": "criticism/",
       "state": "ready",
       "cover": "c3",
-      "pages": 148,
       "progress": {
         "key": "lit_mod1_progress",
         "mode": "pagesRead"
@@ -63,7 +60,6 @@
       "folder": "listening/",
       "state": "ready",
       "cover": "c4",
-      "pages": 92,
       "progress": {
         "key": "listening_speaking_marwa_merged_v1",
         "mode": "pagesRead"
@@ -78,7 +74,6 @@
       "folder": "skills/",
       "state": "ready",
       "cover": "c5",
-      "pages": 67,
       "progress": {
         "key": "language_skills_dr_islam_elsady_full_p1_85_v1",
         "mode": "pagesRead"
@@ -93,7 +88,6 @@
       "folder": "essay/",
       "state": "ready",
       "cover": "c6",
-      "pages": 60,
       "progress": {
         "key": "essay_writing_complete_unified_v1",
         "mode": "pagesRead"
@@ -108,7 +102,6 @@
       "folder": "translation/",
       "state": "ready",
       "cover": "c7",
-      "pages": 4,
       "progress": {
         "key": "translation_unified_book_v1",
         "mode": "pagesRead"

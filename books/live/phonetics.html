@@ -1981,6 +1981,7 @@
     <button type="button" id="audSpeedBtn" class="aud-btn gold-accent" title="سرعة القراءة">0.85x</button>
   </div>
 
+<script src="../auth/swipe.js"></script>
 <script>
 (function() {
   "use strict";
@@ -3911,7 +3912,7 @@
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-      if (dx > 0 && state.page < PAGES.length - 1) {
+      if (dx < 0 && state.page < PAGES.length - 1) {
         state.page++;
         saveState();
         syncTopBarUI();

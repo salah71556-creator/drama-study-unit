@@ -331,3 +331,7 @@ html.site-dark .acct-close{background:#16233a;color:#e8eef6}
 .side-drawer{padding-top:14px}
 html.site-dark .acct-hd .acct-hd-n{color:#F4F6F9}
 html.site-dark .acct-hd .acct-hd-e{color:#9CA6B5}
+
+/* أيقونات التواصل: المقاس الظاهر 38 ومنطقة اللمس 44 */
+.soc{position:relative}
+.soc::after{content:"";position:absolute;inset:-3px}

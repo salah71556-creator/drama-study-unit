@@ -33,7 +33,9 @@
     'padding:2px 8px !important;border-radius:999px !important}',
     'body.dark-mode .syllabus-badge-bar .spb-sub{color:#9CA6B5 !important}',
     'body.dark-mode .chapter-kicker{color:#E2B857 !important}',
-    'body.dark-mode .chapter-banner{border-bottom-color:#8A6D2F !important}'
+    'body.dark-mode .chapter-banner{border-bottom-color:#8A6D2F !important}',
+    /* كل هدف لمس في الكتاب ≥ 44×44 من غير ما المقاس الظاهر يكبر */
+    '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}'
   ].join('');
   function paintBookDoc(doc) {
     try {

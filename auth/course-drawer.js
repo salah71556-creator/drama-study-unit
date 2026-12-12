@@ -498,28 +498,13 @@
     av.addEventListener('click', function () { open(); });
     acts.appendChild(av); acts.appendChild(bell);
 
-    /* the book's own pager lives inside the frame and its bar is hidden, so the
-       bar carries a plain ‹ page › of its own and drives that pager */
+    /* التنقل بالسحب بس: مفيش أزرار تقليب تحت. العداد بيفضل في الهيدر */
     var nav = el('div', 'drama-pagenav');
-    var next = el('button', 'pn-btn', '\u203A');
-    next.type = 'button';
-    next.setAttribute('aria-label', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629');
     var num = el('span', 'pn-num', '\u2014');
     num.id = 'coursePageNum';
-    var prev = el('button', 'pn-btn', '\u2039');
-    prev.type = 'button';
-    prev.setAttribute('aria-label', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629');
-    nav.appendChild(prev); nav.appendChild(num); nav.appendChild(next);
-    nav.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (!t || !t.classList) return;
-      var info = pageInfo();
-      if (!info || info.cur == null) return;
-      if (t === next) turnTo(info.cur + 1);
-      else if (t === prev) turnTo(info.cur - 1);
-    });
+    nav.appendChild(num);
 
-    /* in RTL the first child is the rightmost: account + bell right, page arrows left */
+    /* in RTL the first child is the rightmost: account + bell right, the page counter left */
     wrap.appendChild(acts); wrap.appendChild(pick); wrap.appendChild(nav);
     h.appendChild(wrap);
 

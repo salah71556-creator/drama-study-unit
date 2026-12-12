@@ -451,8 +451,13 @@ function ask(){
 }
 
 /* ── boot ── */
-if(!id){ fail("مفيش كتاب مفتوح."); }
-else {
+if(!id){
+  /* مفيش كتاب في اللينك: الشاشة بتقول للطالب يعمل إيه، والأزرار الميتة بتتقفل */
+  fail("اختار كتاب من الرفوف الأول.");
+  ["prev","next","jump"].forEach(function(k){ var b=$(k); if(b){ b.disabled=true; } });
+  var back=document.querySelector('header a'); if(back){ back.href="../"; }
+  $("zoom").hidden=true;
+} else {
 load("بفتح الكتاب…");
 if(isCloud(id)) bootCloud(); else bootLocal();
 }
@@ -481,13 +486,15 @@ function bootCloud(){
     bar(); level(); draw(); save();
   }).catch(function(err){
     console.log(err);
-    fail("مش قادر أنزّل الكتاب. اتأكد من النت وجرّب تاني.");
+    var off=(typeof navigator!=="undefined"&&navigator.onLine===false);
+    fail(off? "مفيش نت دلوقتي. الكتاب هيفتح أول ما الشبكة ترجع."
+            : "مش لاقي الكتاب ده. ارجع للرفوف واختار كتاب تاني.");
   });
 }
 
 function bootLocal(){
   get(id).then(function(b){
-    if(!b){ fail("الكتاب مش موجود على الجهاز."); return; }
+    if(!b){ fail("الكتاب مش موجود على الجهاز. ارجع للرفوف واختاره من هناك."); return; }
     book=b;
     $("title").textContent=b.title||"كتاب";
     total=(b.pages&&b.pages.length)||1;

@@ -20,13 +20,15 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 
 /* ── top bar ── */
 .bar{position:sticky;top:0;z-index:20;background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;box-shadow:0 2px 10px rgba(19,34,56,.25)}
-.bar button{background:none;border:0;color:#f7f3ea;font:inherit;display:flex;align-items:center;justify-content:center;height:40px;min-width:40px;padding:0;border-radius:12px;cursor:pointer}
+.bar button{background:none;border:0;color:#f7f3ea;font:inherit;display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0;border-radius:12px;cursor:pointer}
 /* الزرّين الشمال: 40×40 بحدود خفيفة */
-.bar #searchBtn,.bar #sortBtn{border:1px solid rgba(247,243,234,.28);border-radius:12px;color:#f7f3ea}
+.bar #searchBtn,.bar #sortBtn{border:1px solid rgba(247,243,234,.28);border-radius:12px;color:#f7f3ea;position:relative}
+/* منطقة لمس 44 والمقاس الظاهر 40 */
+.bar #searchBtn::after,.bar #sortBtn::after{content:"";position:absolute;inset:-2px}
 .bar #searchBtn:active,.bar #sortBtn:active{background:rgba(247,243,234,.14)}
 .bar button:active{background:rgba(255,255,255,.10)}
 /* شيب «المنهج»: 36px، radius 999، جنب الأفاتار في نفس السطر */
-.bar .ttl{flex:0 1 auto;min-width:0;max-width:58%;display:flex;align-items:center;gap:6px;background:rgba(247,243,234,.10);border:1px solid rgba(223,184,76,.45);color:#f7f3ea;font-family:inherit;font-weight:800;font-size:.94em;height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
+.bar .ttl{position:relative;flex:0 1 auto;min-width:0;max-width:58%;display:flex;align-items:center;gap:6px;background:rgba(247,243,234,.10);border:1px solid rgba(223,184,76,.45);color:#f7f3ea;font-family:inherit;font-weight:800;font-size:.94em;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer}
 .bar .ttl .cv{opacity:.75;font-size:.8em;margin-top:2px}
 .bar .ttl .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ico{width:21px;height:21px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -211,7 +213,7 @@ function applyManifest(m){
       d:s.doctor||"",
       k:s.label||"",
       c:s.cover||("c"+(i%7+1)),
-      total:s.pages||0,
+      total:0,   /* بيتحسب من الـAPI وقت العرض، مفيش رقم ثابت في subjects.json */
       key:pr.key||"",
       mode:pr.mode||"pagesRead",
       open:!!s.folder && (s.state||"ready")!=="soon",
@@ -277,7 +279,18 @@ function loadBooks(){
   if(cached && cached.length) BOOKS=cached;
   return fetch(API+"/books",{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
-    .then(function(j){ BOOKS=(j.books||[]); jset("shelf_books_cache",BOOKS); })
+    .then(function(j){
+      BOOKS=(j.books||[]); jset("shelf_books_cache",BOOKS);
+      /* عدد الصفحات من نفس مصدر الملفات: مفيش رقم مكتوب في subjects.json */
+      var bySub={};
+      BOOKS.forEach(function(b){ if(b.subject&&b.pages) bySub[b.subject]=Math.max(bySub[b.subject]||0,b.pages); });
+      var changed=false;
+      SUBS.forEach(function(x){
+        var nm=(x.n||'').trim();
+        for(var k in bySub){ if(nm&&(k.indexOf(nm)>=0||nm.indexOf(k)>=0)){ if(x.total!==bySub[k]){ x.total=bySub[k]; changed=true; } } }
+      });
+      if(changed) render();
+    })
     .catch(function(){});
 }
 
