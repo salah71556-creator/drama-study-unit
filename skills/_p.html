@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>window.__qs=location.search;var __sub=(/sub=(\w+)/.test(window.__qs)?RegExp.$1:'skills');try{history.replaceState(null,'','/'+__sub+'/index.html');}catch(e){}</script>
+<link rel="stylesheet" href="../auth/study-account.css">
+<link rel="stylesheet" href="../auth/course-drawer.css">
+<style>
+  html,body{margin:0;padding:0;background:#0b1424;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  #shTabbar{position:fixed;left:0;right:0;bottom:0;height:56px;background:#0d1626;border-top:1px solid #1d2a3d;display:flex;align-items:center;justify-content:space-around;color:#93a0b1;font-size:11px}
+</style>
+</head>
+<body>
+<div id="shTabbar"><span>الرئيسية</span><span>المقرر</span><span>كتبي</span><span>حسابي</span></div>
+<script src="../auth/course-drawer.js"></script>
+<script>
+(function () {
+  var kind = /kind=(\w+)/.test(window.__qs) ? RegExp.$1 : 'videos';
+  var dark = /dark=1/.test(window.__qs);
+  var drawerOnly = /drawer=1/.test(window.__qs);
+  if (dark) document.body.classList.add('dark-mode');
+  var n = 0;
+  function wait() {
+    var sel = kind === 'videos' ? '#videosSection .video-item' : kind === 'audio' ? '#videosSection .audio-item' : '#videosSection .slide-item:not(.audio-item)';
+    var r = document.querySelector(sel);
+    if (!r) {
+      var cands = Array.prototype.slice.call(document.querySelectorAll('#videosSection .nav-item'));
+      r = cands.filter(function (x) { return (x.textContent || '').indexOf('\u0645\u0635\u0627\u062f\u0631 \u0627\u0644\u0645\u0627\u062f\u0629') >= 0; })[0];
+    }
+    if (r) { try { window.StudyDrawer.close(); } catch (e) {} r.click(); return; }
+    if (n++ < 80) setTimeout(wait, 250);
+  }
+  function start() {
+    try { window.StudyDrawer.open(); } catch (e) {}
+    if (drawerOnly) { setTimeout(function () { var v = document.querySelector('#videosSection'); if (v) v.scrollIntoView({ block: 'start' }); }, 2500); return; }
+    setTimeout(wait, 700);
+  }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+})();
+</script>
+</body>
+</html>

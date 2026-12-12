@@ -847,6 +847,13 @@
     '.slide-pgnav button:disabled{opacity:.35;cursor:default}',
     '.slide-pgnav .pg-n{font:800 12px/1 inherit;color:#9fb0c4;min-width:56px;text-align:center;direction:ltr}',
     '.src-sheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1300;background:#0d1626;display:flex;flex-direction:column;direction:rtl;color:#e9eef5}',
+    '#videosSection .nav-item{align-items:center;gap:8px;flex-wrap:nowrap}',
+    '#videosSection .nav-label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:right;overflow:hidden}',
+    '#videosSection .v-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.45}',
+    '#videosSection .nav-label .v-sub{display:block;flex:0 0 auto;order:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8d96a1;font-size:11.5px;font-weight:600;margin-top:1px}',
+    '#videosSection .m-num{flex:0 0 auto}',
+    '#videosSection .badge-count{flex:0 0 auto}',
+    '#videosSection .arrow{flex:0 0 auto}',
     '.src-sheet svg.ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#A98A48;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}',
     '.src-title svg.ic{display:none}',
     '.src-hd{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}',
@@ -882,7 +889,7 @@
     '.src-play svg{width:18px;height:18px;margin-inline-start:2px}',
     '.src-row.soon .src-play{background:#2a3444;color:#8d96a1;cursor:default}',
     '.src-mid{flex:1;min-width:0;text-align:right}',
-    '.src-name{display:block;font:800 13px/1.5 inherit;color:#f0f3f8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.src-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 13px/1.5 inherit;color:#f0f3f8}',
     '.src-desc{display:block;font:600 11.5px/1.4 inherit;color:#93a0b1;margin-top:2px}',
     '.src-num{display:inline-block;font:800 11px/1 inherit;color:#E3C77C;background:rgba(216,185,106,.14);border-radius:8px;padding:3px 6px;margin-inline-end:6px;vertical-align:1px}',
     '.src-badge{flex:0 0 auto;font:800 11px/1 inherit;padding:6px 10px;border-radius:999px}',
@@ -1014,7 +1021,31 @@
     try { localStorage.setItem('vdur:' + id, String(Math.round(sec))); } catch (e) {}
   }
 
+  /* every media row in the drawer is built the same way: a small number chip,
+     one line for the name (a long name is cut, not wrapped over four lines),
+     an optional muted line, the length or size, then the arrow */
+  function shortName(t) {
+    return String(t || '').replace(/\s*[\u2014\u2013-]\s*(\u0633\u0644\u0627\u064a\u062f\u0627\u062a|\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a)\s*$/, '').trim();
+  }
+  function mediaRow(text, num, badge, act, cls, sub) {
+    var row = el('button', 'nav-item' + (cls ? ' ' + cls : ''));
+    row.type = 'button';
+    var chip = numChip(num);
+    if (chip) row.appendChild(chip);
+    var box = el('span', 'nav-label');
+    box.appendChild(el('span', 'v-name', shortName(text)));
+    if (sub) box.appendChild(el('span', 'v-sub', sub));
+    row.appendChild(box);
+    if (badge) row.appendChild(el('span', 'badge-count', badge));
+    row.appendChild(el('span', 'arrow', '\u203A'));
+    if (act) row.addEventListener('click', act);
+    return row;
+  }
+
   function fillVideos(body) {
+    /* the rows' own styles must be there before the rows are, not only after a
+       sheet opens: without this the drawer showed tall, wrapped, misordered rows */
+    playerCss();
     var name = SUBJECT_AR[subjectId()];
     if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
     var q = '?subject=' + encodeURIComponent(name);
@@ -1075,19 +1106,7 @@
           var headT = pipeAt > 0 ? rawT.slice(0, pipeAt).trim() : rawT;
           var tailT = pipeAt > 0 ? rawT.slice(pipeAt + 1).trim() : '';
           var vt = mediaText(mediaLabel(headT, v.section, false), v.section);
-          var row = nav('\u25B6\uFE0F ' + vt.text, { arrow: false, badge: (clipLength(v) ? fmtDur(clipLength(v)) : ''), act: function () { openSources('videos', v); } });
-          row.classList.add('video-item');
-          var vchip = numChip(vt.num);
-          if (vchip) {
-            var lbl = row.querySelector('.nav-label') || row.firstChild;
-            if (lbl && lbl.parentNode === row) row.insertBefore(vchip, lbl);
-            else row.appendChild(vchip);
-          }
-          if (tailT) {
-            row.classList.add('has-sub');
-            var sub = el('span', 'v-sub', tailT);
-            row.appendChild(sub);
-          }
+          var row = mediaRow(vt.text, vt.num, (clipLength(v) ? fmtDur(clipLength(v)) : ''), function () { openSources('videos', v); }, 'video-item', tailT || '\u0634\u0631\u062d \u0645\u0631\u0626\u064a');
           var state = el('span', 'v-state', '');
           row.appendChild(state);
           stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
@@ -1096,27 +1115,13 @@
         u.slides.forEach(function (sl) {
           MEDIA.slides.push(sl);
           var st = mediaText(sl.title || sl.section, sl.section);
-          var srow = nav('\u{1F4D1} ' + st.text, { arrow: true, badge: fmtSize(sl.size), act: function () { openSources('slides', sl); } });
-          srow.classList.add('slide-item');
-          var schip = numChip(st.num);
-          if (schip) {
-            var slbl = srow.querySelector('.nav-label') || srow.firstChild;
-            if (slbl && slbl.parentNode === srow) srow.insertBefore(schip, slbl);
-            else srow.appendChild(schip);
-          }
+          var srow = mediaRow(st.text, st.num, fmtSize(sl.size), function () { openSources('slides', sl); }, 'slide-item', '\u0633\u0644\u0627\u064a\u062f\u0627\u062a');
           body.appendChild(srow);
         });
         u.audio.forEach(function (a) {
           MEDIA.audio.push(a);
           var at = mediaText(a.title || a.section, a.section);
-          var arow = nav('\u{1F3A7} ' + at.text, { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openSources('audio', a); } });
-          arow.classList.add('slide-item', 'audio-item');
-          var achip = numChip(at.num);
-          if (achip) {
-            var albl = arow.querySelector('.nav-label') || arow.firstChild;
-            if (albl && albl.parentNode === arow) arow.insertBefore(achip, albl);
-            else arow.appendChild(achip);
-          }
+          var arow = mediaRow(at.text, at.num, (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), function () { openSources('audio', a); }, 'slide-item audio-item', '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a');
           body.appendChild(arow);
         });
       });
@@ -1231,7 +1236,9 @@
     ((c && c.sections) || []).forEach(function (sec) {
       ((sec && sec.rows) || []).forEach(function (r) {
         var t = String(r.label || '');
-        if (!/\u0648\u062d\u062f\u0629|\u0645\u062d\u0627\u0636\u0631\u0629|\u062f\u0631\u0633|Lecture|Unit/i.test(t)) return;
+        var isUnit = /\u0648\u062d\u062f\u0629|\u0645\u062d\u0627\u0636\u0631\u0629|\u062f\u0631\u0633|Lecture|Unit/i.test(t);
+        var isTopic = r.page != null && !/\u062f\u0644\u064a\u0644|\u062a\u0646\u0638\u064a\u0645|\u0645\u0642\u0631\u0631|\u0628\u0646\u0643|\u0623\u0633\u0626\u0644\u0629|\u0643\u0648\u064a\u0632|\u0642\u0627\u0645\u0648\u0633/.test(t);
+        if (!isUnit && !isTopic) return;
         var num = numOfSection(t), k;
         if (!num) { for (k in words) if (t.indexOf(k) >= 0) { num = String(words[k]); break; } }
         var name = t.replace(/^[^\u0621-\u064Aa-zA-Z0-9]+/, '')
@@ -1240,7 +1247,8 @@
           .replace(/^\u0627\u0644\u062f\u0631\u0633\s*\S+\s*[:\u061a]?\s*/, '')
           .replace(/^\(?Lecture\s*\d+\)?\s*/i, '')
           .trim();
-        if (!num || seen[num]) return;
+        if (!num) num = 't' + (out.length + 1);
+        if (seen[num]) return;
         seen[num] = 1;
         out.push({ num: num, name: name || t });
       });
@@ -1392,9 +1400,11 @@
       stage.innerHTML = '';
       acts.innerHTML = '';
       if (!it) {
-        stage.appendChild(el('div', 'src-empty', '\u0645\u0641\u064a\u0634 \u0645\u0644\u0641 \u0641\u064a \u0627\u0644\u062a\u0627\u0628 \u062f\u0647 \u0644\u0633\u0647.'));
+        stage.hidden = true;
+        acts.appendChild(el('div', 'books-note', '\u0645\u0641\u064a\u0634 \u0645\u0644\u0641 \u0641\u064a \u0627\u0644\u062a\u0627\u0628 \u062f\u0647 \u0644\u0633\u0647 \u2014 \u0627\u0644\u062f\u0631\u0648\u0633 \u0627\u0644\u0644\u064a \u062a\u062d\u062a \u0642\u064a\u062f \u0627\u0644\u0625\u0646\u0634\u0627\u0621.'));
         return;
       }
+      stage.hidden = false;
       var fn = k === 'videos' ? openPlayer : k === 'audio' ? openAudio : openSlides;
       mount = fn(it, stage) || null;
       var rows = listBox.querySelectorAll('.src-row');
@@ -1420,7 +1430,8 @@
         pb.setAttribute('aria-label', r.ok ? '\u062a\u0634\u063a\u064a\u0644' : '\u0642\u064a\u062f \u0627\u0644\u0625\u0646\u0634\u0627\u0621');
         var mid = el('div', 'src-mid');
         var nm = el('span', 'src-name');
-        if (r.num) nm.appendChild(el('span', 'src-num', r.num));
+        /* the name alone: a bare unit number in front of it reads as a lesson
+           number that means nothing to the student */
         nm.appendChild(document.createTextNode(r.text));
         mid.appendChild(nm);
         mid.appendChild(el('span', 'src-desc', r.ok ? srcDesc(k, r.item) : srcDesc(k, null) + ' \u00b7 \u062c\u0627\u0631\u064a \u0627\u0644\u0625\u0639\u062f\u0627\u062f'));
