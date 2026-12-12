@@ -1110,30 +1110,46 @@
      set for everything else, so no two rows repeat a meaning by accident */
   var ICON_RULES = [
     [/الفونولوجيا|علم الأصوات|phonology/i, 'wave'],
-    [/أعضاء النطق|النطق|articulat/i, 'tract'],
-    [/المتحركة|vowels?|الحركات/i, 'vowelgrid'],
-    [/الطويلة|المزدوجة|diphthong|long/i, 'arrows'],
-    [/الاحتكاكية|fricativ|الجدول/i, 'gridwave'],
+    [/أعضاء النطق|articulat/i, 'tract'],
+    [/الأصوات المتحركة|vowels?/i, 'vowelgrid'],
+    [/الطويلة|المزدوجة|diphthong/i, 'arrows'],
+    [/الاحتكاكية|fricativ/i, 'gridwave'],
     [/الأنفية|الجانبية|nasal|lateral/i, 'branch'],
-    [/الفونيمات|الألوفونات|النسخ|transcri|phonem/i, 'brackets'],
+    [/الفونيمات|الألوفونات|النسخ|phonem|transcri/i, 'brackets'],
     [/نظام التعلم|التعلم|learning/i, 'cap'],
     [/لوحة الأصوات|soundboard/i, 'keyboard'],
     [/شفرات|بصمة|code/i, 'key'],
     [/المعمل|lab/i, 'flask'],
-    [/أسئلة المحاضرات|بنك الأسئلة|أسئلة|questions|exercises/i, 'bubble'],
-    [/كويز|quiz/i, 'bookq'],
-    [/إعدادات القراءة|حجم الخط|font|settings/i, 'aa'],
+    [/إعدادات القراءة|حجم الخط|font/i, 'aa'],
     [/الوضع الليلي|ليلي|night|dark/i, 'moon'],
     [/لغة العرض|لغة|language/i, 'globe'],
-    [/المقرر|المعتمد|المنهج|دليل|تنظيم|قاموس|مصطلحات|مسرد|محاضرة|lecture|مذاكرة|تقييم|نقد|موديول|أدب/i, 'openbook'],
-    [/فيديو|صوت|سلايد|slides|video|audio|فيديوهات/i, 'wave'],
-    [/رفوف|مكتبة|shelf|ملحق|ملحقات|غير المقررة|خروج|زامن|مزامنة|sync|مراجعة|review/i, 'closedbook'],
-    [/الكتاب|book/i, 'closedbook']
+    [/أسئلة المحاضرات/i, 'bubble'],
+    [/أسئلة الكتاب/i, 'bookq'],
+    [/بنك الأسئلة|الجدول/i, 'gridwave'],
+    [/كويز|quiz/i, 'brackets'],
+    [/مدخل|مقدمة|introduction/i, 'tract'],
+    [/تطور|عصور|تاريخ|history/i, 'arrows'],
+    [/دليل|تنظيم|منهج|syllabus/i, 'keyboard'],
+    [/ملحق|ملحقات|غير المقررة|appendix/i, 'branch'],
+    [/فيديو|سلايد|slides|video/i, 'wave'],
+    [/أسئلة|questions|exercises|تمارين/i, 'bubble'],
+    [/المقرر|المعتمد|نقد|محاضرة|lecture|مذاكرة|تقييم|قاموس|مصطلحات|مسرد|موديول|أدب/i, 'openbook'],
+    [/الكتاب|book|رفوف|مكتبة|shelf/i, 'closedbook'],
+    [/زامن|مزامنة|sync|مراجعة|review|تحديث/i, 'arrows'],
+    [/خروج|logout/i, 'key']
   ];
-  function iconFor(text) {
-    var t = String(text || '');
-    for (var i = 0; i < ICON_RULES.length; i++) if (ICON_RULES[i][0].test(t)) return ICON_RULES[i][1];
-    return 'openbook';
+  var ICON_ORDER = ['wave', 'tract', 'vowelgrid', 'arrows', 'gridwave', 'branch', 'brackets', 'cap',
+                    'keyboard', 'key', 'flask', 'openbook', 'bubble', 'bookq', 'aa', 'moon', 'globe', 'closedbook'];
+  var usedIcons = {};
+  function resetIcons() { usedIcons = {}; }
+  function iconFor(text, claim) {
+    var t = String(text || ''), want = null;
+    for (var i = 0; i < ICON_RULES.length; i++) if (ICON_RULES[i][0].test(t)) { want = ICON_RULES[i][1]; break; }
+    if (!want) want = 'openbook';
+    if (!claim) return want;
+    if (!usedIcons[want]) { usedIcons[want] = 1; return want; }
+    for (var j = 0; j < ICON_ORDER.length; j++) if (!usedIcons[ICON_ORDER[j]]) { usedIcons[ICON_ORDER[j]] = 1; return ICON_ORDER[j]; }
+    return want;
   }
   function stripEmoji(text) {
     return Array.from(String(text || '')).filter(function (ch) {
@@ -1183,8 +1199,9 @@
       /* only real labels wear an icon: a greeting or a counter is just words */
       var tag = host.tagName ? host.tagName.toLowerCase() : '';
       var cls = (host.className || '').toString();
-      var isLabel = tag === 'button' || tag === 'b' ||
-        /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls);
+      var isLabel = (tag === 'button' || tag === 'b' ||
+        /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls)) &&
+        plain.length > 1 && !/^[+\-\u2212\u00d7\u2715\u2039\u203a]+$/.test(plain);
       var hadIcon = !isLabel || plain.length > 70 || (host.querySelector && host.querySelector('svg.ic'));
       /* nothing to add and nothing to take away: leave the node alone, or this
          pass would keep rewriting itself through the observer forever */
@@ -1196,7 +1213,7 @@
         if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) return;
         out.push(document.createTextNode(ch));
       });
-      if (!hadIcon) out.unshift(iconSvg(iconFor(plain)));
+      if (!hadIcon) out.unshift(iconSvg(iconFor(plain, true)));
       var frag = document.createDocumentFragment();
       out.forEach(function (x) { frag.appendChild(x); });
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
@@ -1205,6 +1222,7 @@
 
   function build() {
     if (DRW) return;
+    resetIcons();                 /* every drawer starts with the full set free */
     var c = cfg();
     DRW = el('aside', 'drawer-panel course-drawer');
     DRW.id = 'courseDrawer';
