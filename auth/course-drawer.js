@@ -1144,10 +1144,12 @@
     for (var i = 0; i < ICON_RULES.length; i++) if (ICON_RULES[i][0].test(t)) { want = ICON_RULES[i][1]; break; }
     return want || 'openbook';        /* the meaning wins over variety: never a wrong shape */
   }
+  var KEEP_SYMBOLS = '\u2715\u2716\u2717\u2718\u2713\u2714\u00d7\u2039\u203a\u25b6\u2b06\u2b07\u21aa\u22ee\u2212';
   function stripEmoji(text) {
     return Array.from(String(text || '')).filter(function (ch) {
       var cp = ch.codePointAt(0);
       if (ch === '\uFE0F' || ch === '\u200D') return false;
+      if (KEEP_SYMBOLS.indexOf(ch) >= 0) return true;      /* ✕ and ✓ are words here, not pictures */
       return !((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF));
     }).join('');
   }
@@ -1203,7 +1205,7 @@
       Array.from(raw).forEach(function (ch) {
         var cp = ch.codePointAt(0);
         if (ch === '\uFE0F' || ch === '\u200D') return;
-        if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) return;
+        if (KEEP_SYMBOLS.indexOf(ch) < 0 && ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF))) return;
         out.push(document.createTextNode(ch));
       });
       if (!hadIcon) out.unshift(iconSvg(iconFor(plain)));
