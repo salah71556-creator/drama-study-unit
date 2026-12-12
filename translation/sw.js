@@ -1,7 +1,7 @@
 /* الترجمة: offline shell for this subject. Data and page images under
    books/pages/translation/ are cached by the root service worker. */
 
-var VERSION="translate-r171";
+var VERSION="r171";
 var CACHE="translate-"+VERSION;   /* مش "sub-": الكاش المشترك كان بيتمسح مع كاش المادة التانية كل مرة */
 var FILES=["index.html"];
 self.addEventListener("install",function(e){

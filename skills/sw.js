@@ -1,7 +1,7 @@
 /* المهارات: offline shell for this subject. Data and page images under
    books/pages/skills/ are cached by the root service worker. */
 
-var VERSION="skills-r171";
+var VERSION="r171";
 var CACHE="skills-"+VERSION;   /* مش "sub-": الكاش المشترك كان بيتمسح مع كاش المادة التانية كل مرة */
 var FILES=["index.html"];
 self.addEventListener("install",function(e){
