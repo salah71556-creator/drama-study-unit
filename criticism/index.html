@@ -1905,10 +1905,34 @@ var CRIT_Q=[];
 /* ===== بنك الأسئلة: بيتجاب من ملف المادة (books/live/data/criticism-questions.json)
    ويترسم بكروت الصفحة دي، مجموعة-مجموعة، على نفس شكل باقي الصفحة ===== */
 var QP_SRC="../books/live/data/criticism-questions.json";
+/* مسار بديل بنفس الملف: لو النسبي اتلخبط أو الـCDN رد غريب */
+var QP_SRC_ALT="https://salah71556-creator.github.io/drama-study-unit/books/live/data/criticism-questions.json";
 var qpPromise=null;
+/* طلب واحد بـ3 محاولات (فاصل 1.5 ثانية)، وبعده المصدر البديل، وبعده فشل واضح */
+function qpFetchOnce(url,noCache){
+ return fetch(url,noCache?{cache:"no-cache"}:{}).then(function(r){
+  if(!r.ok)throw new Error("q"+r.status);
+  return r.json();
+ });
+}
+function qpFetchWithRetry(url,tries){
+ tries=tries||3;
+ var n=0;
+ function attempt(){
+  n++;
+  return qpFetchOnce(url,n===1).catch(function(e){
+   if(n<tries)return new Promise(function(res){setTimeout(res,1500);}).then(attempt);
+   throw e;
+  });
+ }
+ return attempt();
+}
 function qpLoad(){
  if(qpPromise)return qpPromise;
- qpPromise=fetch(QP_SRC,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("q"+r.status);return r.json();})
+ qpPromise=qpFetchWithRetry(QP_SRC,3)
+  .catch(function(){return qpFetchWithRetry(QP_SRC_ALT,2);})
+  .catch(function(){qpPromise=null;throw new Error("qp-fail");})
+  .then(function(j){return j;})
   .then(function(j){
    var tpl=document.createElement("template");
    tpl.innerHTML=(j&&j.html)||"";
@@ -1986,6 +2010,19 @@ function qTog(btn){
  box.classList.toggle("show");
  if(box.classList.contains("show"))postRender(box);
 }
+function qpFail(sub){
+ var box=$("#qp-"+sub);
+ if(!box)return;
+ box.innerHTML='<div class="qgroup" data-no-word="1">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+ var b=document.createElement("button");
+ b.type="button";
+ b.className="reveal";
+ b.setAttribute("data-no-word","1");
+ b.textContent="جرّب تاني";
+ b.style.marginTop="10px";
+ b.onclick=function(){qpPromise=null;qBuild(sub);};
+ box.appendChild(b);
+}
 function qBuild(sub){
  var box=$("#qp-"+sub);
  if(!box)return;
@@ -1993,8 +2030,8 @@ function qBuild(sub){
   box.innerHTML='<div class="qgroup" data-no-word="1">بجيب الأسئلة…</div>';
   qpLoad().then(function(ok){
    if(ok)qBuild(sub);
-   else box.innerHTML='<div class="qgroup" data-no-word="1">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
-  });
+   else qpFail(sub);
+  },function(){qpFail(sub);});
   return;
  }
  box.innerHTML="";
