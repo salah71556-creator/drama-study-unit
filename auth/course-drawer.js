@@ -603,6 +603,7 @@
     sheet.appendChild(card);
     sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('open'); });
     document.body.appendChild(sheet);
+    deEmoji(sheet);
     sheet.classList.add('open');
   }
 
@@ -760,6 +761,7 @@
     var body = el('div', 'plan-body');
     wrap.appendChild(body);
     document.body.appendChild(wrap);
+    deEmoji(wrap);
 
     fetch(BOOKS_API + '/books', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -934,6 +936,7 @@
     bar.appendChild(open);
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
+    deEmoji(wrap);
   }
 
   /* the audio overview: a plain player with a speed control */
@@ -972,6 +975,7 @@
     });
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
+    deEmoji(wrap);
   }
 
   function openPlayer(v) {
@@ -1015,6 +1019,7 @@
     wrap.appendChild(bar);
     wrap.appendChild(note);
     document.body.appendChild(wrap);
+    deEmoji(wrap);
 
     function refresh() {
       stored(v.id).then(function (yes) {
@@ -1046,6 +1051,76 @@
       caches.open(VID_CACHE).then(function (c) { return c.delete(videoUrl(v.id)); }).then(function () { note.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a.'; refresh(); });
     });
     refresh();
+  }
+
+  /* Emoji come out as empty boxes on the owner's phone, so every label carries
+     an inline SVG icon instead: one stroke colour, inheriting the text colour. */
+  var ICO_PATHS = {
+    folder: 'M3 7.4h5.2l1.6 2H21v8.9a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 18.3z',
+    books: 'M4 5.4h4.4v13.2H4zM9.4 5.4H14v13.2H9.4zM15.6 6.2l3.5 1-3 11.5-3.5-1z',
+    book: 'M4 5.1c2.6-1 5.2-1 7 0v13.3c-1.8-1-4.4-1-7 0zM20 5.1c-2.6-1-5.2-1-7 0v13.3c1.8-1 4.4-1 7 0z',
+    slides: 'M3.5 4.6h17v11h-17zM8 19.4h8M12 15.6v3.8',
+    doc: 'M6 3.4h8l4 4v13.2H6zM14 3.4v4h4',
+    video: 'M3.4 6.6h11.2v10.8H3.4zM14.6 11l6-3.4v8.8l-6-3.4z',
+    play: 'M8 5.4l10 6.6-10 6.6z',
+    headphones: 'M4.4 15.2v-2.6a7.6 7.6 0 0 1 15.2 0v2.6M4.4 14.2h2.5v6H5.9a1.5 1.5 0 0 1-1.5-1.5zM19.6 14.2h-2.5v6h1a1.5 1.5 0 0 0 1.5-1.5z',
+    bank: 'M3 10.1L12 4.5l9 5.6M5 10.1v9.2M9.6 10.1v9.2M14.4 10.1v9.2M19 10.1v9.2M3 20.4h18',
+    globe: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.6 12h16.8M12 3.5c2.4 2.3 3.6 5.3 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.3-3.6-8.5S9.6 5.8 12 3.5z',
+    pencil: 'M4 20l1-4.2L16.4 4.4a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.2 19z',
+    cap: 'M3 9.6L12 5l9 4.6-9 4.6zM6.6 11.7v4.1c0 1.6 2.4 2.7 5.4 2.7s5.4-1.1 5.4-2.7v-4.1',
+    moon: 'M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6z',
+    gear: 'M12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zM12 3.5l1.2 2.2 2.5-.5.6 2.5 2.2 1.2-1 2.4 1 2.4-2.2 1.2-.6 2.5-2.5-.5L12 20.5l-1.2-2.2-2.5.5-.6-2.5-2.2-1.2 1-2.4-1-2.4 2.2-1.2.6-2.5 2.5.5z',
+    link: 'M9.6 14.4l4.8-4.8M8.2 11.4l-2 2a3.5 3.5 0 0 0 5 5l2-2M15.8 12.6l2-2a3.5 3.5 0 0 0-5-5l-2 2',
+    refresh: 'M20 12a8 8 0 1 1-2.7-6M20 4.6v5.2h-5.2',
+    logout: 'M14 4.6H6.6v14.8H14M11 12h9M17.2 8.6L20.6 12l-3.4 3.4',
+    trash: 'M4.6 7h14.8M9 7V4.8h6V7M6.6 7l1 13h8.8l1-13M10.4 10.4v6.2M13.6 10.4v6.2',
+    flask: 'M9 3.6h6M10 3.6v5.2L5.7 17a1.6 1.6 0 0 0 1.4 2.4h9.8a1.6 1.6 0 0 0 1.4-2.4L14 8.8V3.6',
+    help: 'M9.4 9.2a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6M12 17.3v.2',
+    pin: 'M12 20.8s5.8-5.2 5.8-9.8a5.8 5.8 0 1 0-11.6 0c0 4.6 5.8 9.8 5.8 9.8zM12 11.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z',
+    lock: 'M6.6 10.4h10.8v9.2H6.6zM9.1 10.4V8a2.9 2.9 0 0 1 5.8 0v2.4'
+  };
+  var ICO_EMOJI = {
+    '\u{1F5C2}': 'folder', '\u{1F4C1}': 'folder', '\u{1F4C2}': 'folder',
+    '\u{1F4DA}': 'books', '\u{1F4D5}': 'books',
+    '\u{1F4D6}': 'book', '\u{1F4D7}': 'book', '\u{1F4D8}': 'book', '\u{1F4D9}': 'book',
+    '\u{1F4D1}': 'slides', '\u{1F4C4}': 'doc', '\u{1F4C3}': 'doc', '\u{1F4CB}': 'doc',
+    '\u{1F3AC}': 'video', '\u25B6': 'play', '\u{1F3A7}': 'headphones', '\u{1F3A5}': 'video',
+    '\u{1F3DB}': 'bank', '\u{1F30D}': 'globe', '\u{1F310}': 'globe', '\u{1F5FA}': 'globe',
+    '\u{1F4DD}': 'pencil', '\u270F': 'pencil', '\u{1F393}': 'cap',
+    '\u{1F319}': 'moon', '\u{1F31B}': 'moon', '\u2699': 'gear',
+    '\u{1F517}': 'link', '\u{1F504}': 'refresh', '\u{1F501}': 'refresh', '\u{1F503}': 'refresh',
+    '\u{1F6AA}': 'logout', '\u{1F5D1}': 'trash', '\u{1F9EA}': 'flask',
+    '\u2753': 'help', '\u2754': 'help', '\u{1F4CC}': 'pin', '\u{1F512}': 'lock', '\u{1F513}': 'lock'
+  };
+  function svgIcon(name) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'ic');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', ICO_PATHS[name] || ICO_PATHS.doc);
+    s.appendChild(p);
+    return s;
+  }
+  function deEmoji(root) {
+    if (!root || !document.createTreeWalker || !window.NodeFilter) return;
+    var w = document.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
+    var nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var chars = Array.from(node.nodeValue || ''), hit = false, out = [];
+      chars.forEach(function (ch) {
+        if (ch === '\uFE0F' || ch === '\u200D') { hit = true; return; }
+        if (ICO_EMOJI[ch]) { out.push(svgIcon(ICO_EMOJI[ch])); hit = true; return; }
+        out.push(document.createTextNode(ch));
+      });
+      if (!hit) return;
+      var frag = document.createDocumentFragment();
+      out.forEach(function (x) { frag.appendChild(x); });
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
   }
 
   function build() {
@@ -1174,6 +1249,10 @@
     DRW.appendChild(foot);
 
     document.body.appendChild(DRW);
+    deEmoji(DRW);
+    if (window.MutationObserver) {
+      new MutationObserver(function () { deEmoji(DRW); }).observe(DRW, { childList: true, subtree: true });
+    }
 
     BD = el('div', 'drawer-backdrop');
     BD.id = 'courseDrawerBackdrop';

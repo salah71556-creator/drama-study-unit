@@ -213,3 +213,7 @@ body.dark-mode .course-drawer .course-tag{color:#b9c4d2}
 /* a unit that has slides or audio but no video still gets its own name */
 .course-drawer .media-sec{font:800 11.5px/1.6 "Segoe UI",system-ui,sans-serif;color:#8A6D3B;padding:8px 10px 2px}
 body.dark-mode .course-drawer .media-sec{color:#d9b45c}
+
+/* one-colour inline icons: the emoji they replace showed as empty boxes */
+.course-drawer svg.ic,.video-sheet svg.ic,.drama-sheet svg.ic,.plan-sheet svg.ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}
+.course-drawer .section-label svg.ic{width:16px;height:16px;stroke-width:1.8}
