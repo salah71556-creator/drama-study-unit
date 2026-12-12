@@ -1,0 +1,54 @@
+/* ══ شاشة المادة (المواصفة، القسم 3) ══════════════════════════════════════
+   شبكة المصادر: الكتاب بعرض العمودين، وأربعة مصادر 2×2، وصف «قيد الإنشاء»
+   مطوي. كل الأرقام بتيجي من الـAPI وقت العرض؛ اللي مش معروف بيختفي. */
+
+.sh-home{--sh-bg:#FAF6EE;--sh-card:#FFFDF9;--sh-soft:#F3ECE0;--sh-tx:#141E2B;--sh-mu:#525866;
+  --sh-gold:#8A6D2F;--sh-bd:#E5D9C3;--sh-ok-bg:#E3F2E9;--sh-ok-tx:#1F7A4D;
+  --sh-wip-bg:#FEF3C7;--sh-wip-tx:#92400E;--sh-soon-bg:#ECE7DC;--sh-soon-tx:#7A7364;
+  padding:0 16px 24px;background:var(--sh-bg);color:var(--sh-tx)}
+body.dark-mode .sh-home,html.site-dark .sh-home,body.dk .sh-home{
+  --sh-bg:#0F1722;--sh-card:#182332;--sh-soft:#141E2B;--sh-tx:#F4F6F9;--sh-mu:#9CA6B5;
+  --sh-gold:#E2B857;--sh-bd:#2A394E;--sh-ok-bg:rgba(94,234,212,.14);--sh-ok-tx:#5EEAD4;
+  --sh-wip-bg:rgba(226,184,87,.16);--sh-wip-tx:#E2B857;--sh-soon-bg:#1F2A3A;--sh-soon-tx:#8C97A8}
+
+.sh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 20px}
+.sh-card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:104px;padding:14px;
+  border:1px solid var(--sh-bd);border-radius:16px;background:var(--sh-card);color:var(--sh-tx);
+  text-decoration:none;text-align:right;box-shadow:0 1px 2px rgba(20,30,43,.06);cursor:pointer;
+  font-family:inherit}
+.sh-card.wide{grid-column:1 / -1;min-height:88px;border:1.5px solid var(--sh-gold)}
+.sh-card .sh-ico{width:22px;height:22px;color:var(--sh-gold);flex:0 0 auto;align-self:flex-end}
+.sh-card .sh-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sh-card .sh-t{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-card .sh-d{font-size:12px;line-height:1.4;color:var(--sh-mu)}
+.sh-card .sh-badge{align-self:flex-start;margin-top:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
+  background:var(--sh-ok-bg);color:var(--sh-ok-tx)}
+.sh-card.wip{border-style:dashed;border-color:var(--sh-bd)}
+.sh-card.wip .sh-ico{opacity:.75}
+.sh-card.wip .sh-badge{background:var(--sh-wip-bg);color:var(--sh-wip-tx);display:inline-flex;align-items:center;gap:6px}
+.sh-card.wip .sh-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;
+  animation:shPulse 1.6s infinite}
+@keyframes shPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.sh-card.soon{pointer-events:none;opacity:.55;box-shadow:none;border-style:solid}
+.sh-card.soon .sh-badge{background:var(--sh-soon-bg);color:var(--sh-soon-tx)}
+.sh-card:active{transform:scale(.995)}
+
+.sh-h{font-size:15px;font-weight:800;margin:0 0 8px}
+.sh-acc{display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.sh-unit{border:1px solid var(--sh-bd);border-radius:12px;background:var(--sh-card);overflow:hidden}
+.sh-sum{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 12px;border:0;background:none;
+  color:var(--sh-tx);font-family:inherit;text-align:right;cursor:pointer}
+.sh-num{flex:0 0 auto;width:28px;height:28px;border-radius:8px;background:var(--sh-soft);color:var(--sh-gold);
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;direction:ltr}
+.sh-sum .sh-name{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-sum .sh-meta{font-size:12px;line-height:1.4;color:var(--sh-mu);white-space:nowrap}
+.sh-sum .sh-chev{flex:0 0 auto;width:18px;height:18px;color:var(--sh-mu);transition:transform .2s}
+.sh-unit.open .sh-chev{transform:rotate(180deg)}
+.sh-lessons{display:none;padding:0 12px 8px;border-inline-end:2px solid var(--sh-gold);margin-inline-end:12px}
+.sh-unit.open .sh-lessons{display:block}
+.sh-lesson{display:flex;align-items:center;width:100%;min-height:48px;padding:0 8px;border:0;background:none;
+  color:var(--sh-tx);font-family:inherit;font-size:13px;font-weight:600;text-align:right;cursor:pointer;gap:8px}
+.sh-lesson .sh-ld{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-lesson .sh-dot{width:6px;height:6px;border-radius:50%;background:var(--sh-ok-tx);flex:0 0 auto}
+.sh-note{font-size:12px;color:var(--sh-mu);padding:10px 2px}

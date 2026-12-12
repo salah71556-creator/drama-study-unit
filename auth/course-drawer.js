@@ -1829,3 +1829,15 @@
   else boot();
   [400, 1200, 2400].forEach(function (t) { setTimeout(boot, t); });
 })();
+
+  /* ── شاشة المادة (المواصفة §3) ───────────────────────────────────────────
+     بتحمّل خلف ?ui=2 لحد ما تتراجع، وبعدها بتبقى الافتراضي */
+  if (/[?&]ui=2\b/.test(location.search)) {
+    var shc = document.createElement('link');
+    shc.rel = 'stylesheet';
+    shc.href = new URL('../auth/subject-home.css', location.href).href;
+    document.head.appendChild(shc);
+    var shj = document.createElement('script');
+    shj.src = new URL('../auth/subject-home.js', location.href).href;
+    document.head.appendChild(shj);
+  }
