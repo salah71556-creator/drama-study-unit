@@ -50,11 +50,11 @@ const GIT_MAX = 16 * 1024 * 1024;        /* larger than this, KV keeps the only 
 const STAGE_TTL = 3600;                  /* how long a fresh upload waits in KV for Pages */
 const MAX_COVER = 400 * 1024;
 const MAX_BOOKS = 60;
-const MAX_VIDEO = 20 * 1024 * 1024;
+const MAX_VIDEO = 40 * 1024 * 1024;
 const MAX_VIDEOS = 200;
-const MAX_SLIDE = 20 * 1024 * 1024;
+const MAX_SLIDE = 40 * 1024 * 1024;
 const MAX_SLIDES = 200;
-const MAX_AUDIO = 20 * 1024 * 1024;
+const MAX_AUDIO = 40 * 1024 * 1024;
 const MAX_AUDIOS = 200;
 const AUDIO_TYPES = {
   mp3: "audio/mpeg",
@@ -196,6 +196,97 @@ async function commitFile(env, path, bytes, note) {
     }
   }
   return false;
+}
+
+/* ── the bytes of a big upload ──────────────────────────────────────────────
+   A 26 MB file base64'd in one go does not fit in a Worker's memory, so a file
+   over GIT_MAX goes to the repo straight off the upload stream: the request
+   body is turned into base64 piece by piece and the JSON body of the GitHub
+   call is built as a stream too, so nothing holds the whole file twice. */
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+function b64Stream(readable) {
+  let carry = new Uint8Array(0);
+  return readable.pipeThrough(new TransformStream({
+    transform(chunk, ctrl) {
+      let buf = chunk;
+      if (carry.length) {
+        buf = new Uint8Array(carry.length + chunk.length);
+        buf.set(carry, 0);
+        buf.set(chunk, carry.length);
+      }
+      const n = buf.length - (buf.length % 3);
+      if (n) {
+        let out = "";
+        for (let i = 0; i < n; i += 3) {
+          const a = buf[i], b = buf[i + 1], c = buf[i + 2];
+          out += B64[a >> 2] + B64[((a & 3) << 4) | (b >> 4)] + B64[((b & 15) << 2) | (c >> 6)] + B64[c & 63];
+        }
+        ctrl.enqueue(new TextEncoder().encode(out));
+      }
+      carry = buf.slice(n);
+    },
+    flush(ctrl) {
+      if (!carry.length) return;
+      let out;
+      if (carry.length === 1) {
+        const a = carry[0];
+        out = B64[a >> 2] + B64[(a & 3) << 4] + "==";
+      } else {
+        const a = carry[0], b = carry[1];
+        out = B64[a >> 2] + B64[((a & 3) << 4) | (b >> 4)] + B64[(b & 15) << 2] + "=";
+      }
+      ctrl.enqueue(new TextEncoder().encode(out));
+    },
+  }));
+}
+
+async function commitStream(env, path, stream, note) {
+  if (!env.GH_TOKEN || !stream) return false;
+  const meta = JSON.stringify({ message: "shelf: " + (note || path), branch: GH_BRANCH });
+  const head = new TextEncoder().encode(meta.slice(0, -1) + ',"content":"');
+  const tail = new TextEncoder().encode('"}');
+  const body = new ReadableStream({
+    async start(ctrl) {
+      ctrl.enqueue(head);
+      const reader = b64Stream(stream).getReader();
+      for (;;) {
+        const step = await reader.read();
+        if (step.done) break;
+        ctrl.enqueue(step.value);
+      }
+      ctrl.enqueue(tail);
+      ctrl.close();
+    },
+  });
+  try {
+    const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + path, {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer " + env.GH_TOKEN,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "study-books-worker",
+        "Content-Type": "application/json",
+      },
+      body,
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* the repo first: that copy is the one every reader gets. A file small enough
+   to hold in memory also gets an hour in KV, so it opens before Pages
+   publishes the commit. */
+async function storeFile(env, path, file, kvKey, meta) {
+  if (file.size > GIT_MAX) {
+    return await commitStream(env, path, file.stream(), meta.title);
+  }
+  const buf = await file.arrayBuffer();
+  const inRepo = await commitFile(env, path, buf, meta.title);
+  await env.BOOKS.put(kvKey, buf, Object.assign({ metadata: meta }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  return inRepo;
 }
 
 async function removeFile(env, path, note) {
@@ -593,7 +684,6 @@ async function uploadVideo(request, env, origin) {
   const list = await readIndex(env, "vindex");
   if (list.length >= MAX_VIDEOS) return json({ ok: false, error: "shelf_full" }, 507, origin);
 
-  const buf = await file.arrayBuffer();
   const id = newId();
   const rec = {
     id,
@@ -601,17 +691,13 @@ async function uploadVideo(request, env, origin) {
     title: clean(form.get("title"), 140) || "فيديو",
     section: clean(form.get("section"), 140),
     duration: Math.max(0, Math.min(36000, parseInt(form.get("duration") || "0", 10) || 0)),
-    size: buf.byteLength,
+    size: file.size,
     added: Date.now(),
   };
 
-  const inRepo = buf.byteLength <= GIT_MAX
-    ? await commitFile(env, "videos/files/" + id + ".mp4", buf, rec.title)
-    : false;
-
-  await env.BOOKS.put("v:" + id, buf, Object.assign({
-    metadata: { title: rec.title, subject: rec.subject, size: rec.size },
-  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  const inRepo = await storeFile(env, "videos/files/" + id + ".mp4", file, "v:" + id, {
+    title: rec.title, subject: rec.subject, size: rec.size,
+  });
   list.unshift(rec);
   await writeIndex(env, list, "vindex");
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
@@ -642,7 +728,6 @@ async function uploadSlide(request, env, origin) {
   const list = await readIndex(env, "sindex");
   if (list.length >= MAX_SLIDES) return json({ ok: false, error: "shelf_full" }, 507, origin);
 
-  const buf = await file.arrayBuffer();
   const id = newId();
   const ext = slideExt(file.name, file.type);
   const rec = {
@@ -651,17 +736,13 @@ async function uploadSlide(request, env, origin) {
     subject: clean(form.get("subject"), 40),
     title: clean(form.get("title"), 140) || "سلايدات",
     section: clean(form.get("section"), 140),
-    size: buf.byteLength,
+    size: file.size,
     added: Date.now(),
   };
 
-  const inRepo = buf.byteLength <= GIT_MAX
-    ? await commitFile(env, "slides/files/" + id + "." + ext, buf, rec.title)
-    : false;
-
-  await env.BOOKS.put("s:" + id, buf, Object.assign({
-    metadata: { title: rec.title, subject: rec.subject, size: rec.size, ext: ext },
-  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  const inRepo = await storeFile(env, "slides/files/" + id + "." + ext, file, "s:" + id, {
+    title: rec.title, subject: rec.subject, size: rec.size, ext: ext,
+  });
   list.unshift(rec);
   await writeIndex(env, list, "sindex");
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
@@ -692,7 +773,6 @@ async function uploadAudio(request, env, origin) {
   const list = await readIndex(env, "aindex");
   if (list.length >= MAX_AUDIOS) return json({ ok: false, error: "shelf_full" }, 507, origin);
 
-  const buf = await file.arrayBuffer();
   const id = newId();
   const ext = audioExt(file.name, file.type);
   const rec = {
@@ -701,17 +781,13 @@ async function uploadAudio(request, env, origin) {
     subject: clean(form.get("subject"), 40),
     title: clean(form.get("title"), 140) || "ملخص صوتي",
     section: clean(form.get("section"), 140),
-    size: buf.byteLength,
+    size: file.size,
     added: Date.now(),
   };
 
-  const inRepo = buf.byteLength <= GIT_MAX
-    ? await commitFile(env, "audio/files/" + id + "." + ext, buf, rec.title)
-    : false;
-
-  await env.BOOKS.put("a:" + id, buf, Object.assign({
-    metadata: { title: rec.title, subject: rec.subject, size: rec.size, ext: ext },
-  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  const inRepo = await storeFile(env, "audio/files/" + id + "." + ext, file, "a:" + id, {
+    title: rec.title, subject: rec.subject, size: rec.size, ext: ext,
+  });
   list.unshift(rec);
   await writeIndex(env, list, "aindex");
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
