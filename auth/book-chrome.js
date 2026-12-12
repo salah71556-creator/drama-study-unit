@@ -110,6 +110,19 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintBookFrames);
+  document.addEventListener('pointerdown', function (ev) {
+    var p = document.getElementById('wpop');
+    if (!p || !p.classList.contains('on')) return;
+    if (ev.target === p || (p.contains && p.contains(ev.target))) return;
+    p.classList.remove('on');
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      var p = document.getElementById('wpop');
+      if (p) p.classList.remove('on');
+    }
+  }, false);
+
   window.addEventListener('load', paintBookFrames);
   [400, 1200, 2600, 5000].forEach(function (t) { setTimeout(paintBookFrames, t); });
 
@@ -218,6 +231,192 @@
   /* phonetics came with a second file: the written exercises */
   var LIVE_EXTRA = { phonetics: { file: 'phonetics-questions.html', label: 'أسئلة الكتاب', back: 'الكتاب' } };
 
+  /* ── معنى الكلمة من مكتبة المادة ─────────────────────────────────────
+     الكتاب نفسه جوه فريم، فالضغط بيحصل هناك. بنقرا الكلمة اللي تحت الصباع
+     من نص الفريم، وندوّر عليها في books/pages/<المادة>/words.json، ونطلع
+     بابل صغيرة في الصفحة الكبيرة. الكلمة اللي مش في المكتبة مابتطلعش حاجة:
+     مفيش ترجمة من عندنا. */
+  var WORD_DICT = { subject: '', map: null, pending: null };
+
+  function wpopCSS() {
+    if (document.getElementById('wpopCSS')) return;
+    var s = document.createElement('style');
+    s.id = 'wpopCSS';
+    s.textContent =
+      '#wpop{position:fixed;z-index:1400;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;' +
+      'background:#fffdf9;color:#1f2933;border:1px solid #e2d8c3;border-radius:14px;padding:12px 14px 13px;' +
+      'box-shadow:0 10px 30px rgba(12,26,42,.22);font:inherit;font-size:.95em;line-height:1.6;direction:rtl;text-align:right;display:none}' +
+      '#wpop.on{display:block}' +
+      '#wpop .wp-en{direction:ltr;text-align:left;font-weight:700;font-size:1.02em;color:#0e2a44;margin:0 0 4px;word-break:break-word}' +
+      '#wpop .wp-ar{color:#243447}' +
+      '#wpop .wp-ex{margin-top:6px;font-size:.84em;color:#5d6b7a;direction:ltr;text-align:left}' +
+      '#wpop .wp-x{position:absolute;top:6px;left:6px;width:34px;height:34px;border:0;background:transparent;' +
+      'color:#8a94a0;font-size:1em;line-height:1;cursor:pointer;border-radius:10px}' +
+      '#wpop .wp-x:active{background:#f0ece2}' +
+      'body.dark-mode #wpop{background:#16202c;color:#e7edf4;border-color:#2a3a4d;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
+      'body.dark-mode #wpop .wp-en{color:#f0d48a}' +
+      'body.dark-mode #wpop .wp-ar{color:#dbe6f1}' +
+      'body.dark-mode #wpop .wp-ex{color:#9fb0c2}' +
+      'body.dark-mode #wpop .wp-x{color:#8fa0b3}';
+    document.head.appendChild(s);
+  }
+
+  function wpopEl() {
+    var el = document.getElementById('wpop');
+    if (el) return el;
+    wpopCSS();
+    el = document.createElement('div');
+    el.id = 'wpop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-live', 'polite');
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'wp-x';
+    x.setAttribute('aria-label', 'اقفل المعنى');
+    x.textContent = '✕';
+    x.addEventListener('click', function (e) { e.stopPropagation(); wpopHide(); }, false);
+    el.appendChild(x);
+    el.addEventListener('click', function (e) { e.stopPropagation(); }, false);
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function wpopHide() {
+    var el = document.getElementById('wpop');
+    if (el) el.classList.remove('on');
+  }
+
+  function wpopShow(word, entry, cx, cy) {
+    var el = wpopEl();
+    el.textContent = '';
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'wp-x';
+    x.setAttribute('aria-label', 'اقفل المعنى');
+    x.textContent = '✕';
+    x.addEventListener('click', function (e) { e.stopPropagation(); wpopHide(); }, false);
+    el.appendChild(x);
+    var en = document.createElement('div'); en.className = 'wp-en'; en.textContent = entry.en || word;
+    var ar = document.createElement('div'); ar.className = 'wp-ar'; ar.textContent = entry.ar || '';
+    el.appendChild(en); el.appendChild(ar);
+    if (entry.ex) {
+      var ex = document.createElement('div'); ex.className = 'wp-ex'; ex.textContent = entry.ex;
+      el.appendChild(ex);
+    }
+    el.classList.add('on');
+    /* تحت الصباع لو فيه مساحة، وفوقه لو لأ، وجوّه الشاشة في كل الأحوال */
+    var q = el.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(8, Math.min(cx - q.width / 2, vw - q.width - 8));
+    var top = cy + 14;
+    if (top + q.height > vh - 8) top = Math.max(8, cy - q.height - 14);
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+  }
+
+  function wordDict() {
+    var id = subjectId();
+    if (WORD_DICT.map && WORD_DICT.subject === id) return Promise.resolve(WORD_DICT.map);
+    if (WORD_DICT.pending && WORD_DICT.subject === id) return WORD_DICT.pending;
+    WORD_DICT.subject = id;
+    WORD_DICT.map = null;
+    WORD_DICT.pending = fetch(new URL('../books/pages/' + id + '/words.json', location.href).href, { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var map = {};
+        if (j && j.words) {
+          j.words.forEach(function (w) {
+            if (!w || !w.en) return;
+            var k = String(w.en).toLowerCase().trim();
+            if (!map[k]) map[k] = w;
+          });
+        }
+        WORD_DICT.map = map;
+        return map;
+      })
+      .catch(function () { WORD_DICT.map = {}; return WORD_DICT.map; });
+    return WORD_DICT.pending;
+  }
+
+  function wordAtPoint(doc, x, y) {
+    var r = null;
+    try {
+      if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(x, y);
+      else if (doc.caretPositionFromPoint) {
+        var pos = doc.caretPositionFromPoint(x, y);
+        if (pos) { r = doc.createRange(); r.setStart(pos.offsetNode, pos.offset); r.setEnd(pos.offsetNode, pos.offset); }
+      }
+    } catch (e) { return null; }
+    if (!r || !r.startContainer || r.startContainer.nodeType !== 3) return null;
+    var t = r.startContainer.nodeValue || '';
+    var i = r.startOffset, a = i, b = i;
+    var isWordChar = function (ch) { return /[A-Za-z'\-]/.test(ch); };
+    while (a > 0 && isWordChar(t.charAt(a - 1))) a--;
+    while (b < t.length && isWordChar(t.charAt(b))) b++;
+    var w = t.slice(a, b).replace(/^[-']+|[-']+$/g, '');
+    if (w.length < 3 || !/[A-Za-z]/.test(w)) return null;
+    return w;
+  }
+
+  function bindWordLookup(f) {
+    var doc = null;
+    try { doc = f.contentDocument; } catch (e) { doc = null; }
+    if (!doc || doc.__wpopBound) return;
+    doc.__wpopBound = true;
+    wordDict();
+
+    /* بنقرا الكلمة من نص الفريم، والبابل بتتطلع في الصفحة الكبيرة */
+    function lookup(fx, fy) {
+      var word = wordAtPoint(doc, fx, fy);
+      if (!word) { wpopHide(); return; }
+      var fr = f.getBoundingClientRect();
+      var cx = fr.left + fx, cy = fr.top + fy;
+      wordDict().then(function (map) {
+        if (!map) { wpopHide(); return; }
+        var hit = map[word.toLowerCase()];
+        if (!hit) {
+          var low = word.toLowerCase();
+          for (var k in map) {
+            if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+            if (k.split(/[^a-z']+/).indexOf(low) >= 0) { hit = map[k]; break; }
+          }
+        }
+        if (!hit) { wpopHide(); return; }   /* مش في المكتبة: مفيش اختراع */
+        wpopShow(word, hit, cx, cy);
+      });
+    }
+
+    var lastAt = 0, lastX = -1, lastY = -1;
+    function fresh(x, y) {
+      var now = Date.now();
+      if (now - lastAt < 450 && Math.abs(x - lastX) < 8 && Math.abs(y - lastY) < 8) return false;
+      lastAt = now; lastX = x; lastY = y;
+      return true;
+    }
+    /* جوّه الفريم: الكتاب بياكل الـclick في أماكن كتير، فبنسمع على pointerup كمان */
+    function inFrame(ev) {
+      if (!ev || typeof ev.clientX !== 'number') return;
+      if (!fresh(ev.clientX, ev.clientY)) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      if (tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'LABEL') return;
+      lookup(ev.clientX, ev.clientY);
+    }
+    /* لو حاجة فوق الفريم مسكت الضغط، بنترجم الإحداثيات ونقراها برضه */
+    function overFrame(ev) {
+      if (!ev || typeof ev.clientX !== 'number') return;
+      var top = document.elementFromPoint(ev.clientX, ev.clientY);
+      if (top !== f) return;
+      var fr = f.getBoundingClientRect();
+      if (!fresh(ev.clientX, ev.clientY)) return;
+      lookup(ev.clientX - fr.left, ev.clientY - fr.top);
+    }
+    doc.addEventListener('pointerup', inFrame, true);
+    doc.addEventListener('click', inFrame, true);
+    document.addEventListener('pointerup', overFrame, true);
+    document.addEventListener('click', overFrame, true);
+    doc.addEventListener('scroll', function () { wpopHide(); }, true);
+  }
+
   function liveFrame() { return document.getElementById('bkLiveBook'); }
 
   function mountLiveBook() {
@@ -232,6 +431,7 @@
     document.body.classList.add('has-live-book');
     f.addEventListener('load', function () {
       bindFrameFocus(f);
+      bindWordLookup(f);
       if (document.body.classList.contains('bk-focus')) { focusFrame(false); focusFrame(true); }
       liftCurtain();
     });
@@ -785,7 +985,7 @@
     try { var sel = window.getSelection(); return !!(sel && String(sel).length); } catch (e) { return false; }
   }
   function popoverOpen() {
-    var ids = ['wordPopover', 'wordToast', 'selTool'];
+    var ids = ['wordPopover', 'wordToast', 'selTool', 'wpop'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el && (el.classList.contains('on') || el.classList.contains('show') || getComputedStyle(el).display === 'block')) return true;
