@@ -1,10 +1,10 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r187-dark-links";
+var VERSION="r188-lean";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
-var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","study-assistant.js","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
+var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
