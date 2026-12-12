@@ -120,7 +120,7 @@
     }
   }, false);
 
-  window.addEventListener('load', paintBookFrames);
+  window.addEventListener('load', function () { paintBookFrames(); setTimeout(warmCache, 1200); });
   [400, 1200, 2600, 5000].forEach(function (t) { setTimeout(paintBookFrames, t); });
 
   var btn = null;
@@ -520,6 +520,47 @@
   }
 
   function liveFrame() { return document.getElementById('bkLiveBook'); }
+
+  /* ── أول زيارة: الصفحة نفسها مش بتتحكم فيها الـSW لحظة تثبيتها، فمش بتتخزن.
+     بنعمل «تسخين» مرة واحدة بعد ما الـSW يبقى جاهز: نفس الملفات بتتطلب تاني
+     وبتعدي على الـSW فبتتخزن، فالطالب اللي فتح الكتاب مرة واحدة يلاقيه أوفلاين. */
+  /* ── قسم جوه الصفحة (زي بنك الأسئلة) بدل الكتاب ────────────────────────
+     الكتاب الحي عايش في إطار ثابت فوق الصفحة، فأي قسم بيترسم في حاوية
+     الصفحة الأصلية بيبقى مستخبي ورا الإطار. الدالة دي بتشيل الإطار وتفضي
+     المكان للحاوية، وبترجّعه لما تقفل. */
+  function sectionMode(on) {
+    document.body.classList.toggle('bk-in-section', !!on);
+    /* الإطار ثابت فوق الصفحة، فلازم يتشال بالعافية — قواعد الستايل لوحدها
+       بتتغلب عليها قواعد تانية بـ!important */
+    var f = document.getElementById('bkLiveBook');
+    if (f) {
+      if (on) f.style.setProperty('display', 'none', 'important');
+      else f.style.removeProperty('display');
+    }
+    if (on) {
+      document.body.classList.remove('bk-focus');
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+
+  function warmCache() {
+    try {
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+      if (sessionStorage.getItem('bk-warmed') === '1') return;
+      sessionStorage.setItem('bk-warmed', '1');
+      var id = subjectId();
+      var urls = [location.href, 'study-assistant.js'];
+      var live = LIVE_BOOKS[id];
+      if (live) urls.push(new URL('../books/live/' + live, location.href).href);
+      var words = new URL('../books/pages/' + id + '/words.json', location.href).href;
+      urls.push(words);
+      urls.forEach(function (u) {
+        setTimeout(function () {
+          fetch(u, { cache: 'reload' }).catch(function () {});
+        }, 400);
+      });
+    } catch (e) {}
+  }
 
   function mountLiveBook() {
     var id = subjectId(), file = LIVE_BOOKS[id];
@@ -1005,6 +1046,38 @@
     base.insertAdjacentElement('afterend', b);
   }
 
+  /* قسم الأسئلة: زرار الصفحة مستخبي في شريط مخفي، فبنحط له صف في الدروج
+     يفتحه ويقفله (وبيسيب مكان الإطار وقت ما هو مفتوح) */
+  function addQuestionsRow() {
+    var d = document.getElementById('sideDrawer');
+    if (!d || document.getElementById('sec-questions')) return;
+    if (!document.getElementById('questionsBtn')) return;
+    var base = document.getElementById('sec-sharh') || document.getElementById('sec-vocab') ||
+               document.getElementById('sec-book') || document.getElementById('sec-index') ||
+               d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
+    if (!base) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drawer-item';
+    b.id = 'sec-questions';
+    b.innerHTML = rowHtml('flask', 'الأسئلة');
+    b.addEventListener('click', function () {
+      if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
+      var dd = document.getElementById('sideDrawer');
+      if (dd && dd.classList.contains('open')) {
+        var back = document.querySelector('.drawer-backdrop');
+        if (back) back.click();
+      }
+      setTimeout(function () {
+        try {
+          if (document.body.classList.contains('bk-in-section')) window.BookChrome.closeSection();
+          else window.BookChrome.openSection('questionsBtn');
+        } catch (e) {}
+      }, 220);
+    });
+    base.insertAdjacentElement('afterend', b);
+  }
+
   function drawerRowByText(word) {
     var d = document.getElementById('sideDrawer');
     if (!d) return null;
@@ -1227,7 +1300,16 @@
     pad: padClearOfFloats, dock: buildDock, focus: function (v) {
       document.body.classList.toggle('bk-focus', v === undefined ? undefined : !!v);
     },
-    flip: flipView, view: bookView, canFlip: canFlip
+    flip: flipView, view: bookView, canFlip: canFlip,
+    section: sectionMode,
+    /* قسم جوه الصفحة: بنسيب مكان الإطار، وبعدين بندوس زر القسم اللي في الصفحة */
+    openSection: function (id) {
+      sectionMode(true);
+      var ok = click(id);
+      if (!ok) { sectionMode(false); return false; }
+      return true;
+    },
+    closeSection: function () { sectionMode(false); }
   };
 
   /* the floating +/− pair sat on top of the page text; pinch-zoom stays */
@@ -1266,12 +1348,12 @@
     buildDock();
     dropZoomPair();
     dropAudio();
-    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 1000);
-    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 2200);
+    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); addQuestionsRow(); }, 1000);
+    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); addQuestionsRow(); }, 2200);
     document.addEventListener('click', function () {
       setTimeout(orderDrawer, 120);
-      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 150);
-      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 700);
+      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); addQuestionsRow(); }, 150);
+      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); addQuestionsRow(); }, 700);
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();

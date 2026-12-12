@@ -225,3 +225,12 @@ body.has-live-book{overflow:hidden !important}
 /* أهداف اللمس 44 في فوتر المواد */
 #siteFooter a,#siteFooter button,.soc,.site-footer a{min-width:44px !important;min-height:44px !important;
   display:inline-flex;align-items:center;justify-content:center}
+
+/* قسم جوه الصفحة (بنك الأسئلة مثلاً): الإطار بيسيب المكان للحاوية الأصلية */
+body.bk-in-section .bk-live-book{display:none !important}
+body.bk-in-section{overflow:auto !important}
+body.bk-in-section #bookViewport.book-viewport,
+body.bk-in-section #wrap.wrap,
+body.bk-in-section #bookWrap{position:static !important;display:block !important;
+  top:auto !important;height:auto !important;min-height:70vh;margin:0 !important;padding-top:8px !important}
+body.bk-in-section .bk-dock,body.bk-in-section .bk-header{opacity:1 !important}
