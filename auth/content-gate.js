@@ -182,6 +182,7 @@
     document.documentElement.style.setProperty('--gate-bar-h', h + 'px');
   }
   function offerSignIn() {
+    watchVideo();
     if (bar || !document.body) return;
     if (barDismissed()) return;
     if (videoOnScreen()) return;   /* مش فوق المشغل */
@@ -225,6 +226,19 @@
     window.addEventListener('resize', layoutBar);
     window.addEventListener('orientationchange', layoutBar);
     setTimeout(layoutBar, 60);
+  }
+
+  /* فيديو شغال أو شاشة كاملة: الشريط بيسيب المكان فورًا */
+  function watchVideo() {
+    if (window.__gateVideoWatch) return;
+    window.__gateVideoWatch = true;
+    document.addEventListener('play', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'VIDEO') hideBar();
+    }, true);
+    document.addEventListener('fullscreenchange', function () {
+      if (document.fullscreenElement) hideBar();
+    }, false);
   }
 
   function hideBar() {
