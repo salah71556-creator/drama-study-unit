@@ -182,3 +182,6 @@ body.dark-mode .books-note{color:#8f9aa8}
 .course-drawer .video-item .badge-count{direction:ltr;unicode-bidi:isolate}
 .course-drawer .video-item .v-state{margin-inline-start:6px;font:800 10.5px/1 inherit;color:#2e7d52}
 .course-drawer .video-item .v-state:empty{display:none}
+body.dark-mode .book-link{background:#182740;border-color:#24344d;color:#d8b45c}
+body.dark-mode .video-item .v-state{color:#6fcf97}
+body.dark-mode .drawer-panel .nav-item .badge-count{background:rgba(216,180,92,.16);color:#d8b45c}
