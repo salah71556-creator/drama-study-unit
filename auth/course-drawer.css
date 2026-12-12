@@ -269,9 +269,9 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-rule{height:1px;background:rgba(201,211,224,.14);margin:0 14px}
 .au-speeds{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:12px 14px 14px;scrollbar-width:none}
 .au-speeds::-webkit-scrollbar{display:none}
-.au-chip{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:8px 12px;font:700 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.au-chip{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:7px 10px;font:700 11.5px/1 inherit;cursor:pointer;white-space:nowrap}
 .au-chip.on{border-color:#e8c98a;color:#f0d79a;background:rgba(232,201,138,.10)}
-.audio-sheet .sub-btn{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:8px 12px;font:800 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.audio-sheet .sub-btn{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:7px 10px;font:800 11.5px/1 inherit;cursor:pointer;white-space:nowrap}
 .audio-sheet .sub-btn.on{border-color:#e8c98a;color:#f0d79a}
 .au-now{background:linear-gradient(180deg,#16233a,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;padding:14px 16px 18px;margin-bottom:18px}
 .au-now[hidden]{display:none}

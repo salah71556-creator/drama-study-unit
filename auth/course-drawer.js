@@ -1072,7 +1072,7 @@
     var subBtn = el('button', 'speed sub-btn', '\u0627\u0644\u0646\u0635');
     subBtn.type = 'button';
     subBtn.hidden = true;
-    bar.appendChild(subBtn);
+    bar.insertBefore(subBtn, bar.firstChild);   /* first in the row, so it never gets cut */
     card.appendChild(bar);
     wrap.appendChild(card);
     wrap.appendChild(au);
