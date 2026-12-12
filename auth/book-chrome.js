@@ -112,7 +112,7 @@
     translation: 'translation.html', phonetics: 'phonetics.html'
   };
   /* phonetics came with a second file: the written exercises */
-  var LIVE_EXTRA = { phonetics: { file: 'phonetics-questions.html', label: '\u{1F9EA} أسئلة الكتاب', back: '\u{1F4D6} الكتاب' } };
+  var LIVE_EXTRA = { phonetics: { file: 'phonetics-questions.html', label: 'أسئلة الكتاب', back: 'الكتاب' } };
 
   function liveFrame() { return document.getElementById('bkLiveBook'); }
 
@@ -156,14 +156,14 @@
     b.type = 'button';
     b.className = 'drawer-item';
     b.id = 'sec-liveExtra';
-    b.textContent = extra.label;
+    b.innerHTML = rowHtml('flask', extra.label);
     b.addEventListener('click', function () {
       var f = liveFrame();
       if (!f) return;
       var onQuestions = f.getAttribute('data-view') === 'questions';
       f.src = new URL('../books/live/' + (onQuestions ? LIVE_BOOKS[subjectId()] : extra.file), location.href).href;
       f.setAttribute('data-view', onQuestions ? 'book' : 'questions');
-      b.textContent = onQuestions ? extra.label : extra.back;
+      b.innerHTML = onQuestions ? rowHtml('flask', extra.label) : rowHtml('book', extra.back);
       if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
     });
     base.insertAdjacentElement('afterend', b);
@@ -521,13 +521,20 @@
 
   /* the subject's sections, the way الصوتيات has them: a section appears only
      when that subject's own material has it and the page already has the view */
+  /* emoji showed as empty boxes on the owner's phone, so the rows carry line icons */
+  var ROW_ICO = {
+    book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.1c2.6-1 5.2-1 7 0v13.3c-1.8-1-4.4-1-7 0z"/><path d="M20 5.1c-2.6-1-5.2-1-7 0v13.3c1.8-1 4.4-1 7 0z"/></svg>',
+    index: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.6L12 5l9 4.6-9 4.6z"/><path d="M6.6 11.7v4.1c0 1.6 2.4 2.7 5.4 2.7s5.4-1.1 5.4-2.7v-4.1"/></svg>',
+    flask: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.6h6"/><path d="M10 3.6v5.2L5.7 17a1.6 1.6 0 0 0 1.4 2.4h9.8a1.6 1.6 0 0 0 1.4-2.4L14 8.8V3.6"/></svg>'
+  };
+  function rowHtml(ico, label) { return ROW_ICO[ico] + '<span>' + label + '</span>'; }
   var SECTIONS = {
-    drama: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
-    criticism: [['\u{1F4D6} الكتاب', 'book']],
-    listening: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
-    skills: [['\u{1F4D6} الكتاب', 'book'], ['\u{1F393} نظام التعلم', 'index']],
-    translation: [['\u{1F4D6} الكتاب', 'book']],
-    essay: [['\u{1F4D6} الكتاب', 'book']]
+    drama: [['الكتاب', 'book'], ['نظام التعلم', 'index']],
+    criticism: [['الكتاب', 'book']],
+    listening: [['الكتاب', 'book'], ['نظام التعلم', 'index']],
+    skills: [['الكتاب', 'book'], ['نظام التعلم', 'index']],
+    translation: [['الكتاب', 'book']],
+    essay: [['الكتاب', 'book']]
   };
 
   function drawerRowByText(word) {
@@ -576,7 +583,7 @@
       b.type = 'button';
       b.className = 'drawer-item';
       b.id = id;
-      b.textContent = label;
+      b.innerHTML = rowHtml(act === 'index' ? 'index' : 'book', label);
       b.setAttribute('data-act', act);
       b.addEventListener('click', function (ev) {
         var a = ev.currentTarget.getAttribute('data-act');
