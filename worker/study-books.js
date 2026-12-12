@@ -147,13 +147,110 @@ function newId() {
   return Array.from(a).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function readIndex(env, key) {
-  const v = await env.BOOKS.get(key || "index", "json");
-  return Array.isArray(v) ? v : [];
+/* ── the shelf list: one Durable Object ────────────────────────────────────
+   The list used to be read from KV, changed, and written back. Two agents
+   uploading at the same moment each read the same list and the second write
+   dropped the first upload: the file was on the server and missing from the
+   shelf. Every change now goes through this one object, which handles one
+   request at a time and keeps the list in its own strongly consistent storage,
+   so nothing can be lost. KV still holds the file bytes. */
+export class ShelfIndex {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async seed(key) {
+    const fromKv = await this.env.BOOKS.get(key, "json");
+    const list = Array.isArray(fromKv) ? fromKv : [];
+    await this.state.storage.put(key, list);
+    return list;
+  }
+
+  async fetch(req) {
+    const u = new URL(req.url);
+    const key = u.searchParams.get("key") || "index";
+    let list = await this.state.storage.get(key);
+    if (!Array.isArray(list)) list = await this.seed(key);
+    const out = (o) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
+
+    if (u.pathname === "/get") return out(list);
+
+    if (u.pathname === "/add") {
+      const item = await req.json();
+      if (item && item.id && !list.some((x) => x.id === item.id)) {
+        list.unshift(item);
+        await this.state.storage.put(key, list);
+      }
+      return out({ ok: true, n: list.length });
+    }
+
+    if (u.pathname === "/remove") {
+      const id = u.searchParams.get("id") || "";
+      const left = list.filter((x) => x.id !== id);
+      if (left.length !== list.length) await this.state.storage.put(key, left);
+      return out({ ok: true, removed: list.length - left.length });
+    }
+
+    if (u.pathname === "/put") {
+      const next = await req.json();
+      if (Array.isArray(next)) {
+        await this.state.storage.put(key, next);
+        return out({ ok: true, n: next.length });
+      }
+      return out({ ok: false, error: "list" });
+    }
+
+    return new Response(JSON.stringify({ error: "route" }), { status: 404 });
+  }
 }
 
-async function writeIndex(env, list, key) {
-  await env.BOOKS.put(key || "index", JSON.stringify(list));
+function shelfStub(env) {
+  return env.SHELF ? env.SHELF.get(env.SHELF.idFromName("shelf")) : null;
+}
+
+async function readIndex(env, key) {
+  const k = key || "index";
+  const stub = shelfStub(env);
+  if (!stub) {
+    const v = await env.BOOKS.get(k, "json");
+    return Array.isArray(v) ? v : [];
+  }
+  const r = await stub.fetch("https://shelf/get?key=" + k);
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+
+/* every change goes through the object, so two uploads at the same moment
+   both land instead of one overwriting the other */
+async function addToIndex(env, key, item) {
+  const k = key || "index";
+  const stub = shelfStub(env);
+  if (!stub) {
+    const list = await readIndex(env, k);
+    if (!list.some((x) => x.id === item.id)) list.unshift(item);
+    await env.BOOKS.put(k, JSON.stringify(list));
+    return;
+  }
+  await stub.fetch("https://shelf/add?key=" + k, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  });
+}
+
+async function removeFromIndex(env, key, id) {
+  const k = key || "index";
+  const stub = shelfStub(env);
+  if (!stub) {
+    const list = await readIndex(env, k);
+    const left = list.filter((x) => x.id !== id);
+    await env.BOOKS.put(k, JSON.stringify(left));
+    return list.length - left.length;
+  }
+  const r = await stub.fetch("https://shelf/remove?key=" + k + "&id=" + encodeURIComponent(id));
+  const j = await r.json();
+  return (j && j.removed) || 0;
 }
 
 /* base64 in chunks: a 16 MB file would overflow the stack in one fromCharCode */
@@ -470,11 +567,9 @@ export default {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const id = vm[1];
         await env.BOOKS.delete("v:" + id);
-        const list = await readIndex(env, "vindex");
-        const left = list.filter((v) => v.id !== id);
-        await writeIndex(env, left, "vindex");
+        const removed = await removeFromIndex(env, "vindex", id);
         await removeFile(env, "videos/files/" + id + ".mp4", id);
-        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+        return json({ ok: true, removed }, 200, origin);
       }
 
       const sm = path.match(/^\/slides\/([a-f0-9]{8,40})$/);
@@ -487,11 +582,10 @@ export default {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const list = await readIndex(env, "sindex");
         const rec = list.find((s) => s.id === sm[1]);
-        const left = list.filter((s) => s.id !== sm[1]);
         await env.BOOKS.delete("s:" + sm[1]);
-        await writeIndex(env, left, "sindex");
+        const removed = await removeFromIndex(env, "sindex", sm[1]);
         await removeFile(env, "slides/files/" + sm[1] + "." + ((rec && rec.ext) || "pdf"), sm[1]);
-        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+        return json({ ok: true, removed }, 200, origin);
       }
 
       const am = path.match(/^\/audio\/([a-f0-9]{8,40})$/);
@@ -520,12 +614,11 @@ export default {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const list = await readIndex(env, "aindex");
         const rec = list.find((a) => a.id === am[1]);
-        const left = list.filter((a) => a.id !== am[1]);
         await env.BOOKS.delete("a:" + am[1]);
-        await writeIndex(env, left, "aindex");
+        const removed = await removeFromIndex(env, "aindex", am[1]);
         await removeFile(env, "audio/files/" + am[1] + "." + ((rec && rec.ext) || "mp3"), am[1]);
         for (const sx of ["vtt", "jpg", "png", "webp"]) await removeFile(env, "audio/files/" + am[1] + "." + sx, am[1]);
-        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+        return json({ ok: true, removed }, 200, origin);
       }
 
       const m = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
@@ -540,12 +633,10 @@ export default {
         const id = m[1];
         await env.BOOKS.delete("b:" + id);
         await env.BOOKS.delete("c:" + id);
-        const list = await readIndex(env);
-        const left = list.filter((b) => b.id !== id);
-        await writeIndex(env, left);
+        const removed = await removeFromIndex(env, "index", id);
         await removeFile(env, "books/files/" + id + ".pdf", id);
         await removeFile(env, "books/files/" + id + ".jpg", id);
-        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+        return json({ ok: true, removed }, 200, origin);
       }
 
       return json({ ok: false, error: "not_found" }, 404, origin);
@@ -620,8 +711,7 @@ async function upload(request, env, origin) {
     await env.BOOKS.put("c:" + id, coverBytes, inRepo && coverInRepo ? { expirationTtl: STAGE_TTL } : {});
   }
 
-  list.unshift({ id, title, pages, size: buf.byteLength, added, hasCover: !!coverBytes, subject });
-  await writeIndex(env, list);
+  await addToIndex(env, "index", { id, title, pages, size: buf.byteLength, added, hasCover: !!coverBytes, subject });
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
 
   return json({ ok: true, id, title, pages, size: buf.byteLength, hasCover: !!coverBytes, subject, inRepo }, 200, origin);
@@ -698,8 +788,7 @@ async function uploadVideo(request, env, origin) {
   const inRepo = await storeFile(env, "videos/files/" + id + ".mp4", file, "v:" + id, {
     title: rec.title, subject: rec.subject, size: rec.size,
   });
-  list.unshift(rec);
-  await writeIndex(env, list, "vindex");
+  await addToIndex(env, "vindex", rec);
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
   return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
 }
@@ -743,8 +832,7 @@ async function uploadSlide(request, env, origin) {
   const inRepo = await storeFile(env, "slides/files/" + id + "." + ext, file, "s:" + id, {
     title: rec.title, subject: rec.subject, size: rec.size, ext: ext,
   });
-  list.unshift(rec);
-  await writeIndex(env, list, "sindex");
+  await addToIndex(env, "sindex", rec);
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
   return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
 }
@@ -788,8 +876,7 @@ async function uploadAudio(request, env, origin) {
   const inRepo = await storeFile(env, "audio/files/" + id + "." + ext, file, "a:" + id, {
     title: rec.title, subject: rec.subject, size: rec.size, ext: ext,
   });
-  list.unshift(rec);
-  await writeIndex(env, list, "aindex");
+  await addToIndex(env, "aindex", rec);
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
   return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
 }
