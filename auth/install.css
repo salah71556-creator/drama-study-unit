@@ -22,3 +22,12 @@ body.dk .inst-bar,body.dark-mode .inst-bar{background:#141E2B}
   .inst-bar .inst-tx small{display:none}
   .inst-bar .inst-go{min-width:64px;height:44px}
 }
+
+/* المساحة: مفيش حاجة بتختفي تحت الشريط، والزح بيمشي مع حركة الشريط */
+/* المحتوى بيتزح من جوه الحاوية بتاعته، مش من الـbody (الـbody عنده تخطيط تاني) */
+body.inst-on #p-home,body.inst-on main#bookViewport{
+  padding-top:var(--inst-h,56px);transition:padding-top .25s ease}
+body.inst-on #wrap{top:calc(56px + var(--inst-h,56px));transition:top .25s ease}
+/* عنوان الكارت بيلتف على سطرين بدل ما يتقطع */
+body.sh-ui .sh-card .sh-t,body.sh-ui .sh-card.wide .sh-t{display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word}

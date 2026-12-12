@@ -52,11 +52,19 @@
     });
     return bar;
   }
+  /* الشريط بياخد مساحته في التخطيط: المحتوى بيتزح بقدر ارتفاعه بالظبط،
+     والزح بيمشي مع نفس مدة الحركة عشان مفيش قفزة. */
+  function reserve(on) {
+    var h = bar ? Math.round(bar.getBoundingClientRect().height) || 56 : 56;
+    document.body.style.setProperty('--inst-h', h + 'px');
+    document.body.classList.toggle('inst-on', !!on);
+  }
   function show() {
     if (dismissed() || standalone()) return;
     build().classList.add('on');
+    reserve(true);
   }
-  function hide() { if (bar) bar.classList.remove('on'); }
+  function hide() { if (bar) bar.classList.remove('on'); reserve(false); }
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
