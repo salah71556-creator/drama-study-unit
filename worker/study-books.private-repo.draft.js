@@ -69,7 +69,7 @@ const CONTENT_BRANCH = "main";
 const RAW = "https://raw.githubusercontent.com/" + CONTENT_REPO + "/" + CONTENT_BRANCH + "/";
 const CONTENT_PREFIXES = ["books/pages/", "books/live/", "books/files/", "books/audio/", "videos/files/", "slides/files/", "audio/files/"];
 const FIREBASE_PROJECT = "myvault-4e3b9";
-const SESSION_TTL = 7200;                 /* a signed asset token lives two hours */
+const SESSION_TTL = 1200;                 /* a signed asset token lives 20 minutes, renewed silently */
 const FILE_TYPES = {
   webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif",
   pdf: "application/pdf", mp4: "video/mp4", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav",
@@ -269,6 +269,24 @@ async function removeFile(env, path, note) {
    lives two hours. It is an HMAC of {uid, expiry} under SESSION_KEY, so this
    Worker can check it without keeping any state.
 */
+
+/* الاشتراك: مقفول دلوقتي (أي حساب بجوجل بيدخل). لما يتشغّل، الحساب لازم يكون
+   عنده مفتاح paid:<uid> في الـKV — "1" يعني دايم، أو تاريخ انتهاء ISO. */
+const PAID_REQUIRED = false;
+
+async function entitled(env, uid) {
+  if (!PAID_REQUIRED) return true;
+  let v = null;
+  try {
+    v = await env.BOOKS.get("paid:" + uid);
+  } catch (e) {
+    return false;
+  }
+  if (!v) return false;
+  if (v === "1" || v === "true") return true;
+  const t = Date.parse(v);
+  return isFinite(t) ? t > Date.now() : false;
+}
 
 let JWKS = { at: 0, keys: {} };
 
@@ -506,9 +524,27 @@ export default {
         }
         const who = await verifyIdToken(env, body && body.idToken);
         if (!who) return json({ ok: false, error: "unauthorized" }, 401, origin);
+        if (!(await entitled(env, who.uid))) return json({ ok: false, error: "payment_required" }, 402, origin);
         const token = await signSession(env, who.uid);
         if (!token) return json({ ok: false, error: "no_session_key" }, 500, origin);
         return json({ ok: true, token, uid: who.uid, exp: Math.floor(Date.now() / 1000) + SESSION_TTL }, 200, origin);
+      }
+
+      /* إدارة الاشتراك: بتتحاد بالـX-Upload-Key. until=0 يعني دايم. */
+      if (path === "/admin/paid" && request.method === "POST") {
+        if (!env.UPLOAD_KEY || request.headers.get("X-Upload-Key") !== env.UPLOAD_KEY) {
+          return json({ ok: false, error: "unauthorized" }, 401, origin);
+        }
+        const b = await request.json().catch(() => ({}));
+        const uid = String((b && b.uid) || "").slice(0, 128);
+        if (!uid) return json({ ok: false, error: "uid" }, 400, origin);
+        const val = String(b.until === 0 || b.until === "0" || b.until === "" ? "1" : b.until);
+        try {
+          await env.BOOKS.put("paid:" + uid, val);
+        } catch (e) {
+          return json({ ok: false, error: "kv" }, 500, origin);
+        }
+        return json({ ok: true, uid, until: val }, 200, origin);
       }
 
       /* lists carry titles only; the bytes below are what is gated */
