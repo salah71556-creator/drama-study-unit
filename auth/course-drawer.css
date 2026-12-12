@@ -202,3 +202,10 @@ body.dark-mode .slide-item{color:#cfd8e3}
 /* the row chevron belongs on the right, where the row starts in Arabic */
 .course-drawer .nav-item{flex-direction:row}
 .course-drawer .nav-item .arrow{order:-1;margin-inline-end:8px;margin-inline-start:0}
+
+/* the drawer header in dark mode: readable name, and room for the close button */
+body.dark-mode .course-drawer .drawer-header{background:#0c1728;color:#f2ecdd}
+body.dark-mode .course-drawer .user-name{color:#f7f3ea}
+body.dark-mode .course-drawer .course-tag{color:#b9c4d2}
+.course-drawer .drawer-header{padding-inline-start:52px}
+.course-drawer .drama-close{position:absolute;top:10px;inset-inline-start:10px;z-index:2}
