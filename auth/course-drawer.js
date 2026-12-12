@@ -1042,7 +1042,20 @@
       MEDIA = { videos: [], slides: [], audio: [] };
       order.sort(function (a, b) { var x = secNum(a), y = secNum(b); return x[0] - y[0] || x[1] - y[1] || (a < b ? -1 : a > b ? 1 : 0); });
 
-      if (!order.length) { if (box) box.style.display = 'none'; return; }
+      if (!order.length) {
+        /* a subject whose syllabus has units but no file yet still needs the
+           screen: every tab then lists its units as «قيد الإنشاء» */
+        if (!syllabusUnits().length) { if (box) box.style.display = 'none'; return; }
+        if (box) {
+          box.style.display = '';
+          var lbl = box.querySelector('.section-label');
+          if (lbl) lbl.textContent = '\u{1F4DA} \u0645\u0635\u0627\u062f\u0631 \u0627\u0644\u0645\u0627\u062f\u0629';
+        }
+        body.appendChild(nav('\u{1F4DA} \u0645\u0635\u0627\u062f\u0631 \u0627\u0644\u0645\u0627\u062f\u0629', {
+          arrow: true, act: function () { openSources('videos', null); }
+        }));
+        return;
+      }
       if (box) box.style.display = '';
 
       order.forEach(function (k) {
