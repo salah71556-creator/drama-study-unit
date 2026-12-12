@@ -144,3 +144,6 @@ body.sh-reading .sh-dock{transform:translateY(140%);transition:transform .25s ea
   font-family:inherit;font-size:15px;font-weight:600;color:#18243A;cursor:pointer;padding:0 4px}
 body.dk .sh-aa,body.dark-mode .sh-aa{background:#182332}
 body.dk .sh-aa-hd b,body.dk .sh-aa-item{color:#eae4d7}
+
+/* الإطار عنده z-index 100: أي شاشة غير الكتاب لازم تبقى فوقه */
+body.sh-ui.sh-home-on iframe.bk-live-book,body.sh-ui.sh-home-on iframe#bkLiveBook{display:none !important}

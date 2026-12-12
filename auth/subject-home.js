@@ -252,12 +252,12 @@
       openDrawerAt('toc');
     });
     btn('note', 'الشرح', function () {
-      document.body.classList.remove('sh-home-on');
+      document.body.classList.add('sh-home-on');
       if (document.getElementById('p-summary') && window.go) { window.go('summary'); return; }
       openDrawerAt('summary');
     });
     btn('quiz', 'الأسئلة', function () {
-      document.body.classList.remove('sh-home-on');
+      document.body.classList.add('sh-home-on');
       if (document.getElementById('p-questions') && window.go) { window.go('questions'); return; }
       openDrawerAt('questions');
     });
@@ -348,7 +348,7 @@
     back.addEventListener('click', function () { location.href = new URL('../', location.href).href; });
     var tt = el('div', 'sh-hd-t');
     tt.appendChild(el('b', '', sub));
-    tt.appendChild(el('span', '', 'المقرر كامل — مذاكرة تفاعلية'));
+    tt.appendChild(el('span', '', 'مذاكرة تفاعلية'));
     box.appendChild(tt);
     box.appendChild(back);
     hd.appendChild(box);
@@ -435,10 +435,15 @@
       if (!document.getElementById(id) || !window.go) return null;
       return card({
         icon: icon, title: title, desc: desc, badge: badge, state: 'ok',
-        act: function () { document.body.classList.remove('sh-home-on'); window.go(id.replace('p-', '')); }
+        act: function () {
+          /* الإطار عنده z-index عالي وبيغطي اللوحات: بيتشال من الشاشة طول ما
+             اللوحة النشطة مش الكتاب */
+          document.body.classList.add('sh-home-on');
+          window.go(id.replace('p-', ''));
+        }
       });
     }
-    var sumCard = panelCard('p-summary', 'review', 'الملخص والتعريفات', 'الملخص والتصريفات في صفحة واحدة', 'متاح');
+    var sumCard = panelCard('p-summary', 'review', 'الملخص والتعريفات', 'الملخص والتعريفات في صفحة واحدة', 'متاح');
     if (sumCard) grid.appendChild(sumCard);
     var qCard = panelCard('p-questions', 'quiz', 'أسئلة المحاضرات والكتاب', 'أسئلة المحاضرات وأسئلة الكتاب', 'متاح');
     if (qCard) grid.appendChild(qCard);
@@ -466,7 +471,7 @@
             state: 'ok',
             act: function () {
               if (t.kind === 'quiz' && document.getElementById('p-questions') && window.go) {
-                document.body.classList.remove('sh-home-on'); window.go('questions'); return;
+                document.body.classList.add('sh-home-on'); window.go('questions'); return;
               }
               openDrawerAt(t.kind);
             }
