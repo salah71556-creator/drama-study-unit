@@ -1098,15 +1098,23 @@
     var img = document.createElement('img');
     img.alt = '';
     img.className = 'au-cover-img';
-    img.onerror = function () { img.remove(); cover.classList.add('plain'); };
+    img.onload = function () { cover.classList.add('shot'); };
+    /* no artwork: the waveform takes the card's top instead */
+    img.onerror = function () { img.remove(); cover.classList.add('plain'); showWave(); };
     img.src = a.cover || (BOOKS_API + '/audio/' + a.id + '.jpg');
     cover.appendChild(img);
     card.appendChild(cover);
-    /* the waveform gets its own strip under the cover: on top of the artwork it
-       collided with the cover's own title */
-    var wave = el('canvas', 'au-wave');
-    wave.setAttribute('dir', 'ltr');
-    card.appendChild(wave);
+    /* the owner's rule: a cover fills the card and no waveform sits under it;
+       the waveform appears only when the audio has no cover of its own */
+    var wave = null;
+    function showWave() {
+      if (wave) return;
+      wave = el('canvas', 'au-wave');
+      wave.setAttribute('dir', 'ltr');
+      if (prog && prog.parentNode === card) card.insertBefore(wave, prog);
+      else card.appendChild(wave);
+      drawWave(0);
+    }
 
     var prog = document.createElement('input');
     prog.type = 'range'; prog.min = 0; prog.max = 1000; prog.value = 0;
@@ -1148,7 +1156,6 @@
 
     card.appendChild(el('div', 'au-rule'));
     var bar = el('div', 'au-speeds');
-    bar.setAttribute('dir', 'ltr');
     [[0.75, '\u00d70.75'], [1, '\u0639\u0627\u062f\u064a (\u00d71.0)'], [1.25, '\u00d71.25'], [1.5, '\u00d71.5'], [2, '\u00d72']].forEach(function (sp) {
       var b = el('button', 'speed au-chip' + (sp[0] === 1 ? ' on' : ''), sp[1]);
       b.type = 'button';
@@ -1173,6 +1180,7 @@
     /* the waveform: real peaks from the file, a shape from its length if that fails */
     var peaks = null, BARS = 88;
     function drawWave(progress) {
+      if (!wave) return;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = wave.clientWidth || 300, h = wave.clientHeight || 74;
       wave.width = Math.round(w * dpr); wave.height = Math.round(h * dpr);
@@ -1192,7 +1200,6 @@
         c.fill();
       }
     }
-    drawWave(0);
     window.addEventListener('resize', function () { drawWave(au.duration ? au.currentTime / au.duration : 0); });
 
     fetch(au.src).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
