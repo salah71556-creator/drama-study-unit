@@ -5935,7 +5935,13 @@ window.STUDY_TOOLS = {
     var d = fdoc();
     if (!d || !d.body) return;
     var on = document.body.classList.contains('dark-mode');
-    if (d.body.classList.contains('dark-mode') !== on) d.body.classList.toggle('dark-mode', on);
+    /* القشرة مش بتطفّي الكتاب: لو القشرة داكنة والكتاب لسه فاتح، بنضغط زر الكتاب
+       نفسه فيبقى الكتاب هو مصدر حالته. قبل كده كان بيطفّي (force=false) كل 250
+       مللي، فأي ضغطة على زر الوضع الليلي جوه الكتاب كانت بتترجع في نفس اللحظة. */
+    if (on && !d.body.classList.contains('dark-mode')) {
+      var tbtn = d.getElementById('themeBtn');
+      if (tbtn) tbtn.click();
+    }
     var btn = d.getElementById('themeBtn');
     if (btn) btn.textContent = on ? '☀️' : '🌙';
   }
