@@ -262,3 +262,11 @@ body.dk .site-footer,body.dark-mode .site-footer,html.site-dark .site-footer{col
 body.sh-ui .bk-header .drama-icon-btn{color:#18243A;border-color:rgba(24,36,58,.16);background:rgba(24,36,58,.05)}
 html.site-dark body.sh-ui .bk-header .drama-icon-btn,body.dark-mode.sh-ui .bk-header .drama-icon-btn,
 body.dk.sh-ui .bk-header .drama-icon-btn{color:#eae4d7;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+
+/* شيت «Aa» كان بيتحول داكن على body.dk بس: على الخمس مواد اللي بتستخدم
+   body.dark-mode كان العنوان والبنود بيفضلوا #18243A على #182332 (غير مقروء). */
+body.dk .sh-aa-hd b,body.dark-mode .sh-aa-hd b,
+body.dk .sh-aa-item,body.dark-mode .sh-aa-item{color:#eae4d7}
+body.dk .sh-aa-lv,body.dark-mode .sh-aa-lv,
+body.dk .sh-aa-x,body.dark-mode .sh-aa-x{color:#9CA6B5}
+body.dk .sh-aa-b,body.dark-mode .sh-aa-b{background:#1B3154;border-color:#2A394E;color:#eae4d7}
