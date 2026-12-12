@@ -219,6 +219,14 @@ function prerender(n){
     return page.render({canvasContext:cc,viewport:vp}).promise.then(function(){ pre[n]=c; }).catch(function(){});
   }).catch(function(){});
 }
+/* a landscape slide is shorter than the screen: centre it, don't leave one big gap below */
+function centerPage(){
+  if(!pdf) return;
+  cv.style.marginTop="0px";
+  var room=wrap.clientHeight-(cv.getBoundingClientRect().height||0);
+  if(room>8) cv.style.marginTop=Math.round(room/2)+"px";
+}
+
 function draw(){
   if(!pdf) return;
   var n=idx+1, mine=++seq;
@@ -229,7 +237,7 @@ function draw(){
     cv.width=c0.width; cv.height=c0.height;
     cv.style.width=cssW+"px"; cv.style.height="auto";
     ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(c0,0,0);
-    done(); bar(); level();
+    done(); bar(); level(); centerPage();
   }
   pdf.getPage(n).then(function(page){
     if(mine!==seq) return;
@@ -242,7 +250,7 @@ function draw(){
     c.save(); c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height); c.restore();
     page.render({canvasContext:c,viewport:vp}).promise.then(function(){
       if(mine!==seq) return;
-      done(); bar(); level();
+      done(); bar(); level(); centerPage();
       dropFar(n); prerender(n+1); prerender(n-1);
     }).catch(function(){ if(mine===seq){ done(); bar(); } });
   }).catch(function(){ fail("مش قادر أعرض الصفحة دي."); });
@@ -307,7 +315,7 @@ function setZoom(nz, focal){
   cv.style.width=Math.round(baseW*z)+"px";
   wrap.scrollLeft=cx*z-fx;
   wrap.scrollTop=cy*z-fy;
-  level();
+  level(); centerPage();
 }
 function zoomDone(){ if(pdf) draw(); }
 
