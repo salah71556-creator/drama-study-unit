@@ -1303,10 +1303,17 @@
     flip: flipView, view: bookView, canFlip: canFlip,
     section: sectionMode,
     /* قسم جوه الصفحة: بنسيب مكان الإطار، وبعدين بندوس زر القسم اللي في الصفحة */
-    openSection: function (id) {
+    /* id ممكن يكون نص واحد أو لستة: بندوس أول زرار موجود فيها.
+       وopts.after بيتنده بعد ما القسم يفتح (لو صاحب البانل عايز يحدد قسم داخلي) */
+    openSection: function (id, opts) {
+      var ids = Array.isArray(id) ? id : [id];
       sectionMode(true);
-      var ok = click(id);
+      var ok = false;
+      for (var i = 0; i < ids.length && !ok; i++) ok = click(ids[i]);
       if (!ok) { sectionMode(false); return false; }
+      if (opts && typeof opts.after === 'function') {
+        setTimeout(function () { try { opts.after(); } catch (e) {} }, 120);
+      }
       return true;
     },
     closeSection: function () { sectionMode(false); }
