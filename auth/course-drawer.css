@@ -105,3 +105,13 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
   font:600 13px/1.5 "Segoe UI",system-ui,sans-serif;color:#1E293B;cursor:pointer}
 .drama-sheet-row:hover{background:#EFECE6}
 .drama-icon-btn svg{width:19px;height:19px;display:block}
+
+/* the page nav in the bar: two 40px arrows and the page number */
+.drama-pagenav{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;margin-inline-start:2px}
+.drama-pagenav .pn-btn{width:40px;height:44px;border:0;background:none;color:#f7f3ea;font:800 20px/1 inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;cursor:pointer}
+.drama-pagenav .pn-btn:active{background:rgba(255,255,255,.14)}
+.drama-pagenav .pn-num{min-width:54px;text-align:center;font:800 11px/1.15 inherit;color:#dfb84c;direction:ltr;unicode-bidi:isolate}
+
+/* the subject's books inside the drawer */
+.books-body{display:flex;flex-direction:column;gap:2px}
+.books-note{font:700 12px/1.5 inherit;color:#7b8794;padding:8px 4px}
