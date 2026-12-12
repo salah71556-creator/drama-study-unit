@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r232-all";
+var VERSION="r233-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
@@ -128,7 +128,7 @@ self.addEventListener("fetch",function(e){
     return;
   }
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
+  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|books\/live\/[a-z]+-pages\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){
