@@ -101,7 +101,7 @@ function slideExt(name, mime) {
   if (hit && SLIDE_TYPES[hit[1]]) return hit[1] === "jpeg" ? "jpg" : hit[1];
   return "pdf";
 }
-const UPLOADS_PER_DAY = 25;
+const UPLOADS_PER_DAY = 500;             /* with the key: per type, per address, per day */
 const ANON_MAX = 24 * 1024 * 1024;       /* the site's own + tile sends no key, so it keeps the same size limit */
 const ANON_PER_DAY = 10;                 /* and only ten of those an address gets in a day */
 
