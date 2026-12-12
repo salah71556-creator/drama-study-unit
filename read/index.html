@@ -324,6 +324,12 @@ wrap.addEventListener("touchmove",function(e){
   if(pinch && e.touches.length===2){
     if(e.cancelable) e.preventDefault();
     setZoom(pinch.z*dist(e.touches)/pinch.d, mid(e.touches));
+    return;
+  }
+  /* a sideways drag is ours: without this the browser reads it as its own back gesture */
+  if(e.touches.length===1 && tStart && z<=1.05){
+    var t=e.touches[0], ax=Math.abs(t.clientX-tStart.x), ay=Math.abs(t.clientY-tStart.y);
+    if(ax>12 && ax>ay && e.cancelable) e.preventDefault();
   }
 },{passive:false});
 
