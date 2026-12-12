@@ -118,12 +118,26 @@
     drawer.id = 'sideDrawer';
     drawer.setAttribute('dir', 'rtl');
 
-    /* the same 40×40 close as the course drawer */
+    /* رأس واحد: أفاتار + اسم + إيميل + ✕ في سطر واحد (56px) */
+    var hd = el('div', 'acct-hd');
+    hd.id = 'acctHead';
+    var hdAv = el('div', 'avatar-large acct-hd-av');
+    hdAv.id = 'acctHeadAv';
+    var hdTx = el('div', 'acct-hd-t');
+    var hdNm = el('strong', 'acct-hd-n');
+    hdNm.id = 'acctHeadName';
+    var hdEm = el('span', 'acct-hd-e');
+    hdEm.id = 'acctHeadMail';
+    hdTx.appendChild(hdNm);
+    hdTx.appendChild(hdEm);
     var xBtn = el('button', 'acct-close', '\u2715');
     xBtn.type = 'button';
     xBtn.setAttribute('aria-label', '\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0642\u0627\u0626\u0645\u0629');
     xBtn.addEventListener('click', close);
-    drawer.appendChild(xBtn);
+    hd.appendChild(hdAv);
+    hd.appendChild(hdTx);
+    hd.appendChild(xBtn);
+    drawer.appendChild(hd);
 
     var t = tools();
 
@@ -313,7 +327,7 @@
   function socialBlock() {
     var wrap = el('div', 'acct-social');
     wrap.setAttribute('dir', 'rtl');
-    wrap.appendChild(el('div', 'section-label', '\u062d\u0633\u0627\u0628\u0627\u062a\u064a'));
+    wrap.appendChild(el('div', 'section-label', '\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627'));
 
     var row = el('div', 'acct-social-row');
     var note = el('p', 'acct-note acct-social-note', '');
@@ -478,7 +492,13 @@
     }
     if (!drawer) return;
     var prof = document.getElementById('drawerProfileBlock');
-    if (prof) prof.hidden = signedIn;      /* signed in: no account block in the menu */
+    if (prof) prof.hidden = true;          /* the head above replaced this block */
+    var hN = document.getElementById('acctHeadName');
+    var hE = document.getElementById('acctHeadMail');
+    var hA = document.getElementById('acctHeadAv');
+    if (hN) hN.textContent = info.name || (signedIn ? '' : '\u062d\u0633\u0627\u0628\u0643');
+    if (hE) hE.textContent = info.email || stateWord(info);
+    if (hA) paintFace(hA, info);
     var d = drawer.__parts;
     paintFace(d.avL, info);
     d.name.textContent = info.name || '';
