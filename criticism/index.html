@@ -1902,6 +1902,48 @@ function auditDictionaryCoverage(){
 
 /* ===== QUESTIONS (Dr. Raghda) ===== */
 var CRIT_Q=[];
+/* ===== بنك الأسئلة: بيتجاب من ملف المادة (books/live/data/criticism-questions.json)
+   ويترسم بكروت الصفحة دي، مجموعة-مجموعة، على نفس شكل باقي الصفحة ===== */
+var QP_SRC="../books/live/data/criticism-questions.json";
+var qpPromise=null;
+function qpLoad(){
+ if(qpPromise)return qpPromise;
+ qpPromise=fetch(QP_SRC,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("q"+r.status);return r.json();})
+  .then(function(j){
+   var tpl=document.createElement("template");
+   tpl.innerHTML=(j&&j.html)||"";
+   var cards=[].slice.call(tpl.content.querySelectorAll("section.q-card"));
+   CRIT_Q=cards.map(function(c){
+    var g=function(sel){var e=c.querySelector(sel);return e?e.textContent.trim():"";};
+    var qa=c.querySelector(".q-question-area");
+    /* الخيارات بتيجي جوه نص السؤال في الملف: بنشيلها قبل ما ناخد النص */
+    var qaClean=qa?qa.cloneNode(true):null;
+    if(qaClean)qaClean.querySelectorAll("ul").forEach(function(u){u.parentNode.removeChild(u);});
+    var ar=qaClean?qaClean.querySelector(".q-ar-text"):null, en=qaClean?qaClean.querySelector(".q-en-text"):null;
+    var opts=[];
+    if(qa)qa.querySelectorAll("ul.book-list li").forEach(function(li){
+      var t=li.textContent.replace(/^\([a-d]\)\s*/,"").trim();
+      if(t)opts.push(t);
+    });
+    var ab=c.querySelector(".q-answer-box");
+    var aAr=ab?ab.querySelector(".q-a-ar"):null, aEn=ab?ab.querySelector(".q-a-en"):null;
+    if(ab&&!aAr)aAr=ab.querySelector("ul.ar-only-item");
+    if(ab&&!aEn){var uls=ab.querySelectorAll("ul");if(uls.length)aEn=uls[uls.length-1];}
+    var tag=ab?ab.querySelector(".q-answer-tag"):null;
+    var pill=g(".q-unit-pill"), grp=(pill.split("•")[0]||pill).split("(")[0].trim()||pill;
+    var ttl=g(".q-num-title"), typ=ttl.indexOf("·")>=0?ttl.split("·").pop().replace(/#\d+$/,"").trim():ttl;
+    return {gi:g(".q-num-circle"),typ:typ,qEn:en?en.textContent.trim():"",qAr:ar?ar.textContent.trim():"",
+     opts:opts,tag:tag?tag.textContent.trim():"",
+     aEn:aEn?aEn.innerHTML.trim():"",aAr:aAr?aAr.innerHTML.trim():"",
+     grp:grp,c:c.getAttribute("data-qcat")||""};
+   });
+   window.BOOK_QUESTIONS=CRIT_Q.filter(function(o){return o.c==="book";});
+   window.QUIZ_QUESTIONS=CRIT_Q.filter(function(o){return o.c==="lecture";});
+   return true;
+  })
+  .catch(function(){qpPromise=null;return false;});
+ return qpPromise;
+}
 var qSub={};
 function qCurSub(){
  var on=null;
@@ -1947,6 +1989,14 @@ function qTog(btn){
 function qBuild(sub){
  var box=$("#qp-"+sub);
  if(!box)return;
+ if(!CRIT_Q.length){
+  box.innerHTML='<div class="qgroup" data-no-word="1">بجيب الأسئلة…</div>';
+  qpLoad().then(function(ok){
+   if(ok)qBuild(sub);
+   else box.innerHTML='<div class="qgroup" data-no-word="1">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+  });
+  return;
+ }
  box.innerHTML="";
  var list=CRIT_Q.filter(function(o){return o.c===sub;});
  var order=[],byg={};
@@ -1954,7 +2004,8 @@ function qBuild(sub){
  order.forEach(function(g){
   var head=document.createElement("div");
   head.className="qgroup";head.setAttribute("data-no-word","1");
-  head.innerHTML=(g.length>20)?(g+"<br>"+byg[g].length+" أسئلة"):(g+" — "+byg[g].length+" أسئلة");
+  var gn=byg[g].length;
+  head.innerHTML=(g.length>20)?(g+"<br>"+(gn===1?"سؤال واحد":gn+" أسئلة")):(g+" — "+(gn===1?"سؤال واحد":gn+" أسئلة"));
   box.appendChild(head);
   var wrap=document.createElement("div");
   box.appendChild(wrap);
