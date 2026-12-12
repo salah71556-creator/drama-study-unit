@@ -29,7 +29,7 @@
     { id: 'instagram', label: '\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645', url: 'https://www.instagram.com/salaheldein.ahmed/' },
     { id: 'facebook',  label: '\u0641\u064a\u0633\u0628\u0648\u0643', url: '' },
     { id: 'telegram',  label: '\u062a\u0644\u064a\u062c\u0631\u0627\u0645', url: 'https://t.me/salahEldeinAhmed' },
-    { id: 'x',         label: '\u0625\u0643\u0633', url: '' }
+    { id: 'x',         label: '\u0625\u0643\u0633', url: 'https://x.com/salaheldeinah' }
   ];
 
   function ready(fn) {
