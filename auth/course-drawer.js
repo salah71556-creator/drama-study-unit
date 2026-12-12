@@ -798,7 +798,7 @@
   }
 
   /* ── videos: list, play, and keep a copy for offline ─────────────────── */
-  var VID_CACHE = 'drama-videos-v1';
+  var VID_CACHE = 'site-media-v1';
   function fmtDur(sec) {
     sec = Math.max(0, sec | 0);
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -809,68 +809,86 @@
     return b > 1048576 ? (Math.round(b / 1048576 * 10) / 10) + ' \u0645\u064a\u062c\u0627' : Math.round(b / 1024) + ' \u0643\u064a\u0644\u0648';
   }
   function videoUrl(id) { return BOOKS_API + '/videos/' + id; }
+  function cachedBlob(id) {
+    if (!window.caches) return Promise.resolve(null);
+    return caches.open(VID_CACHE).then(function (c) { return c.match(videoUrl(id)); })
+      .then(function (hit) { return hit ? hit.blob() : null; }).catch(function () { return null; });
+  }
   function stored(id) {
     if (!window.caches) return Promise.resolve(false);
     return caches.open(VID_CACHE).then(function (c) { return c.match(videoUrl(id)); }).then(function (hit) { return !!hit; }).catch(function () { return false; });
   }
+  /* one fetch that still works after the network drops: last good answer is kept */
+  function cachedJSON(key, url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        try { localStorage.setItem('media:' + key, JSON.stringify(j)); } catch (e) {}
+        return j || {};
+      })
+      .catch(function () {
+        try { var s = localStorage.getItem('media:' + key); if (s) return JSON.parse(s); } catch (e) {}
+        return {};
+      });
+  }
+  function secKey(s) { return String(s == null ? '' : s).trim(); }
+  function secNum(s) { var m = secKey(s).match(/^(\d+)(?:[.\-](\d+))?/); return m ? [parseInt(m[1], 10), parseInt(m[2] || '0', 10)] : [9999, 9999]; }
   function fillVideos(body) {
     var name = SUBJECT_AR[subjectId()];
     if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
+    var q = '?subject=' + encodeURIComponent(name);
     Promise.all([
-      fetch(BOOKS_API + '/videos?subject=' + encodeURIComponent(name), { cache: 'no-store' })
-        .then(function (r) { return r.json(); }).catch(function () { return { videos: [] }; }),
-      fetch(BOOKS_API + '/slides?subject=' + encodeURIComponent(name), { cache: 'no-store' })
-        .then(function (r) { return r.json(); }).catch(function () { return { slides: [] }; }),
-      fetch(BOOKS_API + '/audio?subject=' + encodeURIComponent(name), { cache: 'no-store' })
-        .then(function (r) { return r.json(); }).catch(function () { return { audio: [] }; })
-    ])
-      .then(function (both) {
-        var j = both[0] || {}, slides = (both[1] && both[1].slides) || [], audio = (both[2] && (both[2].audio || both[2].clips)) || [];
-        var list = (j && j.videos) || [];
-        body.innerHTML = '';
-        var box = body.parentNode;
-        if (!list.length) { if (box) box.style.display = 'none'; return; }   /* no videos, no section */
-        if (box) box.style.display = '';
-        list.forEach(function (v) {
-          var label = '\u25B6\uFE0F ' + (v.title || '\u0641\u064a\u062f\u064a\u0648');
-          var row = nav(label, { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
+      cachedJSON('videos:' + name, BOOKS_API + '/videos' + q),
+      cachedJSON('slides:' + name, BOOKS_API + '/slides' + q),
+      cachedJSON('audio:' + name, BOOKS_API + '/audio' + q)
+    ]).then(function (res) {
+      var vids = (res[0] && res[0].videos) || [];
+      var slides = (res[1] && res[1].slides) || [];
+      var audio = (res[2] && (res[2].audio || res[2].clips)) || [];
+      body.innerHTML = '';
+      var box = body.parentNode;
+
+      /* one unit per real section: video, slides and audio of 1.1 never mix with 1.10 */
+      var units = {}, order = [];
+      function unit(sec) {
+        var k = secKey(sec);
+        if (!units[k]) { units[k] = { sec: k, videos: [], slides: [], audio: [] }; order.push(k); }
+        return units[k];
+      }
+      vids.forEach(function (v) { unit(v.section).videos.push(v); });
+      slides.forEach(function (s) { unit(s.section).slides.push(s); });
+      audio.forEach(function (a) { unit(a.section).audio.push(a); });
+      order.sort(function (a, b) { var x = secNum(a), y = secNum(b); return x[0] - y[0] || x[1] - y[1] || (a < b ? -1 : a > b ? 1 : 0); });
+
+      if (!order.length) { if (box) box.style.display = 'none'; return; }
+      if (box) box.style.display = '';
+
+      order.forEach(function (k) {
+        var u = units[k];
+        var hasVideo = u.videos.length > 0;
+        /* a unit with no video still shows its slides and audio, under its own name */
+        if (!hasVideo) {
+          body.appendChild(el('div', 'media-sec', u.sec || '\u0648\u062d\u062f\u0629 \u063a\u064a\u0631 \u0645\u0631\u0642\u0651\u0645\u0629'));
+        }
+        u.videos.forEach(function (v) {
+          var row = nav('\u25B6\uFE0F ' + (v.title || '\u0641\u064a\u062f\u064a\u0648'), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var state = el('span', 'v-state', '');
           row.appendChild(state);
           stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
           body.appendChild(row);
-
-          /* the slides that belong to this section, right under its video */
-          var mine = slides.filter(function (sl) {
-            var a = String(sl.section || '').trim(), b = String(v.section || '').trim();
-            return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0);
-          });
-          mine.forEach(function (sl) {
-            var srow = nav('\u{1F4D1} ' + (sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'), {
-              arrow: true,
-              badge: fmtSize(sl.size),
-              act: function () { openSlides(sl); }
-            });
-            srow.classList.add('slide-item');
-            body.appendChild(srow);
-          });
-
-          /* and the audio overview of the same section */
-          var clips = audio.filter(function (a) {
-            var x = String(a.section || '').trim(), y = String(v.section || '').trim();
-            return x && y && (x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0);
-          });
-          clips.forEach(function (a) {
-            var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), {
-              arrow: true,
-              badge: (a.duration ? fmtDur(a.duration) : ''),
-              act: function () { openAudio(a); }
-            });
-            arow.classList.add('slide-item', 'audio-item');
-            body.appendChild(arow);
-          });
         });
-      })
+        u.slides.forEach(function (sl) {
+          var srow = nav('\u{1F4D1} ' + (sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'), { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
+          srow.classList.add('slide-item');
+          body.appendChild(srow);
+        });
+        u.audio.forEach(function (a) {
+          var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : ''), act: function () { openAudio(a); } });
+          arow.classList.add('slide-item', 'audio-item');
+          body.appendChild(arow);
+        });
+      });
+    })
       .catch(function () {
         body.innerHTML = '';
         body.appendChild(el('div', 'books-note', '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u062f\u0644\u0648\u0642\u062a\u064a.'));
@@ -976,6 +994,14 @@
     video.playsInline = true;
     video.preload = 'metadata';
     video.src = videoUrl(v.id);
+    /* a downloaded clip plays from the copy on the device, not from the network */
+    cachedBlob(v.id).then(function (b) {
+      if (!b || !b.size) return;
+      if (video.currentTime > 0.5) return;
+      var old = video.src;
+      video.src = URL.createObjectURL(b);
+      if (old && old.indexOf('blob:') !== 0) URL.revokeObjectURL(old);
+    });
     box.appendChild(video);
     wrap.appendChild(box);
 

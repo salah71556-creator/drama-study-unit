@@ -209,3 +209,7 @@ body.dark-mode .course-drawer .user-name{color:#f7f3ea}
 body.dark-mode .course-drawer .course-tag{color:#b9c4d2}
 .course-drawer .drawer-header{padding-inline-start:52px}
 .course-drawer .drama-close{position:absolute;top:10px;inset-inline-start:10px;z-index:2}
+
+/* a unit that has slides or audio but no video still gets its own name */
+.course-drawer .media-sec{font:800 11.5px/1.6 "Segoe UI",system-ui,sans-serif;color:#8A6D3B;padding:8px 10px 2px}
+body.dark-mode .course-drawer .media-sec{color:#d9b45c}
