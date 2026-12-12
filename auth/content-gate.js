@@ -197,6 +197,50 @@
     try { parent.postMessage({ studyGate: 'signin' }, location.origin); } catch (e) {}
   }
 
+  /* مسجّل ولا لأ؟ لو مسجّل والتوكن فشل، المشكلة نت مش تسجيل — والرسالة لازم تختلف */
+  function signedIn() {
+    try {
+      var s = window.StudySync;
+      var i = (s && s.status) ? s.status() : null;
+      return !!(i && (i.email || i.uid));
+    } catch (e) { return false; }
+  }
+
+  /* رسالة فشل واضحة بدل صفحة فاضية أو صور مكسورة */
+  function offerOffline() {
+    if (bar || !document.body) return;
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-study-gate', '');
+    wrap.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 44px 10px 14px;background:#161a1f;color:#f4efe6;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.25);direction:rtl';
+    var words = document.createElement('span');
+    words.textContent = 'مش قادرين نوصل للسيرفر. جرّب تاني.';
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.textContent = 'حاول تاني';
+    again.style.cssText = 'flex:0 0 auto;border:0;border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#e8c98a;color:#1a1a1a;font:inherit;font-weight:600;cursor:pointer';
+    again.onclick = function () {
+      drop();
+      hideBar();
+      token().then(function (t) { if (t) sweep(document); else offerOffline(); });
+    };
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'اقفل الشريط');
+    x.style.cssText = 'position:absolute;top:50%;left:4px;transform:translateY(-50%);width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center';
+    var xo = document.createElement('span');
+    xo.textContent = '✕';
+    xo.style.cssText = 'display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#f4efe6;font:16px/1 system-ui';
+    x.appendChild(xo);
+    x.onclick = function () { try { sessionStorage.setItem(BAR_KEY, '1'); } catch (e) {} hideBar(); };
+    wrap.appendChild(x);
+    wrap.appendChild(words);
+    wrap.appendChild(again);
+    document.body.appendChild(wrap);
+    bar = wrap;
+    layoutBar();
+    window.addEventListener('resize', layoutBar);
+  }
+
   function offerSignIn() {
     watchVideo();
     if (bar || !document.body) return;
@@ -354,6 +398,8 @@
         if (!e || e.origin !== location.origin) return;
         if (!e.data || e.data.studyGate !== 'signin') return;
         try {
+          /* مسجّل ومش لاقي توكن = مشكلة نت، مش تسجيل */
+          if (signedIn()) { offerOffline(); return; }
           /* درج المادة هو اللي بيفتح على صفحات المواد؛ درج الحساب العام مخفي
              هناك (#sideDrawer{display:none} في course-drawer.css) */
           if (window.StudyDrawer && window.StudyDrawer.open) window.StudyDrawer.open();
