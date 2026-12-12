@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r189-slides";
+var VERSION="r190-subject-screen";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
@@ -25,6 +25,14 @@ self.addEventListener("fetch",function(e){
   if(r.method!=="GET")return;
   var key=relKey(r.url);
   if(!key)return;
+  /* أي لينك فيه ?query بيتجاب من الشبكة على طول ومش بيتخزن: كده ?ui= وأي
+     معاينة بتوصل جديدة مهما كان الكاش اللي على الجهاز */
+  if (r.url.indexOf("?") >= 0) {
+    e.respondWith(fetch(new Request(r.url, { cache: "no-store" })).catch(function () {
+      return new Response("offline", { status: 503 });
+    }));
+    return;
+  }
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
   var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
@@ -46,7 +54,7 @@ self.addEventListener("fetch",function(e){
         }
       }
       if(usable)return hit;
-      return fetch(new Request(key,{cache:"no-cache"})).then(function(resp){
+      return fetch(new Request(r.url,{cache:"no-cache"})).then(function(resp){
         if(resp&&resp.ok)c.put(key,resp.clone());
         return resp;
       }).catch(function(){return hit||new Response("offline",{status:503});});
