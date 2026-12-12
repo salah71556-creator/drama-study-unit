@@ -737,6 +737,10 @@
     d.addEventListener('pointerdown', function (e) { frameTap = { x: e.clientX, y: e.clientY }; }, true);
     d.addEventListener('click', function (e) {
       var t = e.target;
+      /* his question bank is a view of its own: a tap there is his, never ours */
+      var view = f && f.getAttribute ? f.getAttribute('data-view') : null;
+      if (view && view !== 'book') return;
+      if (t && t.closest && t.closest('.q-card,.q-cards-list,.q-bank,.quiz-card,.question-card,.questions-mode-page,.quizzes-mode-page')) return;
       if (frameTap && (Math.abs(e.clientX - frameTap.x) > 8 || Math.abs(e.clientY - frameTap.y) > 8)) return;
       if (t && t.closest && t.closest('button,a,input,select,textarea,label,[contenteditable="true"],[role="button"]')) return;
       /* his cards and tiles are clickable: a tap on one is his, not ours */
