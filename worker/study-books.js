@@ -62,6 +62,13 @@ const AUDIO_TYPES = {
   wav: "audio/wav",
   ogg: "audio/ogg",
 };
+/* the files that sit beside an audio overview: its transcript and its cover */
+const SIDE_TYPES = {
+  vtt: "text/vtt",
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
 
 function audioExt(name, mime) {
   const m = String(mime || "").toLowerCase();
@@ -227,7 +234,7 @@ async function serveFile(env, request, origin, kind, id, ext) {
         : kind === "a"
           ? { path: "/audio/files/" + id + "." + se, type: AUDIO_TYPES[se] || "audio/mpeg", kv: "a:" + id }
           : kind === "t"
-            ? { path: "/audio/files/" + id + ".vtt", type: "text/vtt", kv: null }
+            ? { path: "/audio/files/" + id + "." + se, type: SIDE_TYPES[se] || "text/vtt", kv: null }
             : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
 
   const range = request.headers.get("Range");
@@ -398,20 +405,20 @@ export default {
         return await serveFile(env, request, origin, "a", am[1], rec && rec.ext);
       }
 
-      /* the transcript that goes under the player: same id, .vtt */
-      const at = path.match(/^\/audio\/([a-f0-9]{8,40})\.vtt$/);
+      /* the files that sit beside the player: transcript (.vtt) and cover (.jpg) */
+      const at = path.match(/^\/audio\/([a-f0-9]{8,40})\.(vtt|jpg|png|webp)$/);
       if (at && request.method === "GET") {
-        return await serveFile(env, request, origin, "t", at[1]);
+        return await serveFile(env, request, origin, "t", at[1], at[2]);
       }
 
       if (at && request.method === "POST") {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const buf = await request.arrayBuffer();
         if (!buf.byteLength) return json({ ok: false, error: "empty" }, 400, origin);
-        if (buf.byteLength > 2 * 1024 * 1024) return json({ ok: false, error: "big", max: 2 * 1024 * 1024 }, 413, origin);
-        const inRepo = await commitFile(env, "audio/files/" + at[1] + ".vtt", buf, "transcript " + at[1]);
+        if (buf.byteLength > 5 * 1024 * 1024) return json({ ok: false, error: "big", max: 5 * 1024 * 1024 }, 413, origin);
+        const inRepo = await commitFile(env, "audio/files/" + at[1] + "." + at[2], buf, at[2] + " " + at[1]);
         if (!inRepo) return json({ ok: false, error: "repo" }, 502, origin);
-        return json({ ok: true, id: at[1], ext: "vtt", size: buf.byteLength, inRepo: true }, 200, origin);
+        return json({ ok: true, id: at[1], ext: at[2], size: buf.byteLength, inRepo: true }, 200, origin);
       }
 
       if (am && request.method === "DELETE") {
@@ -422,7 +429,7 @@ export default {
         await env.BOOKS.delete("a:" + am[1]);
         await writeIndex(env, left, "aindex");
         await removeFile(env, "audio/files/" + am[1] + "." + ((rec && rec.ext) || "mp3"), am[1]);
-        await removeFile(env, "audio/files/" + am[1] + ".vtt", am[1]);
+        for (const sx of ["vtt", "jpg", "png", "webp"]) await removeFile(env, "audio/files/" + am[1] + "." + sx, am[1]);
         return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
