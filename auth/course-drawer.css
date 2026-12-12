@@ -290,3 +290,33 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-peek{cursor:pointer}
 .au-peek-lock{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;color:#E7C77F;font:800 11.5px/1.4 inherit;white-space:nowrap}
 .au-peek-lock svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+
+/* ══ 4/5/6/7/9 — the drawer's own scale, one card shape, one header ══════ */
+.course-drawer{--cd-bg:#FAF8F5;--cd-card:#FFFDF9;--cd-bd:#EEE4D3;--cd-tx:#132238;--cd-mu:#64748B;--cd-gold:#96793E;--cd-gap:8px;--cd-pad:12px}
+body.dark-mode .course-drawer,
+html.site-dark .course-drawer{--cd-bg:#101c2e;--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4;--cd-gold:#E0C078}
+
+/* one header for every drawer, and a 40×40 close that never lands on the title */
+.course-drawer .drawer-header{min-height:52px;padding-inline-start:58px;padding-inline-end:6px;padding-bottom:10px}
+.course-drawer .drama-close{width:40px;height:40px;border-radius:12px;top:10px;inset-inline-start:10px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;background:#F2ECE0;color:#132238}
+body.dark-mode .course-drawer .drama-close,
+html.site-dark .course-drawer .drama-close{background:#16233a;color:#e8eef6}
+
+/* every row is the same card: 1px border, 50px tall, 8px apart, Arabic line-height */
+.course-drawer .nav-item{min-height:50px;border:1px solid var(--cd-bd);background:var(--cd-card);
+  border-radius:14px;margin:0 8px var(--cd-gap);padding:var(--cd-pad);line-height:1.65;box-sizing:border-box}
+.course-drawer .drawer-section{margin-bottom:12px}
+.course-drawer .section-label{margin:12px 10px 4px}
+
+/* a book is a card that stacks: title on top, pages and size under it, so an
+   English title never gets squeezed into a narrow column beside the numbers */
+.course-drawer .nav-item.book-item{flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:12px 13px}
+.course-drawer .nav-item.book-item .book-meta{margin-top:0;color:var(--cd-mu)}
+.course-drawer .nav-item.book-item .arrow{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%)}
+.course-drawer .nav-item.book-item{position:relative;padding-inline-start:34px}
+
+/* the font control: 44×44 targets with the current value between them */
+.course-drawer .font-controls{gap:10px}
+.course-drawer .font-controls button{width:44px;height:44px;border-radius:12px;font-size:17px}
+.course-drawer .font-value{min-width:52px;text-align:center;font:800 12px/1 inherit;color:var(--cd-mu)}

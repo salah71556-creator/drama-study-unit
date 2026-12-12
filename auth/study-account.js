@@ -117,6 +117,13 @@
     drawer.id = 'sideDrawer';
     drawer.setAttribute('dir', 'rtl');
 
+    /* the same 40×40 close as the course drawer */
+    var xBtn = el('button', 'acct-close', '\u2715');
+    xBtn.type = 'button';
+    xBtn.setAttribute('aria-label', '\u0625\u063a\u0644\u0627\u0642 \u0627\u0644\u0642\u0627\u0626\u0645\u0629');
+    xBtn.addEventListener('click', close);
+    drawer.appendChild(xBtn);
+
     var t = tools();
 
     // رفوف الكتب: one way back to the subjects, above the account block
@@ -251,10 +258,17 @@
       c2.appendChild(el('span', '', 'Aa \u062d\u062c\u0645 \u0627\u0644\u062e\u0637'));
       var bs = el('div', 'font-btns');
       var dec = el('button', '', '-A'); dec.type = 'button';
+      var val = el('span', 'font-value', '');
       var inc = el('button', '', '+A'); inc.type = 'button';
-      dec.addEventListener('click', function () { api.fontStep(-1); });
-      inc.addEventListener('click', function () { api.fontStep(1); });
-      bs.appendChild(dec); bs.appendChild(inc);
+      var names = { 'fs-sm': '\u0635\u063a\u064a\u0631', 'fs-md': '\u0645\u062a\u0648\u0633\u0637', 'fs-lg': '\u0643\u0628\u064a\u0631' };
+      var paintFont = function () {
+        var m = /\bfs-(sm|md|lg)\b/.exec(document.body.className || '');
+        val.textContent = names[m ? 'fs-' + m[1] : 'fs-md'];
+      };
+      paintFont();
+      dec.addEventListener('click', function () { api.fontStep(-1); setTimeout(paintFont, 120); });
+      inc.addEventListener('click', function () { api.fontStep(1); setTimeout(paintFont, 120); });
+      bs.appendChild(dec); bs.appendChild(val); bs.appendChild(inc);
       c2.appendChild(bs);
       box.appendChild(c2);
     }

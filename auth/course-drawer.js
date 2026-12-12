@@ -1546,11 +1546,19 @@
     var fc = el('div', 'font-controls');
     var dec = el('button', '', '-'); dec.type = 'button';
     dec.setAttribute('aria-label', '\u062a\u0635\u063a\u064a\u0631 \u0627\u0644\u062e\u0637');
-    dec.addEventListener('click', function () { clickIn('fontDecBtn') || clickIn('fontDownBtn'); });
+    var val = el('span', 'font-value', '');
     var inc = el('button', '', '+'); inc.type = 'button';
     inc.setAttribute('aria-label', '\u062a\u0643\u0628\u064a\u0631 \u0627\u0644\u062e\u0637');
-    inc.addEventListener('click', function () { clickIn('fontIncBtn') || clickIn('fontUpBtn'); });
-    fc.appendChild(dec); fc.appendChild(inc);
+    /* the value sits between the two buttons, so the step is never a guess */
+    var names = { 'fs-sm': '\u0635\u063a\u064a\u0631', 'fs-md': '\u0645\u062a\u0648\u0633\u0637', 'fs-lg': '\u0643\u0628\u064a\u0631' };
+    function paintFont() {
+      var m = /\bfs-(sm|md|lg)\b/.exec(document.body.className || '');
+      val.textContent = names[m ? 'fs-' + m[1] : 'fs-md'];
+    }
+    paintFont();
+    dec.addEventListener('click', function () { clickIn('fontDecBtn') || clickIn('fontDownBtn'); setTimeout(paintFont, 120); });
+    inc.addEventListener('click', function () { clickIn('fontIncBtn') || clickIn('fontUpBtn'); setTimeout(paintFont, 120); });
+    fc.appendChild(dec); fc.appendChild(val); fc.appendChild(inc);
     fontBox.appendChild(fc);
     read.appendChild(fontBox);
 

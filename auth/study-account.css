@@ -279,3 +279,23 @@ body.dark-mode .acct-settings .font-btns button,
 html.site-dark .acct-settings .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
 body.dark-mode .course-drawer .drama-close,
 html.site-dark .course-drawer .drama-close { background: #16283f; color: #e8eef6; }
+
+/* ══ the account drawer takes the same card shape and the same scale ═════ */
+.side-drawer{--cd-card:#FFFDF9;--cd-bd:#EEE4D3;--cd-tx:#132238;--cd-mu:#64748B;--cd-gap:8px}
+body.dark-mode .side-drawer,
+html.site-dark .side-drawer{--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4}
+.side-drawer .drawer-item,.side-drawer .drawer-control{min-height:50px;border:1px solid var(--cd-bd);
+  background:var(--cd-card);border-radius:14px;margin-bottom:var(--cd-gap);padding:12px 13px;line-height:1.65;box-sizing:border-box}
+.side-drawer .drawer-item.logout{color:#B91C1C}
+body.dark-mode .side-drawer .drawer-item.logout,
+html.site-dark .side-drawer .drawer-item.logout{color:#f79a9a}
+.side-drawer .drawer-control .font-btns button{width:44px;height:44px;border-radius:12px;font-size:16px}
+.side-drawer .font-value{min-width:52px;text-align:center;font:800 12px/1 inherit;color:var(--cd-mu)}
+
+/* one header, one 40×40 close */
+.acct-close{position:absolute;top:12px;inset-inline-start:12px;width:40px;height:40px;border-radius:12px;
+  border:1px solid var(--cd-bd);background:#F2ECE0;color:#132238;font:800 15px/1 inherit;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;z-index:2}
+body.dark-mode .acct-close,
+html.site-dark .acct-close{background:#16233a;color:#e8eef6}
+.side-drawer .drawer-profile{padding-inline-start:52px;min-height:52px}
