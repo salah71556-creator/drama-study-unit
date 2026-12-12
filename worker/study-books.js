@@ -45,25 +45,6 @@ const PAGES = "https://salah71556-creator.github.io/drama-study-unit";
 const GH_REPO = "salah71556-creator/drama-study-unit";
 const GH_BRANCH = "main";
 
-/* Content lives in a private repo; only this Worker can read it. */
-const CONTENT_REPO = "salah71556-creator/drama-study-content";
-const CONTENT_BRANCH = "main";
-const RAW = "https://raw.githubusercontent.com/" + CONTENT_REPO + "/" + CONTENT_BRANCH + "/";
-const CONTENT_PREFIXES = ["books/pages/", "books/live/", "books/files/", "books/audio/", "videos/files/", "slides/files/", "audio/files/"];
-const FIREBASE_PROJECT = "myvault-4e3b9";
-const SESSION_TTL = 7200;                 /* a signed asset token lives two hours */
-const FILE_TYPES = {
-  webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif",
-  pdf: "application/pdf", mp4: "video/mp4", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav",
-  ogg: "audio/ogg", html: "text/html; charset=utf-8", js: "application/javascript; charset=utf-8",
-  json: "application/json; charset=utf-8", css: "text/css; charset=utf-8",
-  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-};
-function fileType(path) {
-  const m = /\.([a-z0-9]{2,5})$/i.exec(String(path || ""));
-  return (m && FILE_TYPES[m[1].toLowerCase()]) || "application/octet-stream";
-}
-
 const MAX_BYTES = 24 * 1024 * 1024;      /* the site refuses anything larger */
 const GIT_MAX = 16 * 1024 * 1024;        /* larger than this, KV keeps the only copy */
 const STAGE_TTL = 3600;                  /* how long a fresh upload waits in KV for Pages */
@@ -120,7 +101,7 @@ const ANON_PER_DAY = 10;                 /* and only ten of those an address get
 function corsHeaders(origin) {
   const h = {
     "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type,Range,Authorization",
+    "Access-Control-Allow-Headers": "Content-Type,Range",
     "Access-Control-Expose-Headers": "Content-Length,Content-Range,Accept-Ranges",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
@@ -182,19 +163,18 @@ function toBase64(buf) {
 /* Put one file in the repo. Books get a random id, so a name never collides and
    the contents API creates the commit without asking for an existing sha. */
 async function commitFile(env, path, bytes, note) {
-  const tok = env.CONTENT_TOKEN || env.GH_TOKEN;
-  if (!tok || !bytes || !bytes.byteLength) return false;
+  if (!env.GH_TOKEN || !bytes || !bytes.byteLength) return false;
   const body = JSON.stringify({
     message: "shelf: " + (note || path),
     content: toBase64(bytes),
-    branch: CONTENT_BRANCH,
+    branch: GH_BRANCH,
   });
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const r = await fetch("https://api.github.com/repos/" + CONTENT_REPO + "/contents/" + path, {
+      const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + path, {
         method: "PUT",
         headers: {
-          Authorization: "Bearer " + tok,
+          Authorization: "Bearer " + env.GH_TOKEN,
           Accept: "application/vnd.github+json",
           "User-Agent": "study-books-worker",
           "Content-Type": "application/json",
@@ -212,22 +192,21 @@ async function commitFile(env, path, bytes, note) {
 }
 
 async function removeFile(env, path, note) {
-  const tok = env.CONTENT_TOKEN || env.GH_TOKEN;
-  if (!tok) return false;
-  const base = "https://api.github.com/repos/" + CONTENT_REPO + "/contents/" + path;
+  if (!env.GH_TOKEN) return false;
+  const base = "https://api.github.com/repos/" + GH_REPO + "/contents/" + path;
   const headers = {
-    Authorization: "Bearer " + tok,
+    Authorization: "Bearer " + env.GH_TOKEN,
     Accept: "application/vnd.github+json",
     "User-Agent": "study-books-worker",
   };
   try {
-    const got = await fetch(base + "?ref=" + CONTENT_BRANCH, { headers });
+    const got = await fetch(base + "?ref=" + GH_BRANCH, { headers });
     if (!got.ok) return false;
     const meta = await got.json();
     const r = await fetch(base, {
       method: "DELETE",
       headers: Object.assign({ "Content-Type": "application/json" }, headers),
-      body: JSON.stringify({ message: "shelf: remove " + (note || path), sha: meta.sha, branch: CONTENT_BRANCH }),
+      body: JSON.stringify({ message: "shelf: remove " + (note || path), sha: meta.sha, branch: GH_BRANCH }),
     });
     return r.ok;
   } catch (e) {
@@ -235,230 +214,61 @@ async function removeFile(env, path, note) {
   }
 }
 
-/* ── accounts ───────────────────────────────────────────────────────────────
-   A request for a book, a page image or a clip has to prove it comes from a
-   signed-in account. Two kinds of proof are accepted:
+/* The repo is the source of the bytes; KV is only the first-hour copy of a
+   fresh upload. If Pages does not have the file, fall back to KV. */
+async function serveFile(env, request, origin, kind, id, ext) {
+  const se = ext || "pdf";
+  const spec = kind === "c"
+    ? { path: "/books/files/" + id + ".jpg", type: "image/jpeg", kv: "c:" + id }
+    : kind === "v"
+      ? { path: "/videos/files/" + id + ".mp4", type: "video/mp4", kv: "v:" + id }
+      : kind === "s"
+        ? { path: "/slides/files/" + id + "." + se, type: SLIDE_TYPES[se] || "application/pdf", kv: "s:" + id, dl: se === "pptx" }
+        : kind === "a"
+          ? { path: "/audio/files/" + id + "." + se, type: AUDIO_TYPES[se] || "audio/mpeg", kv: "a:" + id }
+          : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
 
-     Authorization: Bearer <firebase id token>   what the site gets from Google
-                                                 sign-in, checked here against
-                                                 Google's own published keys
-     Authorization: Bearer <session token>       or ?t=<session token>, a short
-                                                 signed token for <img>, <video>
-                                                 and <audio> URLs, which cannot
-                                                 carry a header
-
-   A session token comes from POST /session once the ID token checks out, and
-   lives two hours. It is an HMAC of {uid, expiry} under SESSION_KEY, so this
-   Worker can check it without keeping any state.
-*/
-
-let JWKS = { at: 0, keys: {} };
-
-async function googleKeys() {
-  if (JWKS.keys && JWKS.at && Date.now() - JWKS.at < 1800e3) return JWKS.keys;
-  const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", { cf: { cacheTtl: 1800 } });
-  if (!r.ok) return JWKS.keys || {};
-  const j = await r.json();
-  const map = {};
-  for (const k of (j && j.keys) || []) if (k && k.kid) map[k.kid] = k;
-  JWKS = { at: Date.now(), keys: map };
-  return map;
-}
-
-function b64uToBytes(s) {
-  const t = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
-  const pad = t.length % 4 ? "=".repeat(4 - (t.length % 4)) : "";
-  const bin = atob(t + pad);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-function bytesToB64u(bytes) {
-  const a = new Uint8Array(bytes);
-  let bin = "";
-  for (let i = 0; i < a.length; i++) bin += String.fromCharCode(a[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-/* Google's ID token: RS256, aud = the project, iss = securetoken.google.com/<project>.
-   The signature is checked against Google's published keys; if that ever fails
-   for a token that is otherwise well formed, Google's own identity API gets the
-   final say, so a key rotation cannot lock the whole site out. */
-async function verifyIdToken(env, token) {
-  const byKeys = await verifyWithGoogleKeys(token);
-  if (byKeys) return byKeys;
-  return await lookupIdToken(env, token);
-}
-
-async function lookupIdToken(env, token) {
-  const key = String(env.FIREBASE_KEY || "");
-  if (!key || !token || String(token).length > 4096) return null;
-  let r;
-  try {
-    r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + key, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken: String(token) }),
-    });
-  } catch (e) {
-    return null;
-  }
-  if (!r.ok) return null;
-  let j = null;
-  try { j = await r.json(); } catch (e) { return null; }
-  const u = j && j.users && j.users[0];
-  if (!u || !u.localId) return null;
-  return { uid: String(u.localId), email: String(u.email || ""), name: String(u.displayName || "") };
-}
-
-async function verifyWithGoogleKeys(token) {
-  const parts = String(token || "").split(".");
-  if (parts.length !== 3) return null;
-  let header, payload;
-  try {
-    header = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
-    payload = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[1])));
-  } catch (e) {
-    return null;
-  }
-  if (!header || header.alg !== "RS256" || !header.kid) return null;
-  const keys = await googleKeys();
-  const jwk = keys[header.kid];
-  if (!jwk) return null;
-  let ok = false;
-  try {
-    const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64uToBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
-  } catch (e) {
-    return null;
-  }
-  if (!ok) return null;
-  const now = Math.floor(Date.now() / 1000);
-  if (!payload || typeof payload.exp !== "number" || payload.exp <= now) return null;
-  if (payload.aud !== FIREBASE_PROJECT) return null;
-  if (payload.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT) return null;
-  if (!payload.sub || String(payload.sub).length > 128) return null;
-  if (typeof payload.iat === "number" && payload.iat > now + 120) return null;
-  return { uid: String(payload.sub), email: String(payload.email || ""), name: String(payload.name || "") };
-}
-
-async function sessionKey(env) {
-  const raw = String(env.SESSION_KEY || "");
-  if (!raw) return null;
-  return await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
-
-async function signSession(env, uid) {
-  const key = await sessionKey(env);
-  if (!key) return null;
-  const body = bytesToB64u(new TextEncoder().encode(JSON.stringify({ u: uid, e: Math.floor(Date.now() / 1000) + SESSION_TTL })));
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-  return body + "." + bytesToB64u(sig);
-}
-
-async function readSession(env, token) {
-  const parts = String(token || "").split(".");
-  if (parts.length !== 2) return null;
-  const key = await sessionKey(env);
-  if (!key) return null;
-  let ok = false;
-  try {
-    ok = await crypto.subtle.verify("HMAC", key, b64uToBytes(parts[1]), new TextEncoder().encode(parts[0]));
-  } catch (e) {
-    return null;
-  }
-  if (!ok) return null;
-  let body;
-  try {
-    body = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
-  } catch (e) {
-    return null;
-  }
-  if (!body || !body.u || typeof body.e !== "number" || body.e <= Math.floor(Date.now() / 1000)) return null;
-  return { uid: String(body.u), email: "", name: "" };
-}
-
-async function callerOf(request, env, url, pathToken) {
-  const h = request.headers.get("Authorization") || "";
-  const m = /^Bearer\s+(\S+)$/i.exec(h);
-  if (m) {
-    const s = await readSession(env, m[1]);
-    if (s) return s;
-    return await verifyIdToken(env, m[1]);
-  }
-  const q = url.searchParams.get("t");
-  if (q) return await readSession(env, q);
-  if (pathToken) return await readSession(env, pathToken);
-  return null;
-}
-
-/* ── the bytes ──────────────────────────────────────────────────────────────
-   Every file is read from the private content repo with the Worker's own read
-   token, so the browser never sees a URL it can reuse without an account.
-   KV stays as a fallback for a fresh upload the repo does not have yet, and
-   for anything uploaded before the move. */
-
-function contentAllowed(path) {
-  if (!path || path.indexOf("..") >= 0 || path.charAt(0) === "/") return false;
-  for (const p of CONTENT_PREFIXES) if (path.indexOf(p) === 0) return true;
-  return false;
-}
-
-async function serveContent(env, request, origin, path) {
-  const type = fileType(path);
   const range = request.headers.get("Range");
-  const headers = { "User-Agent": "study-books-worker" };
-  if (env.CONTENT_TOKEN) headers.Authorization = "Bearer " + env.CONTENT_TOKEN;
-  if (range) headers.Range = range;
-
   let up = null;
   try {
-    up = await fetch(RAW + path, { headers });
+    up = await fetch(PAGES + spec.path, { headers: range ? { Range: range } : {} });
   } catch (e) {
     up = null;
   }
 
+  if (!up || (up.status !== 200 && up.status !== 206)) {
+    /* Pages needs about a minute to publish a new commit, and a "not found"
+       served in that window must not stick: ask again, past any cached copy. */
+    try {
+      const again = await fetch(PAGES + spec.path + "?b=" + Date.now(), { headers: range ? { Range: range } : {} });
+      if (again && (again.status === 200 || again.status === 206)) up = again;
+    } catch (e) {}
+  }
+
   if (up && (up.status === 200 || up.status === 206)) {
     const h = new Headers(corsHeaders(origin));
-    h.set("Content-Type", type);
+    h.set("Content-Type", spec.type);
     h.set("Accept-Ranges", "bytes");
-    h.set("Cache-Control", "private, max-age=1800");
+    h.set("Cache-Control", "public, max-age=604800");
     ["Content-Length", "Content-Range", "ETag", "Last-Modified"].forEach((k) => {
       const v = up.headers.get(k);
       if (v) h.set(k, v);
     });
-    if (type === "application/pdf" && !range) h.set("Content-Disposition", 'inline; filename="book.pdf"');
+    if (kind === "b" && !range) h.set("Content-Disposition", 'inline; filename="book.pdf"');
+    if (spec.dl) h.set("Content-Disposition", 'attachment; filename="slides.' + se + '"');
     return new Response(up.body, { status: up.status, headers: h });
   }
-  return null;
-}
 
-/* the KV key an older upload used for the same path, when one exists */
-function kvForPath(path) {
-  const b = /^books\/files\/([a-f0-9]{8,40})\.(pdf|jpg)$/.exec(path);
-  if (b) return (b[2] === "jpg" ? "c:" : "b:") + b[1];
-  const v = /^videos\/files\/([a-f0-9]{8,40})\.mp4$/.exec(path);
-  if (v) return "v:" + v[1];
-  const s = /^slides\/files\/([a-f0-9]{8,40})\./.exec(path);
-  if (s) return "s:" + s[1];
-  const a = /^audio\/files\/([a-f0-9]{8,40})\./.exec(path);
-  if (a) return "a:" + a[1];
-  return null;
-}
-
-async function serveFile(env, request, origin, path) {
-  const fromRepo = await serveContent(env, request, origin, path);
-  if (fromRepo) return fromRepo;
-  const kvKey = kvForPath(path);
-  if (!kvKey) return json({ ok: false, error: "not_found" }, 404, origin);
-  const got = await env.BOOKS.getWithMetadata(kvKey, "arrayBuffer");
+  const got = await env.BOOKS.getWithMetadata(spec.kv, "arrayBuffer");
   if (!got || !got.value) return json({ ok: false, error: "not_found" }, 404, origin);
-  const type = fileType(path);
-  if (type === "video/mp4" || type.indexOf("audio/") === 0) return mediaResponse(got.value, request, origin, type);
+  if (kind === "v" || kind === "a") return mediaResponse(got.value, request, origin, spec.type);
   return new Response(got.value, {
     status: 200,
-    headers: Object.assign({ "Content-Type": type, "Cache-Control": "private, max-age=3600", "Accept-Ranges": "none" }, corsHeaders(origin)),
+    headers: Object.assign({
+      "Content-Type": spec.type,
+      "Cache-Control": "private, max-age=3600",
+      "Accept-Ranges": "none",
+    }, corsHeaders(origin)),
   });
 }
 
@@ -474,26 +284,9 @@ export default {
 
     try {
       if (path === "/" && request.method === "GET") {
-        return json({ ok: true, service: "study-books", storage: "private-repo", auth: "firebase" }, 200, origin);
+        return json({ ok: true, service: "study-books", storage: "github-pages" }, 200, origin);
       }
 
-      /* the site trades its Firebase ID token for the short token it can put on
-         an <img>, <video> or <audio> URL */
-      if (path === "/session" && request.method === "POST") {
-        let body = {};
-        try {
-          body = await request.json();
-        } catch (e) {
-          body = {};
-        }
-        const who = await verifyIdToken(env, body && body.idToken);
-        if (!who) return json({ ok: false, error: "unauthorized" }, 401, origin);
-        const token = await signSession(env, who.uid);
-        if (!token) return json({ ok: false, error: "no_session_key" }, 500, origin);
-        return json({ ok: true, token, uid: who.uid, exp: Math.floor(Date.now() / 1000) + SESSION_TTL }, 200, origin);
-      }
-
-      /* lists carry titles only; the bytes below are what is gated */
       if (path === "/books" && request.method === "GET") {
         const list = await readIndex(env);
         const subject = (url.searchParams.get("subject") || "").slice(0, 40);
@@ -535,42 +328,40 @@ export default {
       }
 
       /* a scratch shelf: a big file that cannot come down through the normal
-         path is posted here in parts, collected once, then deleted. The key or
-         the site's own origin is required, exactly like an upload. */
+         path is posted here in parts, collected once, then deleted */
       const tm = path.match(/^\/tmp\/([a-zA-Z0-9]{6,40})$/);
-      if (tm) {
-        const fromSite = (request.headers.get("Origin") || "") === "https://" + SITE;
-        if (!keyOk(request, env) && !fromSite) return json({ ok: false, error: "forbidden" }, 403, origin);
+      if (tm && request.method === "POST") {
         const n = Math.max(0, Math.min(999, parseInt(url.searchParams.get("n") || "0", 10) || 0));
-        if (request.method === "POST") {
-          const buf = await request.arrayBuffer();
-          if (!buf.byteLength || buf.byteLength > 8 * 1024 * 1024) return json({ ok: false, error: "part" }, 413, origin);
-          await env.BOOKS.put("t:" + tm[1] + ":" + String(n).padStart(3, "0"), buf, { expirationTtl: 3600 });
-          return json({ ok: true, n, size: buf.byteLength }, 200, origin);
+        const buf = await request.arrayBuffer();
+        if (!buf.byteLength || buf.byteLength > 8 * 1024 * 1024) return json({ ok: false, error: "part" }, 413, origin);
+        await env.BOOKS.put("t:" + tm[1] + ":" + String(n).padStart(3, "0"), buf, { expirationTtl: 3600 });
+        return json({ ok: true, n, size: buf.byteLength }, 200, origin);
+      }
+      if (tm && request.method === "GET") {
+        const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
+        const parts = [];
+        for (let i = 0; i < count; i++) {
+          const v = await env.BOOKS.get("t:" + tm[1] + ":" + String(i).padStart(3, "0"), "arrayBuffer");
+          if (v) parts.push(new Uint8Array(v));
         }
-        if (request.method === "GET") {
-          const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
-          const parts = [];
-          for (let i = 0; i < count; i++) {
-            const v = await env.BOOKS.get("t:" + tm[1] + ":" + String(i).padStart(3, "0"), "arrayBuffer");
-            if (v) parts.push(new Uint8Array(v));
-          }
-          if (!parts.length) return json({ ok: false, error: "empty" }, 404, origin);
-          const total = parts.reduce((s, a) => s + a.byteLength, 0);
-          const out = new Uint8Array(total);
-          let off = 0;
-          for (const a of parts) { out.set(a, off); off += a.byteLength; }
-          return new Response(out, { status: 200, headers: Object.assign({ "Content-Type": "application/pdf", "Content-Length": String(total) }, corsHeaders(origin)) });
-        }
-        if (request.method === "DELETE") {
-          const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
-          for (let i = 0; i < count; i++) await env.BOOKS.delete("t:" + tm[1] + ":" + String(i).padStart(3, "0"));
-          return json({ ok: true }, 200, origin);
-        }
+        if (!parts.length) return json({ ok: false, error: "empty" }, 404, origin);
+        const total = parts.reduce((s, a) => s + a.byteLength, 0);
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const a of parts) { out.set(a, off); off += a.byteLength; }
+        return new Response(out, { status: 200, headers: Object.assign({ "Content-Type": "application/pdf", "Content-Length": String(total) }, corsHeaders(origin)) });
+      }
+      if (tm && request.method === "DELETE") {
+        const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
+        for (let i = 0; i < count; i++) await env.BOOKS.delete("t:" + tm[1] + ":" + String(i).padStart(3, "0"));
+        return json({ ok: true }, 200, origin);
       }
 
-      /* deletes stay key-only: they are the owner's, not a reader's */
       const vm = path.match(/^\/videos\/([a-f0-9]{8,40})$/);
+      if (vm && request.method === "GET") {
+        return await serveFile(env, request, origin, "v", vm[1]);
+      }
+
       if (vm && request.method === "DELETE") {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const id = vm[1];
@@ -583,6 +374,11 @@ export default {
       }
 
       const sm = path.match(/^\/slides\/([a-f0-9]{8,40})$/);
+      if (sm && request.method === "GET") {
+        const rec = (await readIndex(env, "sindex")).find((s) => s.id === sm[1]);
+        return await serveFile(env, request, origin, "s", sm[1], rec && rec.ext);
+      }
+
       if (sm && request.method === "DELETE") {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const list = await readIndex(env, "sindex");
@@ -595,6 +391,11 @@ export default {
       }
 
       const am = path.match(/^\/audio\/([a-f0-9]{8,40})$/);
+      if (am && request.method === "GET") {
+        const rec = (await readIndex(env, "aindex")).find((a) => a.id === am[1]);
+        return await serveFile(env, request, origin, "a", am[1], rec && rec.ext);
+      }
+
       if (am && request.method === "DELETE") {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const list = await readIndex(env, "aindex");
@@ -606,10 +407,14 @@ export default {
         return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
-      const bm = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
-      if (bm && request.method === "DELETE") {
+      const m = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
+      if (m && request.method === "GET") {
+        return await serveFile(env, request, origin, m[2] ? "c" : "b", m[1]);
+      }
+
+      if (m && request.method === "DELETE") {
         if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
-        const id = bm[1];
+        const id = m[1];
         await env.BOOKS.delete("b:" + id);
         await env.BOOKS.delete("c:" + id);
         const list = await readIndex(env);
@@ -620,44 +425,10 @@ export default {
         return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
-      /* ── everything below hands out bytes, so it needs an account ────────── */
-      /* /f/t/<token>/<path> keeps the token in the path, so the relative URLs
-         inside a book page still carry it when they resolve */
-      let fp = path.indexOf("/f/") === 0 ? decodeURIComponent(path.slice(3)) : "";
-      let pathToken = "";
-      if (fp.indexOf("t/") === 0) {
-        const cut = fp.indexOf("/", 2);
-        if (cut > 2) { pathToken = fp.slice(2, cut); fp = fp.slice(cut + 1); }
-      }
-      const who = await callerOf(request, env, url, pathToken);
-      if (!who) return json({ ok: false, error: "unauthorized", need: "signin" }, 401, origin);
-
-      if (fp) {
-        if (!contentAllowed(fp)) return json({ ok: false, error: "not_found" }, 404, origin);
-        return await serveFile(env, request, origin, fp);
-      }
-
-      if (vm && request.method === "GET") {
-        return await serveFile(env, request, origin, "videos/files/" + vm[1] + ".mp4");
-      }
-
-      if (sm && request.method === "GET") {
-        const rec = (await readIndex(env, "sindex")).find((s) => s.id === sm[1]);
-        return await serveFile(env, request, origin, "slides/files/" + sm[1] + "." + ((rec && rec.ext) || "pdf"));
-      }
-
-      if (am && request.method === "GET") {
-        const rec = (await readIndex(env, "aindex")).find((a) => a.id === am[1]);
-        return await serveFile(env, request, origin, "audio/files/" + am[1] + "." + ((rec && rec.ext) || "mp3"));
-      }
-
-      if (bm && request.method === "GET") {
-        return await serveFile(env, request, origin, "books/files/" + bm[1] + (bm[2] ? ".jpg" : ".pdf"));
-      }
-
       return json({ ok: false, error: "not_found" }, 404, origin);
     } catch (e) {
       const msg = String(e && e.message || e);
+      /* the free plan's 1,000 KV writes a day are shared with the assistant's rate counter */
       if (/limit exceeded/i.test(msg)) return json({ ok: false, error: "quota_day" }, 429, origin);
       return json({ ok: false, error: "server", detail: msg.slice(0, 200) }, 500, origin);
     }
