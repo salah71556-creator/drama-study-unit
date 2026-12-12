@@ -140,8 +140,9 @@
       drawer.appendChild(divider(''));
     }
 
-    // reading settings: only when the page hands them over
-    var set = t && t.settings;
+    // reading settings: only when the page hands them over and the course drawer
+    // does not already carry them (it does on every subject page)
+    var set = t && t.settings && !document.getElementById('courseDrawer');
     if (set) {
       var sec2 = el('div', 'drawer-section');
       sec2.appendChild(el('h3', 'section-label', 'إعدادات القراءة'));

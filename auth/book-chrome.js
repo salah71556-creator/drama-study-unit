@@ -40,7 +40,8 @@
     btn.setAttribute('aria-label', 'رجوع لرفوف الكتب');
     btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h4"/></svg><span>رفوف الكتب</span>';
     btn.addEventListener('click', goToBookshelves);
-    document.body.appendChild(btn);
+    /* the way back is a row in the course drawer now: a floating button kept
+       landing on the text and on the question-bank answers, on every subject */
     paint();
     try {
       new MutationObserver(paint).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-dtab'] });

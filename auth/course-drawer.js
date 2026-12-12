@@ -377,7 +377,13 @@
   /* the three reading controls, and the state they show */
   function toggleDark(row) {
     clickIn('themeBtn') || clickIn('themeToggle');
-    setTimeout(function () { paintReading(row); }, 120);
+    setTimeout(function () {
+      paintReading(row);
+      /* the book darkens inside its frame; the shell follows so the header and
+         the drawer are not left bright around a dark page */
+      var st = bookState();
+      document.body.classList.toggle('dark-mode', !!st.dark);
+    }, 120);
   }
   function cycleLang(row) {
     var order = ['ar-only', 'bilingual', 'en-only'];
@@ -1010,6 +1016,12 @@
     shelf.appendChild(shelfBody);
     DRW.appendChild(shelf);
     fillShelf(shelfBody);
+
+    var shelfRow = nav('\u{1F4DA} \u0631\u0641\u0648\u0641 \u0627\u0644\u0643\u062a\u0628', {
+      act: function () { close(); location.href = new URL('../', location.href).href; }
+    });
+    shelfRow.id = 'row-shelves';
+    DRW.appendChild(shelfRow);
 
     /* the account rows at the foot of the drawer */
     var foot = el('div', 'drawer-footer');
