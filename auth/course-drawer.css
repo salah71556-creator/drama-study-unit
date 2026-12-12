@@ -262,7 +262,7 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-cover{position:relative;height:172px;background:radial-gradient(120% 90% at 50% 20%,#20324f,#0b1424 70%);isolation:isolate}
 .au-cover-img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95;position:relative;z-index:0}
 .au-cover.shot{height:250px}
-.au-wave{display:block;width:calc(100% - 28px);height:52px;margin:-2px 14px 0;background:rgba(9,17,29,.55);border-radius:12px}
+.au-wave{display:block;width:calc(100% - 28px);height:64px;margin:2px 14px 0;background:rgba(9,17,29,.55);border-radius:12px}
 .au-card .au-wave{position:relative}
 /* a soft scrim between the cover's own title and the waveform, so the two never collide */
 .au-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;

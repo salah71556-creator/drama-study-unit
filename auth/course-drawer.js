@@ -1094,18 +1094,8 @@
     au.style.display = 'none';
 
     var card = el('div', 'au-card');
-    var cover = el('div', 'au-cover');
-    var img = document.createElement('img');
-    img.alt = '';
-    img.className = 'au-cover-img';
-    img.onload = function () { cover.classList.add('shot'); };
-    /* no artwork: the waveform takes the card's top instead */
-    img.onerror = function () { img.remove(); cover.classList.add('plain'); showWave(); };
-    img.src = a.cover || (BOOKS_API + '/audio/' + a.id + '.jpg');
-    cover.appendChild(img);
-    card.appendChild(cover);
-    /* the owner's rule: a cover fills the card and no waveform sits under it;
-       the waveform appears only when the audio has no cover of its own */
+    /* the owner's call: no cover artwork in the player — the golden waveform
+       is the card's top, the way the mock has it */
     var wave = null;
     function showWave() {
       if (wave) return;
@@ -1122,6 +1112,7 @@
     prog.setAttribute('dir', 'ltr');
     prog.setAttribute('aria-label', '\u0627\u0644\u062a\u0642\u062f\u0645');
     card.appendChild(prog);
+    showWave();
     var times = el('div', 'au-times');
     times.setAttribute('dir', 'ltr');
     var cur = el('span', 'au-cur', '0:00');
@@ -1194,7 +1185,7 @@
         var bh = Math.max(2, v * (h - 10));
         var xx = i * (bw + gap), yy = (h - bh) / 2;
         var played = progress != null && i / n <= progress;
-        c.fillStyle = played ? '#F0D08A' : 'rgba(226,232,240,.45)';
+        c.fillStyle = played ? '#F5DE9E' : 'rgba(216,185,106,.42)';
         c.beginPath();
         if (c.roundRect) c.roundRect(xx, yy, bw, bh, bw / 2); else c.rect(xx, yy, bw, bh);
         c.fill();
