@@ -354,7 +354,10 @@
         if (!e || e.origin !== location.origin) return;
         if (!e.data || e.data.studyGate !== 'signin') return;
         try {
-          if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
+          /* درج المادة هو اللي بيفتح على صفحات المواد؛ درج الحساب العام مخفي
+             هناك (#sideDrawer{display:none} في course-drawer.css) */
+          if (window.StudyDrawer && window.StudyDrawer.open) window.StudyDrawer.open();
+          else if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
         } catch (err) {}
       });
     } catch (e) {}
