@@ -320,3 +320,10 @@ html.site-dark .course-drawer .drama-close{background:#16233a;color:#e8eef6}
 .course-drawer .font-controls{gap:10px}
 .course-drawer .font-controls button{width:44px;height:44px;border-radius:12px;font-size:17px}
 .course-drawer .font-value{min-width:52px;text-align:center;font:800 12px/1 inherit;color:var(--cd-mu)}
+
+/* the settings row and any other plain drawer row take the same card shape */
+.course-drawer .drawer-item{min-height:50px;border:1px solid var(--cd-bd);background:var(--cd-card);
+  border-radius:14px;margin:0 8px var(--cd-gap);padding:12px 13px;line-height:1.65;box-sizing:border-box;color:var(--cd-tx)}
+.course-drawer .drawer-item.on{background:rgba(216,185,106,.14);color:#8A6D3B}
+body.dark-mode .course-drawer .drawer-item.on,
+html.site-dark .course-drawer .drawer-item.on{color:#E7C77F}

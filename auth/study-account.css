@@ -299,3 +299,7 @@ html.site-dark .side-drawer .drawer-item.logout{color:#f79a9a}
 body.dark-mode .acct-close,
 html.site-dark .acct-close{background:#16233a;color:#e8eef6}
 .side-drawer .drawer-profile{padding-inline-start:52px;min-height:52px}
+
+/* room for the close button above the first row */
+.side-drawer{padding-top:62px}
+.side-drawer .drawer-profile{padding-inline-start:0}
