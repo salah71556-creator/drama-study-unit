@@ -833,6 +833,17 @@
       });
   }
   function secKey(s) { return String(s == null ? '' : s).trim(); }
+  /* "الوحدة 1 — الدراما وأشكالها — سلايدات" under a unit already named
+     "الوحدة 1" only needs the last part to be clear */
+  function mediaLabel(title, section, lastOnly) {
+    var t = String(title || '').trim(), sec = secKey(section);
+    if (sec && t.indexOf(sec) === 0) t = t.slice(sec.length).replace(/^[\s\u2014\u2013:\-]+/, '');
+    if (lastOnly) {
+      var parts = t.split(/\s*[\u2014\u2013]\s*/).filter(function (x) { return x.trim(); });
+      if (parts.length > 1) t = parts[parts.length - 1];
+    }
+    return t || sec || String(title || '').trim();
+  }
   function secNum(s) { var m = secKey(s).match(/^(\d+)(?:[.\-](\d+))?/); return m ? [parseInt(m[1], 10), parseInt(m[2] || '0', 10)] : [9999, 9999]; }
   function fillVideos(body) {
     var name = SUBJECT_AR[subjectId()];
@@ -872,7 +883,7 @@
           body.appendChild(el('div', 'media-sec', u.sec || '\u0648\u062d\u062f\u0629 \u063a\u064a\u0631 \u0645\u0631\u0642\u0651\u0645\u0629'));
         }
         u.videos.forEach(function (v) {
-          var row = nav('\u25B6\uFE0F ' + (v.title || '\u0641\u064a\u062f\u064a\u0648'), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
+          var row = nav('\u25B6\uFE0F ' + mediaLabel(v.title, v.section, false), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var state = el('span', 'v-state', '');
           row.appendChild(state);
@@ -880,12 +891,12 @@
           body.appendChild(row);
         });
         u.slides.forEach(function (sl) {
-          var srow = nav('\u{1F4D1} ' + (sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'), { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
+          var srow = nav('\u{1F4D1} ' + mediaLabel(sl.title || sl.section, sl.section, true), { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
           srow.classList.add('slide-item');
           body.appendChild(srow);
         });
         u.audio.forEach(function (a) {
-          var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
+          var arow = nav('\u{1F3A7} ' + mediaLabel(a.title || a.section, a.section, true), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
           arow.classList.add('slide-item', 'audio-item');
           body.appendChild(arow);
         });
@@ -1131,7 +1142,8 @@
     [/تطور|عصور|تاريخ|history/i, 'arrows'],
     [/دليل|تنظيم|منهج|syllabus/i, 'gridwave'],
     [/ملحق|ملحقات|غير المقررة|appendix/i, 'branch'],
-    [/فيديو|سلايد|slides|video/i, 'wave'],
+    [/سلايد|slides/i, 'gridwave'],
+    [/فيديو|video|صوت|audio|ملخص صوتي/i, 'wave'],
     [/أسئلة|questions|exercises|تمارين/i, 'bubble'],
     [/نقد|كلاسيكي|موديول|أدب/i, 'brackets'],
     [/المقرر|المعتمد|محاضرة|lecture|مذاكرة|تقييم|قاموس|مصطلحات|مسرد/i, 'openbook'],
