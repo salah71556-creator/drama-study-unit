@@ -15,7 +15,7 @@
 
    Uploads and deletes carry the X-Upload-Key header. The site's own "+" tile
    cannot hold a key, so a browser upload from the site's origin is still
-   allowed, at the same 24 MB, three a day per address.
+   allowed, at the same 24 MB, ten a day per address.
 
    GET    /                    health
    GET    /books               shelf list, ?subject=<name> filters it
@@ -45,7 +45,7 @@ const MAX_VIDEO = 20 * 1024 * 1024;
 const MAX_VIDEOS = 200;
 const UPLOADS_PER_DAY = 25;
 const ANON_MAX = 24 * 1024 * 1024;       /* the site's own + tile sends no key, so it keeps the same size limit */
-const ANON_PER_DAY = 3;                  /* but only three of those an address gets in a day */
+const ANON_PER_DAY = 10;                 /* and only ten of those an address gets in a day */
 
 function corsHeaders(origin) {
   const h = {
