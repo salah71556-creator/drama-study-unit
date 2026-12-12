@@ -14,47 +14,69 @@ html,body{margin:0;padding:0;height:100%;overscroll-behavior-x:none}  /* a swipe
 body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;line-height:1.7;overflow:hidden}
 
 /* ── top bar ── */
-header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:4px;padding:0 4px;z-index:30;box-shadow:0 2px 10px rgba(19,34,56,.28)}
-header a,header button{background:none;border:0;color:#dfb84c;text-decoration:none;font:800 .8em inherit;height:42px;display:flex;align-items:center;justify-content:center;padding:0 9px;border-radius:11px;cursor:pointer;min-width:42px}
-header a:active,header button:active{background:rgba(255,255,255,.10)}
-header .tt{flex:1;min-width:0;color:#f7f3ea;font-size:.88em;font-weight:800;line-height:1.25;overflow:hidden;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
-header .pg{color:#c9d3e0;font-size:.74em;font-weight:700;white-space:nowrap;padding:0 10px;border:1px solid rgba(255,255,255,.16)}
+/* the one bar every subject page wears: 56px, cream by day, navy by night,
+   a gold hairline under it, back on the right, the title centred, the counter
+   on the left. Gold is a line here, never the text colour. */
+header{position:fixed;top:0;left:0;right:0;height:56px;background:#F5EFE3;color:#18243A;display:flex;align-items:center;gap:4px;padding:0 6px;z-index:30;border-bottom:1px solid rgba(201,162,39,.4)}
+header .back{width:44px;height:44px;flex:0 0 44px;background:none;border:0;border-radius:12px;color:#18243A;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+header .back svg{width:24px;height:24px;display:block}
+header .back:active{background:rgba(19,34,56,.08)}
+header .hmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 4px}
+header .tt{max-width:100%;color:#18243A;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .sub{margin-top:2px;color:#525866;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+header .pg{flex:0 0 64px;width:64px;height:32px;border-radius:16px;border:0;background:#EDE5D4;color:#18243A;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;direction:ltr}
+header .pg:active{background:#E2D8C4}
+@media (prefers-color-scheme:dark){
+  header{background:#141E2B;color:#eae4d7;border-bottom-color:rgba(201,162,39,.4)}
+  header .back{color:#eae4d7}
+  header .tt{color:#eae4d7}
+  header .sub{color:#a3adbc}
+  header .pg{background:#1B3154;color:#eae4d7}
+}
+
+/* 3px of progress under the bar: a reading position, not a handle */
+.prog{position:fixed;top:56px;left:0;right:0;height:3px;z-index:31;pointer-events:none;background:rgba(201,162,39,.14)}
+.prog i{display:block;height:3px;width:0;background:#C9A227;transition:width .25s ease}
+
+/* one-time hint, gone after the first swipe */
+.hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:33;display:flex;align-items:center;gap:8px;background:rgba(19,34,56,.92);color:#f7f3ea;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .25s ease;pointer-events:none;white-space:nowrap}
+.hint.on{opacity:1}
+.hint b{font-size:13px;line-height:1;animation:pulse 1.1s ease-in-out infinite}
+.hint b:last-child{animation-delay:.55s}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 
 /* ── the page area: one PDF page, fit to width, native scrolling when zoomed ── */
-#wrap{position:fixed;top:52px;bottom:60px;left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;background:var(--bg);text-align:center;padding:8px 0}
+#wrap{position:fixed;top:56px;bottom:0;left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;background:var(--bg);text-align:center;padding:8px 0}
 #cv{display:block;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(19,34,56,.18);border-radius:2px}
 #txt{max-width:640px;margin:0 auto 8px;background:var(--pp);border:1px solid var(--bd);border-radius:14px;padding:18px 16px;font-size:1.02em;line-height:1.95;white-space:pre-wrap;word-wrap:break-word;text-align:start;min-height:60vh;box-shadow:0 2px 10px rgba(19,34,56,.06)}
 #txt.empty{color:var(--mu);font-size:.9em;text-align:center;padding-top:60px;white-space:normal}
 
 /* ── zoom pill ── */
-.zoom{position:fixed;left:10px;bottom:74px;z-index:22;display:flex;flex-direction:column;gap:6px;background:rgba(255,253,249,.94);border:1px solid var(--bd);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(19,34,56,.18)}
+.zoom{position:fixed;left:10px;bottom:16px;z-index:22;display:flex;flex-direction:column;gap:6px;background:rgba(255,253,249,.94);border:1px solid var(--bd);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(19,34,56,.18)}
 .zoom button{width:40px;height:40px;border-radius:11px;border:0;background:#f2ece0;color:var(--nv);font:800 1.1em inherit;cursor:pointer}
 .zoom button:active{background:#e6ddcb}
 .zoom .lv{font:800 .62em inherit;color:var(--mu);text-align:center;line-height:1}
 
-/* ── bottom nav ── */
-nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:var(--pp);border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:24;box-shadow:0 -2px 12px rgba(19,34,56,.07)}
-nav button{flex:1;height:44px;border-radius:12px;border:1px solid var(--bd);background:#f7f3ea;color:var(--tx);font:800 .88em inherit;cursor:pointer}
-nav button.main{background:var(--nv);color:#f7f3ea;border-color:var(--nv)}
-nav button:disabled{opacity:.35}
-nav #jump{flex:0 0 auto;min-width:96px;background:none;border:0;color:var(--nv);font-size:.76em;font-weight:800}
+/* the bottom prev/jump/next strip is gone: the page turns by swipe, the two
+   edges, the counter and the keyboard. Nothing sits over the page. */
 
 /* ── sheets ── */
 /* focus mode: one short tap on the page hides every bar and gives the page the whole screen */
-header,nav,.zoom{transition:opacity .18s ease,transform .18s ease}
-#wrap{transition:top .18s ease,bottom .18s ease}
+header,.zoom{transition:opacity .25s ease,transform .25s ease}
+#wrap{transition:top .25s ease,bottom .25s ease}
+.prog,.hint{transition:opacity .25s ease}
 body.focus header{opacity:0;transform:translateY(-100%);pointer-events:none}
-body.focus nav{opacity:0;transform:translateY(100%);pointer-events:none}
+body.focus .prog,body.focus .hint{opacity:0}
 body.focus .zoom{opacity:0;transform:scale(.92);pointer-events:none}
 body.focus #wrap{top:0;bottom:0}
 /* the new page slides in from the side the finger went */
 @keyframes inR{from{opacity:.25;transform:translateX(34px)}to{opacity:1;transform:translateX(0)}}
 @keyframes inL{from{opacity:.25;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
-#cv.inR,#txt.inR{animation:inR .19s ease-out}
-#cv.inL,#txt.inL{animation:inL .19s ease-out}
-.scrim{position:fixed;inset:0;background:rgba(10,16,26,.45);opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
+#cv.inR,#txt.inR{animation:inR .25s ease-out}
+#cv.inL,#txt.inL{animation:inL .25s ease-out}
+.scrim{position:fixed;inset:0;background:rgba(10,16,26,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fbf7ef;border-radius:18px 18px 0 0;padding:12px 14px 20px;transform:translateY(103%);transition:transform .22s;box-shadow:0 -6px 24px rgba(19,34,56,.2);max-height:80vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fbf7ef;border-radius:18px 18px 0 0;padding:12px 14px 20px;transform:translateY(103%);transition:transform .25s;box-shadow:0 -6px 24px rgba(19,34,56,.2);max-height:80vh;overflow:auto}
 .sheet.on{transform:translateY(0)}
 .sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .sheet .hd b{font-size:.9em;flex:1}
@@ -68,32 +90,34 @@ body.focus #wrap{top:0;bottom:0}
 .jmp button{height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--nv);color:#f7f3ea;font:800 .9em inherit;cursor:pointer}
 
 /* ── loading ── */
-#load{position:fixed;inset:52px 0 60px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:var(--bg);z-index:20;color:var(--mu);font-size:.86em;font-weight:700;text-align:center;padding:0 24px}
+#load{position:fixed;inset:56px 0 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:var(--bg);z-index:20;color:var(--mu);font-size:.86em;font-weight:700;text-align:center;padding:0 24px}
 #load.off{display:none}
 #load .sp{width:30px;height:30px;border-radius:50%;border:3px solid #ddd2bd;border-top-color:var(--gd);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* ── landscape: the page takes the whole width and the chrome gets out of the way ── */
 @media (orientation: landscape) and (max-height: 520px){
-  header{height:38px}
-  header a,header button{height:34px;font-size:.74em}
-  header .pg{font-size:.7em;padding:0 8px}
-  #wrap{top:38px;bottom:42px;padding:2px 0}
-  nav{height:42px;padding:0 8px;gap:6px}
-  nav button{height:34px;font-size:.8em}
-  nav #jump{min-width:78px;font-size:.7em}
-  .zoom{flex-direction:row;left:8px;bottom:48px;padding:4px;gap:4px;border-radius:14px}
+  header{height:46px}
+  header .back{width:40px;height:40px;flex-basis:40px}
+  header .tt{font-size:15px}
+  header .sub{display:none}
+  header .pg{height:30px;font-size:13px}
+  #wrap{top:46px;padding:2px 0}
+  .prog{top:46px}
+  .zoom{flex-direction:row;left:8px;bottom:10px;padding:4px;gap:4px;border-radius:14px}
   .zoom button{width:34px;height:34px}
   .zoom .lv{min-width:42px;line-height:34px}
-  #load{inset:38px 0 42px}
+  #load{inset:46px 0 0}
 }
 </style>
 </head>
 <body>
 <header>
-  <a href="../" aria-label="رجوع للمواد">‹ المواد</a>
-  <span class="tt" id="title">كتاب</span>
-  <button class="pg" id="pg" type="button">—</button>
+  <button class="back" id="back" type="button" aria-label="رجوع للمواد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <span class="hmid"><span class="tt" id="title">كتاب</span><span class="sub" id="sub">شرح · — صفحة</span></span>
+  <button class="pg" id="pg" type="button" aria-label="روح لصفحة">— / —</button>
 </header>
+<div class="prog"><i id="progBar"></i></div>
+<div class="hint" id="hint"><b>›</b><span>اسحب يمين/شمال لتقليب الصفحة</span><b>‹</b></div>
 
 <div id="wrap"><canvas id="cv"></canvas><div id="txt" hidden></div></div>
 
@@ -102,12 +126,6 @@ body.focus #wrap{top:0;bottom:0}
   <span class="lv" id="lv">100%</span>
   <button id="zout" type="button" aria-label="تصغير">−</button>
 </div>
-
-<nav>
-  <button id="prev" type="button">‹ اللي قبله</button>
-  <button id="jump" type="button">روح لصفحة</button>
-  <button id="next" class="main" type="button">اللي بعده ›</button>
-</nav>
 
 <div class="scrim" id="scrim"></div>
 
@@ -258,9 +276,17 @@ function draw(){
 }
 
 function bar(){
-  $("pg").textContent="صفحة "+(idx+1)+" من "+total;
-  $("prev").disabled = idx<=0;
-  $("next").disabled = idx>=total-1;
+  /* one counter, and it is the PDF's own page number: 45 / 189 */
+  $("pg").textContent = total ? (idx+1)+" / "+total : "— / —";
+  var pc=total? Math.round((idx+1)/total*100) : 0;
+  var pb=$("progBar"); if(pb) pb.style.width=pc+"%";
+}
+/* «شرح · 130 صفحة» is the explanation's own page count and never enters the
+   counter. The shelf API does not send it yet, so the line stays away until it does. */
+function notesLine(){
+  var n=(book&&(book.explain||book.notes||book.explainPages))||null;
+  var el=$("sub"); if(!el) return;
+  if(n){ el.textContent="شرح · "+n+" صفحة"; el.hidden=false; } else { el.hidden=true; }
 }
 function level(){ $("lv").textContent=Math.round(z*100)+"%"; }
 
@@ -348,8 +374,16 @@ wrap.addEventListener("touchend",function(e){
   var t=e.changedTouches[0], dx=t.clientX-tStart.x, dy=t.clientY-tStart.y, dt=Date.now()-tStart.t;
   tStart=null;
   if(z>1.05) return;                                  /* when zoomed, a drag pans */
-  /* the site's one swipe rule: a drag toward the LEFT goes forward */
-  if(dt<700 && Math.abs(dx)>55 && Math.abs(dy)<50) go(idx + (dx<0?1:-1));
+  /* the site's one swipe rule: a drag toward the LEFT goes forward. 40px is
+     the threshold; the bar's hint disappears the first time one lands. */
+  if(dt<700 && Math.abs(dx)>40 && Math.abs(dy)<50){ hintOff(); go(idx + (dx<0?1:-1)); return; }
+  /* a tap inside the last 44px of either edge turns the page: right is the one
+     before, left is the one after */
+  if(dt<320 && Math.abs(dx)<12 && Math.abs(dy)<12){
+    var vw=window.innerWidth;
+    if(t.clientX<=44){ hintOff(); go(idx+1); return; }
+    if(t.clientX>=vw-44){ hintOff(); go(idx-1); return; }
+  }
 },{passive:true});
 
 /* ── focus mode: one short tap hides the bars, a second brings them back ── */
@@ -366,14 +400,16 @@ wrap.addEventListener("touchend",function(e){
   var t=e.changedTouches[0], dx=t.clientX-tap0.x, dy=t.clientY-tap0.y, dt=Date.now()-tap0.t, now=Date.now();
   tap0=null;
   if(dt>320 || Math.abs(dx)>10 || Math.abs(dy)>10) return;      /* a swipe or a drag, not a tap */
+  if(t.clientX<=44 || t.clientX>=window.innerWidth-44) return;   /* the edges turn the page, they do not toggle the bars */
   if(scrim.classList.contains("on")) return;
   if(now-tapEnd<340){ clearTimeout(focusTimer); focusTimer=null; tapEnd=0; return; }  /* second half of a double tap */
   tapEnd=now;
   focusTimer=setTimeout(function(){ focusTimer=null; toggleFocus(); },300);
 },{passive:true});
-wrap.addEventListener("click",function(){
+wrap.addEventListener("click",function(e){
   if(Date.now()-lastTouch<900) return;                           /* the touch path already handled it */
   if(scrim.classList.contains("on")) return;
+  if(e.clientX<=44 || e.clientX>=window.innerWidth-44) return;    /* the edge strip is a page turn */
   toggleFocus();
 },false);
 
@@ -389,14 +425,24 @@ wrap.addEventListener("touchend",function(e){
 $("zin").addEventListener("click",function(){ setZoom(z+0.5); zoomDone(); },false);
 $("zout").addEventListener("click",function(){ setZoom(z-0.5); zoomDone(); },false);
 
-/* ── nav ── */
-$("prev").addEventListener("click",function(){ go(idx-1); },false);
-$("next").addEventListener("click",function(){ go(idx+1); },false);
+/* ── the keyboard follows the same rule as the swipe: left is forward ── */
 document.addEventListener("keydown",function(e){
-  /* the keyboard follows the same rule as the swipe: left is forward */
   if(e.key==="ArrowLeft") go(idx+1);
   else if(e.key==="ArrowRight") go(idx-1);
 },false);
+
+/* ── the one-time swipe hint: 3 seconds, and never again after a real swipe ── */
+var hintT=null;
+function hintOff(){ var h=$("hint"); if(h) h.classList.remove("on"); if(hintT){ clearTimeout(hintT); hintT=null; } try{ localStorage.setItem("swipe_hint_v1","1"); }catch(e){} }
+function hintOnce(){
+  var seen=null; try{ seen=localStorage.getItem("swipe_hint_v1"); }catch(e){}
+  if(seen) return;
+  var h=$("hint"); if(!h) return;
+  h.classList.add("on");
+  hintT=setTimeout(function(){ h.classList.remove("on"); hintT=null; try{ localStorage.setItem("swipe_hint_v1","1"); }catch(e){} },3000);
+}
+
+$("back").addEventListener("click",function(){ location.href="../"; },false);
 
 var scrim=$("scrim");
 function openSheet(el){ el.classList.add("on"); scrim.classList.add("on"); }
@@ -408,7 +454,6 @@ scrim.addEventListener("click",closeSheets,false);
 Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){ b.addEventListener("click",closeSheets,false); });
 
 $("pg").addEventListener("click",function(){ openJump(); },false);
-$("jump").addEventListener("click",function(){ openJump(); },false);
 function openJump(){
   $("jnum").value=String(idx+1);
   $("jnum").max=String(total);
@@ -454,8 +499,7 @@ function ask(){
 if(!id){
   /* مفيش كتاب في اللينك: الشاشة بتقول للطالب يعمل إيه، والأزرار الميتة بتتقفل */
   fail("اختار كتاب من الرفوف الأول.");
-  ["prev","next","jump"].forEach(function(k){ var b=$(k); if(b){ b.disabled=true; } });
-  var back=document.querySelector('header a'); if(back){ back.href="../"; }
+  var sub=$("sub"); if(sub) sub.hidden=true;
   $("zoom").hidden=true;
 } else {
 load("بفتح الكتاب…");
@@ -466,11 +510,12 @@ function bootCloud(){
   var meta=cachedBook(id);
   if(meta && meta.title) $("title").textContent=meta.title;
   if(meta && meta.pages) total=meta.pages;
+  if(meta) notesLine();
   if(!meta){                                   /* first time on this device: ask the shelf */
     fetch(API+"/books",{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
       var list=(j&&j.books)||[];
       for(var i=0;i<list.length;i++){
-        if(list[i].id===id){ jset("shelf_books_cache",list); if(list[i].title) $("title").textContent=list[i].title; return; }
+        if(list[i].id===id){ jset("shelf_books_cache",list); if(list[i].title) $("title").textContent=list[i].title; book=list[i]; notesLine(); bar(); return; }
       }
     }).catch(function(){});
   }
@@ -483,7 +528,7 @@ function bootCloud(){
     pdf=doc; total=doc.numPages;
     idx=Math.max(0,Math.min(idx,total-1));
     cv.hidden=false; $("zoom").hidden=false;
-    bar(); level(); draw(); save();
+    bar(); level(); notesLine(); draw(); save(); hintOnce();
   }).catch(function(err){
     console.log(err);
     var off=(typeof navigator!=="undefined"&&navigator.onLine===false);
@@ -499,7 +544,7 @@ function bootLocal(){
     $("title").textContent=b.title||"كتاب";
     total=(b.pages&&b.pages.length)||1;
     idx=Math.min(b.pageIndex||0,total-1);
-    done(); showText(); save();
+    done(); showText(); notesLine(); hintOnce(); save();
   }).catch(function(){ fail("حصلت مشكلة في الفتح. جرّب تفتح الكتاب تاني."); });
 }
 

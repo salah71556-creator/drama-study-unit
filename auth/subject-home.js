@@ -71,6 +71,15 @@
       cb(units);
     })();
   }
+  /* الأرقام مكان الترتيب اللفظي: «الوحدة الأولى» بقت شارة رقم، والاسم بيفضل
+     موضوع الوحدة لوحده. كل المواد بنفس الشكل. */
+  var ORD_N = { 'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6, 'السابعة': 7, 'الثامنة': 8, 'التاسعة': 9, 'العاشرة': 10 };
+  function unitTopic(u) {
+    var t = String(u.name || '').replace(/^★\s*/, '');
+    t = t.replace(/الوحدة\s+(الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|\d+)\s*[:：-]?\s*/, '');
+    return t.trim() || String(u.name || '').trim();
+  }
+  function unitNum(u) { return ORD_N[u.n] || parseInt(u.n, 10) || u.o || 0; }
   function count(list) { return list && list.length ? list.length : 0; }
   function fetchList(kind, subject) {
     return fetch(API + '/' + kind + '?subject=' + encodeURIComponent(subject), { cache: 'no-store' })
@@ -151,8 +160,26 @@
     hd.appendChild(box);
   }
 
-  function mount() {
+  /* الصفحات الخمسة القديمة ملهاش #p-home: بنعمله ونحط الشاشة الجديدة قبل
+     منطقة الكتاب، والكتاب نفسه بيتخبى لحد ما الطالب يضغط «الكتاب التفاعلي». */
+  function ensureHost() {
     var host = document.getElementById('p-home');
+    if (host) return host;
+    var mv = document.getElementById('bookViewport');
+    if (!mv || !mv.parentNode) return null;
+    host = el('div', 'panel sh-panel');
+    host.id = 'p-home';
+    mv.parentNode.insertBefore(host, mv);
+    document.body.classList.add('sh-legacy');
+    return host;
+  }
+  function openLegacy() {
+    document.body.classList.add('sh-reading');
+    if (window.scrollTo) window.scrollTo(0, 0);
+  }
+
+  function mount() {
+    var host = ensureHost();
     if (!host || host.getAttribute('data-sh') === '1') return;
     var sub = SUBJECTS[key()];
     if (!sub) return;
@@ -160,6 +187,7 @@
     host.innerHTML = '';
     var wrap = el('div', 'sh-home');
     host.appendChild(wrap);
+    showHome(host);
 
     var grid = el('div', 'sh-grid');
     wrap.appendChild(grid);
@@ -172,7 +200,11 @@
     var book = card({
       wide: true, icon: 'book', title: 'الكتاب التفاعلي', state: 'ok', badge: 'متاح',
       desc: 'المقرر كامل — اقرأ، ظلّل، واسأل',
-      act: function () { if (window.go) window.go('book'); }
+      act: function () {
+        document.body.classList.remove('sh-home-on');
+        if (window.go) { window.go('book'); return; }
+        openLegacy();
+      }
     });
     grid.appendChild(book);
 
@@ -219,7 +251,7 @@
         var sum = el('button', 'sh-sum');
         sum.type = 'button';
         sum.appendChild(el('span', 'sh-num', String(i + 1)));
-        sum.appendChild(el('span', 'sh-name', u.name));
+        sum.appendChild(el('span', 'sh-name', unitTopic(u)));
         var ch = el('span', 'sh-chev');
         ch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
         sum.appendChild(ch);
@@ -247,7 +279,7 @@
         var wl = el('div', 'sh-lessons');
         missing.forEach(function (u) {
           var r = el('div', 'sh-lesson');
-          r.appendChild(el('span', 'sh-ld', u.name));
+          r.appendChild(el('span', 'sh-ld', 'الوحدة ' + unitNum(u) + ' · ' + unitTopic(u)));
           wl.appendChild(r);
         });
         wip.appendChild(wl);
@@ -269,6 +301,19 @@
       })[0];
       if (lab && lab.scrollIntoView) lab.scrollIntoView({ block: 'center' });
     }, 420);
+  }
+
+  /* الشاشة الجديدة هي الافتراضي: أول ما تتزرع بتاخد الشاشة، والكتاب بيرجع
+     لما الطالب يضغط «الكتاب التفاعلي». مرة واحدة بس، عشان أي زر بعد كده ميترجعش. */
+  function showHome(host) {
+    if (window.__shHomeShown) return;
+    window.__shHomeShown = true;
+    var panels = [].slice.call(document.querySelectorAll('.panel'));
+    panels.forEach(function (p) { p.classList.remove('on'); });
+    host.classList.add('on');
+    document.body.classList.remove('sh-reading');
+    /* الكتاب عايش في إطار فوق الشاشة: لازم يتخبى وهو مش معروض، وإلا بياكل اللمس */
+    document.body.classList.add('sh-home-on');
   }
 
   window.StudyHome = { mount: mount };

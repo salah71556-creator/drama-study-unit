@@ -307,9 +307,9 @@ function cover(s){
   inn.appendChild(el("span","rule"));
   inn.appendChild(el("span","d",s.d));
   node.appendChild(inn);
-  var b=el("span","badge"+(p?"":" zero"), s.open? (p||0)+"%" : "قريباً");
+  /* no percentage anywhere on a card: the bar alone shows how far the shelf got */
+  if(!s.open){ node.appendChild(el("span","badge zero","قريباً")); }
   if(s.open&&p){ var pb=el("span","pbar"); var pi=el("i"); pi.style.width=Math.min(100,p)+"%"; pb.appendChild(pi); node.appendChild(pb); }
-  node.appendChild(b);
   if(s.open){ node.addEventListener("click",function(){ try{localStorage.setItem(LS_LAST,s.id);}catch(e){} },false); }
   return node;
 }
@@ -354,7 +354,6 @@ function importedCover(b){
   inn.appendChild(el("span","d",(b.pages||0)+" صفحة"));
   a.appendChild(inn);
   var p=pctOf(b);
-  a.appendChild(el("span","badge"+(p?"":" zero"),(p||0)+"%"));
   if(p){ var pb2=el("span","pbar"); var pi2=el("i"); pi2.style.width=Math.min(100,p)+"%"; pb2.appendChild(pi2); a.appendChild(pb2); }
   return a;
 }

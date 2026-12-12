@@ -191,8 +191,8 @@ body.has-dock #openAiBtn.ai-fab-btn{top:auto !important;bottom:120px !important}
 
 /* ── focus: a tap on the page, and only the page ────────────────────── */
 .bk-header,.bk-dock,.back-shelves-fab,#openAiBtn,.sa-fab{
-  transition:opacity .28s ease, transform .28s ease}
-#bookViewport.book-viewport,#wrap.wrap{transition:top .28s ease}
+  transition:opacity .25s ease, transform .25s ease}
+#bookViewport.book-viewport,#wrap.wrap{transition:top .25s ease}
 body.bk-focus .bk-header,
 body.bk-focus .back-shelves-fab,
 body.bk-focus #openAiBtn,

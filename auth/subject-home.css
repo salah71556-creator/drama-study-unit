@@ -90,3 +90,15 @@ html.site-dark .sh-tab,body.dark-mode .sh-tab{color:#9CA6B5}
 html.site-dark .sh-tab.on,body.dark-mode .sh-tab.on{color:#E2B857}
 body.sh-ui .sh-home{padding-bottom:calc(56px + 24px + env(safe-area-inset-bottom))}
 .sh-wip .sh-num{background:var(--sh-wip-bg);color:var(--sh-wip-tx)}
+
+/* ── الصفحات القديمة: الشاشة الجديدة بتحل مكان الكتاب ────────────────────
+   الكتاب مش بيتشال من الصفحة، بيتخبى، ويرجع لما الطالب يضغط «الكتاب التفاعلي». */
+body.sh-legacy #bookViewport,body.sh-legacy #bkLiveBook,body.sh-legacy #siteFooter{display:none !important}
+body.sh-legacy.sh-reading #bookViewport{display:flex !important}
+body.sh-legacy.sh-reading #bkLiveBook{display:block !important}
+body.sh-legacy.sh-reading #siteFooter{display:block !important}
+body.sh-legacy.sh-reading #p-home{display:none !important}
+body.sh-legacy #p-home.sh-panel{display:block;padding:0;background:#FAF6EE;min-height:calc(100vh - 64px)}
+
+/* إطار الكتاب بيمسك اللمس حتى وهو مخفي تحته: بنشيله من الشاشة طول ما الرئيسية ظاهرة */
+body.sh-ui.sh-home-on iframe.bk-live-book,body.sh-ui.sh-home-on iframe#bkLiveBook{display:none !important;pointer-events:none !important}
