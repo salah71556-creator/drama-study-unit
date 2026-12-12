@@ -4539,6 +4539,67 @@
       padding: 0 6px;
       font-size: 11px;
     }}
+
+  /* ── شريط بنك الأسئلة: كان بياخد 40% من الشاشة وانت بتقرأ ───────────── */
+  .q-exam-header{
+    position: sticky;
+    top: 0;
+    padding: 6px 40px 6px 8px;
+    gap: 6px;
+    border-width: 0 0 1.5px 0;
+    border-radius: 0;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(19, 34, 56, 0.10);
+  }
+  .q-exam-title-row{margin:0;min-width:0}
+  .q-main-title{
+    font-size: .78em !important;
+    line-height: 1.35;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* النص الأصلي مكتوب كامل في الصفحة، والـ::after كان بيكرره (وبيضيف رقم فاضي) */
+  .q-main-title::after,
+  .q-num-title::after,
+  .q-reveal-btn::after,
+  .q-answer-tag::after{content:none !important}
+  .q-selftest-bar{
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1px;
+  }
+  .q-selftest-bar::-webkit-scrollbar{display:none}
+  .q-selftest-bar > *{flex:0 0 auto}
+  .q-header-close-btn{top:8px;left:8px;width:24px;height:24px;font-size:12px}
+  /* لما الشريط يتقفل: زرار صغير يرجّعه، بدل ما الفلاتر تضيع */
+  .q-filter-restore{
+    position: fixed;
+    bottom: 14px;
+    left: 12px;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--popover-border);
+    background-color: var(--popover-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .q-filter-restore.on{display:inline-flex}
 </style>
 </head>
 <body class="mode-ar-only">
@@ -4671,7 +4732,7 @@
       if (typeof saved.page === "number" && saved.page >= 0 && saved.page < PAGES.length) state.page = saved.page;
       if (typeof saved.qNum === "number" && saved.qNum >= 1 && saved.qNum <= QUESTIONS_TOTAL) state.qNum = saved.qNum;
       if (typeof saved.hideAnswers === "boolean") state.hideAnswers = saved.hideAnswers;
-      if (typeof saved.hideExamHeader === "boolean") state.hideExamHeader = saved.hideExamHeader;
+      /* \u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u0645\u062e\u0641\u064a \u0645\u0628\u064a\u062a\u0628\u0639\u062a\u0634 \u0645\u0639 \u0627\u0644\u062d\u0641\u0638 */
       if (["ar-only", "bilingual", "en-only"].includes(saved.lang)) state.lang = saved.lang;
       if (typeof saved.fontSize === "number" && saved.fontSize >= 14 && saved.fontSize <= 28) state.fontSize = saved.fontSize;
       if (typeof saved.darkMode === "boolean") state.darkMode = saved.darkMode;
@@ -5511,8 +5572,7 @@
       e.stopPropagation();
       state.hideExamHeader = true;
       syncHideAnswersUI();
-      saveState();
-      return;
+      return;   /* \u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u0645\u062e\u0641\u064a \u0645\u0628\u064a\u062a\u062d\u0641\u0638\u0634 */
     }
 
     const toggleAllBtn = e.target.closest("#toggleHideAnswersBtn");
@@ -5573,6 +5633,48 @@
     if (hdr) {
       hdr.classList.toggle("header-dismissed", state.hideExamHeader);
     }
+    syncFilterChip();
+  }
+
+  /* الشريط المخفي كان مالوش رجوع: الزرار ده بيرجّعه */
+  function syncFilterChip() {
+    let chip = document.getElementById("qFilterRestore");
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.type = "button";
+      chip.id = "qFilterRestore";
+      chip.className = "q-filter-restore";
+      chip.textContent = "\u2630 \u0627\u0644\u0641\u0644\u0627\u062a\u0631";
+      chip.title = "\u0625\u0631\u062c\u0627\u0639 \u0634\u0631\u064a\u0637 \u0627\u0644\u0641\u0644\u0627\u062a\u0631";
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.hideExamHeader = false;
+        syncHideAnswersUI();
+        saveState();
+      });
+      document.body.appendChild(chip);
+    }
+    chip.classList.toggle("on", state.view === "questions" && state.hideExamHeader);
+  }
+
+  /* نطاقات الصفحات بتتقلب في العربي (1 \u2013 10 تظهر 10 \u2013 1): بنعزلها كوحدة LTR */
+  function fixRanges(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || node.nodeValue.indexOf("\u2066") >= 0) return NodeFilter.FILTER_REJECT;
+        if (!/\d\s*[\u2013-]\s*\d/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest("script,style,textarea,input,select")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach((node) => {
+      node.nodeValue = node.nodeValue.replace(/(\d+(?:\s*[\u2013-]\s*\d+)+)/g, "\u2066$1\u2069");
+    });
   }
 
   function animateFlip(flipDirection) {
@@ -5595,6 +5697,7 @@
     bookPage.classList.remove("hide-answers-mode");
     bookPage.innerHTML = PAGES[state.page];
     enhanceEnglishBlocks();
+    fixRanges(bookPage);
     restorePageHighlights();
     updateActiveIndicators();
     animateFlip(direction);
@@ -5627,6 +5730,7 @@
 
     bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
     enhanceEnglishBlocks();
+    fixRanges(bookPage);
     updateActiveIndicators();
     syncHideAnswersUI();
     animateFlip("next");
@@ -5777,6 +5881,8 @@
   } else {
     goToPage(state.page);
   }
+  fixRanges(tocMenu);
+  fixRanges(pageComboMenu);
 })();</script>
 </body>
 </html>

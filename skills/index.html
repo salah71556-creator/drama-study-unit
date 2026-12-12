@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>المهارات</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 
   :root {
@@ -4558,6 +4560,38 @@
 </style>
 <style>.bk-header .bk-hidden{display:none !important}</style>
 <style>#bkCurtain{position:fixed;inset:0;z-index:9998;background:#f7f3ea;display:flex;align-items:center;justify-content:center;transition:opacity .18s ease}#bkCurtain.off{opacity:0;pointer-events:none}#bkCurtain i{width:34px;height:34px;border-radius:50%;border:3px solid #e6ddcb;border-top-color:#b8891e;animation:bksp .8s linear infinite;display:block}@keyframes bksp{to{transform:rotate(360deg)}}</style>
+<style>
+  /* ── الوضع الليلي: القائمة والإعدادات بتمشي مع الكتاب ─────────────────── */
+  body.dark-mode .side-drawer{background-color:#101824 !important;color:#ebe5d8 !important;border-color:#26364d !important}
+  body.dark-mode .side-drawer .drawer-item,
+  body.dark-mode .side-drawer .drawer-control,
+  body.dark-mode .side-drawer .profile-info strong,
+  body.dark-mode .side-drawer .profile-info span,
+  body.dark-mode .side-drawer .drawer-lesson{color:#ebe5d8 !important}
+  body.dark-mode .side-drawer .drawer-item:hover,
+  body.dark-mode .side-drawer .drawer-item:active{background-color:#182436 !important}
+  body.dark-mode .side-drawer .drawer-divider{border-color:#26364d !important}
+  body.dark-mode .side-drawer .section-label,
+  body.dark-mode .side-drawer .sync-status{color:#a6b0bf !important}
+  body.dark-mode .course-drawer{background:#101824 !important;color:#ebe5d8 !important;box-shadow:4px 0 20px rgba(0,0,0,.55) !important}
+  body.dark-mode .course-drawer .nav-item{color:#ebe5d8 !important}
+  body.dark-mode .course-drawer .nav-item:hover{background:#182436 !important}
+  body.dark-mode .course-drawer .nav-item.muted{color:#a6b0bf !important}
+  body.dark-mode .course-drawer .nav-item.danger{color:#f87171 !important}
+  body.dark-mode .course-drawer .user-name{color:#ebe5d8 !important}
+  body.dark-mode .course-drawer .course-tag{color:#a6b0bf !important}
+  body.dark-mode .course-drawer .section-label{color:#dfb84c !important}
+  body.dark-mode .course-drawer .drawer-footer{border-color:#26364d !important}
+  body.dark-mode .course-drawer .font-controls button{background:#182436 !important;border-color:#26364d !important;color:#ebe5d8 !important}
+  body.dark-mode .course-drawer select{background:#182436 !important;color:#ebe5d8 !important;border-color:#26364d !important}
+  body.dark-mode .course-drawer .nav-item .badge-count{background:rgba(223,184,76,.16) !important;color:#dfb84c !important}
+  body.dark-mode .drama-sheet-card{background:#101824 !important;color:#ebe5d8 !important}
+  body.dark-mode .drama-sheet-row,
+  body.dark-mode .drama-sheet-group,
+  body.dark-mode .drama-sheet-hd strong{color:#ebe5d8 !important;border-color:#26364d !important}
+  body.dark-mode .drama-sheet-row:hover{background:#182436 !important}
+  body.dark-mode .drama-toast{background:#182436 !important;color:#ebe5d8 !important}
+</style>
 </head>
 <body class="mode-ar-only">
 <div id="bkCurtain" aria-hidden="true"><i></i></div>
@@ -4693,8 +4727,14 @@
   } catch (e) {}
 
   function saveState() {
+    /* الكتاب بيحفظ في نفس المفتاح: بنكتب حقولنا بس، مش بنمسح صفحته */
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, prev, {
+        fontSize: state.fontSize,
+        darkMode: state.darkMode,
+        lang: state.lang
+      })));
     } catch (e) {}
   }
 
@@ -5868,7 +5908,12 @@ window.STUDY_TOOLS = {
   original: function () { BookChrome.click('origBookBtn'); },
   settings: {
     dark: function () { return document.body.classList.contains('dark-mode') || document.body.classList.contains('dk') || document.body.classList.contains('dark'); },
-    setDark: function () { BookChrome.click('themeBtn'); },
+    setDark: function (v) {
+      /* الدروار بيبعت true/false، فلازم نحترم القيمة بدل ما نقلب الحالة */
+      var on = document.body.classList.contains('dark-mode');
+      if (v === undefined) { BookChrome.click('themeBtn'); return; }
+      if (!!v !== on) BookChrome.click('themeBtn');
+    },
     fontStep: function (d) { BookChrome.click(d < 0 ? 'fontDecBtn' : 'fontIncBtn'); },
     lang: function () { return BookChrome.langLabel(); },
     cycleLang: function () { BookChrome.cycleLang(); }
@@ -5876,5 +5921,65 @@ window.STUDY_TOOLS = {
 };
 </script>
 <script src="../auth/site-footer.js"></script>
+<script>
+/* الوضع الليلي واحد للصفحة والكتاب: القشرة بتقود، والكتاب بيمشي وراها */
+(function () {
+  function frame() { return document.getElementById('bkLiveBook'); }
+  function fdoc() {
+    var f = frame();
+    try { return f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { return null; }
+  }
+  function apply() {
+    var d = fdoc();
+    if (!d || !d.body) return;
+    var on = document.body.classList.contains('dark-mode');
+    if (d.body.classList.contains('dark-mode') !== on) d.body.classList.toggle('dark-mode', on);
+    var btn = d.getElementById('themeBtn');
+    if (btn) btn.textContent = on ? '☀️' : '🌙';
+  }
+  /* تفضيل الوضع الليلي في مفتاح خاص: الكتاب بيكتب في مفتاحه هو، فمكانش بيثبت */
+  var DK = 'skills_dark_v1';
+  try {
+    if (localStorage.getItem(DK) === '1' && !document.body.classList.contains('dark-mode') && window.BookChrome) {
+      BookChrome.click('themeBtn');   /* بنقلب الزرار نفسه عشان حالته تفضل متطابقة */
+    }
+  } catch (e) {}
+  new MutationObserver(function () {
+    try { localStorage.setItem(DK, document.body.classList.contains('dark-mode') ? '1' : '0'); } catch (e) {}
+    apply();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  var tries = 0;
+  var t = setInterval(function () { apply(); if (++tries > 60) clearInterval(t); }, 250);
+  var f = frame();
+  if (f) f.addEventListener('load', function () { setTimeout(apply, 60); setTimeout(apply, 800); });
+  window.addEventListener('load', function () { setTimeout(apply, 400); });
+
+  /* نطاقات الصفحات في القائمة (ص 11 – 12) بتتقلب في العربي: بنعزلها كوحدة LTR */
+  function fixRanges(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || node.nodeValue.indexOf('\u2066') >= 0) return NodeFilter.FILTER_REJECT;
+        if (!/\d\s*[–-]\s*\d/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = node.parentElement;
+        if (!p || p.closest('script,style,textarea,input,select')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      node.nodeValue = node.nodeValue.replace(/(\d+(?:\s*[–-]\s*\d+)+)/g, '\u2066$1\u2069');
+    });
+  }
+  var pending = 0;
+  function rangePass() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = 0; fixRanges(document.body); }, 180);
+  }
+  new MutationObserver(rangePass).observe(document.body, { childList: true, subtree: true });
+  rangePass();
+})();
+</script>
 </body>
 </html>
