@@ -1295,10 +1295,12 @@
 
   var SRC = null;
   function closeSources() {
-    if (SRC && SRC.stop) { try { SRC.stop(); } catch (e) {} }
+    var cur = SRC;
+    SRC = null;
+    if (cur && cur.cleanup) { try { cur.cleanup(); } catch (e) {} }
+    if (cur && cur.stop) { try { cur.stop(); } catch (e) {} }
     var w = document.getElementById('sourcesSheet');
     if (w && w.parentNode) w.parentNode.removeChild(w);
-    SRC = null;
   }
 
   function openSources(kind, item) {
@@ -1366,7 +1368,24 @@
       if (mount && mount.stop) { try { mount.stop(); } catch (e) {} }
       mount = null;
     }
-    SRC = { stop: stopMount };
+
+    /* on Android the back button must close this screen, not leave the page:
+       one history entry is pushed when it opens, and the back press that pops
+       it closes the sheet. Escape does the same on a keyboard. */
+    var pushed = false, popped = false;
+    try { history.pushState({ srcSheet: 1 }, ''); pushed = true; } catch (e) {}
+    function onPop() { popped = true; closeSources(); }
+    function onKey(e) { if (e.key === 'Escape' || e.key === 'Esc') closeSources(); }
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('keydown', onKey);
+    SRC = {
+      stop: stopMount,
+      cleanup: function () {
+        window.removeEventListener('popstate', onPop);
+        window.removeEventListener('keydown', onKey);
+        if (pushed && !popped) { try { history.back(); } catch (e) {} }
+      }
+    };
 
     function show(k, it) {
       stopMount();
