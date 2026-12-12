@@ -26,7 +26,7 @@ self.addEventListener("fetch",function(e){
   var key=relKey(r.url);
   if(!key)return;
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-assistant\.js|study-audio\.js|study-tap\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)$/.test(key);
+  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){
