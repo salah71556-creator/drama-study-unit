@@ -19,7 +19,7 @@
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
           { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' },
-          { label: '✏️ الكويزات الأربعة', badge: '124 سؤال', click: 'quizzesBtn' },
+          { label: '✏️ الكويزات الأربعة', click: 'quizzesBtn' },
           { label: '📖 قاموس المصطلحات المسرحية', page: 69 }
         ] },
         { title: '🗂️ ملحقات (غير مقررة)', rows: [
@@ -42,7 +42,7 @@
           { label: '📘 المحاضرة التاسعة (Lecture 9)', arrow: true, page: 49 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
-          { label: '❓ بنك الأسئلة الشامل', badge: '463 سؤال', click: 'questionsBtn' }
+          { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' }
         ] }
       ]
     },
@@ -102,7 +102,7 @@
           { label: '🎧 الوحدة التاسعة: الحديث عن أحداث المستقبل (Chap', arrow: true, page: 87 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
-          { label: '❓ بنك الأسئلة الشامل', badge: '251 سؤال', click: 'questionsBtn' }
+          { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' }
         ] }
       ]
     },
@@ -127,7 +127,7 @@
           { label: '📖 الشرح: ص 78 – 85', arrow: true, page: 59 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
-          { label: '❓ بنك الأسئلة الشامل', badge: '201 سؤال', click: 'questionsBtn' }
+          { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' }
         ] }
       ]
     },
@@ -157,9 +157,9 @@
           { label: '🕰️ تطور النقد عبر العصور', arrow: true, page: 39 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
-          { label: '❓ بنك الأسئلة الشامل', badge: '55 سؤال', click: 'questionsBtn' },
-          { label: '🎓 أسئلة المحاضرات', badge: '17 سؤال', filter: 'lecture' },
-          { label: '📖 أسئلة الكتاب', badge: '38 سؤال', filter: 'book' }
+          { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' },
+          { label: '🎓 أسئلة المحاضرات', filter: 'lecture' },
+          { label: '📖 أسئلة الكتاب', filter: 'book' }
         ] }
       ]
     }

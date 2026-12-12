@@ -18,7 +18,7 @@
       "folder": "drama/",
       "state": "ready",
       "cover": "c1",
-      "pages": 89,
+      "pages": 130,
       "progress": {
         "key": "drama_full_progress",
         "mode": "pagesRead"
@@ -33,7 +33,7 @@
       "folder": "phonetics/",
       "state": "ready",
       "cover": "c2",
-      "pages": 194,
+      "pages": 38,
       "progress": {
         "key": "phonetics_complete_38_unified_v1",
         "mode": "phonetics"
@@ -48,7 +48,7 @@
       "folder": "criticism/",
       "state": "ready",
       "cover": "c3",
-      "pages": 109,
+      "pages": 148,
       "progress": {
         "key": "lit_mod1_progress",
         "mode": "pagesRead"
