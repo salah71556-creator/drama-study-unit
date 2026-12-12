@@ -949,6 +949,41 @@
     padding-bottom: 2px;
   }
 
+  /* العدّاد وزر «المزيد» لترقيم بنك الأسئلة */
+  .q-pager-count {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-muted, #64748b);
+    padding: 8px 0 2px;
+  }
+
+  .q-pager-more {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(184, 137, 30, 0.55);
+    background: linear-gradient(135deg, #fffdf9, #f7f0dd);
+    color: #132238;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(19, 34, 56, 0.10);
+  }
+
+  .q-pager-more:active { transform: scale(0.98); }
+
+  body.dark-mode .q-pager-count { color: #9fb0c8; }
+
+  body.dark-mode .q-pager-more {
+    background: #1b2740;
+    color: #f3e9d2;
+    border-color: rgba(223, 184, 76, 0.6);
+  }
+
   .q-cat-filter {
     background-color: var(--navy-light);
     color: var(--bar-text);
@@ -2206,6 +2241,47 @@
     return { answered, correct, total: QUESTIONS.length };
   }
 
+  /* ── ترقيم بنك الأسئلة ──────────────────────────────────────────────
+     الـ95 سؤال بيتعملوا كروت في الذاكرة مرة واحدة، بس الـDOM بياخد
+     20 كارت بس، فالقسم بيفتح بسرعة. الفلترة بتشتغل على المصفوفة،
+     والقفز لسؤال بيوصّل صفحته الأول لو لسه مش معروض. */
+  var Q_CARDS = [];
+  var QPAGE = { size: 20, pages: 1, filter: "all" };
+
+  function qpSet() {
+    return Q_CARDS.filter(function (c) {
+      return QPAGE.filter === "all" || c.dataset.group === QPAGE.filter;
+    });
+  }
+
+  function qpRender(reset) {
+    var list = document.getElementById("qCardsList");
+    if (!list) return;
+    if (reset) QPAGE.pages = 1;
+    var set = qpSet();
+    var want = Math.min(set.length, QPAGE.pages * QPAGE.size);
+    while (list.firstChild) list.removeChild(list.firstChild);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < want; i++) frag.appendChild(set[i]);
+    list.appendChild(frag);
+    var count = document.createElement("div");
+    count.className = "q-pager-count";
+    count.textContent = set.length + " سؤال — بتشوف " + want;
+    list.appendChild(count);
+    if (want < set.length) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "q-pager-more";
+      more.textContent = "المزيد (" + (set.length - want) + " فاضل)";
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        QPAGE.pages += 1;
+        qpRender(false);
+      });
+      list.appendChild(more);
+    }
+  }
+
   function renderQuestionsView() {
     stopSentenceAudio(true);
     hlToolbar.classList.remove("visible");
@@ -2241,6 +2317,9 @@
 
     const cardsList = document.getElementById("qCardsList");
 
+    Q_CARDS = [];
+    QPAGE.filter = state.qFilter || "all";
+    QPAGE.pages = 1;
     QUESTIONS.forEach((item, idx) => {
       const themeClass = CARD_THEMES[idx % CARD_THEMES.length];
       const chosenIdx = state.quizAnswers[item.num];
@@ -2322,8 +2401,10 @@
         miniHideBtn.addEventListener("click", () => card.classList.remove("revealed"));
       }
 
-      cardsList.appendChild(card);
+      Q_CARDS.push(card);
     });
+
+    qpRender(true);
 
     wrapInteractiveEnglish(bookPage);
     attachBlockPlayTriggers(bookPage);
@@ -2361,12 +2442,10 @@
     document.querySelectorAll(".q-cat-filter").forEach(fBtn => {
       fBtn.addEventListener("click", () => {
         state.qFilter = fBtn.dataset.filter;
+        QPAGE.filter = state.qFilter;
         saveState();
         document.querySelectorAll(".q-cat-filter").forEach(b => b.classList.toggle("active", b === fBtn));
-        document.querySelectorAll(".q-card").forEach(c => {
-          const match = state.qFilter === "all" || c.dataset.group === state.qFilter;
-          c.classList.toggle("q-hidden-by-filter", !match);
-        });
+        qpRender(true);
       });
     });
 
@@ -2378,6 +2457,23 @@
   function jumpToQuestion(idx) {
     if (!state.inQuestions) {
       renderQuestionsView();
+    }
+    var item = QUESTIONS[idx];
+    if (item && QPAGE.filter !== "all" && QPAGE.filter !== item.groupId) {
+      state.qFilter = "all";
+      QPAGE.filter = "all";
+      document.querySelectorAll(".q-cat-filter").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+      QPAGE.pages = 1;
+      qpRender(true);
+    }
+    var set = qpSet();
+    var pos = -1;
+    for (var i = 0; i < set.length; i++) {
+      if (set[i].id === "q-card-" + idx) { pos = i; break; }
+    }
+    if (pos >= 0 && pos >= QPAGE.pages * QPAGE.size) {
+      QPAGE.pages = Math.floor(pos / QPAGE.size) + 1;
+      qpRender(false);
     }
     state.qIndex = idx;
     updateComboDisplay();
