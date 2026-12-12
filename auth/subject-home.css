@@ -239,3 +239,7 @@ body.sh-ui .sh-back{width:44px;height:44px;flex-basis:44px}
 body.sh-ui .sh-dock-b{min-width:44px;min-height:44px}
 #courseDrawer .drama-close,#courseDrawer .drawer-close{min-width:44px;min-height:44px;width:44px;height:44px}
 #siteFooter a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* 44 كحد أدنى لكل هدف لمس في الواجهة (من غير تكبير الشكل) */
+.drama-close,.drawer-close,#courseDrawer .drama-close{width:44px !important;height:44px !important;min-width:44px;min-height:44px}
+footer a,#siteFooter a,.site-footer a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
