@@ -489,6 +489,14 @@
   }
 
   /* ── the picker ─────────────────────────────────────────────────────── */
+  /* the bar says where the student is, not «choose a unit» forever */
+  function setPickerLabel(text) {
+    var p = document.getElementById('coursePickerBtn');
+    if (!p || !text) return;
+    var span = p.querySelector('span');
+    if (span) span.textContent = String(text).replace(/\s*[\u203A\u2039]\s*$/, '').trim();
+  }
+
   function openPicker() {
     var d = book(), c = cfg();
     if (!d || !c) return;
@@ -516,9 +524,9 @@
           var b = el('button', 'drama-sheet-row');
           b.type = 'button';
           b.textContent = n.label;
-          (function (page) {
-            b.addEventListener('click', function () { goPage(page); sheet.classList.remove('open'); });
-          })(n.page);
+          (function (page, label) {
+            b.addEventListener('click', function () { goPage(page); setPickerLabel(label); sheet.classList.remove('open'); });
+          })(n.page, n.label);
           list.appendChild(b);
         }
       }
@@ -528,7 +536,7 @@
         b.type = 'button';
         b.textContent = r.label;
         b.addEventListener('click', function () {
-          if (typeof r.page === 'number') goPage(r.page); else if (r.filter) setFilter(r.filter);
+          if (typeof r.page === 'number') { goPage(r.page); setPickerLabel(r.label); } else if (r.filter) setFilter(r.filter);
           sheet.classList.remove('open');
         });
         list.appendChild(b);

@@ -73,21 +73,21 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 
 /* ── the page bar on drama: picker in the middle, menu, bell, account ─── */
 .bk-header .drama-bar{display:flex;align-items:center;gap:8px;width:100%;height:56px}
-.drama-icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+.drama-icon-btn{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
   background:rgba(255,255,255,.06);color:#FAF8F5;font-size:15px;line-height:1;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;padding:0}
 .drama-menu-btn{flex:0 0 34px;font-size:18px}
-.drama-picker{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+.drama-picker{flex:1 1 0;min-width:118px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
   background:rgba(255,255,255,.08);color:#FAF8F5;font:700 13px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
   cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drama-picker .caret{font-size:14px;opacity:.85}
 .drama-acts{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
-.drama-avatar{position:relative;width:36px;height:36px;border-radius:50%;background:#9A7B3E;color:#0F1E36;
+.drama-avatar{position:relative;width:44px;height:44px;border-radius:50%;background:#9A7B3E;color:#0F1E36;
   border:0;font:800 15px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .drama-avatar .dot{position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:#22C55E;border:2px solid #0F1E36}
 
-.drama-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(15,30,54,.94);
+.drama-toast{position:fixed;left:50%;bottom:124px;transform:translate(-50%,10px);background:rgba(15,30,54,.94);
   color:#FAF8F5;font:600 12.5px/1.4 "Segoe UI",system-ui,sans-serif;padding:10px 16px;border-radius:999px;
   opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:1200;direction:rtl}
 .drama-toast.on{opacity:1;transform:translate(-50%,0)}
