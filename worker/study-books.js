@@ -31,6 +31,10 @@
    POST   /slides              multipart: file, subject, title, section
    GET    /slides/<id>         the deck (pdf, png, jpg or pptx)
    DELETE /slides/<id>
+   GET    /audio               audio list, ?subject=<name> filters it
+   POST   /audio               multipart: file, subject, title, section
+   GET    /audio/<id>          the recording, byte ranges passed through
+   DELETE /audio/<id>
    POST   /tmp/<key>?n=<i>     a scratch part, for a file too big for one request
    GET    /tmp/<key>?parts=<n> the scratch parts joined
    DELETE /tmp/<key>?parts=<n>
@@ -50,6 +54,25 @@ const MAX_VIDEO = 20 * 1024 * 1024;
 const MAX_VIDEOS = 200;
 const MAX_SLIDE = 20 * 1024 * 1024;
 const MAX_SLIDES = 200;
+const MAX_AUDIO = 20 * 1024 * 1024;
+const MAX_AUDIOS = 200;
+const AUDIO_TYPES = {
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+};
+
+function audioExt(name, mime) {
+  const m = String(mime || "").toLowerCase();
+  if (m.indexOf("mpeg") >= 0 || m.indexOf("mp3") >= 0) return "mp3";
+  if (m.indexOf("mp4") >= 0 || m.indexOf("m4a") >= 0 || m.indexOf("aac") >= 0) return "m4a";
+  if (m.indexOf("wav") >= 0) return "wav";
+  if (m.indexOf("ogg") >= 0 || m.indexOf("opus") >= 0) return "ogg";
+  const hit = /\.([a-z0-9]{2,5})$/.exec(String(name || "").toLowerCase());
+  if (hit && AUDIO_TYPES[hit[1]]) return hit[1];
+  return "mp3";
+}
 const SLIDE_TYPES = {
   pdf: "application/pdf",
   png: "image/png",
@@ -201,7 +224,9 @@ async function serveFile(env, request, origin, kind, id, ext) {
       ? { path: "/videos/files/" + id + ".mp4", type: "video/mp4", kv: "v:" + id }
       : kind === "s"
         ? { path: "/slides/files/" + id + "." + se, type: SLIDE_TYPES[se] || "application/pdf", kv: "s:" + id, dl: se === "pptx" }
-        : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
+        : kind === "a"
+          ? { path: "/audio/files/" + id + "." + se, type: AUDIO_TYPES[se] || "audio/mpeg", kv: "a:" + id }
+          : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
 
   const range = request.headers.get("Range");
   let up = null;
@@ -230,7 +255,7 @@ async function serveFile(env, request, origin, kind, id, ext) {
 
   const got = await env.BOOKS.getWithMetadata(spec.kv, "arrayBuffer");
   if (!got || !got.value) return json({ ok: false, error: "not_found" }, 404, origin);
-  if (kind === "v") return videoResponse(got.value, request, origin);
+  if (kind === "v" || kind === "a") return mediaResponse(got.value, request, origin, spec.type);
   return new Response(got.value, {
     status: 200,
     headers: Object.assign({
@@ -284,6 +309,16 @@ export default {
 
       if (path === "/slides" && request.method === "POST") {
         return await uploadSlide(request, env, origin);
+      }
+
+      if (path === "/audio" && request.method === "GET") {
+        const subject = (url.searchParams.get("subject") || "").slice(0, 40);
+        const list = await readIndex(env, "aindex");
+        return json({ ok: true, audio: subject ? list.filter((a) => a.subject === subject) : list }, 200, origin);
+      }
+
+      if (path === "/audio" && request.method === "POST") {
+        return await uploadAudio(request, env, origin);
       }
 
       /* a scratch shelf: a big file that cannot come down through the normal
@@ -346,6 +381,23 @@ export default {
         await env.BOOKS.delete("s:" + sm[1]);
         await writeIndex(env, left, "sindex");
         await removeFile(env, "slides/files/" + sm[1] + "." + ((rec && rec.ext) || "pdf"), sm[1]);
+        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+      }
+
+      const am = path.match(/^\/audio\/([a-f0-9]{8,40})$/);
+      if (am && request.method === "GET") {
+        const rec = (await readIndex(env, "aindex")).find((a) => a.id === am[1]);
+        return await serveFile(env, request, origin, "a", am[1], rec && rec.ext);
+      }
+
+      if (am && request.method === "DELETE") {
+        if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
+        const list = await readIndex(env, "aindex");
+        const rec = list.find((a) => a.id === am[1]);
+        const left = list.filter((a) => a.id !== am[1]);
+        await env.BOOKS.delete("a:" + am[1]);
+        await writeIndex(env, left, "aindex");
+        await removeFile(env, "audio/files/" + am[1] + "." + ((rec && rec.ext) || "mp3"), am[1]);
         return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
@@ -448,11 +500,11 @@ async function upload(request, env, origin) {
 
 /* ── videos: one MP4 per section of a subject, 1–2 MB each. Seeking needs byte
       ranges; Pages serves them, and the KV fallback slices the buffer itself. ── */
-function videoResponse(buf, request, origin) {
+function mediaResponse(buf, request, origin, type) {
   const total = buf.byteLength;
   const range = request.headers.get("Range");
   const base = {
-    "Content-Type": "video/mp4",
+    "Content-Type": type || "video/mp4",
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=3600",
   };
@@ -574,6 +626,56 @@ async function uploadSlide(request, env, origin) {
   }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
   list.unshift(rec);
   await writeIndex(env, list, "sindex");
+  await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
+  return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
+}
+
+/* ── audio: the Audio Overview that goes with a section ── */
+async function uploadAudio(request, env, origin) {
+  const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
+  const day = new Date().toISOString().slice(0, 10);
+  const rlKey = "arl:" + ip + ":" + day;
+  const used = parseInt((await env.BOOKS.get(rlKey)) || "0", 10) || 0;
+  if (used >= UPLOADS_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: "form" }, 400, origin); }
+
+  const file = form.get("file");
+  if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
+  if (file.size > MAX_AUDIO) return json({ ok: false, error: "big", max: MAX_AUDIO }, 413, origin);
+
+  if (!keyOk(request, env)) {
+    if ((request.headers.get("Origin") || "") !== "https://" + SITE) return json({ ok: false, error: "forbidden" }, 403, origin);
+    if (file.size > ANON_MAX) return json({ ok: false, error: "big", max: ANON_MAX }, 413, origin);
+    if (used >= ANON_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+  }
+
+  const list = await readIndex(env, "aindex");
+  if (list.length >= MAX_AUDIOS) return json({ ok: false, error: "shelf_full" }, 507, origin);
+
+  const buf = await file.arrayBuffer();
+  const id = newId();
+  const ext = audioExt(file.name, file.type);
+  const rec = {
+    id,
+    ext,
+    subject: clean(form.get("subject"), 40),
+    title: clean(form.get("title"), 140) || "ملخص صوتي",
+    section: clean(form.get("section"), 140),
+    size: buf.byteLength,
+    added: Date.now(),
+  };
+
+  const inRepo = buf.byteLength <= GIT_MAX
+    ? await commitFile(env, "audio/files/" + id + "." + ext, buf, rec.title)
+    : false;
+
+  await env.BOOKS.put("a:" + id, buf, Object.assign({
+    metadata: { title: rec.title, subject: rec.subject, size: rec.size, ext: ext },
+  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  list.unshift(rec);
+  await writeIndex(env, list, "aindex");
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
   return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
 }
