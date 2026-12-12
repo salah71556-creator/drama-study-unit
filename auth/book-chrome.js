@@ -64,6 +64,10 @@
     /* بنك الأسئلة بيحط ٢٢ ألف عنصر في الصفحة: المتصفح بيتخطى تخطيط ورسم أي
        سؤال بره الشاشة، فالصفحة بتفتح وبتتسكرول من غير ما تتعلّق */
     '.q-card,.q-block,.q-item,[id^="q"] .q-question-area,.q-exam-header~*{content-visibility:auto;contain-intrinsic-size:180px}',
+    /* زر «المزيد» والعدّاد تحت بنك الأسئلة */
+    '.q-pager-more{display:block;width:100%;margin:14px 0 6px;min-height:44px;border-radius:12px;border:1px solid #E5D9C3;' +
+      'background:#FFFDF9;color:#18243A;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+    '.q-pager-count{text-align:center;font-size:12px;font-weight:700;color:#525866;padding:6px 0 2px}',
     'body{padding-top:0 !important}',
     '#wrap,#bookWrap,#bookViewport{padding-top:0 !important;margin-top:0 !important}',
     /* لو حد فتح ملف الكتاب لوحده (مش جوه شاشة المادة): البار بيبقى موجود،

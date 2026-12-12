@@ -243,3 +243,11 @@ body.sh-ui .sh-dock-b{min-width:44px;min-height:44px}
 /* 44 كحد أدنى لكل هدف لمس في الواجهة (من غير تكبير الشكل) */
 .drama-close,.drawer-close,#courseDrawer .drama-close{width:44px !important;height:44px !important;min-width:44px;min-height:44px}
 footer a,#siteFooter a,.site-footer a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* «ابدأ من هنا»: أول حاجة في شاشة المادة */
+.sh-start-here{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;
+  margin:12px 0 10px;border:0;border-radius:14px;background:#132238;color:#f7f3ea;
+  font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.sh-start-here svg{width:20px;height:20px}
+.sh-start-here:active{transform:scale(.99)}
+body.dk .sh-start-here,body.dark-mode .sh-start-here{background:#C9A227;color:#132238}

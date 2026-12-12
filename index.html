@@ -145,6 +145,14 @@ html.site-dark .fab{background:#152238}
 .drama-close,.drawer-close{width:44px !important;height:44px !important;min-width:44px;min-height:44px}
 footer a,.site-footer a,.soc{min-width:44px !important;min-height:44px !important;display:inline-flex;align-items:center;justify-content:center}
 #sheetClose,#closeBtn,[aria-label="إغلاق القائمة"],.soc-x{width:44px !important;height:44px !important;min-width:44px;min-height:44px}
+
+/* زر «ابدأ من هنا» */
+.start-here{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 32px);
+  margin:12px 16px 4px;height:52px;border:0;border-radius:14px;background:#132238;color:#f7f3ea;
+  font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.start-here svg{width:20px;height:20px}
+.start-here:active{transform:scale(.99)}
+body.dk .start-here,body.dark-mode .start-here{background:#C9A227;color:#132238}
 </style>
 </head>
 <body class="shelf-home">
@@ -399,9 +407,31 @@ function openExtraSheet(list){
     });
   });
 }
+/* «ابدأ من هنا»: زر واحد فوق الرفوف يودّي على آخر مادة فتحها الطالب،
+   ولو أول مرة على أول مادة متاحة. مفيش قرار على الطالب. */
+function startHere(){
+  var lastId=null; try{ lastId=localStorage.getItem(LS_LAST); }catch(e){}
+  var target=null;
+  SUBS.forEach(function(s){ if(s.open && s.id===lastId) target=s; });
+  if(!target) SUBS.forEach(function(s){ if(!target && s.open) target=s; });
+  if(!target) return;
+  try{ localStorage.setItem(LS_LAST,target.id); }catch(e){}
+  location.href=target.href;
+}
+function paintStart(){
+  var grid=document.getElementById("grid");
+  if(!grid || document.getElementById("startHere")) return;
+  var b=el("button","start-here");
+  b.id="startHere";
+  b.type="button";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg><span>ابدأ من هنا</span>';
+  b.addEventListener("click",startHere,false);
+  grid.parentNode.insertBefore(b,grid);
+}
 function render(){
   var grid=document.getElementById("grid"), hint=document.getElementById("hint");
   grid.innerHTML="";
+  paintStart();
   var subs=SUBS.slice();
   var lastId=null; try{ lastId=localStorage.getItem(LS_LAST); }catch(e){}
   if(state.sort==="recent" && lastId){

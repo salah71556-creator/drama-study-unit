@@ -221,3 +221,7 @@ body.has-live-book{overflow:hidden !important}
 @media (orientation: landscape) and (max-height: 520px){
   .bk-header{height:46px !important;min-height:46px !important;max-height:46px !important}
 }
+
+/* أهداف اللمس 44 في فوتر المواد */
+#siteFooter a,#siteFooter button,.soc,.site-footer a{min-width:44px !important;min-height:44px !important;
+  display:inline-flex;align-items:center;justify-content:center}

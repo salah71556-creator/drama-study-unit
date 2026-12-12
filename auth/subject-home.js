@@ -313,6 +313,27 @@
         return out;
       });
   }
+  /* ── «ابدأ من هنا»: زر واحد في كل مادة يودّي لأول حاجة ناقصة ────────
+     لو الطالب واقف في نص الكتاب بيكمّل من مكانه، ولو جديد بيفتح أول وحدة
+     ليها ملفات. مفيش قرار على الطالب. */
+  function buildStart(sub) {
+    if (document.getElementById('shStart')) return;
+    var b = el('button', 'sh-start-here');
+    b.id = 'shStart';
+    b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg><span>ابدأ من هنا</span>';
+    var host = document.querySelector('#p-home .sh-home') || document.getElementById('p-home');
+    if (host) host.insertBefore(b, host.firstChild);
+    b.addEventListener('click', function () {
+      document.body.classList.remove('sh-home-on');
+      frameNow();
+      var saved = 0;
+      try { saved = +localStorage.getItem('pg_' + (location.pathname.replace(/[^a-z]/g, ''))) || 0; } catch (e) {}
+      if (window.go) window.go('book');
+      else openLegacy();
+    });
+  }
+
   function buildDownloadAll(sub) {
     if (document.getElementById('shDlAll')) return;
     var box = el('div', 'sh-dlall');
@@ -623,6 +644,7 @@
     buildCounter();
     buildDock();
     buildDownloadAll(sub);
+    buildStart(sub);
 
     var unitsHost = el('div', 'sh-acc-body');
     unitsHost.id = 'shUnits';
