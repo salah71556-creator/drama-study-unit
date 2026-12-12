@@ -1721,11 +1721,6 @@
     color: #F5DE9E;
   }
 
-  /* فلتر «مقرر/غير مقرر» بيفلتر المحمّل بس، فبيتشال عشان ما يكدبش */
-  .q-exam-header .q-cat-filter {
-    display: none !important;
-  }
-
   .q-src-line {
     text-align: center;
     font-weight: 700;
@@ -2888,9 +2883,46 @@
 
   /* ── بنك الأسئلة: بيتجاب جزء-جزء وقت الفتح، مش مع الصفحة ────────────
      الجزء الأول ~60 كيلو، والباقي بييجي لما الطالب يدوس «المزيد». */
-  var QB = { part: 0, parts: 0, total: 0, cards: [], list: null, page: 0, size: 20, loading: false };
+  var QB = { part: 0, parts: 0, total: 0, cards: [], list: null, page: 0, size: 20, loading: false, filter: "all", index: null };
   var QP_BASE = "../books/live/data/listening-questions";
   var QP_ALT = "https://salah71556-creator.github.io/drama-study-unit/books/live/data/listening-questions";
+  /* فهرس صغير بالعدّادات وأي جزء فيه إيه — عشان الفلتر ما ينزّلش المادة كلها */
+  var QP_INDEX = "../books/live/data/listening-index.json";
+  var QP_INDEX_ALT = "https://salah71556-creator.github.io/drama-study-unit/books/live/data/listening-index.json";
+
+  function qbIndex() {
+    if (QB.index) return Promise.resolve(QB.index);
+    return qbFetch(QP_INDEX).catch(function () { return qbFetch(QP_INDEX_ALT, 2); })
+      .then(function (j) { QB.index = j; return j; })
+      .catch(function () { return null; });
+  }
+
+  /* الفلتر: «مقرر» بينزّل الأجزاء اللي فيها أسئلة مقررة بس، وبعدين يفلتر */
+  function qbFilter(cat) {
+    QB.filter = cat || "all";
+    var chips = bookPage.querySelectorAll(".q-cat-filter");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("active", (chips[i].getAttribute("data-filter") || "all") === QB.filter);
+    }
+    if (QB.filter === "all") { qbRender(true); return; }
+    qbIndex().then(function (idx) {
+      var list = (idx && idx.parts) || [];
+      var need = [];
+      for (var p = 0; p < list.length; p++) {
+        if (list[p].part - 1 <= QB.part) continue;
+        if ((list[p][QB.filter] || 0) > 0) need.push(list[p].part - 1);
+      }
+      if (!need.length) { qbRender(true); return; }
+      var note = document.createElement("div");
+      note.className = "qgroup";
+      note.style.cssText = "padding:18px 12px;text-align:center;font-weight:800";
+      note.textContent = QB.filter === "req" ? "بجيب الأسئلة المقررة…" : "بجيب الأسئلة غير المقررة…";
+      if (QB.list) QB.list.appendChild(note);
+      var chain = Promise.resolve(true);
+      need.forEach(function (pi) { chain = chain.then(function (ok) { return ok ? qbLoadPart(pi, true) : false; }); });
+      chain.then(function () { qbRender(true); });
+    });
+  }
 
   function qbFetch(url, tries) {
     tries = tries || 3;
@@ -2914,7 +2946,7 @@
     return [].slice.call(tpl.content.querySelectorAll("section.q-card, .q-sec-divider"));
   }
 
-  function qbLoadPart(i) {
+  function qbLoadPart(i, quiet) {
     var one = QP_BASE + "-" + (i + 1) + ".json";
     return qbFetch(one).catch(function () {
       return qbFetch(QP_ALT + "-" + (i + 1) + ".json", 2);
@@ -2924,37 +2956,49 @@
         QB.list = bookPage.querySelector(".q-cards-list");
         QB.total = j.total || 0;
         QB.parts = j.parts || 1;
+        qbIndex().then(function () { qbRender(true); });
         qSrcBarInstall(QB.total);
       }
       QB.cards = QB.cards.concat(qbParse(j.html));
       QB.part = i;
-      qbRender(true);
+      if (!quiet) qbRender(true);
       if (typeof enhanceEnglishBlocks === "function") enhanceEnglishBlocks();
       if (typeof enhanceEnglishElements === "function") enhanceEnglishElements();
       return true;
     }).catch(function () { return false; });
   }
 
+  function qbSet() {
+    if (!QB.filter || QB.filter === "all") return QB.cards;
+    return QB.cards.filter(function (c) {
+      return (c.getAttribute("data-qcat") || "req") === QB.filter;
+    });
+  }
+
   function qbRender(reset) {
     if (!QB.list) return;
     if (reset) QB.page = 0;
     while (QB.list.firstChild) QB.list.removeChild(QB.list.firstChild);
-    var want = Math.min(QB.cards.length, (QB.page + 1) * QB.size);
+    var set = qbSet();
+    var want = Math.min(set.length, (QB.page + 1) * QB.size);
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < want; i++) frag.appendChild(QB.cards[i]);
+    for (var i = 0; i < want; i++) frag.appendChild(set[i]);
     QB.list.appendChild(frag);
+    var shownTotal = set.length;
+    if (QB.index && QB.index.cats && QB.index.cats[QB.filter || "all"]) shownTotal = QB.index.cats[QB.filter || "all"];
     var count = document.createElement("div");
     count.className = "q-pager-count";
-    count.textContent = QB.total + " سؤال — بتشوف " + want;
+    count.textContent = shownTotal + " سؤال — بتشوف " + want;
     QB.list.appendChild(count);
-    if (QB.cards.length > want || QB.part + 1 < QB.parts) {
+    var filtered = QB.filter && QB.filter !== "all";
+    if (set.length > want || (!filtered && QB.part + 1 < QB.parts)) {
       var more = document.createElement("button");
       more.type = "button";
       more.className = "q-pager-more";
       more.textContent = "المزيد";
       more.addEventListener("click", function (e) {
         e.stopPropagation();
-        if ((QB.page + 1) * QB.size < QB.cards.length) { QB.page += 1; qbRender(false); return; }
+        if ((QB.page + 1) * QB.size < qbSet().length) { QB.page += 1; qbRender(false); return; }
         more.disabled = true;
         more.textContent = "بجيب…";
         qbLoadPart(QB.part + 1).then(function (ok) {
@@ -2966,6 +3010,14 @@
       QB.list.appendChild(more);
     }
   }
+
+  bookPage.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".q-cat-filter");
+    if (!b) return;
+    e.stopPropagation();
+    e.preventDefault();
+    qbFilter(b.getAttribute("data-filter") || "all");
+  }, true);
 
   function qbFail() {
     bookPage.innerHTML = '<div class="qgroup" style="padding:28px 12px;text-align:center;font-weight:800">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
