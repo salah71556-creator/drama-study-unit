@@ -325,7 +325,9 @@
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var added = muts[i].addedNodes;
-          for (var j = 0; j < added.length; j++) if (added[j].nodeType === 1) sweep(added[j].parentNode || document);
+          /* العنصر اللي اتضاف بس، مش الصفحة كلها: sweep على document مع كل
+             تغيير كان بيعيد فحص كل صورة وفريم في الصفحة */
+          for (var j = 0; j < added.length; j++) if (added[j].nodeType === 1) sweep(added[j]);
         }
       }).observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) {}

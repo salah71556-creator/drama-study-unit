@@ -208,7 +208,19 @@
     drawer.appendChild(socialBlock());
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) close();
+      if (!drawer || !drawer.classList.contains('open')) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      /* مفتاح Tab بيلف جوه الدرج ما يخرجش منه ورا الباكدروب */
+      var f = [].slice.call(drawer.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,[tabindex]:not([tabindex="-1"])'))
+        .filter(function (n) { return n.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
     });
 
     document.body.appendChild(backdrop);
@@ -505,7 +517,7 @@
       p.ini.hidden = false;
       p.btn.dataset.tone = toneOf(info);
       p.dot.dataset.tone = toneOf(info);
-      p.btn.setAttribute('aria-label', 'القائمة الشخصية: ' + (info.email || ''));
+      p.btn.setAttribute('aria-label', 'القائمة الشخصية' + (info.email ? ': ' + info.email : ''));
     }
     if (!drawer) return;
     var prof = document.getElementById('drawerProfileBlock');
