@@ -5611,7 +5611,7 @@
 
     const wordEl = e.target.closest(".en-word, .en-term");
     const qcEl = wordEl ? wordEl.closest(".q-card") : null;
-    curQSrc = qcEl ? (parseInt(String(qcEl.getAttribute("data-qcat")).slice(1), 10) - 1) : -1;
+    var curQSrc = qcEl ? (parseInt(String(qcEl.getAttribute("data-qcat")).slice(1), 10) - 1) : -1;
     if (wordEl) {
       e.stopPropagation();
       const termParent = wordEl.closest(".en-term");
