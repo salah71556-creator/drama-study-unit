@@ -52,3 +52,41 @@ body.dark-mode .sh-home,html.site-dark .sh-home,body.dk .sh-home{
 .sh-lesson .sh-ld{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-lesson .sh-dot{width:6px;height:6px;border-radius:50%;background:var(--sh-ok-tx);flex:0 0 auto}
 .sh-note{font-size:12px;color:var(--sh-mu);padding:10px 2px}
+
+/* ── هيدر الشاشة 64px (المواصفة §2) ─────────────────────────────────────── */
+body.sh-ui .bk-header{height:64px !important;min-height:64px !important;max-height:64px !important;
+  background:var(--sh-bg,#FAF6EE) !important;border-bottom:1px solid var(--sh-bd,#E5D9C3) !important}
+body.sh-ui .bk-header .bk-pager,body.sh-ui .bk-header .header-audio-btn,body.sh-ui .bk-header .bk-lesson{display:none !important}
+/* هيدر الشاشة: العنوان والسهم بس، ودائرة الحساب هي الزر الوحيد على الشمال */
+body.sh-ui .bk-header{justify-content:flex-start !important;gap:8px !important}
+body.sh-ui .bk-header .drama-bar{width:auto !important;flex:0 0 auto !important;order:2}
+body.sh-ui .bk-header .drama-bar .drama-picker,
+body.sh-ui .bk-header .drama-bar .drama-pagenav{display:none !important}
+body.sh-ui .sh-hd{flex:1;min-width:0;order:1}
+body.sh-ui .sh-back{order:-1}
+body.sh-ui .sh-hd{display:flex;align-items:center;gap:8px;width:100%;padding:0 4px 0 0}
+body.sh-ui .sh-hd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:right}
+body.sh-ui .sh-hd-t b{font-size:20px;font-weight:800;line-height:1.2;color:#141E2B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.sh-ui .sh-hd-t span{font-size:12px;line-height:1.4;color:#525866;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.sh-ui .sh-back{flex:0 0 auto;width:44px;height:44px;border:0;background:none;color:#8A6D2F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:12px}
+body.sh-ui .sh-back svg{width:22px;height:22px}
+body.sh-ui.sh-dark .sh-hd-t b,html.site-dark body.sh-ui .sh-hd-t b,body.dark-mode.sh-ui .sh-hd-t b{color:#F4F6F9}
+html.site-dark body.sh-ui .sh-hd-t span,body.dark-mode.sh-ui .sh-hd-t span{color:#9CA6B5}
+html.site-dark body.sh-ui .bk-header,body.dark-mode.sh-ui .bk-header{background:#0F1722 !important;border-bottom-color:#2A394E !important}
+
+/* ── الشريط السفلي 56px ─────────────────────────────────────────────────── */
+.sh-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:stretch;
+  height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:#FFFDF9;border-top:1px solid #E5D9C3;transition:transform .2s ease}
+.sh-tabbar.hide{transform:translateY(100%)}
+.sh-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:0;background:none;color:#525866;font-family:inherit;cursor:pointer;padding:0}
+.sh-tab-ico svg{width:22px;height:22px;display:block}
+.sh-tab-lb{font-size:11px;font-weight:600;line-height:1.2}
+.sh-tab.on{color:#8A6D2F}
+.sh-tab.on .sh-tab-lb{font-weight:700}
+html.site-dark .sh-tabbar,body.dark-mode .sh-tabbar{background:#182332;border-top-color:#2A394E}
+html.site-dark .sh-tab,body.dark-mode .sh-tab{color:#9CA6B5}
+html.site-dark .sh-tab.on,body.dark-mode .sh-tab.on{color:#E2B857}
+body.sh-ui .sh-home{padding-bottom:calc(56px + 24px + env(safe-area-inset-bottom))}
+.sh-wip .sh-num{background:var(--sh-wip-bg);color:var(--sh-wip-tx)}

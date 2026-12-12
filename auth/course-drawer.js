@@ -895,8 +895,20 @@
         }
         u.videos.forEach(function (v) {
           MEDIA.videos.push(v);
-          var row = nav('\u25B6\uFE0F ' + mediaLabel(v.title, v.section, false), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
+          /* a long title like «1.3 — وظيفة النقد | مصطلحات: …» splits at the
+             first «|»: the head is the row's title, the rest a muted line under
+             it, one line each, and the row keeps its height */
+          var rawT = String(v.title || v.section || '');
+          var pipeAt = rawT.indexOf('|');
+          var headT = pipeAt > 0 ? rawT.slice(0, pipeAt).trim() : rawT;
+          var tailT = pipeAt > 0 ? rawT.slice(pipeAt + 1).trim() : '';
+          var row = nav('\u25B6\uFE0F ' + mediaLabel(headT, v.section, false), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
+          if (tailT) {
+            row.classList.add('has-sub');
+            var sub = el('span', 'v-sub', tailT);
+            row.appendChild(sub);
+          }
           var state = el('span', 'v-state', '');
           row.appendChild(state);
           stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
@@ -1831,8 +1843,8 @@
 })();
 
   /* ── شاشة المادة (المواصفة §3) ───────────────────────────────────────────
-     بتحمّل خلف ?ui=2 لحد ما تتراجع، وبعدها بتبقى الافتراضي */
-  if (/[?&]ui=2\b/.test(location.search)) {
+     بقت الافتراضي. ?ui=1 بيرجّع الشاشة القديمة لو احتجنا نرجع بسرعة. */
+  if (!/[?&]ui=1\b/.test(location.search)) {
     var shc = document.createElement('link');
     shc.rel = 'stylesheet';
     shc.href = new URL('../auth/subject-home.css', location.href).href;

@@ -79,6 +79,78 @@
       .catch(function () { return []; });
   }
 
+  /* ── الشريط السفلي: أربع تابات ثابتة، بيختفي وقت التشغيل والقراءة ── */
+  var TABS = [
+    { id: 'home', label: 'الرئيسية', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
+      act: function () { location.href = new URL('../', location.href).href; } },
+    { id: 'plan', label: 'المقرر', icon: '<path d="M4 19.5V6a2 2 0 0 1 2-2h12v16H6.5a2.5 2.5 0 0 0 0 5H18"/><path d="M8 7h7"/>',
+      act: function () { drawerRow('المقرر'); } },
+    { id: 'mine', label: 'كتبي', icon: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/>',
+      act: function () { drawerRow('كتب'); } },
+    { id: 'set', label: 'الإعدادات', icon: '<circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.51 1z"/>',
+      act: function () { if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open(); else drawerRow('إعدادات'); } }
+  ];
+  function drawerRow(match) {
+    var av = document.querySelector('.drama-avatar') || document.querySelector('.course-avatar');
+    if (av) av.click();
+    setTimeout(function () {
+      var d = document.getElementById('courseDrawer');
+      if (!d) return;
+      var rows = [].slice.call(d.querySelectorAll('.nav-item'));
+      var hit = rows.filter(function (r) { return (r.textContent || '').indexOf(match) >= 0; })[0];
+      if (hit) hit.click();
+    }, 420);
+  }
+  function buildBar() {
+    if (document.querySelector('.sh-tabbar')) return;
+    var bar = el('div', 'sh-tabbar');
+    bar.id = 'shTabbar';
+    TABS.forEach(function (t, i) {
+      var b = el('button', 'sh-tab' + (i === 0 ? ' on' : ''));
+      b.type = 'button';
+      var ic = el('span', 'sh-tab-ico');
+      ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg>';
+      b.appendChild(ic);
+      b.appendChild(el('span', 'sh-tab-lb', t.label));
+      b.addEventListener('click', function () { bar.classList.remove('hide'); t.act(); });
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    /* بيختفي وقت تشغيل الصوت/الفيديو وأثناء القراءة، ويرجع بأول لمسة */
+    document.addEventListener('play', function () { bar.classList.add('hide'); }, true);
+    document.addEventListener('pause', function () { bar.classList.remove('hide'); }, true);
+    document.addEventListener('ended', function () { bar.classList.remove('hide'); }, true);
+    document.addEventListener('touchstart', function () {
+      var reading = document.getElementById('p-book');
+      if (reading && reading.classList.contains('on')) return;
+      bar.classList.remove('hide');
+    }, { passive: true });
+    var pBook = document.getElementById('p-book');
+    if (pBook && window.MutationObserver) {
+      new MutationObserver(function () {
+        bar.classList.toggle('hide', pBook.classList.contains('on'));
+      }).observe(pBook, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  function buildHeader() {
+    document.body.classList.add('sh-ui');
+    var hd = document.querySelector('.bk-header');
+    if (!hd || hd.getAttribute('data-sh') === '1') return;
+    hd.setAttribute('data-sh', '1');
+    var box = el('div', 'sh-hd');
+    var back = el('button', 'sh-back');
+    back.type = 'button';
+    back.setAttribute('aria-label', 'رجوع');
+    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+    back.addEventListener('click', function () { location.href = new URL('../', location.href).href; });
+    var tt = el('div', 'sh-hd-t');
+    tt.appendChild(el('b', '', 'الدراما وأشكالها'));
+    tt.appendChild(el('span', '', 'المقرر كامل — مذاكرة تفاعلية'));
+    box.appendChild(tt);
+    box.appendChild(back);
+    hd.appendChild(box);
+  }
+
   function mount() {
     var host = document.getElementById('p-home');
     if (!host || host.getAttribute('data-sh') === '1') return;
@@ -92,6 +164,7 @@
     var grid = el('div', 'sh-grid');
     wrap.appendChild(grid);
     var unitsBox = el('div', 'sh-acc');
+    var have = {};   /* الوحدات اللي عندها ملفات فعلية */
     var h = el('div', 'sh-h', 'وحدات المنهج');
     var note = el('div', 'sh-note', 'بجيب الوحدات…');
 
@@ -112,6 +185,12 @@
           { icon: 'slides', title: 'سلايدات المحاضرات', n: count(slds), kind: 'slides', desc: 'عرض المحاضرة' },
           { icon: 'quiz', title: 'بنك الكويزات', n: 0, kind: 'quiz', desc: 'اختبر نفسك' }
         ];
+        /* الوحدات اللي ملهاش ملفات لسه: صف مطوي، بيتفتح بس لما يكون فيه عناصر */
+        vids.concat(auds).concat(slds).forEach(function (x) {
+          var s2 = String(x.section || '');
+          var m2 = s2.match(/(\d+)/);
+          if (m2) have[m2[1]] = 1;
+        });
         tiles.forEach(function (t) {
           if (!t.n && t.kind !== 'quiz') return;         /* مفيش عناصر: مش بنعرض كارت فاضي */
           grid.appendChild(card({
@@ -126,6 +205,8 @@
     wrap.appendChild(h);
     wrap.appendChild(note);
     wrap.appendChild(unitsBox);
+    buildBar();
+    buildHeader();
 
     readToc(function (units) {
       note.remove();
@@ -146,6 +227,32 @@
         box.appendChild(sum);
         unitsBox.appendChild(box);
       });
+
+      /* صف «قيد الإنشاء»: وحدات في الفهرس وملهاش ملفات فيديو/صوت/سلايدات لسه */
+      var missing = units.filter(function (u) { return !have[u.o]; });
+      if (missing.length) {
+        var wip = el('div', 'sh-unit sh-wip');
+        var wsum = el('button', 'sh-sum');
+        wsum.type = 'button';
+        var wn = el('span', 'sh-num', String(missing.length));
+        wn.setAttribute('dir', 'ltr');
+        wsum.appendChild(wn);
+        wsum.appendChild(el('span', 'sh-name', 'قيد الإنشاء'));
+        wsum.appendChild(el('span', 'sh-meta', 'ملهاش ملفات لسه'));
+        var wch = el('span', 'sh-chev');
+        wch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+        wsum.appendChild(wch);
+        wsum.addEventListener('click', function () { wip.classList.toggle('open'); });
+        wip.appendChild(wsum);
+        var wl = el('div', 'sh-lessons');
+        missing.forEach(function (u) {
+          var r = el('div', 'sh-lesson');
+          r.appendChild(el('span', 'sh-ld', u.name));
+          wl.appendChild(r);
+        });
+        wip.appendChild(wl);
+        unitsBox.appendChild(wip);
+      }
     });
   }
 
