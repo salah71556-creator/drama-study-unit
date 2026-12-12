@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r235-acct";
+var VERSION="r236-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
