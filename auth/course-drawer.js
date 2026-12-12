@@ -668,7 +668,7 @@
         list.forEach(function (b) {
           var row = nav('\u{1F4C4} ' + (b.title || '\u0643\u062a\u0627\u0628'), {
             arrow: true,
-            badge: (b.pages ? b.pages + ' \u0635' : ''),
+            badge: ((b.pages ? b.pages + ' \u0635' : '') + (b.size ? ' \u00b7 ' + fmtSize(b.size) : '')).trim(),
             act: function () {
               close();
               location.href = new URL('../read/?id=' + encodeURIComponent(b.id), location.href).href;
