@@ -885,7 +885,7 @@
           body.appendChild(srow);
         });
         u.audio.forEach(function (a) {
-          var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : ''), act: function () { openAudio(a); } });
+          var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
           arow.classList.add('slide-item', 'audio-item');
           body.appendChild(arow);
         });
