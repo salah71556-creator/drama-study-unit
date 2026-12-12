@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r233-all";
+var VERSION="r234-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
@@ -18,7 +18,7 @@ self.addEventListener("install",function(e){
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("drama-")===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("drama-")===0&&k!==CACHE&&k!=="drama-media-v1"&&k!==MEDIA_CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
 function base(){return new URL("./",self.location).pathname;}
 function relKey(url){
