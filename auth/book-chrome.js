@@ -541,37 +541,37 @@
       document.body.classList.remove('bk-focus');
       try { window.scrollTo(0, 0); } catch (e) {}
     }
+    /* الإطار كان متأجل: القسم قفل، فنبني الكتاب دلوقتي */
+    else maybeBook();
   }
 
+  /* ── التسخين: الصفحة نفسها بس ────────────────────────────────────────
+     كان بيعيد طلب الكتاب (267 كيلو مضغوط في المهارات) وstudy-assistant.js
+     (20 كيلو) وwords.json بعد 400 مللي من التحميل، فالصفحة والملفات دي كانت
+     بتنزل مرتين في أول زيارة: مرة من الإطار والوسم ومرة من هنا. الإطار بيدخل
+     الكاش وهو بيتحمّل لوحده، فمفيش داعي نطلبه تاني. */
   function warmCache() {
     try {
       if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
       if (sessionStorage.getItem('bk-warmed') === '1') return;
       sessionStorage.setItem('bk-warmed', '1');
-      var id = subjectId();
-      var urls = [location.href, 'study-assistant.js'];
-      var live = LIVE_BOOKS[id];
-      if (live) urls.push(new URL('../books/live/' + live, location.href).href);
-      var words = new URL('../books/pages/' + id + '/words.json', location.href).href;
-      urls.push(words);
-      urls.forEach(function (u) {
-        setTimeout(function () {
-          fetch(u, { cache: 'reload' }).catch(function () {});
-        }, 400);
-      });
+      setTimeout(function () {
+        fetch(location.href, { cache: 'reload' }).catch(function () {});
+      }, 400);
     } catch (e) {}
   }
 
-  function mountLiveBook() {
-    var id = subjectId(), file = LIVE_BOOKS[id];
-    if (!file || liveFrame()) return;
+  function hideOwnCounters() {
+    /* his file brings its own page bar, so our counter would lie */
+    var counters = document.querySelectorAll('.pg-pill, .bk-header .bk-pager');
+    for (var c = 0; c < counters.length; c++) counters[c].style.display = 'none';
+  }
+
+  function makeBookFrame(file) {
     var f = document.createElement('iframe');
     f.id = 'bkLiveBook';
     f.className = 'bk-live-book';
     f.title = '\u0627\u0644\u0643\u062a\u0627\u0628';
-    f.src = new URL('../books/live/' + file, location.href).href;
-    document.body.appendChild(f);
-    document.body.classList.add('has-live-book');
     f.addEventListener('load', function () {
       bindFrameFocus(f);
       bindWordLookup(f);
@@ -579,9 +579,87 @@
       if (document.body.classList.contains('bk-focus')) { focusFrame(false); focusFrame(true); }
       liftCurtain();
     });
-    /* his file brings its own page bar, so our counter would lie */
-    var counters = document.querySelectorAll('.pg-pill, .bk-header .bk-pager');
-    for (var c = 0; c < counters.length; c++) counters[c].style.display = 'none';
+    f.src = new URL('../books/live/' + file, location.href).href;
+    return f;
+  }
+
+  /* ── تأجيل إطار الكتاب ───────────────────────────────────────────────
+     الكتاب أكبر ملف في الصفحة (923 كيلو خام / 267 كيلو مضغوط في المهارات)،
+     وبيتحمّل كله قبل ما الطالب يشوف حاجة. الخطة: بلوك خفيف بنفس المقاس
+     (#bkBookSlot) والإطار الحقيقي بيتعمل أول ما الكتاب يتفتح.
+     الشرط الوحيد اللي موقّفها: قايمة الوحدات في شاشة المادة (#shUnits في
+     subject-home.js) بتتقرا من فهرس الكتاب جوه الإطار — لو الإطار اتأجل،
+     القايمة تفضل فاضية 20 ثانية لحد ما تقع على الدرج. فالتأجيل بيشتغل بس
+     على صفحة مفيهاش قايمة وحدات.
+     **لما فصل القايمة عن الإطار يخلص: خلي UNITS_FROM_FRAME=false.** */
+  var UNITS_FROM_FRAME = true;
+  var bookDeferred = null;
+  var bookBuild = null;
+  function hasUnitsList() {
+    return !!document.getElementById('shUnits') ||
+      !!document.querySelector('script[src*="subject-home"]');
+  }
+  function canDeferBook() {
+    if (bookDeferred === null) bookDeferred = !(UNITS_FROM_FRAME && hasUnitsList());
+    return bookDeferred;
+  }
+  /* بنبني الكتاب أول ما يبقى هو اللي على الشاشة: مفيش قسم مفتوح، والشاشة
+     الرئيسية للمادة اتقفلت. */
+  function bookWanted() {
+    if (document.body.classList.contains('bk-in-section')) return false;
+    if (document.body.classList.contains('sh-home-on')) return false;
+    return true;
+  }
+  function maybeBook() {
+    if (!bookBuild) return;
+    if (!bookWanted()) return;
+    bookBuild();
+  }
+  function deferBook(file) {
+    var slot = document.createElement('div');
+    slot.id = 'bkBookSlot';
+    slot.className = 'bk-book-slot';
+    slot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(slot);
+    document.body.classList.add('has-live-book');
+    hideOwnCounters();
+    addLiveExtraRow();
+    liftCurtain();          /* مفيش إطار بنستناه: الصفحة جاهزة من أول لحظة */
+    bookBuild = function () {
+      var s = document.getElementById('bkBookSlot');
+      bookBuild = null;
+      if (!s || liveFrame()) return;
+      s.parentNode.replaceChild(makeBookFrame(file), s);
+    };
+    try {
+      new MutationObserver(maybeBook).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-dtab'] });
+    } catch (e) {}
+    /* شاشة المادة بتتقفل بتغيير كلاس البانل نفسه، مش كلاس الـbody دايمًا */
+    var tries = 0;
+    (function watchHome() {
+      var home = document.getElementById('p-home');
+      if (home) {
+        if (!home.__bkWatched) {
+          home.__bkWatched = 1;
+          try { new MutationObserver(maybeBook).observe(home, { attributes: true, attributeFilter: ['class', 'style'] }); } catch (e) {}
+        }
+        maybeBook();
+        return;
+      }
+      /* صفحة من غير شاشة رئيسية: الكتاب هو اللي على الشاشة من الأول */
+      if (++tries > 25) { maybeBook(); return; }
+      setTimeout(watchHome, 100);
+    })();
+    document.addEventListener('click', function () { setTimeout(maybeBook, 120); }, true);
+  }
+
+  function mountLiveBook() {
+    var id = subjectId(), file = LIVE_BOOKS[id];
+    if (!file || liveFrame() || document.getElementById('bkBookSlot')) return;
+    if (canDeferBook()) { deferBook(file); return; }
+    document.body.appendChild(makeBookFrame(file));
+    document.body.classList.add('has-live-book');
+    hideOwnCounters();
     addLiveExtraRow();
   }
 

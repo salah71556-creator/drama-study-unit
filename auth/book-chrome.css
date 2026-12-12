@@ -202,9 +202,11 @@ body.bk-focus #bookViewport.book-viewport,
 body.bk-focus #wrap.wrap{top:0 !important}
 
 /* ── the doctor's own book, framed under the header ─────────────────── */
-.bk-live-book{position:fixed;left:0;right:0;top:56px;bottom:0;width:100%;height:calc(100% - 56px);
+.bk-live-book,.bk-book-slot{position:fixed;left:0;right:0;top:56px;bottom:0;width:100%;height:calc(100% - 56px);
   border:0;background:#fbf8f1;z-index:100;display:block}
-body.bk-focus .bk-live-book{top:0;height:100%}
+/* بلوك بنفس مقاس الإطار: الإطار نفسه بيتعمل أول ما الكتاب يتفتح */
+.bk-book-slot{background:#fbf8f1}
+body.bk-focus .bk-live-book,body.bk-focus .bk-book-slot{top:0;height:100%}
 body.has-live-book{overflow:hidden !important}
 
 /* ── the two contact rows carry their real marks ─────────────────────── */
@@ -227,7 +229,7 @@ body.has-live-book{overflow:hidden !important}
   display:inline-flex;align-items:center;justify-content:center}
 
 /* قسم جوه الصفحة (بنك الأسئلة مثلاً): الإطار بيسيب المكان للحاوية الأصلية */
-body.bk-in-section .bk-live-book{display:none !important}
+body.bk-in-section .bk-live-book,body.bk-in-section .bk-book-slot{display:none !important}
 body.bk-in-section{overflow:auto !important}
 body.bk-in-section #bookViewport.book-viewport,
 body.bk-in-section #wrap.wrap,

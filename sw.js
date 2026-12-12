@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r236-all";
+var VERSION="r237-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
@@ -33,10 +33,31 @@ function relKey(url){
    صفر نت. الكاش ده عمره ما بيتمسح مع تحديث النسخة: الملفات الكبيرة مش هتنزل
    تاني لمجرد إني غيّرت حاجة في الكود. ── */
 var MEDIA_CACHE="drama-media-v1";
+/* ── المحتوى المقفول: /f/t/<توكن>/... ──────────────────────────────
+   البوابة بتسلّم الصور والملفات من الوركر بمسار فيه توكن بيتغير كل 20 دقيقة،
+   وممكن كمان ?t=<توكن> في الآخر. التوكن مش جزء من الملف: لو دخل في مفتاح
+   الكاش، كل توكن جديد = مفتاح جديد = ميس كاش، والطالب اللي دفع مش هيقدر
+   يقرا أوفلاين بعد أول تدوير. فبنشيله قبل ما نحسب المفتاح، والمفتاح بيبقى
+   نفس مسار النسخة اللي من غير بوابة. */
+function stripT(search){
+  if(!search||search==="?")return "";
+  var parts=search.slice(1).split("&").filter(function(p){return p&&p.split("=")[0]!=="t";});
+  return parts.length?"?"+parts.join("&"):"";
+}
+function gatedKey(url){
+  var u;
+  try{u=new URL(url);}catch(err){return null;}
+  var m=/^\/f\/t\/[^\/]+\/(.+)$/.exec(u.pathname);
+  if(!m)return null;
+  return m[1]+stripT(u.search);
+}
 function isMedia(url){
   try{
     var u=new URL(url);
-    if(u.host==="study-books.salah-study.workers.dev"&&/^\/(videos|audio|slides)\//.test(u.pathname))return true;
+    /* نفس المسار من غير توكن البوابة */
+    var p=u.pathname.replace(/^\/f\/t\/[^\/]+\//,"/");
+    if(u.host==="study-books.salah-study.workers.dev"&&/^\/(videos|audio|slides)\//.test(p))return true;
+    if(/^\/(videos|audio|slides)\//.test(p)&&/^\/f\/t\//.test(u.pathname))return true;
     if(u.origin===self.location.origin&&/\/books\/audio\//.test(u.pathname))return true;
     if(u.origin===self.location.origin&&/\/books\/(videos|slides)\//.test(u.pathname))return true;
   }catch(err){}
@@ -89,8 +110,11 @@ function sliceFrom(full,rangeHeader){
 }
 function mediaFetch(r){
   var range=r.headers.get("range");
+  /* مفتاح الوسائط من غير توكن البوابة كمان: فيديو وراه توكن بيتغير كل
+     20 دقيقة كان بينزل من الأول كل مرة */
+  var mkey=gatedKey(r.url)||r.url;
   return caches.open(MEDIA_CACHE).then(function(c){
-    return c.match(r.url,{ignoreSearch:false}).then(function(hit){
+    return c.match(mkey,{ignoreSearch:false}).then(function(hit){
       if(hit){
         /* نسخة كاملة على الجهاز: بنرد منها، وبنقطع الـRange هنا */
         if(range&&hit.status===200)return sliceFrom(hit,range).catch(function(){return hit;});
@@ -101,12 +125,37 @@ function mediaFetch(r){
         /* 206 مايتخزنش أبدًا؛ والكامل بس هو اللي بيتخزن، بهيدرزه */
         if(resp&&resp.status===200&&resp.type!=="opaque"){
           var copy=resp.clone();
-          try{c.put(r.url,copy);}catch(err){}
+          try{c.put(mkey,copy);}catch(err){}
         }
         return resp;
       }).catch(function(){return Response.error();});
     });
   }).catch(function(){return Response.error();});
+}
+
+/* ── تجميع الطلبات المتزامنة ──────────────────────────────────────────
+   الصفحة الأم والفريم بيطلبو نفس الملف في نفس اللحظة (الكتاب نفسه: 267 كيلو
+   مضغوط مرتين). الطلب التاني بيستنى نفس الـpromise وياخد نسخة من نفس الرد
+   بدل ما ينزل من الشبكة تاني. */
+var inflight={};
+function once(key,make){
+  var p=inflight[key];
+  if(p)return p.then(function(resp){return resp.clone();});
+  p=make();
+  inflight[key]=p;
+  var clear=function(){if(inflight[key]===p)delete inflight[key];};
+  p.then(clear,clear);
+  return p.then(function(resp){clear();return resp;});
+}
+/* ── ?v=<نسخة> جزء من اسم الملف ────────────────────────────────────────
+   study-audio.js?v=10 و?v=1 نسختين مختلفتين، فكل واحدة بتتخزن لوحدها وبتتقرا
+   من الكاش على طول (النسخة نفسها في اللينك). أي ?query تاني (?ui=) بيفضل زي
+   ما هو: من الشبكة على طول ومش بيتخزن. */
+function versionKey(url){
+  try{
+    var m=/^\?v=([A-Za-z0-9_.-]+)$/.exec(new URL(url).search);
+    return m?m[0]:null;
+  }catch(err){return null;}
 }
 
 self.addEventListener("fetch",function(e){
@@ -118,24 +167,56 @@ self.addEventListener("fetch",function(e){
     return;
   }
   var key=relKey(r.url);
-  if(!key)return;
-  /* أي لينك فيه ?query بيتجاب من الشبكة على طول ومش بيتخزن: كده ?ui= وأي
-     معاينة بتوصل جديدة مهما كان الكاش اللي على الجهاز */
-  if (r.url.indexOf("?") >= 0) {
-    e.respondWith(fetch(new Request(r.url, { cache: "no-store" })).catch(function () {
-      return Response.error();
+  var vkey=versionKey(r.url);
+  /* ── المحتوى المقفول: مفتاحه من غير التوكن ────────────────────────
+     cache-first للصور والملفات الثابتة (الصور مش بتتغير)، وnetwork-first
+     للنصوص والـJSON (بتتغير مع المحتوى). والاتنين بيرجعوا للنسخة المخزنة
+     لو الشبكة وقعت. */
+  var gkey=gatedKey(r.url);
+  if(gkey){
+    e.respondWith(once(gkey,function(){
+      return caches.open(CACHE).then(function(c){
+        return c.match(gkey,{ignoreSearch:true}).then(function(hit){
+          var fresh=!!hit&&!/[?]/.test(gkey)&&!/\.(json|html|js)$/.test(gkey);
+          if(fresh)return hit;
+          return fetch(r).then(function(resp){
+            if(resp&&(resp.ok||resp.type==="opaque"))c.put(gkey,resp.clone()).catch(function(){});
+            return resp;
+          }).catch(function(){return hit||new Response("offline",{status:503});});
+        });
+      });
     }));
     return;
   }
+  if(!key)return;
+  /* أي لينك فيه ?query بيتجاب من الشبكة على طول ومش بيتخزن: كده ?ui= وأي
+     معاينة بتوصل جديدة مهما كان الكاش اللي على الجهاز. ?v= استثناء. */
+  if (r.url.indexOf("?") >= 0 && !vkey) {
+    /* ?t=<توكن> لوحده مش سؤال: هو توكن البوابة، والملف هو نفسه */
+    var onlyToken=false;
+    try{ onlyToken=stripT(new URL(r.url).search)===""; }catch(err){}
+    if(!onlyToken){
+      e.respondWith(fetch(new Request(r.url, { cache: "no-store" })).catch(function () {
+        return Response.error();
+      }));
+      return;
+    }
+  }
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|books\/live\/[a-z]+-pages(-rest)?\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
+  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|[a-z]+\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|books\/live\/[a-z]+-pages(-rest)?\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
-  e.respondWith(caches.open(CACHE).then(function(c){
-    return c.match(key,{ignoreSearch:true}).then(function(hit){
+  var ckey=vkey?key+vkey:key;
+  e.respondWith(once(ckey,function(){
+  return caches.open(CACHE).then(function(c){
+    return c.match(ckey,{ignoreSearch:!vkey}).then(function(hit){
       var usable=false;
       if(hit){
-        if(isImage||isStatic)usable=true;
+        if(vkey)usable=true;
+        /* البوابة بتتغير مع bump الـVERSION اللي بيتمسح معاه الكاش كله،
+           فمفيش خطر نسخة عالقة، ومحتاجة تفتح مع أول طلب من غير شبكة */
+        else if(key==="auth/content-gate.js")usable=true;
+        else if(isImage||isStatic)usable=true;
         else if(/\.(html|js|json)$/.test(key)){
           /* pages, scripts and their JSON always come from the network first: a stale shelf, a
              stale subject list, or a new page running yesterday's JS is what makes a phone show
@@ -149,9 +230,10 @@ self.addEventListener("fetch",function(e){
       }
       if(usable)return hit;
       return fetch(new Request(r.url,{cache:"no-cache"})).then(function(resp){
-        if(resp&&resp.ok)c.put(key,resp.clone());
+        if(resp&&resp.ok)c.put(ckey,resp.clone());
         return resp;
       }).catch(function(){return hit||new Response("offline",{status:503});});
     });
+  });
   }));
 });
