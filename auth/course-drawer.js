@@ -148,18 +148,13 @@
     criticism: {
       book: 'criticism.html',
       tag: 'مرحباً بك • مقرر النقد الأدبي',
-      picker: 'custom',
-      pickerRows: [
-        { label: 'دليل المادة وتنظيم المنهج', page: 0 },
-        { label: 'الموديول الأول: مدخل إلى النقد الأدبي', page: 1 },
-        { label: 'الموديول الثاني: النقد الكلاسيكي', page: 2 },
-        { label: 'بنك الأسئلة (55)', filter: 'all' }
-      ],
+      picker: 'toc',
       sections: [
         { title: '📚 مقرر النقد الأدبي (المعتمد)', rows: [
           { label: '📋 دليل المادة وتنظيم المنهج', arrow: true, page: 0 },
           { label: '📘 الموديول الأول: مدخل إلى النقد الأدبي', arrow: true, page: 1 },
-          { label: '🏛️ الموديول الثاني: النقد الكلاسيكي', arrow: true, page: 2 }
+          { label: '🏛️ الموديول الثاني: النقد الكلاسيكي', arrow: true, page: 16 },
+          { label: '🕰️ تطور النقد عبر العصور', arrow: true, page: 39 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
           { label: '❓ بنك الأسئلة الشامل', badge: '55 سؤال', click: 'questionsBtn' },
@@ -267,6 +262,12 @@
       sel.value = String(n);
       var w = bookWin();
       sel.dispatchEvent(new (w && w.Event || Event)('change'));
+      markView('book');
+      return true;
+    }
+    /* no matching table-of-contents row: the book's own pager still knows the page */
+    if (d.getElementById('pageDropBtn') || d.querySelector('#pageComboMenu .page-combo-item')) {
+      turnTo(n);
       markView('book');
       return true;
     }
