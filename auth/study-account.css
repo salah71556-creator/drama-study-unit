@@ -149,7 +149,9 @@
    دول بسبيسيفيكيتي أعلى: ذهبي غامق 3.2:1 على الكارت الفاتح، وذهبي الأصل 8.4:1 على الكحلي */
 .side-drawer .drawer-item .set-ico{color:#B8860B}
 body.dark-mode .side-drawer .drawer-item .set-ico,
+body.dk .side-drawer .drawer-item .set-ico,
 html.site-dark .side-drawer .drawer-item .set-ico{color:#E2B857}
+body.dk .side-drawer .drawer-item .set-ico{color:#E2B857}
 .drawer-item:hover { background-color: #EFECE6; }
 .drawer-item[hidden] { display: none !important; }
 
@@ -248,59 +250,105 @@ html.acct-drawer-open, html.acct-drawer-open body { overflow: hidden; }
 
 /* ── the menus follow the page into dark mode (added) ────────────────── */
 body.dark-mode .side-drawer,
+body.dk .side-drawer,
 html.site-dark .side-drawer { background-color: #101c2e; color: #e8eef6; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.45); }
+body.dk .side-drawer { background-color: #101c2e; color: #e8eef6; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.45); }
 body.dark-mode .side-drawer .drawer-item,
+body.dk .side-drawer .drawer-item,
 body.dark-mode .side-drawer .drawer-control,
+body.dk .side-drawer .drawer-control,
 html.site-dark .side-drawer .drawer-item,
+body.dk .side-drawer .drawer-item,
 html.site-dark .side-drawer .drawer-control { color: #e8eef6; }
+body.dk .side-drawer .drawer-control { color: #e8eef6; }
 body.dark-mode .side-drawer .drawer-item:hover,
+body.dk .side-drawer .drawer-item:hover,
 html.site-dark .side-drawer .drawer-item:hover { background-color: #16283f; }
+body.dk .side-drawer .drawer-item:hover { background-color: #16283f; }
 body.dark-mode .side-drawer .drawer-divider,
+body.dk .side-drawer .drawer-divider,
 html.site-dark .side-drawer .drawer-divider { border-top-color: #24334a; }
+body.dk .side-drawer .drawer-divider { border-top-color: #24334a; }
 body.dark-mode .side-drawer .drawer-footer,
+body.dk .side-drawer .drawer-footer,
 html.site-dark .side-drawer .drawer-footer { border-top-color: #24334a; }
+body.dk .side-drawer .drawer-footer { border-top-color: #24334a; }
 body.dark-mode .side-drawer .section-label,
+body.dk .side-drawer .section-label,
 body.dark-mode .side-drawer .acct-note,
+body.dk .side-drawer .acct-note,
 body.dark-mode .side-drawer .profile-info span,
+body.dk .side-drawer .profile-info span,
 html.site-dark .side-drawer .section-label,
+body.dk .side-drawer .section-label,
 html.site-dark .side-drawer .acct-note,
+body.dk .side-drawer .acct-note,
 html.site-dark .side-drawer .profile-info span { color: #9fb0c4; }
+body.dk .side-drawer .profile-info span { color: #9fb0c4; }
 body.dark-mode .side-drawer .drawer-lesson,
+body.dk .side-drawer .drawer-lesson,
 html.site-dark .side-drawer .drawer-lesson { color: #e8eef6; }
+body.dk .side-drawer .drawer-lesson { color: #e8eef6; }
 body.dark-mode .side-drawer .font-btns button,
+body.dk .side-drawer .font-btns button,
 html.site-dark .side-drawer .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
+body.dk .side-drawer .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
 body.dark-mode .side-drawer .toggle-switch,
+body.dk .side-drawer .toggle-switch,
 html.site-dark .side-drawer .toggle-switch { background: #31415a; }
+body.dk .side-drawer .toggle-switch { background: #31415a; }
 body.dark-mode .side-drawer .drawer-item.logout,
+body.dk .side-drawer .drawer-item.logout,
 html.site-dark .side-drawer .drawer-item.logout { color: #f79a9a; }
+body.dk .side-drawer .drawer-item.logout { color: #f79a9a; }
 
 /* the two blocks themselves, on either menu */
 body.dark-mode .acct-set-row,
+body.dk .acct-set-row,
 html.site-dark .acct-set-row { color: #e8eef6; }
+body.dk .acct-set-row { color: #e8eef6; }
 body.dark-mode .acct-set-row.on,
+body.dk .acct-set-row.on,
 html.site-dark .acct-set-row.on { background-color: rgba(216, 185, 106, 0.14); color: #E7C77F; }
+body.dk .acct-set-row.on { background-color: rgba(216, 185, 106, 0.14); color: #E7C77F; }
 body.dark-mode .acct-social,
+body.dk .acct-social,
 html.site-dark .acct-social { background: #0b1626; border-color: rgba(216, 185, 106, 0.32); }
+body.dk .acct-social { background: #0b1626; border-color: rgba(216, 185, 106, 0.32); }
 body.dark-mode .acct-note,
+body.dk .acct-note,
 html.site-dark .acct-note { color: #9fb0c4; }
+body.dk .acct-note { color: #9fb0c4; }
 body.dark-mode .acct-social .acct-note,
+body.dk .acct-social .acct-note,
 html.site-dark .acct-social .acct-note { color: #a9b8ca; }
+body.dk .acct-social .acct-note { color: #a9b8ca; }
 body.dark-mode .acct-settings .drawer-control,
+body.dk .acct-settings .drawer-control,
 html.site-dark .acct-settings .drawer-control { color: #e8eef6; }
+body.dk .acct-settings .drawer-control { color: #e8eef6; }
 body.dark-mode .acct-settings .font-btns button,
+body.dk .acct-settings .font-btns button,
 html.site-dark .acct-settings .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
+body.dk .acct-settings .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
 body.dark-mode .course-drawer .drama-close,
+body.dk .course-drawer .drama-close,
 html.site-dark .course-drawer .drama-close { background: #16283f; color: #e8eef6; }
+body.dk .course-drawer .drama-close { background: #16283f; color: #e8eef6; }
 
 /* ══ the account drawer takes the same card shape and the same scale ═════ */
 .side-drawer{--cd-card:#FFFDF9;--cd-bd:#EEE4D3;--cd-tx:#132238;--cd-mu:#5B6B80;--cd-gap:8px}
 body.dark-mode .side-drawer,
+body.dk .side-drawer,
 html.site-dark .side-drawer{--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4}
+body.dk .side-drawer{--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4}
 .side-drawer .drawer-item,.side-drawer .drawer-control{min-height:50px;border:1px solid var(--cd-bd);
   background:var(--cd-card);border-radius:14px;margin-bottom:var(--cd-gap);padding:12px 13px;line-height:1.65;box-sizing:border-box}
 .side-drawer .drawer-item.logout{color:#B91C1C}
 body.dark-mode .side-drawer .drawer-item.logout,
+body.dk .side-drawer .drawer-item.logout,
 html.site-dark .side-drawer .drawer-item.logout{color:#f79a9a}
+body.dk .side-drawer .drawer-item.logout{color:#f79a9a}
 .side-drawer .drawer-control .font-btns button{width:44px;height:44px;border-radius:12px;font-size:16px}
 .side-drawer .font-value{min-width:52px;text-align:center;font:800 12px/1 inherit;color:var(--cd-mu)}
 
@@ -309,7 +357,9 @@ html.site-dark .side-drawer .drawer-item.logout{color:#f79a9a}
   border:1px solid var(--cd-bd);background:#F2ECE0;color:#132238;font:800 15px/1 inherit;cursor:pointer;
   display:flex;align-items:center;justify-content:center;z-index:2}
 body.dark-mode .acct-close,
+body.dk .acct-close,
 html.site-dark .acct-close{background:#16233a;color:#e8eef6}
+body.dk .acct-close{background:#16233a;color:#e8eef6}
 .side-drawer .drawer-profile{padding-inline-start:52px;min-height:52px}
 
 /* room for the close button above the first row */
@@ -337,7 +387,9 @@ html.site-dark .acct-close{background:#16233a;color:#e8eef6}
 .side-drawer .drawer-item{min-height:56px}
 .side-drawer{padding-top:14px}
 html.site-dark .acct-hd .acct-hd-n{color:#F4F6F9}
+body.dk .acct-hd .acct-hd-n{color:#F4F6F9}
 html.site-dark .acct-hd .acct-hd-e{color:#9CA6B5}
+body.dk .acct-hd .acct-hd-e{color:#9CA6B5}
 
 /* أيقونات التواصل: المقاس الظاهر 38 ومنطقة اللمس 44 */
 .soc{position:relative}
@@ -349,3 +401,4 @@ html.site-dark .acct-hd .acct-hd-e{color:#9CA6B5}
 /* سطر توضيحي تحت «سجّل بجوجل» بيملا الفراغ بمعلومة مفيدة */
 .acct-hint{font-size:12px;line-height:1.5;color:var(--cd-mu,#5B6B80);padding:2px 4px 6px;margin:0}
 html.site-dark .acct-hint{color:#9CA6B5}
+body.dk .acct-hint{color:#9CA6B5}
