@@ -187,7 +187,11 @@
     outRow.addEventListener('click', function () { if (sync) sync.signOut().then(close); });
     var inRow = el('button', 'drawer-item', '↪ سجّل بجوجل');
     inRow.type = 'button';
-    inRow.hidden = true;
+    /* الحالة الابتدائية هي «مش مربوط»: المحرّك هو اللي بيقلبها لو فيه حساب،
+       عشان اللي مش مسجّل مايشوفش «تسجيل الخروج» و«زامن دلوقتي» قبل ما المحرّك يرد */
+    syncRow.hidden = true;
+    outRow.hidden = true;
+    inRow.hidden = false;
     inRow.addEventListener('click', function () { if (sync) sync.signIn(); });
     footer.appendChild(syncRow);
     footer.appendChild(inRow);
@@ -525,6 +529,11 @@
 
   ready(function () {
     if (!slots().length) return;
+    /* #acct من أي مكان (زرار «تسجيل الدخول» في شريط البوابة) بيفتح الدرج،
+       حتى لو المحرّك كان محمّل خلاص واللينك اتغيّر من غير إعادة تحميل */
+    window.addEventListener('hashchange', function () {
+      if (location.hash === '#acct') open();
+    });
     renderAll();          // the drawer's own rows must work even before the account answers
     if (!window.StudySync && !(window.STUDY_FIREBASE_CONFIG && window.STUDY_FIREBASE_CONFIG.apiKey)) return;
     loadEngine().catch(function () { /* never break the page */ });

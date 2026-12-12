@@ -157,12 +157,28 @@
     }
     return false;
   }
+  var origPad = null;   /* the page's own bottom padding, put back when the bar goes */
+
+  /* التنقل السفلي بيتعمل بعد الملف ده على صفحات المواد، فالشريط مايقيسهوش مرة
+     واحدة وخلاص: بيتابع أي تغيير في مقاسه أو ظهوره، وإلا بيقعد على مكانه. */
+  function watchTabbar() {
+    var t = document.getElementById('shTabbar');
+    if (!t) return false;
+    if (!t.__gateWatch && window.ResizeObserver) {
+      t.__gateWatch = 1;
+      try { new ResizeObserver(function () { layoutBar(); }).observe(t); } catch (e) {}
+    }
+    return true;
+  }
   function layoutBar() {
     if (!bar) return;
     var tb = tabbarH();
     bar.style.bottom = tb + 'px';
     var h = Math.round(bar.getBoundingClientRect().height) || 0;
-    document.body.style.paddingBottom = (h + tb) + 'px';
+    if (document.body) {
+      if (origPad === null) origPad = document.body.style.paddingBottom;
+      document.body.style.paddingBottom = (h + tb) + 'px';
+    }
     document.documentElement.style.setProperty('--gate-bar-h', h + 'px');
   }
   function offerSignIn() {
@@ -177,7 +193,7 @@
     var go = document.createElement('button');
     go.type = 'button';
     go.textContent = 'تسجيل الدخول';
-    go.style.cssText = 'flex:0 0 auto;border:0;border-radius:999px;padding:8px 18px;background:#e8c98a;color:#1a1a1a;font:inherit;font-weight:600;cursor:pointer';
+    go.style.cssText = 'flex:0 0 auto;border:0;border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#e8c98a;color:#1a1a1a;font:inherit;font-weight:600;cursor:pointer';
     go.onclick = function () {
       try {
         if (window.StudyAccount && window.StudyAccount.open) return window.StudyAccount.open();
@@ -188,8 +204,12 @@
     var x = document.createElement('button');
     x.type = 'button';
     x.setAttribute('aria-label', 'اقفل الشريط');
-    x.textContent = '✕';
-    x.style.cssText = 'position:absolute;top:50%;left:8px;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#f4efe6;font:16px/1 system-ui;cursor:pointer';
+    /* ٤٤px منطقة لمس، والدايرة اللي بيشوفها المستخدم زي ما هي ٣٤px جواها */
+    x.style.cssText = 'position:absolute;top:50%;left:4px;transform:translateY(-50%);width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center';
+    var xo = document.createElement('span');
+    xo.textContent = '✕';
+    xo.style.cssText = 'display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#f4efe6;font:16px/1 system-ui';
+    x.appendChild(xo);
     x.onclick = dismissBar;
     wrap.appendChild(x);
     wrap.appendChild(words);
@@ -197,6 +217,11 @@
     document.body.appendChild(wrap);
     bar = wrap;
     layoutBar();
+    /* أول ١٠ ثواني: يلقط التنقل السفلي أول ما يتعمل */
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (!bar || watchTabbar() || ++tries > 40) { clearInterval(iv); layoutBar(); }
+    }, 250);
     window.addEventListener('resize', layoutBar);
     window.addEventListener('orientationchange', layoutBar);
     setTimeout(layoutBar, 60);
@@ -205,7 +230,8 @@
   function hideBar() {
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
     bar = null;
-    if (document.body) document.body.style.paddingBottom = '';
+    if (document.body) document.body.style.paddingBottom = origPad || '';
+    origPad = null;
     document.documentElement.style.removeProperty('--gate-bar-h');
   }
 
