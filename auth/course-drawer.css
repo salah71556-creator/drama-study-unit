@@ -115,3 +115,23 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 /* the subject's books inside the drawer */
 .books-body{display:flex;flex-direction:column;gap:2px}
 .books-note{font:700 12px/1.5 inherit;color:#7b8794;padding:8px 4px}
+
+/* the book row and its direct link */
+.book-row{display:flex;align-items:center;gap:6px}
+.book-row .nav-item{flex:1;min-width:0}
+.book-link{flex:0 0 auto;height:34px;padding:0 10px;border-radius:10px;border:1px solid #e6ddcb;background:#fbf7ef;color:#b8891e;font:800 11px/1 inherit;cursor:pointer}
+.book-link:active{background:#f2ece0}
+
+/* «المقرر»: the whole term in one sheet */
+.plan-sheet{position:fixed;inset:0;z-index:1200;background:#fbf7ef;overflow:auto;direction:rtl}
+.plan-hd{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#132238;color:#f7f3ea}
+.plan-hd b{flex:1;font:800 15px/1.2 inherit}
+.plan-x{width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#f7f3ea;font:800 15px/1 inherit;cursor:pointer}
+.plan-body{padding:12px 12px 28px;display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+.plan-card{background:#fffdf9;border:1px solid #e6ddcb;border-radius:14px;padding:12px 14px;box-shadow:0 1px 6px rgba(19,34,56,.06)}
+.plan-name{font:800 14px/1.4 inherit;color:#132238;margin-bottom:6px}
+.plan-stop{font:700 12.5px/1.7 inherit;color:#4a5663;margin-bottom:8px}
+.plan-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plan-open{height:36px;padding:0 12px;border-radius:10px;border:0;background:#132238;color:#f7f3ea;font:800 12px/1 inherit;cursor:pointer}
+.plan-more{font:800 11px/1 inherit;color:#7b8794}
+.plan-none{font:700 12px/1.6 inherit;color:#9aa3ad}

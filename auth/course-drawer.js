@@ -612,13 +612,125 @@
               location.href = new URL('../read/?id=' + encodeURIComponent(b.id), location.href).href;
             }
           });
-          body.appendChild(row);
+          /* the file's own address, so it can be opened or sent to anyone */
+          var lnk = el('button', 'book-link', '\u{1F517} \u0644\u064a\u0646\u0643');
+          lnk.type = 'button';
+          lnk.setAttribute('aria-label', '\u0644\u064a\u0646\u0643 \u0627\u0644\u0643\u062a\u0627\u0628 \u0627\u0644\u0645\u0628\u0627\u0634\u0631');
+          lnk.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var url = BOOKS_API + '/books/' + b.id;
+            copyText(url, lnk);
+          });
+          var wrapRow = el('div', 'book-row');
+          wrapRow.appendChild(row);
+          wrapRow.appendChild(lnk);
+          body.appendChild(wrapRow);
         });
       })
       .catch(function () {
         body.innerHTML = '';
         body.appendChild(el('div', 'books-note', '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0643\u062a\u0628 \u0627\u0644\u0645\u0627\u062f\u0629 \u062f\u0644\u0648\u0642\u062a\u064a.'));
       });
+  }
+
+  /* copy a link, and say so on the button itself */
+  function copyText(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = '\u2713 \u0627\u062a\u0646\u0633\u062e';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { window.prompt('\u0627\u0644\u0644\u064a\u0646\u0643', text); }
+    }
+  }
+
+  /* ── المقرر: the seven subjects, where each one stopped, and its book ──── */
+  var PLAN = [
+    { name: '\u0627\u0644\u0646\u0642\u062f', doctor: '\u062f. \u0631\u063a\u062f\u0629', subject: '\u0627\u0644\u0646\u0642\u062f',
+      stop: '\u0648\u0642\u0641\u0646\u0627 \u0639\u0646\u062f The origin and Development of Poetry \u2014 \u0635 48\u060c \u0648\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629 \u0644\u062d\u062f T.S Eliot.' },
+    { name: '\u0627\u0644\u062f\u0631\u0627\u0645\u0627', doctor: '\u062f. \u0631\u0627\u0646\u064a\u0627', subject: '\u0627\u0644\u062f\u0631\u0627\u0645\u0627',
+      stop: 'Unit 1 \u0648 2 \u0648 4\u060c \u0648\u0627\u0644\u0648\u0642\u0641\u0629 \u0639\u0646\u062f Volpone.' },
+    { name: '\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639', doctor: '\u062f. \u0645\u0631\u0648\u0629', subject: '\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639',
+      stop: '\u0635\u0641\u062d\u0629 50\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u00ab\u0647\u0646\u0642\u0641 \u0647\u0646\u0627 \u0641\u064a \u0627\u0644\u0645\u0646\u0647\u062c\u00bb.' },
+    { name: '\u0627\u0644\u0642\u0631\u0627\u0621\u0629', doctor: '\u062f. \u0625\u0633\u0644\u0627\u0645', subject: '\u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a',
+      stop: 'clues to personality and intention \u0635 70\u201373\u060c \u0648\u0628\u0639\u062f\u0647\u0627 talking the language of the audience.' },
+    { name: '\u0627\u0644\u0643\u062a\u0627\u0628\u0629', doctor: '\u062f. \u0633\u0627\u0631\u0629', subject: '\u0627\u0644\u0645\u0642\u0627\u0644',
+      stop: '\u0645\u0641\u064a\u0634 \u0648\u0642\u0641\u0629 \u0645\u062d\u062f\u062f\u0629\u061b \u0622\u062e\u0631 \u0645\u062d\u0627\u0636\u0631\u0629 \u0627\u0644\u062a\u0627\u0633\u0639\u0629 Process and Narrative.' },
+    { name: '\u0627\u0644\u062a\u0631\u062c\u0645\u0629', doctor: '\u062f. \u062d\u0645\u062f\u064a', subject: '\u0627\u0644\u062a\u0631\u062c\u0645\u0629',
+      stop: '\u0645\u0641\u064a\u0634 \u0648\u0642\u0641\u0629 \u0645\u062d\u062f\u062f\u0629.' },
+    { name: '\u0627\u0644\u0635\u0648\u062a\u064a\u0627\u062a', doctor: '\u062f. \u0641\u0627\u0637\u0645\u0629 \u0627\u0644\u0632\u0647\u0631\u0627\u0621', subject: '\u0627\u0644\u0635\u0648\u062a\u064a\u0627\u062a',
+      stop: '\u0645\u0641\u064a\u0634 \u0648\u0642\u0641\u0629 \u0645\u0648\u062b\u0642\u0629.' }
+  ];
+
+  function openPlan() {
+    var old = document.getElementById('planSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var wrap = el('div', 'plan-sheet');
+    wrap.id = 'planSheet';
+    wrap.setAttribute('dir', 'rtl');
+
+    var hd = el('div', 'plan-hd');
+    var t = el('b', '', '\u{1F4DA} \u0627\u0644\u0645\u0642\u0631\u0631');
+    var x = el('button', 'plan-x', '\u2715');
+    x.type = 'button';
+    x.setAttribute('aria-label', '\u0625\u063a\u0644\u0627\u0642');
+    x.addEventListener('click', function () { wrap.remove(); });
+    hd.appendChild(t); hd.appendChild(x);
+    wrap.appendChild(hd);
+
+    var body = el('div', 'plan-body');
+    wrap.appendChild(body);
+    document.body.appendChild(wrap);
+
+    fetch(BOOKS_API + '/books', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { render((j && j.books) || []); })
+      .catch(function () { render([]); });
+
+    function render(books) {
+      body.innerHTML = '';
+      PLAN.forEach(function (p) {
+        var card = el('div', 'plan-card');
+        var h = el('div', 'plan-name', p.name + ' \u2014 ' + p.doctor);
+        var stop = el('div', 'plan-stop', p.stop);
+        card.appendChild(h);
+        card.appendChild(stop);
+
+        var mine = books.filter(function (b) { return b.subject === p.subject; });
+        if (mine.length) {
+          var line = el('div', 'plan-links');
+          mine.slice(0, 4).forEach(function (b) {
+            var a = document.createElement('a');
+            a.className = 'plan-open';
+            a.href = BOOKS_API + '/books/' + b.id;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = '\u{1F4C4} ' + (b.title || '\u0627\u0644\u0643\u062a\u0627\u0628');
+            line.appendChild(a);
+          });
+          if (mine.length > 4) line.appendChild(el('span', 'plan-more', '+' + (mine.length - 4) + ' \u0643\u062a\u0627\u0628'));
+          card.appendChild(line);
+        } else {
+          card.appendChild(el('div', 'plan-none', '\u0645\u0641\u064a\u0634 \u0643\u062a\u0627\u0628 \u0645\u0631\u0641\u0648\u0639 \u0644\u0644\u0645\u0627\u062f\u0629 \u062f\u064a.'));
+        }
+        body.appendChild(card);
+      });
+    }
   }
 
   function build() {
@@ -647,6 +759,14 @@
     hd.appendChild(meta);
     DRW.appendChild(hd);
 
+    /* «المقرر» sits right under the account, before the course itself */
+    var planBox = el('div', 'drawer-section');
+    planBox.appendChild(nav('\u{1F4DA} \u0627\u0644\u0645\u0642\u0631\u0631', {
+      arrow: true,
+      act: function () { openPlan(); }
+    }));
+    DRW.appendChild(planBox);
+
     if (c) {
       c.sections.forEach(function (sec) {
         var box = el('div', 'drawer-section');
@@ -671,51 +791,13 @@
     DRW.appendChild(shelf);
     fillShelf(shelfBody);
 
-    /* reading settings: they drive the book's own theme, language and font */
-    var set = el('div', 'drawer-section settings-area');
-    set.appendChild(el('div', 'section-label', '⚙️ إعدادات القراءة'));
-    var darkRow = el('div', 'setting-row');
-    darkRow.appendChild(el('span', '', '🌙 الوضع الليلي'));
-    var dark = document.createElement('input');
-    dark.type = 'checkbox';
-    dark.id = 'dark-mode-toggle';
-    dark.addEventListener('change', function () { clickIn('themeBtn'); });
-    darkRow.appendChild(dark);
-    set.appendChild(darkRow);
-
-    var langRow = el('div', 'setting-row');
-    langRow.appendChild(el('span', '', '🌐 لغة العرض'));
-    var sel = document.createElement('select');
-    sel.id = 'lang-select';
-    [['ar-only', 'عربي فقط'], ['bilingual', 'ثنائي (عربي/EN)'], ['en-only', 'English']].forEach(function (o) {
-      var op = document.createElement('option');
-      op.value = o[0]; op.textContent = o[1];
-      sel.appendChild(op);
-    });
-    sel.addEventListener('change', function () { setLang(sel.value); });
-    langRow.appendChild(sel);
-    set.appendChild(langRow);
-
-    var fontRow = el('div', 'setting-row');
-    fontRow.appendChild(el('span', '', 'Aa حجم الخط'));
-    var fc = el('div', 'font-controls');
-    var dec = el('button', '', '-'); dec.type = 'button';
-    dec.setAttribute('aria-label', 'تصغير الخط');
-    dec.addEventListener('click', function () { clickIn('fontDecBtn'); });
-    var inc = el('button', '', '+'); inc.type = 'button';
-    inc.setAttribute('aria-label', 'تكبير الخط');
-    inc.addEventListener('click', function () { clickIn('fontIncBtn'); });
-    fc.appendChild(dec); fc.appendChild(el('span', '', 'A')); fc.appendChild(inc);
-    fontRow.appendChild(fc);
-    set.appendChild(fontRow);
-    DRW.appendChild(set);
-
+    /* the account rows at the foot of the drawer */
     var foot = el('div', 'drawer-footer');
-    var syncBtn = nav('🔄 زامن دلوقتي', { act: function () { accountRow('زامن'); } });
+    var syncBtn = nav('\u{1F504} \u0632\u0627\u0645\u0646 \u062f\u0644\u0648\u0642\u062a\u064a', { act: function () { accountRow('\u0632\u0627\u0645\u0646'); } });
     syncBtn.id = 'course-sync';
-    var outBtn = nav('🚪 تسجيل الخروج', { act: function () { accountRow('تسجيل الخروج'); } });
+    var outBtn = nav('\u{1F6AA} \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c', { act: function () { accountRow('\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c'); } });
     outBtn.id = 'course-logout';
-    var inBtn = nav('↪ سجّل بجوجل', { act: function () { accountRow('سجّل بجوجل'); } });
+    var inBtn = nav('\u21AA \u0633\u062c\u0651\u0644 \u0628\u062c\u0648\u062c\u0644', { act: function () { accountRow('\u0633\u062c\u0651\u0644 \u0628\u062c\u0648\u062c\u0644'); } });
     inBtn.id = 'course-signin';
     foot.appendChild(syncBtn); foot.appendChild(outBtn); foot.appendChild(inBtn);
     DRW.appendChild(foot);
@@ -726,6 +808,16 @@
     BD.id = 'courseDrawerBackdrop';
     BD.addEventListener('click', close);
     document.body.appendChild(BD);
+
+    setInterval(paintPage, 700);
+    paintPage();
+
+    var nm = accountName();
+    var ini = document.getElementById('courseDrawerInitial');
+    if (ini) ini.textContent = initial(nm);
+    var nmEl = document.getElementById('courseUserName');
+    if (nmEl) nmEl.textContent = nm;
+    accountState();
   }
 
   /* the account rows only appear when they can do their job */

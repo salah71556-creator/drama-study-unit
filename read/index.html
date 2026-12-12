@@ -148,6 +148,21 @@ function cachedBook(x){
   return null;
 }
 
+/* a PDF whose fonts are CID-keyed draws nothing but blanks without its cMaps,
+   and the standard fonts have to come from the same release as the library */
+var CMAP_BASE = new URL('../vendor/', location.href).href;
+function docOpts(bytes){
+  return {
+    data: bytes,
+    cMapUrl: CMAP_BASE + 'cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: CMAP_BASE + 'standard_fonts/',
+    useSystemFonts: true,
+    disableFontFace: true,
+    fontExtraProperties: true
+  };
+}
+
 /* ── text-only books (imported before the PDF reader): unchanged behaviour ── */
 function showText(){
   var t=(book.pages&&book.pages[idx])||"";
@@ -378,7 +393,7 @@ function bootCloud(){
   loadPdf().then(function(lib){
     return fetch(API+"/books/"+id,{cache:"force-cache"})
       .then(function(r){ if(!r.ok) throw new Error("http"+r.status); return r.arrayBuffer(); })
-      .then(function(buf){ return lib.getDocument({data:new Uint8Array(buf)}).promise; });
+      .then(function(buf){ return lib.getDocument(docOpts(new Uint8Array(buf))).promise; });
   }).then(function(doc){
     pdf=doc; total=doc.numPages;
     idx=Math.max(0,Math.min(idx,total-1));
@@ -404,5 +419,6 @@ function bootLocal(){
 if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"}).catch(function(){}); }); }
 })();
 </script>
+<script src="../auth/site-footer.js"></script>
 </body>
 </html>

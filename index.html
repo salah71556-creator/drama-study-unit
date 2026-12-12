@@ -480,7 +480,12 @@ function addBook(file){
       fr.onload=function(){ res(fr.result); };
       fr.readAsArrayBuffer(file);
     }).then(function(buf){
-      return lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise.then(function(doc){
+      return lib.getDocument({
+        data:new Uint8Array(buf.slice(0)),
+        cMapUrl:'vendor/cmaps/',
+        cMapPacked:true,
+        standardFontDataUrl:'vendor/standard_fonts/'
+      }).promise.then(function(doc){
         return coverBlob(doc).then(function(cov){ return {n:doc.numPages, cov:cov}; });
       });
     }).then(function(r){
@@ -525,5 +530,6 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 </script>
 <script src="auth/firebase-config.js"></script>
 <script src="auth/study-account.js"></script>
+<script src="auth/site-footer.js"></script>
 </body>
 </html>
