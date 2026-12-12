@@ -1125,31 +1125,24 @@
     [/لغة العرض|لغة|language/i, 'globe'],
     [/أسئلة المحاضرات/i, 'bubble'],
     [/أسئلة الكتاب/i, 'bookq'],
-    [/بنك الأسئلة|الجدول/i, 'gridwave'],
+    [/بنك الأسئلة/i, 'vowelgrid'],
     [/كويز|quiz/i, 'brackets'],
     [/مدخل|مقدمة|introduction/i, 'tract'],
     [/تطور|عصور|تاريخ|history/i, 'arrows'],
-    [/دليل|تنظيم|منهج|syllabus/i, 'keyboard'],
+    [/دليل|تنظيم|منهج|syllabus/i, 'gridwave'],
     [/ملحق|ملحقات|غير المقررة|appendix/i, 'branch'],
     [/فيديو|سلايد|slides|video/i, 'wave'],
     [/أسئلة|questions|exercises|تمارين/i, 'bubble'],
-    [/المقرر|المعتمد|نقد|محاضرة|lecture|مذاكرة|تقييم|قاموس|مصطلحات|مسرد|موديول|أدب/i, 'openbook'],
+    [/نقد|كلاسيكي|موديول|أدب/i, 'brackets'],
+    [/المقرر|المعتمد|محاضرة|lecture|مذاكرة|تقييم|قاموس|مصطلحات|مسرد/i, 'openbook'],
     [/الكتاب|book|رفوف|مكتبة|shelf/i, 'closedbook'],
     [/زامن|مزامنة|sync|مراجعة|review|تحديث/i, 'arrows'],
     [/خروج|logout/i, 'key']
   ];
-  var ICON_ORDER = ['wave', 'tract', 'vowelgrid', 'arrows', 'gridwave', 'branch', 'brackets', 'cap',
-                    'keyboard', 'key', 'flask', 'openbook', 'bubble', 'bookq', 'aa', 'moon', 'globe', 'closedbook'];
-  var usedIcons = {};
-  function resetIcons() { usedIcons = {}; }
   function iconFor(text, claim) {
     var t = String(text || ''), want = null;
     for (var i = 0; i < ICON_RULES.length; i++) if (ICON_RULES[i][0].test(t)) { want = ICON_RULES[i][1]; break; }
-    if (!want) want = 'openbook';
-    if (!claim) return want;
-    if (!usedIcons[want]) { usedIcons[want] = 1; return want; }
-    for (var j = 0; j < ICON_ORDER.length; j++) if (!usedIcons[ICON_ORDER[j]]) { usedIcons[ICON_ORDER[j]] = 1; return ICON_ORDER[j]; }
-    return want;
+    return want || 'openbook';        /* the meaning wins over variety: never a wrong shape */
   }
   function stripEmoji(text) {
     return Array.from(String(text || '')).filter(function (ch) {
@@ -1213,7 +1206,7 @@
         if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) return;
         out.push(document.createTextNode(ch));
       });
-      if (!hadIcon) out.unshift(iconSvg(iconFor(plain, true)));
+      if (!hadIcon) out.unshift(iconSvg(iconFor(plain)));
       var frag = document.createDocumentFragment();
       out.forEach(function (x) { frag.appendChild(x); });
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
@@ -1222,7 +1215,6 @@
 
   function build() {
     if (DRW) return;
-    resetIcons();                 /* every drawer starts with the full set free */
     var c = cfg();
     DRW = el('aside', 'drawer-panel course-drawer');
     DRW.id = 'courseDrawer';
