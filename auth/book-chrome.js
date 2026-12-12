@@ -867,6 +867,41 @@
     else prof.insertAdjacentElement('afterend', b);
   }
 
+  /* شرح الترجمة: أربع صفحات قديمة بقت قسم لوحدها جوه الكتاب، وشريط الكتاب
+     مخفي في الشل، فبنفتحها من صف في الدروج */
+  function addSharhRow() {
+    var d = document.getElementById('sideDrawer');
+    if (!d || document.getElementById('sec-sharh')) return;
+    var f = liveFrame();
+    var has = false;
+    try { has = !!(f && f.contentDocument && f.contentDocument.getElementById('sharhBtn')); } catch (e) { has = false; }
+    if (!has) return;
+    var base = document.getElementById('sec-vocab') || document.getElementById('sec-book') || document.getElementById('sec-index') ||
+               d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
+    if (!base) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drawer-item';
+    b.id = 'sec-sharh';
+    b.innerHTML = rowHtml('book', 'شرح');
+    b.addEventListener('click', function () {
+      if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
+      var dd = document.getElementById('sideDrawer');
+      if (dd && dd.classList.contains('open')) {
+        var back = document.querySelector('.drawer-backdrop');
+        if (back) back.click();
+      }
+      setTimeout(function () {
+        try {
+          var fr = liveFrame();
+          var btn = fr && fr.contentDocument && fr.contentDocument.getElementById('sharhBtn');
+          if (btn) btn.click();
+        } catch (e) {}
+      }, 220);
+    });
+    base.insertAdjacentElement('afterend', b);
+  }
+
   function drawerRowByText(word) {
     var d = document.getElementById('sideDrawer');
     if (!d) return null;
@@ -1128,12 +1163,12 @@
     buildDock();
     dropZoomPair();
     dropAudio();
-    setTimeout(function () { addSectionRows(); addVocabRow(); }, 1000);
-    setTimeout(function () { addSectionRows(); addVocabRow(); }, 2200);
+    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 1000);
+    setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 2200);
     document.addEventListener('click', function () {
       setTimeout(orderDrawer, 120);
-      setTimeout(function () { addSectionRows(); addVocabRow(); }, 150);
-      setTimeout(function () { addSectionRows(); addVocabRow(); }, 700);
+      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 150);
+      setTimeout(function () { addSectionRows(); addVocabRow(); addSharhRow(); }, 700);
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
