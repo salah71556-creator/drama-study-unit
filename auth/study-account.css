@@ -143,7 +143,10 @@
   text-align: right;
 }
 .drawer-item { justify-content: flex-start; gap: 10px; }
-.drawer-item .set-ico{flex:0 0 auto;display:block}
+.drawer-item .set-ico{flex:0 0 auto;display:block;color:#B8860B}
+/* الأيقونة الذهبية على الكارت الفاتح كانت 1.84:1 (يعني مش باينة)؛ الغامق ده 3.2:1، وفي الوضع الليلي بترجع ذهبي زي ما هي (9.15:1) */
+body.dark-mode .drawer-item .set-ico,
+html.site-dark .drawer-item .set-ico{color:#E2B857}
 .drawer-item:hover { background-color: #EFECE6; }
 .drawer-item[hidden] { display: none !important; }
 
