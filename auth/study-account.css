@@ -157,7 +157,8 @@
   color: #1E293B;
 }
 
-.drawer-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid #E2E8F0; }
+/* الصفوف ورا بعضها: مفيش دفع لتحت ومفيش فراغ ميت */
+.drawer-footer { margin-top: 0; padding-top: 8px; border-top: 0; }
 .drawer-item.logout { color: #B91C1C; }
 
 /* keep the page from scrolling behind the open drawer (added) */
@@ -335,3 +336,10 @@ html.site-dark .acct-hd .acct-hd-e{color:#9CA6B5}
 /* أيقونات التواصل: المقاس الظاهر 38 ومنطقة اللمس 44 */
 .soc{position:relative}
 .soc::after{content:"";position:absolute;inset:-3px}
+
+/* «تواصل معنا» آخر حاجة، بفاصل 16، مش مدفوع لآخر الشاشة */
+.side-drawer .acct-social-wrap{margin-top:16px;padding-top:0}
+.side-drawer .acct-social{margin-top:0}
+/* سطر توضيحي تحت «سجّل بجوجل» بيملا الفراغ بمعلومة مفيدة */
+.acct-hint{font-size:12px;line-height:1.5;color:var(--cd-mu,#64748B);padding:2px 4px 6px;margin:0}
+html.site-dark .acct-hint{color:#9CA6B5}

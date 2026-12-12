@@ -191,6 +191,9 @@
     inRow.addEventListener('click', function () { if (sync) sync.signIn(); });
     footer.appendChild(syncRow);
     footer.appendChild(inRow);
+    var hint = el('p', 'acct-hint', '\u0633\u062c\u0651\u0644 \u0628\u062c\u0648\u062c\u0644 \u0639\u0634\u0627\u0646 \u062a\u0642\u062f\u0645\u0643 \u064a\u062a\u0632\u0627\u0645\u0646 \u0628\u064a\u0646 \u0623\u062c\u0647\u0632\u062a\u0643\u060c \u0648\u062a\u0643\u0645\u0651\u0644 \u0645\u0646 \u062d\u064a\u062b \u0648\u0642\u0641\u062a \u0639\u0644\u0649 \u0623\u064a \u062c\u0647\u0627\u0632.');
+    hint.id = 'acctHint';
+    footer.appendChild(hint);
     footer.appendChild(outRow);
     drawer.appendChild(footer);
     drawer.appendChild(divider(''));
@@ -497,7 +500,9 @@
     var hE = document.getElementById('acctHeadMail');
     var hA = document.getElementById('acctHeadAv');
     if (hN) hN.textContent = info.name || (signedIn ? '' : '\u062d\u0633\u0627\u0628\u0643');
-    if (hE) hE.textContent = info.email || stateWord(info);
+    if (hE) hE.textContent = signedIn ? (info.email || '') + (info.status ? ' \u00b7 ' + stateWord(info) : '') : stateWord(info);
+    var hintEl = document.getElementById('acctHint');
+    if (hintEl) hintEl.hidden = signedIn;   /* مسجّل: الرأس فيه البيانات، مفيش داعي للسطر */
     if (hA) paintFace(hA, info);
     var d = drawer.__parts;
     paintFace(d.avL, info);
