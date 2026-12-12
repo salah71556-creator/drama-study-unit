@@ -1576,12 +1576,19 @@
     DRW.appendChild(foot);
 
     /* his own accounts are the last thing in the drawer, under every study section */
-    try { if (window.StudyMenu && window.StudyMenu.social) window.StudyMenu.social(DRW); } catch (e) {}
+    var socialWrap = null;
+    try { if (window.StudyMenu && window.StudyMenu.social) socialWrap = window.StudyMenu.social(DRW); } catch (e) {}
 
     document.body.appendChild(DRW);
     deEmoji(DRW);
     if (window.MutationObserver) {
-      new MutationObserver(function () { deEmoji(DRW); }).observe(DRW, { childList: true, subtree: true });
+      new MutationObserver(function () {
+        deEmoji(DRW);
+        /* a section that arrives late must not push his accounts up: they stay last */
+        if (socialWrap && socialWrap.parentNode === DRW && DRW.lastElementChild !== socialWrap) {
+          DRW.appendChild(socialWrap);
+        }
+      }).observe(DRW, { childList: true, subtree: true });
     }
 
     BD = el('div', 'drawer-backdrop');

@@ -345,8 +345,11 @@
   function socialInto(host) {
     if (!host || host.getAttribute('data-study-social') === '1') return;
     host.setAttribute('data-study-social', '1');
-    host.appendChild(divider(''));
-    host.appendChild(socialBlock());
+    var wrap = el('div', 'acct-social-wrap');
+    wrap.appendChild(divider(''));
+    wrap.appendChild(socialBlock());
+    host.appendChild(wrap);
+    return wrap;
   }
   window.StudyMenu = { mount: mountInto, social: socialInto };
 
