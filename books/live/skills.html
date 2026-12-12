@@ -5673,7 +5673,8 @@
     let n;
     while ((n = walker.nextNode())) nodes.push(n);
     nodes.forEach((node) => {
-      node.nodeValue = node.nodeValue.replace(/(\d+(?:\s*[\u2013-]\s*\d+)+)/g, "\u2066$1\u2069");
+      node.nodeValue = node.nodeValue.replace(/(\d+(?:\s*[\u2013-]\s*\d+)+)/g, (m) =>
+        "\u2066" + m.replace(/\s*([\u2013-])\s*/g, "\u00a0$1\u00a0") + "\u2069");
     });
   }
 
