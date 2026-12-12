@@ -39,7 +39,14 @@
     c.appendChild(ic);
     c.appendChild(el('span', 'sh-t', opts.title));
     if (opts.desc) c.appendChild(el('span', 'sh-d', opts.desc));
+    if (opts.start) {
+      var st = el('span', 'sh-start', opts.start + ' \u2190');
+      c.appendChild(st);
+    }
     if (opts.badge) c.appendChild(el('span', 'sh-badge', opts.badge));
+    var ar = el('span', 'sh-arrow');
+    ar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>';
+    c.appendChild(ar);
     if (opts.act) c.addEventListener('click', function (e) { e.preventDefault(); opts.act(); });
     return c;
   }
@@ -178,12 +185,29 @@
     if (document.getElementById('shPg')) return;
     var hd = document.querySelector('.bk-header');
     if (!hd) return;
+    /* القرار الأخير: مكان العدّاد شريط تقدم 4px ذهبي، والعدّاد نفسه ممنوع نسخة تانية */
     var b = el('button', 'sh-pg');
     b.id = 'shPg';
     b.type = 'button';
     b.setAttribute('aria-label', 'روح لصفحة');
     b.textContent = '— / —';
+    b.hidden = true;
     hd.appendChild(b);
+    var pr = el('span', 'sh-prog');
+    pr.id = 'shProg';
+    var pi = el('i', '');
+    pi.id = 'shProgBar';
+    pr.appendChild(pi);
+    hd.appendChild(pr);
+    var av = el('button', 'sh-av');
+    av.type = 'button';
+    av.setAttribute('aria-label', 'الحساب');
+    av.innerHTML = '<span class="sh-av-i"></span>';
+    av.addEventListener('click', function () {
+      if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
+      else drawerRow('الإعدادات');
+    });
+    hd.appendChild(av);
     function frame() {
       var f = document.getElementById('bkLiveBook'), d = null;
       try { d = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { d = null; }
@@ -210,6 +234,10 @@
       }
       if (!t) t = apiTotal ? '— / ' + apiTotal : '— / —';
       if (b.textContent !== t) b.textContent = t;
+      var pct = 0, m = /^(\d+)\s*\/\s*(\d+)$/.exec(t);
+      if (m && +m[2] > 0) pct = Math.round(+m[1] / +m[2] * 100);
+      var pb = document.getElementById('shProgBar');
+      if (pb) pb.style.width = pct + '%';
     }
     b.addEventListener('click', function () {
       var d = frame(); if (!d) return;
@@ -419,6 +447,7 @@
     var book = card({
       wide: true, icon: 'book', title: 'الكتاب التفاعلي', state: 'ok', badge: 'متاح',
       desc: 'المقرر كامل — اقرأ، ظلّل، واسأل',
+      start: 'ابدأ المذاكرة',
       act: function () {
         document.body.classList.remove('sh-home-on');
         frameNow();
@@ -490,7 +519,16 @@
     readToc(function (units) {
       note.remove();
       if (!units.length) {
-        unitsBox.appendChild(el('div', 'sh-note', 'مش قادر أقرا فهرس الكتاب دلوقتي. افتح الفهرس من الكبسولة تحت، وارجع للشاشة دي.'));
+        var emp = el('div', 'sh-empty');
+        var eic = el('span', '');
+        eic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+        emp.appendChild(eic);
+        emp.appendChild(el('p', '', 'الفهرس لسه مجاش. جرّب تحدّثه، ولو فضل فاضي افتح الكتاب مرة.'));
+        var eb = el('button', '', 'تحديث الفهرس');
+        eb.type = 'button';
+        eb.addEventListener('click', function () { location.reload(); });
+        emp.appendChild(eb);
+        unitsBox.appendChild(emp);
         return;
       }
       units.forEach(function (u, i) {

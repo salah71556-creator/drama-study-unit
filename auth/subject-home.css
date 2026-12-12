@@ -147,3 +147,71 @@ body.dk .sh-aa-hd b,body.dk .sh-aa-item{color:#eae4d7}
 
 /* الإطار عنده z-index 100: أي شاشة غير الكتاب لازم تبقى فوقه */
 body.sh-ui.sh-home-on iframe.bk-live-book,body.sh-ui.sh-home-on iframe#bkLiveBook{display:none !important}
+
+/* ── خطة الشاشة (القسم 1 و2 و3 و4) ─────────────────────────────────────── */
+/* كارت واحد قابل للدوس: البادج والسهم مابياكلوش اللمس */
+body.sh-ui .sh-card{position:relative;min-height:112px;padding:14px 14px 16px;gap:6px}
+body.sh-ui .sh-card.wide{min-height:104px;width:100%;border:1.5px solid #8A6D2F;grid-column:1 / -1}
+body.sh-ui .sh-card .sh-badge{pointer-events:none}
+body.sh-ui .sh-card .sh-arrow{position:absolute;inset-inline-start:12px;bottom:12px;width:16px;height:16px;color:#8A6D2F;pointer-events:none}
+body.sh-ui .sh-card .sh-arrow svg{width:16px;height:16px;display:block}
+body.sh-ui .sh-card:active{transform:scale(.98)}
+body.sh-ui .sh-card .sh-ico{width:36px;height:36px;border-radius:20px;background:#F3ECE0;
+  display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}
+body.sh-ui .sh-card .sh-ico svg{width:20px;height:20px}
+body.sh-ui .sh-card.wide .sh-ico{width:40px;height:40px}
+body.sh-ui .sh-card.wide .sh-ico svg{width:32px;height:32px}
+body.sh-ui .sh-card .sh-t{font-size:14px;font-weight:700;line-height:1.3}
+body.sh-ui .sh-card.wide .sh-t{font-size:16px;font-weight:700}
+body.sh-ui .sh-card .sh-d{font-size:12px;line-height:1.35;color:#525866}
+body.sh-ui .sh-card .sh-badge{font-size:11px;font-weight:700}
+body.sh-ui .sh-grid{gap:12px}
+/* زر «ابدأ المذاكرة» جوه كارت الكتاب */
+body.sh-ui .sh-start{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;
+  padding:0 14px;border-radius:10px;background:#132238;color:#f7f3ea;font-size:13px;font-weight:700;margin-top:4px}
+/* الهيدر: أفاتار 36 بحد ذهبي شمال، وشريط تقدم 4px */
+body.sh-ui .sh-av{order:4;flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:2px solid #C9A227;
+  background:#8A6D2F;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;margin-inline-start:6px}
+body.sh-ui .sh-av-i{width:16px;height:16px;border-radius:50%;background:#FFFDF9;opacity:.9}
+body.sh-ui .sh-prog{order:3;flex:0 0 56px;width:56px;height:4px;border-radius:2px;background:#E5D9C3;overflow:hidden;display:block;margin-inline-start:auto}
+body.sh-ui .sh-prog i{display:block;height:4px;width:0;background:#C9A227;transition:width .25s ease}
+body.sh-ui .sh-hd-t b{font-size:17px;font-weight:700}
+body.sh-ui .sh-back{width:40px;height:40px;flex-basis:40px}
+body.sh-ui .sh-back svg{width:22px;height:22px}
+body.dk.sh-ui .sh-prog,body.dark-mode.sh-ui .sh-prog{background:#2A394E}
+body.dk.sh-ui .sh-card .sh-ico,body.dark-mode.sh-ui .sh-card .sh-ico{background:#141E2B}
+body.dk.sh-ui .sh-card.wide,body.dark-mode.sh-ui .sh-card.wide{border-color:#E2B857}
+/* صفوف الوحدات 56 برقم في مربع 28 */
+body.sh-ui .sh-sum{min-height:56px}
+body.sh-ui .sh-num{width:28px;height:28px;border-radius:8px;background:#F3ECE0;color:#8A6D2F;
+  font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px}
+/* الحالة الفارغة: أيقونة + سطر + زر تحديث */
+body.sh-ui .sh-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;text-align:center}
+body.sh-ui .sh-empty svg{width:32px;height:32px;color:#8A6D2F}
+body.sh-ui .sh-empty p{margin:0;font-size:12px;color:#525866}
+body.sh-ui .sh-empty button{height:40px;padding:0 16px;border-radius:10px;border:1px solid #E5D9C3;background:#FFFDF9;font-family:inherit;font-size:13px;font-weight:700;color:#18243A;cursor:pointer}
+
+/* كارت الكتاب: 104–120، البادج مش محتاج (زر «ابدأ المذاكرة» بيقول إنه متاح) */
+body.sh-ui .sh-card.wide{min-height:104px;max-height:120px;overflow:hidden;padding:12px 14px}
+body.sh-ui .sh-card.wide .sh-badge{display:none}
+body.sh-ui .sh-card.wide .sh-start{position:absolute;inset-inline-start:12px;bottom:10px;margin:0;height:36px}
+body.sh-ui .sh-card.wide .sh-d{font-size:12px;line-height:1.3}
+body.sh-ui .sh-card.wide .sh-arrow{bottom:44px}
+
+/* تصحيحات الشكل بعد أول لقطة */
+body.sh-ui .sh-pg[hidden]{display:none !important}
+body.sh-ui .sh-card .sh-arrow{top:10px;inset-inline-start:12px;bottom:auto;inset-inline-end:auto}
+body.sh-ui .sh-card.wide{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t ico" "btn ico";align-items:center;gap:6px 10px}
+body.sh-ui .sh-card.wide .sh-t{grid-area:t;align-self:end;font-size:16px}
+body.sh-ui .sh-card.wide .sh-start{grid-area:btn;position:static;justify-self:start;margin:2px 0 0}
+body.sh-ui .sh-card.wide .sh-ico{grid-area:ico}
+body.sh-ui .sh-card.wide .sh-d{display:none}
+body.sh-ui .sh-card.wide .sh-arrow{top:12px;inset-inline-start:12px}
+body.sh-ui .sh-av{display:none !important}
+
+body.sh-ui .bk-header .acct,body.sh-ui .bk-header .avatar-btn,body.sh-ui .bk-header .drama-avatar{display:none !important}
+body.sh-ui .sh-card.wide{max-height:none;min-height:104px;padding:14px}
+body.sh-ui .sh-card.wide .sh-t{line-height:1.35;overflow:visible}
+body.sh-home-on .sh-dock{display:none}
+body.sh-ui .sh-card.wide{overflow:visible}
+body.sh-ui .sh-card.wide .sh-t{line-height:1.45;padding-top:2px}
