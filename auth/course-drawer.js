@@ -954,23 +954,7 @@
     watchGate(wrap);
   }
 
-  /* the audio overview: a plain player with a speed control */
-  /* the sign-in bar sits above everything at the bottom of the screen: a
-     full-screen sheet gives it that height back so nothing hides under it */
-  function clearGate(sheet) {
-    var bar = document.querySelector('[data-study-gate]');
-    sheet.style.paddingBottom = bar ? (bar.offsetHeight + 8) + 'px' : '';
-  }
-  function watchGate(sheet) {
-    clearGate(sheet);
-    if (!window.MutationObserver) return;
-    var mo = new MutationObserver(function () { clearGate(sheet); });
-    mo.observe(document.body, { childList: true });
-    var stop = function () { mo.disconnect(); };
-    sheet.addEventListener('DOMNodeRemovedFromDocument', stop);
-    setTimeout(stop, 20000);                     /* the bar only ever arrives early */
-  }
-
+  /* the audio overview: waveform, transport, speeds and a transcript panel */
   function openAudio(a) {
     var old = document.getElementById('audioSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -985,53 +969,131 @@
     hd.appendChild(x);
     wrap.appendChild(hd);
 
-    var box = el('div', 'audio-box');
     var au = document.createElement('audio');
-    au.controls = true;
-    au.preload = 'metadata';
+    au.preload = 'auto';
     au.src = BOOKS_API + '/audio/' + a.id;
-    box.appendChild(au);
-    wrap.appendChild(box);
+    au.style.display = 'none';
 
-    var bar = el('div', 'video-bar');
-    [0.75, 1, 1.25, 1.5, 2].forEach(function (r) {
-      var b = el('button', 'speed' + (r === 1 ? ' on' : ''), (r === 1 ? '\u0639\u0627\u062f\u064a' : r + '\u00d7'));
+    /* ── the card: waveform, progress, times ── */
+    var card = el('div', 'au-card');
+    var wave = el('canvas', 'au-wave');
+    var times = el('div', 'au-times');
+    var cur = el('span', 'au-cur', '0:00');
+    var tot = el('span', 'au-tot', a.duration ? fmtDur(a.duration) : '--:--');
+    times.appendChild(cur); times.appendChild(tot);
+    card.appendChild(wave); card.appendChild(times);
+
+    /* ── transport ── */
+    var ctrl = el('div', 'au-ctrl');
+    function jumpBtn(back) {
+      var b = el('button', 'au-jump');
+      b.type = 'button';
+      b.setAttribute('aria-label', back ? '\u0631\u062c\u0648\u0639 10 \u062b\u0648\u0627\u0646' : '\u062a\u0642\u062f\u064a\u0645 10 \u062b\u0648\u0627\u0646');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+        (back ? '<path d="M4 12a8 8 0 1 1 2.7 6"/><path d="M4 6.5V12h5.5"/>' : '<path d="M20 12a8 8 0 1 0-2.7 6"/><path d="M20 6.5V12h-5.5"/>') +
+        '</svg><span>10</span>';
+      b.addEventListener('click', function () { au.currentTime = Math.max(0, Math.min((au.duration || 0), au.currentTime + (back ? -10 : 10))); });
+      return b;
+    }
+    var play = el('button', 'au-play');
+    play.type = 'button';
+    play.setAttribute('aria-label', '\u062a\u0634\u063a\u064a\u0644');
+    play.innerHTML = '<svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>' +
+                     '<svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5h3.2v13H8zM12.8 5.5H16v13h-3.2z"/></svg>';
+    var mute = el('button', 'au-mute');
+    mute.type = 'button';
+    mute.setAttribute('aria-label', '\u0627\u0644\u0635\u0648\u062a');
+    mute.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5.5v13L7 14.5H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+    mute.addEventListener('click', function () { au.muted = !au.muted; mute.classList.toggle('off', au.muted); });
+    ctrl.appendChild(jumpBtn(true)); ctrl.appendChild(play); ctrl.appendChild(jumpBtn(false)); ctrl.appendChild(mute);
+    card.appendChild(ctrl);
+    wrap.appendChild(card);
+
+    /* ── speeds and the transcript switch ── */
+    var bar = el('div', 'au-speeds');
+    var subBtn = el('button', 'speed sub-btn', '\u0627\u0644\u0646\u0635');
+    subBtn.type = 'button';
+    subBtn.hidden = true;
+    bar.appendChild(subBtn);
+    [[0.75, '\u00d70.75'], [1, '\u0639\u0627\u062f\u064a (\u00d71.0)'], [1.25, '\u00d71.25'], [1.5, '\u00d71.5'], [2, '\u00d72']].forEach(function (sp) {
+      var b = el('button', 'speed au-chip' + (sp[0] === 1 ? ' on' : ''), sp[1]);
       b.type = 'button';
       b.addEventListener('click', function () {
-        au.playbackRate = r;
-        var all = bar.querySelectorAll('.speed');
+        au.playbackRate = sp[0];
+        var all = bar.querySelectorAll('.au-chip');
         for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
       });
       bar.appendChild(b);
     });
     wrap.appendChild(bar);
+    wrap.appendChild(au);
     document.body.appendChild(wrap);
     deEmoji(wrap);
     watchGate(wrap);
-    attachSubs(a, wrap, au);
+
+    /* ── the waveform: real peaks from the file, a shape from its length if that fails ── */
+    var peaks = null, BARS = 96;
+    function drawWave(progress) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = wave.clientWidth || 300, h = 74;
+      wave.width = Math.round(w * dpr); wave.height = Math.round(h * dpr);
+      wave.style.height = h + 'px';
+      var c = wave.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, w, h);
+      var n = peaks ? peaks.length : BARS;
+      var gap = 2, bw = Math.max(1.4, (w - gap * (n - 1)) / n);
+      for (var i = 0; i < n; i++) {
+        var v = peaks ? peaks[i] : (0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)));
+        var bh = Math.max(2, v * (h - 12));
+        var x = i * (bw + gap), y = (h - bh) / 2;
+        c.fillStyle = (progress != null && i / n <= progress) ? '#D8B96A' : 'rgba(216,185,106,.34)';
+        c.beginPath();
+        if (c.roundRect) c.roundRect(x, y, bw, bh, bw / 2); else c.rect(x, y, bw, bh);
+        c.fill();
+      }
+    }
+    drawWave(0);
+    window.addEventListener('resize', function () { drawWave(au.duration ? au.currentTime / au.duration : 0); });
+
+    fetch(au.src).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('no audio ctx');
+      var ac = new AC();
+      return ac.decodeAudioData(buf).then(function (audio) {
+        var ch = audio.getChannelData(0), step = Math.floor(ch.length / BARS) || 1, out = [];
+        for (var i = 0; i < BARS; i++) {
+          var s = i * step, peak = 0;
+          for (var j = 0; j < step; j += 40) { var v = Math.abs(ch[s + j] || 0); if (v > peak) peak = v; }
+          out.push(peak);
+        }
+        var max = Math.max.apply(null, out) || 1;
+        peaks = out.map(function (v) { return Math.pow(v / max, 0.75); });
+        ac.close && ac.close();
+        drawWave(au.duration ? au.currentTime / au.duration : 0);
+      });
+    }).catch(function () { /* keep the drawn shape */ });
+
+    function tick() {
+      var d = au.duration || a.duration || 0, t = au.currentTime || 0;
+      cur.textContent = fmtDur(t);
+      if (d) tot.textContent = fmtDur(d);
+      drawWave(d ? t / d : 0);
+    }
+    au.addEventListener('timeupdate', tick);
+    au.addEventListener('loadedmetadata', function () { tick(); if (!a.duration && au.duration) tot.textContent = fmtDur(au.duration); });
+    au.addEventListener('play', function () { wrap.classList.add('playing'); play.setAttribute('aria-label', '\u0625\u064a\u0642\u0627\u0641'); });
+    au.addEventListener('pause', function () { wrap.classList.remove('playing'); play.setAttribute('aria-label', '\u062a\u0634\u063a\u064a\u0644'); });
+    play.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
+    wave.addEventListener('click', function (ev) {
+      var r = wave.getBoundingClientRect(), p = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+      if (au.duration) au.currentTime = p * au.duration;
+    });
+
+    attachSubs(a, wrap, au, subBtn);
   }
 
-  /* ── subtitles: a .vtt beside the audio file, shown only when it is really there ── */
-  function parseVtt(text) {
-    var out = [], blocks = String(text || '').replace(/\r/g, '').split('\n\n');
-    for (var i = 0; i < blocks.length; i++) {
-      var lines = blocks[i].split('\n').filter(function (l) { return l.trim(); });
-      if (!lines.length) continue;
-      var t = null, j = 0;
-      if (lines[0].indexOf('-->') < 0 && lines[1] && lines[1].indexOf('-->') >= 0) j = 1;
-      if (!lines[j] || lines[j].indexOf('-->') < 0) continue;
-      var m = lines[j].split('-->');
-      t = { start: vttTime(m[0]), end: vttTime(m[1]), text: lines.slice(j + 1).join(' ') };
-      if (t.start != null && t.end != null && t.text) out.push(t);
-    }
-    return out;
-  }
-  function vttTime(s) {
-    var m = String(s || '').trim().match(/(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/);
-    if (!m) return null;
-    return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10) + parseInt((m[4] + '00').slice(0, 3), 10) / 1000;
-  }
-  function attachSubs(a, wrap, au) {
+  function attachSubs(a, wrap, au, subBtn) {
     /* the subtitle sits next to the clip: the same URL with .vtt on the end,
        and the file in the site's own folder as the second chance */
     var tries = [];
@@ -1057,40 +1119,98 @@
       track.label = '\u0627\u0644\u0646\u0635';
       track.srclang = /[\u0600-\u06FF]/.test(cues[0].text) ? 'ar' : 'en';
       track.src = URL.createObjectURL(new Blob([txt], { type: 'text/vtt' }));
-      track.default = true;
       au.appendChild(track);
 
-      var bar = wrap.querySelector('.video-bar');
-      var btn = el('button', 'speed sub-btn on', '\u0627\u0644\u0646\u0635');
-      btn.type = 'button';
-      var panel = el('div', 'sub-panel');
-      panel.hidden = false;
-      cues.forEach(function (c) {
-        var row = el('button', 'sub-line');
-        row.type = 'button';
-        row.textContent = c.text;
-        row.addEventListener('click', function () { au.currentTime = c.start + 0.05; au.play().catch(function () {}); });
-        panel.appendChild(row);
+      var panel = el('div', 'au-sub');
+      var head = el('div', 'au-sub-head');
+      var ttl = el('div', 'au-sub-ttl');
+      ttl.appendChild(el('b', '', '\u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0643\u062a\u0648\u0628'));
+      var sync = el('span', 'au-sync');
+      sync.appendChild(el('i', 'dot', ''));
+      sync.appendChild(document.createTextNode('\u0645\u0632\u0627\u0645\u0646\u0629 \u062a\u0644\u0642\u0627\u0626\u064a\u0629'));
+      ttl.appendChild(sync);
+      var tools = el('div', 'au-tools');
+      var minus = el('button', 'au-tool', 'A\u2212');
+      var plus = el('button', 'au-tool', 'A+');
+      var find = el('button', 'au-tool');
+      find.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
+      minus.type = plus.type = find.type = 'button';
+      tools.appendChild(minus); tools.appendChild(plus); tools.appendChild(find);
+      head.appendChild(ttl); head.appendChild(tools);
+      var body = el('div', 'au-lines');
+      var rows = cues.map(function (c) {
+        var r = el('button', 'au-line');
+        r.type = 'button';
+        r.appendChild(el('span', 'au-line-t', fmtDur(c.start)));
+        r.appendChild(el('span', 'au-line-x', c.text));
+        r.addEventListener('click', function () { au.currentTime = c.start + 0.05; au.play().catch(function () {}); });
+        body.appendChild(r);
+        return r;
       });
-      if (bar) bar.appendChild(btn);
+      panel.appendChild(head); panel.appendChild(body);
       wrap.appendChild(panel);
-      btn.addEventListener('click', function () {
-        var hide = !panel.hidden;
-        panel.hidden = hide;
-        btn.classList.toggle('on', !hide);
+      panel.hidden = true;
+
+      subBtn.hidden = false;
+      subBtn.classList.add('on');
+      subBtn.addEventListener('click', function () {
+        var show = panel.hidden;
+        panel.hidden = !show;
+        subBtn.classList.toggle('on', show);
         var tt = au.textTracks && au.textTracks[0];
-        if (tt) tt.mode = hide ? 'hidden' : 'showing';
+        if (tt) tt.mode = show ? 'hidden' : 'showing';
+        if (show) scrollActive();
       });
-      var rows = panel.querySelectorAll('.sub-line');
+
+      var size = 14;
+      function setSize(d) {
+        size = Math.max(11, Math.min(20, size + d));
+        for (var i = 0; i < rows.length; i++) rows[i].querySelector('.au-line-x').style.fontSize = size + 'px';
+      }
+      minus.addEventListener('click', function () { setSize(-1); });
+      plus.addEventListener('click', function () { setSize(1); });
+
+      var findRow = el('div', 'au-find');
+      findRow.hidden = true;
+      var inp = document.createElement('input');
+      inp.type = 'search';
+      inp.placeholder = '\u062f\u0648\u0631 \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0641\u064a \u0627\u0644\u0646\u0635';
+      findRow.appendChild(inp);
+      head.appendChild(findRow);
+      find.addEventListener('click', function () {
+        findRow.hidden = !findRow.hidden;
+        if (!findRow.hidden) inp.focus();
+        else { inp.value = ''; rows.forEach(function (r) { r.hidden = false; }); }
+      });
+      inp.addEventListener('input', function () {
+        var q = inp.value.trim();
+        rows.forEach(function (r, i) { r.hidden = !!q && cues[i].text.indexOf(q) < 0; });
+      });
+
+      var active = -1;
+      function scrollActive() {
+        if (active < 0) return;
+        var r = rows[active];
+        if (!r || panel.hidden) return;
+        var top = r.offsetTop - body.offsetTop;
+        if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 60) {
+          body.scrollTop = top - body.clientHeight / 2 + 30;
+        }
+      }
       au.addEventListener('timeupdate', function () {
-        var t = au.currentTime, active = -1;
-        for (var i = 0; i < cues.length; i++) if (t >= cues[i].start && t <= cues[i].end) { active = i; break; }
-        for (var k = 0; k < rows.length; k++) rows[k].classList.toggle('on', k === active);
-        if (active >= 0 && !panel.hidden) {
-          var r = rows[active];
-          if (r && (r.offsetTop < panel.scrollTop || r.offsetTop > panel.scrollTop + panel.clientHeight - 40)) {
-            panel.scrollTop = r.offsetTop - panel.clientHeight / 2;
+        var t = au.currentTime, idx = -1;
+        for (var i = 0; i < cues.length; i++) if (t >= cues[i].start && t <= cues[i].end) { idx = i; break; }
+        if (idx === active) return;
+        if (active >= 0 && rows[active]) rows[active].classList.remove('on');
+        active = idx;
+        if (active >= 0 && rows[active]) {
+          rows[active].classList.add('on');
+          if (!rows[active].querySelector('.au-line-h')) {
+            var h = el('span', 'au-line-h');
+            h.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15"/><path d="M4.5 14h2.4v6H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M19.5 14h-2.4v6h.9a1.5 1.5 0 0 0 1.5-1.5z"/></svg>';
+            rows[active].appendChild(h);
           }
+          scrollActive();
         }
       });
     }
