@@ -2374,10 +2374,18 @@ window.STUDY_TOOLS = {
 </script>
 <script src="../auth/site-footer.js"></script>
 <script>
-/* offline: this subject keeps its own service worker */
+/* offline: the site's own service worker (scope: the whole site), not one per
+   subject: one copy of the cache rules instead of five. The old subject worker
+   is unregistered here so devices that already have it switch over. */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).catch(function () {});
+    navigator.serviceWorker.register("../sw.js", { updateViaCache: "none" }).catch(function () {});
+    if (navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        var dir = location.href.replace(/[^/]*$/, "");
+        rs.forEach(function (r) { if (r.scope === dir) r.unregister(); });
+      }).catch(function () {});
+    }
   });
 }
 /* the book itself lives in books/live/essay.html and is fetched by the frame, so

@@ -6170,7 +6170,7 @@
 
 <script src="study-tap.js?v=1"></script>
 <script>
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){/* SW المادة اتشال: الرئيسي (scope الموقع كله) هو اللي بيمسك الكاش في كل مكان */navigator.serviceWorker.register("../sw.js",{updateViaCache:"none"}).catch(function(){});if(navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){var dir=location.href.replace(/[^/]*$/,"");rs.forEach(function(r){if(r.scope===dir)r.unregister();});}).catch(function(){});}});}
 </script>
 
 

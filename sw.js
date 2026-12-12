@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r237-all";
+var VERSION="r238-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
@@ -18,7 +18,15 @@ self.addEventListener("install",function(e){
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("drama-")===0&&k!==CACHE&&k!=="drama-media-v1"&&k!==MEDIA_CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  /* كاشات الـSW القديمة بتاع المواد (skills-r172، listen-r172، translate-r172،
+     essay-…) مبتتمسحش لوحدها: activate القديم كان بيمسح drama-* بس، والـSW
+     بتاع المادة اتشال فمفيش حاجة هتمسحهم. بنمسحهم هنا. */
+  var DEAD=/^(skills|listen|listening|translate|translation|essay|phonetics|criticism|sub)-/;
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){
+    if(k===CACHE||k===MEDIA_CACHE||k==="drama-media-v1")return false;
+    if(k.indexOf("drama-")===0)return true;
+    return DEAD.test(k);
+  }).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
 function base(){return new URL("./",self.location).pathname;}
 function relKey(url){
@@ -203,7 +211,7 @@ self.addEventListener("fetch",function(e){
     }
   }
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|[a-z]+\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|books\/live\/[a-z]+-pages(-rest)?\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
+  var isDoc=/^(index\.html|[a-z]+\/index\.html|essay\/book\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|([a-z]+\/)?study-audio\.js|([a-z]+\/)?study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|[a-z]+\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|books\/live\/[a-z]+-pages(-rest)?\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   var ckey=vkey?key+vkey:key;
@@ -229,10 +237,15 @@ self.addEventListener("fetch",function(e){
         }
       }
       if(usable)return hit;
-      return fetch(new Request(r.url,{cache:"no-cache"})).then(function(resp){
+      var net=fetch(new Request(r.url,{cache:"no-cache"})).then(function(resp){
         if(resp&&resp.ok)c.put(ckey,resp.clone());
         return resp;
-      }).catch(function(){return hit||new Response("offline",{status:503});});
+      }).catch(function(){return null;});
+      if(!hit)return net.then(function(resp){return resp||new Response("offline",{status:503});});
+      /* شبكة معلّقة (موبايل ضعيف): منستناش أكتر من 4 ثواني — بنعرض المخزّن،
+         والطلب بيكمل ويحدّث الكاش لما يوصل. نفس اللي كان في SW المادة. */
+      return Promise.race([net,new Promise(function(res){setTimeout(function(){res(hit);},4000);})])
+        .then(function(resp){return resp||hit;});
     });
   });
   }));
