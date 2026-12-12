@@ -258,7 +258,7 @@ async function serveFile(env, request, origin, kind, id, ext) {
     const h = new Headers(corsHeaders(origin));
     h.set("Content-Type", spec.type);
     h.set("Accept-Ranges", "bytes");
-    h.set("Cache-Control", "public, max-age=604800");
+    h.set("Cache-Control", "private, max-age=1800");
     ["Content-Length", "Content-Range", "ETag", "Last-Modified"].forEach((k) => {
       const v = up.headers.get(k);
       if (v) h.set(k, v);
@@ -368,6 +368,10 @@ export default {
 
       const vm = path.match(/^\/videos\/([a-f0-9]{8,40})$/);
       if (vm && request.method === "GET") {
+        /* the shelf list is the authority: a deleted file must not keep coming
+           back from a CDN copy of the repo */
+        const rec = (await readIndex(env, "vindex")).find((v) => v.id === vm[1]);
+        if (!rec) return json({ ok: false, error: "not_found" }, 404, origin);
         return await serveFile(env, request, origin, "v", vm[1]);
       }
 
@@ -435,6 +439,8 @@ export default {
 
       const m = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
       if (m && request.method === "GET") {
+        const rec = (await readIndex(env)).find((b) => b.id === m[1]);
+        if (!rec) return json({ ok: false, error: "not_found" }, 404, origin);
         return await serveFile(env, request, origin, m[2] ? "c" : "b", m[1]);
       }
 
