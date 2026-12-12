@@ -1018,9 +1018,11 @@
     img.onerror = function () { img.remove(); cover.classList.add('plain'); };
     img.src = a.cover || (BOOKS_API + '/audio/' + a.id + '.jpg');
     cover.appendChild(img);
-    var wave = el('canvas', 'au-wave');
-    cover.appendChild(wave);
     card.appendChild(cover);
+    /* the waveform gets its own strip under the cover: on top of the artwork it
+       collided with the cover's own title */
+    var wave = el('canvas', 'au-wave');
+    card.appendChild(wave);
 
     var prog = document.createElement('input');
     prog.type = 'range'; prog.min = 0; prog.max = 1000; prog.value = 0;

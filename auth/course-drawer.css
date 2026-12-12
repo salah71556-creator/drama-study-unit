@@ -246,11 +246,15 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 
 /* ── the audio player: cover, waveform, transport, speeds, current sentence ── */
 .audio-sheet{background:#0d1626;padding:0 10px;overflow:auto}
-.au-card{background:linear-gradient(180deg,#16233a,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;overflow:hidden;margin:4px 0 12px}
-.au-cover{position:relative;height:172px;background:radial-gradient(120% 90% at 50% 20%,#20324f,#0b1424 70%)}
-.au-cover-img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
-.au-cover .au-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:78px}
-.au-cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:linear-gradient(to top,rgba(11,20,36,.72),rgba(11,20,36,0));pointer-events:none}
+.au-card{background:linear-gradient(180deg,#0b1424,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;overflow:hidden;margin:4px 0 12px}
+.au-cover{position:relative;height:172px;background:radial-gradient(120% 90% at 50% 20%,#20324f,#0b1424 70%);isolation:isolate}
+.au-cover-img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;position:relative;z-index:0}
+.au-wave{display:block;width:calc(100% - 28px);height:52px;margin:-2px 14px 0;background:rgba(9,17,29,.55);border-radius:12px}
+.au-card .au-wave{position:relative}
+/* a soft scrim between the cover's own title and the waveform, so the two never collide */
+.au-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(11,20,36,0) 62%,rgba(11,20,36,.55) 100%)}
+.au-cover::after{content:none}
 .au-prog{-webkit-appearance:none;appearance:none;width:calc(100% - 28px);margin:10px 14px 0;height:4px;border-radius:2px;background:rgba(203,213,225,.28);outline:0}
 .au-prog::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#eef2f7;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 .au-prog::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#eef2f7;border:0;cursor:pointer}
