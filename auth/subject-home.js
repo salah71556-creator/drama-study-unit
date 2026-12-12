@@ -57,10 +57,27 @@
     /* الدرج لو كان مبني بالفعل: قايمة فورًا من غير أي شبكة. غير كده بنمشي على
        مسار الإطار زي ما كان — من غير أي تأخير (التأخير كان بيأخر القايمة على
        الشبكات البطيئة لأن سكربت الدرج نفسه بيتأخر). */
-    try { if (window.StudyDrawer && window.StudyDrawer.ensure) window.StudyDrawer.ensure(); } catch (e) {}
-    var quick = fromDrawer();
-    if (quick && quick.length) { cb(quick); return; }
-    frameToc(cb);
+    /* 1) إعداد المادة نفسه: فوري، من غير شبكة ومن غير إطار الكتاب */
+    /* القايمة من إعداد المادة أو من صفوف الدرج — الاتنين من غير شبكة.
+       بنحاول 5 ثواني (سكربت الدرج بيتأخر على الشبكات البطيئة) وبعدها الإطار. */
+    var tries = 0;
+    (function localUnits() {
+      try {
+        if (window.StudyDrawer && window.StudyDrawer.unitLabels) {
+          var fromCfg = parseUnits(window.StudyDrawer.unitLabels());
+          if (fromCfg && fromCfg.length) { cb(fromCfg); return; }
+        }
+      } catch (e) {}
+      try {
+        if (window.StudyDrawer && window.StudyDrawer.ensure) {
+          window.StudyDrawer.ensure();
+          var quick = fromDrawer();
+          if (quick && quick.length) { cb(quick); return; }
+        }
+      } catch (e) {}
+      if (++tries < 16) { setTimeout(localUnits, 300); return; }
+      frameToc(cb);
+    })();
   }
   /* آخر حل: فهرس إطار الكتاب (بيحمّل الكتاب، فبنستخدمه بس لو الدرج فاضي) */
   function frameToc(cb) {

@@ -2491,6 +2491,7 @@
     if (c) {
       c.sections.forEach(function (sec) {
         var box = el('div', 'drawer-section');
+        if (/المذاكرة والتقييم/.test(sec.title)) box.id = 'evalSection';
         box.appendChild(el('div', 'section-label', sec.title));
         sec.rows.forEach(function (r) {
           box.appendChild(nav(r.label, {
@@ -2500,6 +2501,27 @@
         });
         DRW.appendChild(box);
       });
+    }
+
+    /* مكتبة المفردات: بياناتها على جهاز الطالب، ملهاش علاقة بالاشتراك —
+       فمكانها في درج المادة جنب بنك الأسئلة والكويزات، مش ورا تسجيل دخول */
+    var wordsRow = nav('\u{1F4D8} \u0645\u0643\u062a\u0628\u0629 \u0627\u0644\u0645\u0641\u0631\u062f\u0627\u062a', {
+      act: function () {
+        try {
+          if (window.STUDY_TOOLS && window.STUDY_TOOLS.words) { close(); window.STUDY_TOOLS.words(); return; }
+        } catch (e) {}
+        try {
+          if (window.StudyAssistant && window.StudyAssistant.vocab) { close(); window.StudyAssistant.vocab(); return; }
+        } catch (e) {}
+      }
+    });
+    wordsRow.id = 'row-words';
+    var evalBox = document.getElementById('evalSection');
+    if (evalBox) evalBox.appendChild(wordsRow);
+    else {
+      var wBox = el('div', 'drawer-section');
+      wBox.appendChild(wordsRow);
+      DRW.appendChild(wBox);
     }
 
     /* الإعدادات (الوضع الليلي، حجم الخط، لغة العرض) مكانها «الإعدادات» بس —
@@ -2643,7 +2665,23 @@
   }
   window.StudyDrawer = { open: open, close: close, isOpen: function () { return !!(DRW && DRW.classList.contains('open')); },
     /* بناء الدرج من غير فتحه: شاشة المادة بتقرا قايمة الوحدات منه بدل ما تنزّل الكتاب */
-    ensure: function () { try { if (!DRW || !BD) build(); } catch (e) {} return !!DRW; } };
+    ensure: function () { try { if (!DRW || !BD) build(); } catch (e) {} return !!DRW; },
+    /* صفوف الوحدات من إعداد المادة نفسه (CONFIG): فوري، من غير أي شبكة
+       ومن غير بناء الدرج — شاشة المادة بتقرا قايمة الوحدات من هنا */
+    unitLabels: function () {
+      var c = cfg(), out = [];
+      if (!c || !c.sections) return out;
+      c.sections.forEach(function (sec) {
+        (sec.rows || []).forEach(function (r) {
+          if (!r || !r.arrow || typeof r.page !== 'number') return;   /* الوحدات بس */
+          var t = String(r.label || '');
+          /* شيل الإيموجي من أول الاسم */
+          t = t.replace(/^[^\u0621-\u064A0-9A-Za-z]+/, '').trim();
+          if (t) out.push(t);
+        });
+      });
+      return out;
+    } };
   /* اسم واضح لوكيل الحساب وبوابة المحتوى */
   window.openCourseDrawer = open;
 
