@@ -1204,6 +1204,41 @@
     color: #132238;
   }
 
+  /* العدّاد وزر «المزيد» لترقيم بنك الأسئلة */
+  .q-pager-count {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 8px 0 2px;
+  }
+
+  .q-pager-more {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(184, 137, 30, 0.55);
+    background: linear-gradient(135deg, #fffdf9, #f7f0dd);
+    color: #132238;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(19, 34, 56, 0.10);
+  }
+
+  .q-pager-more:active { transform: scale(0.98); }
+
+  body.dark-mode .q-pager-count, body.dk .q-pager-count { color: #9fb0c8; }
+
+  body.dark-mode .q-pager-more, body.dk .q-pager-more {
+    background: #1b2740;
+    color: #f3e9d2;
+    border-color: rgba(223, 184, 76, 0.6);
+  }
+
   .q-cards-list {
     display: flex;
     flex-direction: column;
@@ -4694,8 +4729,37 @@
       return _hasOwn.call(EN_DICT_BASE, k) ? EN_DICT_BASE[k] : undefined;
     }
   });
-  const QUESTIONS_TOTAL = 0;
-  const UNIFIED_QUESTIONS_HTML = "";
+  let QUESTIONS_TOTAL = 0;
+  /* بنك الأسئلة بيتحمّل لما الطالب يفتح القسم بس — مش جزء من وزن أول رسم.
+     نفس نمط الترجمة: 3 محاولات + مسار بديل + زرار «جرّب تاني». */
+  let UNIFIED_QUESTIONS_HTML = "";
+  let __qLoadP = null;
+  const Q_SRC = "../books/live/data/skills-questions.json";
+  const Q_SRC_ALT = "https://salah71556-creator.github.io/drama-study-unit/books/live/data/skills-questions.json";
+  function qFetch(url, noCache, tries) {
+    tries = tries || 3;
+    let n = 0;
+    function attempt() {
+      n++;
+      return fetch(url, n === 1 && noCache ? { cache: "no-cache" } : {})
+        .then(function (r) { if (!r.ok) throw new Error("q" + r.status); return r.json(); })
+        .catch(function (e) {
+          if (n < tries) return new Promise(function (res) { setTimeout(res, 1500); }).then(attempt);
+          throw e;
+        });
+    }
+    return attempt();
+  }
+  function loadQuestionsHtml() {
+    if (UNIFIED_QUESTIONS_HTML) return Promise.resolve(UNIFIED_QUESTIONS_HTML);
+    if (!__qLoadP) {
+      __qLoadP = qFetch(Q_SRC, true, 3)
+        .catch(function () { return qFetch(Q_SRC_ALT, false, 2); })
+        .then(function (j) { UNIFIED_QUESTIONS_HTML = (j && j.html) || ""; return UNIFIED_QUESTIONS_HTML; })
+        .catch(function () { __qLoadP = null; return ""; });
+    }
+    return __qLoadP;
+  }
   let state = {
     view: "book",
     page: 0,
@@ -5667,6 +5731,10 @@
   }
 
   function jumpToQuestionCard(qNum) {
+    if (window.__qbJump && !window.__qbJumping) {
+      window.__qbJumping = true;
+      try { return window.__qbJump(qNum); } finally { window.__qbJumping = false; }
+    }
     const target = document.getElementById("q-card-" + qNum);
     if (!target) return;
     state.qNum = qNum;
@@ -5681,6 +5749,103 @@
     setTimeout(() => target.classList.remove("jump-flash"), 1300);
   }
 
+
+  /* ── ترقيم بنك الأسئلة ──────────────────────────────────────────────
+     البنك كله في الذاكرة، والـDOM بياخد 20 سؤال بس. الفلترة على المصفوفة. */
+  var QB = { all: [], page: 0, size: 20, filter: "all", list: null, more: null, count: null };
+
+  function qbFiltered() {
+    return QB.all.filter(function (n) {
+      if (QB.filter === "all") return true;
+      return n.getAttribute("data-qcat") === QB.filter;
+    });
+  }
+
+  function qbRender(reset) {
+    if (!QB.list) return;
+    var set = qbFiltered();
+    if (reset) QB.page = 0;
+    while (QB.list.firstChild) QB.list.removeChild(QB.list.firstChild);
+    var cards = set.filter(function (n) { return n.classList.contains("q-card"); });
+    var want = Math.min(cards.length, (QB.page + 1) * QB.size);
+    var frag = document.createDocumentFragment();
+    var idx = 0;
+    set.forEach(function (n) {
+      if (n.classList.contains("q-card")) {
+        if (idx < want) frag.appendChild(n);
+        idx += 1;
+      } else if (idx < want) {
+        frag.appendChild(n);
+      }
+    });
+    QB.list.appendChild(frag);
+    QB.count = document.createElement("div");
+    QB.count.className = "q-pager-count";
+    QB.count.textContent = cards.length + " سؤال — بتشوف " + want;
+    QB.list.appendChild(QB.count);
+    if (want < cards.length) {
+      QB.more = document.createElement("button");
+      QB.more.type = "button";
+      QB.more.className = "q-pager-more";
+      QB.more.textContent = "المزيد (" + (cards.length - want) + " فاضل)";
+      QB.more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        QB.page += 1;
+        qbRender(false);
+      });
+      QB.list.appendChild(QB.more);
+    }
+  }
+
+  function qbPaint(html) {
+    try {
+      bookPage.innerHTML = "";
+      var tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      var list = tpl.content.querySelector(".q-cards-list");
+      if (!list) throw new Error("no-list");
+      var items = [].slice.call(list.children).filter(function (n) {
+        return n.classList && (n.classList.contains("q-card") || n.classList.contains("q-sec-divider"));
+      });
+      items.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      bookPage.appendChild(tpl.content);
+      QB.all = items;
+      QB.list = bookPage.querySelector(".q-cards-list");
+      QB.filter = "all";
+      QB.page = 0;
+      QUESTIONS_TOTAL = items.filter(function (n) { return n.classList.contains("q-card"); }).length;
+      qbRender(true);
+      enhanceEnglishBlocks();
+    } catch (e) {
+      bookPage.innerHTML = html;
+      enhanceEnglishBlocks();
+    }
+  }
+
+  function qbInstall() {
+    if (window.__qbInstalled) return;
+    window.__qbInstalled = true;
+    bookPage.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".q-cat-filter");
+      if (!b) return;
+      e.stopPropagation();
+      e.preventDefault();
+      QB.filter = b.getAttribute("data-filter") || "all";
+      bookPage.querySelectorAll(".q-cat-filter").forEach(function (x) { x.classList.toggle("active", x === b); });
+      qbRender(true);
+    }, true);
+    var jumpOrig = jumpToQuestionCard;
+    window.__qbJump = function (n) {
+      var guard = 0;
+      while (!document.getElementById("q-card-" + n) && guard < 40) {
+        var cards = qbFiltered().filter(function (x) { return x.classList.contains("q-card"); });
+        if ((QB.page + 1) * QB.size >= cards.length) break;
+        QB.page += 1; qbRender(false); guard += 1;
+      }
+      return jumpOrig(n);
+    };
+  }
+
   function openQuestionsView(scrollToQNum) {
     stopAudio(true);
     hlToolbar.classList.remove("visible");
@@ -5691,7 +5856,27 @@
     }
     saveState();
 
-    bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+    if (!UNIFIED_QUESTIONS_HTML) {
+      if (!window.__qOpening) {
+        window.__qOpening = true;
+        bookPage.innerHTML = '<div class="qgroup" style="padding:28px 12px;text-align:center;font-weight:800">بجيب الأسئلة…</div>';
+        loadQuestionsHtml().then(function (html) {
+          window.__qOpening = false;
+          if (html) { openQuestionsView(scrollToQNum); return; }
+          bookPage.innerHTML = '<div class="qgroup" style="padding:28px 12px;text-align:center;font-weight:800">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+          var rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "q-selftest-toggle";
+          rb.style.cssText = "display:block;margin:12px auto 0";
+          rb.textContent = "جرّب تاني";
+          rb.onclick = function () { __qLoadP = null; openQuestionsView(state.qNum); };
+          bookPage.appendChild(rb);
+        });
+      }
+      return;
+    }
+    qbPaint(UNIFIED_QUESTIONS_HTML);
+    try { qbInstall(); } catch (e) {}
     enhanceEnglishBlocks();
     updateActiveIndicators();
     syncHideAnswersUI();
