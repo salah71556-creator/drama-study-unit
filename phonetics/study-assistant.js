@@ -141,12 +141,12 @@
       ".voc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 2px;border-bottom:1px solid #efe7d6;font-size:.86em;color:#1d2733}" +
       ".voc-en{font-weight:700;color:#132238;flex:1 1 42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}" +
       ".voc-ar{color:#5f6b78;flex:1 1 42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-      ".voc-row .voc-open{font-size:.72em;padding:5px 9px}" +
+      ".voc-row .voc-open{font-size:.72em;padding:5px 9px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}" +
       ".voc-row .voc-st{font-size:.66em;padding:2px 7px}" +
       ".voc-st{font-size:.7em;padding:3px 8px;border-radius:999px;border:1px solid #d8cdb5;background:#f7f3ea;color:#5f6b78;white-space:nowrap}" +
       ".voc-st.learned{background:#eaf3e6;border-color:#bcd7b0;color:#3d6b2c}" +
       ".voc-st.learning{background:#fdf1d8;border-color:#e6cf9b;color:#8a6a1e}" +
-      ".voc-del{width:26px;height:26px;border:1px solid #e6ddcb;border-radius:50%;background:transparent;color:#8c1d18;font-size:13px;line-height:1;cursor:pointer}" +
+      ".voc-del{width:44px;height:44px;border:1px solid #e6ddcb;border-radius:50%;background:transparent;color:#8c1d18;font-size:15px;line-height:1;cursor:pointer}" +
       ".voc-empty{font-size:.82em;color:#7b8794;text-align:center;padding:18px 0}" +
       ".voc-empty-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 18px;text-align:center}" +
       ".voc-empty-ic{width:48px;height:48px;color:#8a6d2f;opacity:.85}" +
@@ -208,9 +208,7 @@
       "body.dark-mode .voc-empty-b{background:#c9a24a;color:#101c2e}" +
       /* مساحة اللمس: علامة الحذف كانت 26px والإغلاق 32px، بنخلي مساحة اللمس 44 من غير ما الشكل يتغير */
       ".voc-x{position:relative}" +
-      ".voc-x::after{content:\"\";position:absolute;inset:-6px;border-radius:50%}" +
-      ".voc-del{position:relative}" +
-      ".voc-del::after{content:\"\";position:absolute;inset:-9px;border-radius:50%}";
+      ".voc-x::after{content:\"\";position:absolute;inset:-6px;border-radius:50%}";
     document.head.appendChild(s);
   }
 
