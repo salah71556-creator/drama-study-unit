@@ -1498,6 +1498,7 @@
       state = Object.assign(state, parsed);
       /* نص الكتاب إنجليزي: «عربي فقط» كان بيسيب معظم الصفحات فاضية،
          فبنحوّل مرة واحدة للمزدوج، وبعدها هو اللي يختار زي ما يحب */
+      state.inQuestions = false;
       if (state.langMode === "ar-only" && !parsed.langFixed) {
         state.langMode = "bilingual";
         state.langFixed = true;
@@ -2445,16 +2446,11 @@
   applyLangMode();
   renderToc();          /* the drawer's rows and the picker read this list */
   renderComboMenu();    /* the header's pager reads these items */
-  if (state.inQuestions) {
-    renderQuestionsView();
-    if (state.qIndex > 0) {
-      setTimeout(() => jumpToQuestion(state.qIndex), 80);
-    }
-  } else {
-    state.page = Math.max(0, Math.min(PAGE_COUNT - 1, state.page || 0));
-    showPageLoading(state.page);
-    ensurePage(state.page).then(() => goToPage(state.page)).catch(() => showPageError());
-  }
+  /* بنفتح دايماً على صفحة الكتاب: بنك الأسئلة قسم جواه، مش شاشة البداية */
+  state.inQuestions = false;
+  state.page = Math.max(0, Math.min(PAGE_COUNT - 1, state.page || 0));
+  showPageLoading(state.page);
+  ensurePage(state.page).then(() => goToPage(state.page)).catch(() => showPageError());
 })();
 </script>
 </body>

@@ -250,14 +250,16 @@
       '#wpop .wp-en{direction:ltr;text-align:left;font-weight:700;font-size:1.02em;color:#0e2a44;margin:0 0 4px;word-break:break-word}' +
       '#wpop .wp-ar{color:#243447}' +
       '#wpop .wp-ex{margin-top:6px;font-size:.84em;color:#5d6b7a;direction:ltr;text-align:left}' +
-      '#wpop .wp-x{position:absolute;top:6px;left:6px;width:34px;height:34px;border:0;background:transparent;' +
-      'color:#8a94a0;font-size:1em;line-height:1;cursor:pointer;border-radius:10px}' +
-      '#wpop .wp-x:active{background:#f0ece2}' +
+      '#wpop{padding:12px 52px 13px 14px}' +
+      '#wpop .wp-x{position:absolute;top:8px;left:8px;width:36px;height:36px;border:1px solid #ddd3bd;' +
+      'background:#f6f1e6;color:#3d4a57;font-size:15px;font-weight:700;line-height:1;cursor:pointer;border-radius:12px;' +
+      'display:flex;align-items:center;justify-content:center}' +
+      '#wpop .wp-x:active{background:#eae2d0}' +
       'body.dark-mode #wpop{background:#16202c;color:#e7edf4;border-color:#2a3a4d;box-shadow:0 10px 30px rgba(0,0,0,.5)}' +
       'body.dark-mode #wpop .wp-en{color:#f0d48a}' +
       'body.dark-mode #wpop .wp-ar{color:#dbe6f1}' +
       'body.dark-mode #wpop .wp-ex{color:#9fb0c2}' +
-      'body.dark-mode #wpop .wp-x{color:#8fa0b3}';
+      'body.dark-mode #wpop .wp-x{color:#dbe6f1;background:#22303f;border-color:#33465c}';
     document.head.appendChild(s);
   }
 
@@ -286,7 +288,7 @@
     if (el) el.classList.remove('on');
   }
 
-  function wpopShow(word, entry, cx, cy) {
+  function wpopShow(word, entry, cx, cy, box) {
     var el = wpopEl();
     el.textContent = '';
     var x = document.createElement('button');
@@ -303,12 +305,14 @@
       el.appendChild(ex);
     }
     el.classList.add('on');
-    /* تحت الصباع لو فيه مساحة، وفوقه لو لأ، وجوّه الشاشة في كل الأحوال */
+    /* تحت الكلمة اللي داس عليها مش فوقها، وفوقها لو مفيش مساحة تحت */
     var q = el.getBoundingClientRect();
     var vw = window.innerWidth, vh = window.innerHeight;
     var left = Math.max(8, Math.min(cx - q.width / 2, vw - q.width - 8));
-    var top = cy + 14;
-    if (top + q.height > vh - 8) top = Math.max(8, cy - q.height - 14);
+    var below = (box && box.bottom ? box.bottom : cy) + 12;
+    var above = (box && box.top ? box.top : cy) - q.height - 12;
+    var top = below;
+    if (top + q.height > vh - 8) top = Math.max(8, above);
     el.style.left = Math.round(left) + 'px';
     el.style.top = Math.round(top) + 'px';
   }
@@ -354,7 +358,15 @@
     while (b < t.length && isWordChar(t.charAt(b))) b++;
     var w = t.slice(a, b).replace(/^[-']+|[-']+$/g, '');
     if (w.length < 3 || !/[A-Za-z]/.test(w)) return null;
-    return w;
+    var box = null;
+    try {
+      var rr = doc.createRange();
+      rr.setStart(r.startContainer, a);
+      rr.setEnd(r.startContainer, b);
+      var q = rr.getBoundingClientRect();
+      if (q && q.width) box = { top: q.top, bottom: q.bottom, left: q.left, right: q.right };
+    } catch (e) {}
+    return { word: w, box: box };
   }
 
   function bindWordLookup(f) {
@@ -366,22 +378,24 @@
 
     /* بنقرا الكلمة من نص الفريم، والبابل بتتطلع في الصفحة الكبيرة */
     function lookup(fx, fy) {
-      var word = wordAtPoint(doc, fx, fy);
-      if (!word) { wpopHide(); return; }
+      var hit = wordAtPoint(doc, fx, fy);
+      if (!hit) { wpopHide(); return; }
+      var word = hit.word;
       var fr = f.getBoundingClientRect();
       var cx = fr.left + fx, cy = fr.top + fy;
+      var box = hit.box ? { top: fr.top + hit.box.top, bottom: fr.top + hit.box.bottom } : null;
       wordDict().then(function (map) {
         if (!map) { wpopHide(); return; }
-        var hit = map[word.toLowerCase()];
-        if (!hit) {
+        var found = map[word.toLowerCase()];
+        if (!found) {
           var low = word.toLowerCase();
           for (var k in map) {
             if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
-            if (k.split(/[^a-z']+/).indexOf(low) >= 0) { hit = map[k]; break; }
+            if (k.split(/[^a-z']+/).indexOf(low) >= 0) { found = map[k]; break; }
           }
         }
-        if (!hit) { wpopHide(); return; }   /* مش في المكتبة: مفيش اختراع */
-        wpopShow(word, hit, cx, cy);
+        if (!found) { wpopHide(); return; }   /* مش في المكتبة: مفيش اختراع */
+        wpopShow(word, found, cx, cy, box);
       });
     }
 
