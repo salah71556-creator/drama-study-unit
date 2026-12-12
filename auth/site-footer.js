@@ -16,7 +16,7 @@
       f = document.createElement("footer");
       f.id = "siteFooter";
       f.dir = "rtl";
-      f.style.cssText = "text-align:center;padding:18px 16px 26px;font:700 11px/1.6 'Segoe UI',system-ui,-apple-system,'Noto Sans Arabic',Tahoma,sans-serif;color:#66707b;letter-spacing:.01em";
+      f.style.cssText = "text-align:center;padding:18px 16px 26px;font:700 11px/1.6 'Segoe UI',system-ui,-apple-system,'Noto Sans Arabic',Tahoma,sans-serif;color:#59626d;letter-spacing:.01em";
       document.body.appendChild(f);
     }
     var n = name();
