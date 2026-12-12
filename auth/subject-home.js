@@ -93,8 +93,12 @@
     var out = [], seq = 0;
     titles.forEach(function (raw) {
       var t = String(raw || '').replace(/\s+/g, ' ').replace(/^★\s*/, '').trim();
-      if (!t || NOT_UNIT.test(t)) return;
+      if (!t) return;
+      /* الكتاب نفسه بيقول على دول «غير مقرر حتى الآن» فمش جزء من المنهج */
+      if (key() === 'listening' && /(Chapter\s*8|Chapter\s*9|الوحدة الثامنة|الوحدة التاسعة)/.test(t)) return;
       var m = t.match(UNIT_RE), n = 0, kind = 'الوحدة';
+      /* كلمة زي «مدخل» أو «دليل» مبتخرجش وحدة مكتوب عليها «الوحدة 1» */
+      if (!m && NOT_UNIT.test(t)) return;
       if (m) {
         kind = (/المحاضرة|Lecture/i.test(m[0]) ? 'المحاضرة' : /الفصل|Chapter/i.test(m[0]) ? 'الفصل' : /الجزء/.test(m[0]) ? 'الجزء' : 'الوحدة');
         n = ORD_W[m[1]] || parseInt(m[1], 10) || 0;
@@ -568,44 +572,27 @@
         return;
       }
       units.forEach(function (u, i) {
-        var box = el('div', 'sh-unit' + (i === 0 ? ' open' : ''));
+        var has = !!have[u.o];
+        var box = el('div', 'sh-unit' + (i === 0 && has ? ' open' : '') + (has ? '' : ' soon'));
         var sum = el('button', 'sh-sum');
         sum.type = 'button';
         sum.appendChild(el('span', 'sh-num', String(unitNum(u))));   /* رقم الكتاب، مش ترتيب الصف */
         sum.appendChild(el('span', 'sh-name', unitTopic(u)));
-        var ch = el('span', 'sh-chev');
-        ch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-        sum.appendChild(ch);
-        sum.addEventListener('click', function () { box.classList.toggle('open'); });
+        if (!has) {
+          /* مالهاش أي ملف لسه: تفضل ظاهرة بعلامة «قريباً» ومابتتفتحش */
+          sum.appendChild(el('span', 'sh-soon', 'قريباً'));
+          sum.disabled = true;
+          sum.setAttribute('aria-disabled', 'true');
+        } else {
+          var ch = el('span', 'sh-chev');
+          ch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+          sum.appendChild(ch);
+          sum.addEventListener('click', function () { box.classList.toggle('open'); });
+        }
         box.appendChild(sum);
         unitsHost.appendChild(box);
       });
 
-      /* صف «قيد الإنشاء»: وحدات في الفهرس وملهاش ملفات فيديو/صوت/سلايدات لسه */
-      var missing = units.filter(function (u) { return !have[u.o]; });
-      if (missing.length) {
-        var wip = el('div', 'sh-unit sh-wip');
-        var wsum = el('button', 'sh-sum');
-        wsum.type = 'button';
-        var wn = el('span', 'sh-num', String(missing.length));
-        wn.setAttribute('dir', 'ltr');
-        wsum.appendChild(wn);
-        wsum.appendChild(el('span', 'sh-name', 'قيد الإنشاء'));
-        wsum.appendChild(el('span', 'sh-meta', 'ملهاش ملفات لسه'));
-        var wch = el('span', 'sh-chev');
-        wch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-        wsum.appendChild(wch);
-        wsum.addEventListener('click', function () { wip.classList.toggle('open'); });
-        wip.appendChild(wsum);
-        var wl = el('div', 'sh-lessons');
-        missing.forEach(function (u) {
-          var r = el('div', 'sh-lesson');
-          r.appendChild(el('span', 'sh-ld', 'الوحدة ' + unitNum(u) + ' · ' + unitTopic(u)));
-          wl.appendChild(r);
-        });
-        wip.appendChild(wl);
-        unitsHost.appendChild(wip);
-      }
     }
     readToc(function (units) { renderUnits(units); });
   }
