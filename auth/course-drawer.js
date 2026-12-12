@@ -1178,7 +1178,22 @@
     /* a browser with no PDF viewer inside a frame leaves a white box; this one
        draws the deck itself, one page at a time, and keeps the frame as a
        fallback for the day PDF.js cannot load */
+    function giveUp() {
+      if (!pages || !pages.parentNode) return;
+      var fr = document.createElement('iframe');
+      fr.src = url;
+      fr.className = 'slide-frame';
+      fr.title = sl.title || '\u0633\u0644\u0627\u064a\u062f\u0632';
+      pages.parentNode.replaceChild(fr, pages);
+      pages = null;
+      if (list && list.length > 1) {
+        var sl1 = el('div', 'slide-swipe l'), sr1 = el('div', 'slide-swipe r');
+        box.appendChild(sl1); box.appendChild(sr1);
+      }
+    }
     function openDeck() {
+      /* a slow 3G line must not leave «بنجهّز السلايدات…» on the screen for ever */
+      var timer = setTimeout(function () { if (!pageCount) giveUp(); }, 12000);
       var vendorBase = new URL('../vendor/', location.href).href;
       docP = pdfjs().then(function (lib) {
         return lib.getDocument({
@@ -1188,6 +1203,7 @@
           standardFontDataUrl: vendorBase + 'standard_fonts/'
         }).promise;
       }).then(function (doc) {
+        clearTimeout(timer);
         pageCount = doc.numPages || 1;
         var load = pages && pages.querySelector('.slide-loading');
         if (load && load.parentNode) load.parentNode.removeChild(load);
@@ -1195,18 +1211,8 @@
         showPage();
         return doc;
       }).catch(function () {
-        if (pages && pages.parentNode) {
-          var fr = document.createElement('iframe');
-          fr.src = url;
-          fr.className = 'slide-frame';
-          fr.title = sl.title || '\u0633\u0644\u0627\u064a\u062f\u0632';
-          pages.parentNode.replaceChild(fr, pages);
-          pages = null;
-          if (list && list.length > 1) {
-            var sl1 = el('div', 'slide-swipe l'), sr1 = el('div', 'slide-swipe r');
-            box.appendChild(sl1); box.appendChild(sr1);
-          }
-        }
+        clearTimeout(timer);
+        giveUp();
         return null;
       });
     }
