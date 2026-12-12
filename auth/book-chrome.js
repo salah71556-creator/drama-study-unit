@@ -52,7 +52,18 @@
     /* الفهرس: قائمة بعرض الشاشة تحت الشريط، مش 265px تطلع بره 320 */
     '#tocMenu{position:fixed !important;inset-inline-start:12px !important;inset-inline-end:12px !important;top:56px !important;width:auto !important;max-width:none !important;min-width:0 !important}',
     /* كل هدف لمس في الكتاب ≥ 44×44 من غير ما المقاس الظاهر يكبر */
-    '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}'
+    '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}',
+    /* شريط الكتاب الداخلي بيتشال لما الكتاب يبقى جوه شاشة المادة: فوقه بار
+       موحّد وكبسولة أدوات، وشريطه بيزيد عن 320 فبيتقص */
+    'header.top-bar{display:none !important}',
+    'body{padding-top:0 !important}',
+    '#wrap,#bookWrap,#bookViewport{padding-top:0 !important;margin-top:0 !important}',
+    /* لو حد فتح ملف الكتاب لوحده (مش جوه شاشة المادة): البار بيبقى موجود،
+       فبيتسحب أفقيًا بدل ما أزراره تتقص على 320 */
+    '@media (max-width:480px){header.top-bar{justify-content:flex-start !important;overflow-x:auto !important;' +
+      'overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none}' +
+      'header.top-bar::-webkit-scrollbar{display:none}' +
+      'header.top-bar>*{flex:0 0 auto !important}}'
   ].join('');
   function paintBookDoc(doc) {
     try {
