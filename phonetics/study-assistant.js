@@ -137,7 +137,7 @@
       ".voc-meta{display:flex;gap:10px;font-size:.74em;color:#5f6b78;flex-wrap:wrap}" +
       ".voc-add{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}" +
       ".voc-in{flex:1;min-width:110px;font:inherit;font-size:.84em;padding:9px 11px;border:1px solid #d8cdb5;border-radius:10px;background:#fffdf9;color:#1e3557}" +
-      ".voc-save{font:inherit;font-size:.82em;padding:9px 14px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
+      ".voc-save{font:inherit;font-size:.82em;padding:9px 14px;min-height:44px;border:0;border-radius:10px;background:#132238;color:#f7f3ea;cursor:pointer}" +
       ".voc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 2px;border-bottom:1px solid #efe7d6;font-size:.86em;color:#1d2733}" +
       ".voc-en{font-weight:700;color:#132238;flex:1 1 42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}" +
       ".voc-ar{color:#5f6b78;flex:1 1 42%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
@@ -621,7 +621,7 @@
     for (var i = 0; i < line.length; i++) {
       var c = line.charAt(i);
       if (c === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = !q; } }
-      else if ((c === "," || c === ";") && !q) { out.push(cur); cur = ""; }
+      else if ((c === "," || c === ";" || c === "|") && !q) { out.push(cur); cur = ""; }
       else cur += c;
     }
     out.push(cur);
