@@ -1437,11 +1437,28 @@
      مش جزء من وزن أول رسم للصفحة. */
   const QUESTIONS = [];
   let __qLoadP = null;
+  const Q_SRC = "../books/live/data/translation-questions-data.json";
+  /* مسار بديل مطلق: لو النسبي اتلخبط أو الـCDN رد غريب */
+  const Q_SRC_ALT = "https://salah71556-creator.github.io/drama-study-unit/books/live/data/translation-questions-data.json";
+  function qFetch(url, noCache, tries) {
+    tries = tries || 3;
+    let n = 0;
+    function attempt() {
+      n++;
+      return fetch(url, n === 1 && noCache ? { cache: "no-cache" } : {})
+        .then(function (r) { if (!r.ok) throw new Error("q" + r.status); return r.json(); })
+        .catch(function (e) {
+          if (n < tries) return new Promise(function (res) { setTimeout(res, 1500); }).then(attempt);
+          throw e;
+        });
+    }
+    return attempt();
+  }
   function loadQuestions() {
     if (QUESTIONS.length) return Promise.resolve(true);
     if (!__qLoadP) {
-      __qLoadP = fetch("../books/live/data/translation-questions-data.json", { cache: "no-cache" })
-        .then(function (r) { if (!r.ok) throw new Error("q" + r.status); return r.json(); })
+      __qLoadP = qFetch(Q_SRC, true, 3)
+        .catch(function () { return qFetch(Q_SRC_ALT, false, 2); })
         .then(function (a) {
           QUESTIONS.length = 0;
           (a || []).forEach(function (x) { QUESTIONS.push(x); });
@@ -2159,7 +2176,16 @@
         loadQuestions().then(function (ok) {
           window.__qOpening = false;
           if (ok) renderQuestionsView();
-          else bookPage.innerHTML = '<div class="q-loading" style="padding:28px 12px;text-align:center;font-weight:800">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+          else {
+            bookPage.innerHTML = '<div class="q-loading" style="padding:28px 12px;text-align:center;font-weight:800">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+            var rb = document.createElement("button");
+            rb.type = "button";
+            rb.className = "q-selftest-toggle";
+            rb.style.cssText = "display:block;margin:12px auto 0";
+            rb.textContent = "جرّب تاني";
+            rb.onclick = function () { __qLoadP = null; renderQuestionsView(); };
+            bookPage.appendChild(rb);
+          }
         });
       }
       return;
