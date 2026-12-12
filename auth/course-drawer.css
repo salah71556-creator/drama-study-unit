@@ -135,3 +135,17 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .plan-open{height:36px;padding:0 12px;border-radius:10px;border:0;background:#132238;color:#f7f3ea;font:800 12px/1 inherit;cursor:pointer}
 .plan-more{font:800 11px/1 inherit;color:#7b8794}
 .plan-none{font:700 12px/1.6 inherit;color:#9aa3ad}
+
+/* videos: the list, and the player with its offline copy */
+.videos-body{display:flex;flex-direction:column;gap:2px}
+.video-row{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid #f0e9db;padding:12px 4px;font:700 13px/1.4 inherit;color:#1d2733;text-align:right;cursor:pointer}
+.video-row .v-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.video-row .v-meta{font:800 11px/1 inherit;color:#7b8794;white-space:nowrap}
+.video-row .v-state{font:800 10.5px/1 inherit;color:#b8891e;white-space:nowrap}
+.video-row .v-state.on{color:#2e7d52}
+.video-sheet{position:fixed;inset:0;z-index:1300;background:#0d1626;display:flex;flex-direction:column;direction:rtl}
+.video-box{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0}
+.video-box video{width:100%;max-height:100%;background:#000;border-radius:10px}
+.video-bar{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;justify-content:center;background:#0d1626}
+.video-del{height:36px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
+.video-sheet .books-note{color:#9aa3ad;text-align:center;padding:6px 12px 18px}

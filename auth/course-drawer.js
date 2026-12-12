@@ -733,6 +733,118 @@
     }
   }
 
+  /* ── videos: list, play, and keep a copy for offline ─────────────────── */
+  var VID_CACHE = 'drama-videos-v1';
+  function fmtDur(sec) {
+    sec = Math.max(0, sec | 0);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmtSize(b) {
+    if (!b) return '';
+    return b > 1048576 ? (Math.round(b / 1048576 * 10) / 10) + ' \u0645\u064a\u062c\u0627' : Math.round(b / 1024) + ' \u0643\u064a\u0644\u0648';
+  }
+  function videoUrl(id) { return BOOKS_API + '/videos/' + id; }
+  function stored(id) {
+    if (!window.caches) return Promise.resolve(false);
+    return caches.open(VID_CACHE).then(function (c) { return c.match(videoUrl(id)); }).then(function (hit) { return !!hit; }).catch(function () { return false; });
+  }
+  function fillVideos(body) {
+    var name = SUBJECT_AR[subjectId()];
+    if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
+    fetch(BOOKS_API + '/videos?subject=' + encodeURIComponent(name), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var list = (j && j.videos) || [];
+        body.innerHTML = '';
+        if (!list.length) {
+          body.appendChild(el('div', 'books-note', '\u0645\u0641\u064a\u0634 \u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0644\u0644\u0645\u0627\u062f\u0629 \u062f\u064a \u0644\u0633\u0647.'));
+          return;
+        }
+        list.forEach(function (v) {
+          var row = el('button', 'video-row');
+          row.type = 'button';
+          row.appendChild(el('span', 'v-name', v.title || '\u0641\u064a\u062f\u064a\u0648'));
+          row.appendChild(el('span', 'v-meta', fmtDur(v.duration) + ' \u00b7 ' + fmtSize(v.size)));
+          var state = el('span', 'v-state', '');
+          row.appendChild(state);
+          stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
+          row.addEventListener('click', function () { openPlayer(v); });
+          body.appendChild(row);
+        });
+      })
+      .catch(function () {
+        body.innerHTML = '';
+        body.appendChild(el('div', 'books-note', '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u062f\u0644\u0648\u0642\u062a\u064a.'));
+      });
+  }
+
+  function openPlayer(v) {
+    var old = document.getElementById('videoSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = el('div', 'video-sheet');
+    wrap.id = 'videoSheet';
+    wrap.setAttribute('dir', 'rtl');
+    var hd = el('div', 'plan-hd');
+    hd.appendChild(el('b', '', v.title || '\u0641\u064a\u062f\u064a\u0648'));
+    var x = el('button', 'plan-x', '\u2715');
+    x.type = 'button';
+    x.addEventListener('click', function () { var vi = wrap.querySelector('video'); if (vi) vi.pause(); wrap.remove(); });
+    hd.appendChild(x);
+    wrap.appendChild(hd);
+
+    var box = el('div', 'video-box');
+    var video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.src = videoUrl(v.id);
+    box.appendChild(video);
+    wrap.appendChild(box);
+
+    var bar = el('div', 'video-bar');
+    var dl = el('button', 'plan-open', '\u2B07\uFE0F \u0646\u0632\u0651\u0644 \u0644\u0644\u0645\u0634\u0627\u0647\u062f\u0629 \u0623\u0648\u0641\u0644\u0627\u064a\u0646 (' + fmtSize(v.size) + ')');
+    dl.type = 'button';
+    var del = el('button', 'video-del', '\u{1F5D1} \u0627\u0645\u0633\u062d \u0627\u0644\u0646\u0633\u062e\u0629');
+    del.type = 'button';
+    var note = el('div', 'books-note', '');
+    bar.appendChild(dl); bar.appendChild(del);
+    wrap.appendChild(bar);
+    wrap.appendChild(note);
+    document.body.appendChild(wrap);
+
+    function refresh() {
+      stored(v.id).then(function (yes) {
+        dl.hidden = yes;
+        del.hidden = !yes;
+        note.textContent = yes ? '\u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u2014 \u0647\u064a\u062a\u0641\u0631\u062c \u0645\u0646\u0647 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a.' : '\u0645\u0634 \u0645\u062a\u062e\u0632\u0646 \u0644\u0633\u0647.';
+      });
+    }
+    dl.addEventListener('click', function () {
+      if (!window.caches) { note.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0647 \u0645\u0634 \u0628\u064a\u062f\u0639\u0645 \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0623\u0648\u0641\u0644\u0627\u064a\u0646.'; return; }
+      dl.disabled = true;
+      note.textContent = '\u0628\u0646\u0646\u0632\u0644\u2026';
+      caches.open(VID_CACHE).then(function (c) {
+        return fetch(videoUrl(v.id), { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('http' + r.status);
+          return c.put(videoUrl(v.id), r.clone()).then(function () { return r.blob(); });
+        });
+      }).then(function (blob) {
+        if (v.size && Math.abs(blob.size - v.size) > 1024) throw new Error('size');
+        note.textContent = '\u062a\u0645. \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0628\u0642\u0649 \u0645\u062a\u062e\u0632\u0646.';
+        dl.disabled = false;
+        refresh();
+      }).catch(function () {
+        note.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0646\u0632\u0644\u0647 \u062f\u0644\u0648\u0642\u062a\u064a.';
+        dl.disabled = false;
+      });
+    });
+    del.addEventListener('click', function () {
+      caches.open(VID_CACHE).then(function (c) { return c.delete(videoUrl(v.id)); }).then(function () { note.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a.'; refresh(); });
+    });
+    refresh();
+  }
+
   function build() {
     if (DRW) return;
     var c = cfg();
@@ -780,6 +892,16 @@
         DRW.appendChild(box);
       });
     }
+
+    /* the subject's videos: small MP4s, playable here and downloadable for offline */
+    var vbox = el('div', 'drawer-section');
+    vbox.id = 'videosSection';
+    vbox.appendChild(el('div', 'section-label', '\u{1F3AC} \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a'));
+    var vbody = el('div', 'videos-body');
+    vbody.appendChild(el('div', 'books-note', '\u0628\u0646\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a\u2026'));
+    vbox.appendChild(vbody);
+    DRW.appendChild(vbox);
+    fillVideos(vbody);
 
     /* the subject's own books: the PDFs uploaded for this subject, opened in the reader */
     var shelf = el('div', 'drawer-section');
