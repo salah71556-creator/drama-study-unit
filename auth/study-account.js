@@ -27,7 +27,6 @@
   var SOCIAL = [
     { id: 'whatsapp',  label: '\u0648\u0627\u062a\u0633\u0627\u0628', url: 'https://wa.me/201024206263' },
     { id: 'instagram', label: '\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645', url: 'https://www.instagram.com/salaheldein.ahmed/' },
-    { id: 'facebook',  label: '\u0641\u064a\u0633\u0628\u0648\u0643', url: '' },
     { id: 'telegram',  label: '\u062a\u0644\u064a\u062c\u0631\u0627\u0645', url: 'https://t.me/salahEldeinAhmed' },
     { id: 'x',         label: '\u0625\u0643\u0633', url: 'https://x.com/salaheldeinah' }
   ];
@@ -327,9 +326,8 @@
     wrap.appendChild(row);
     if (missing.length) {
       note.textContent = '\u0644\u064a\u0646\u0643 \u0646\u0627\u0642\u0635: ' + missing.join('\u060c ');
-      note.hidden = false;
+      wrap.appendChild(note);
     }
-    wrap.appendChild(note);
     return wrap;
   }
 

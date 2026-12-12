@@ -182,7 +182,7 @@ html.acct-drawer-open, html.acct-drawer-open body { overflow: hidden; }
   padding: 12px 12px 10px;
 }
 .acct-social .section-label { color: #D8B96A; margin: 0 0 10px; font-weight: 700; }
-.acct-social-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.acct-social-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .soc {
   width: 38px; height: 38px; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
