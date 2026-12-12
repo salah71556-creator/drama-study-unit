@@ -1055,73 +1055,145 @@
 
   /* Emoji come out as empty boxes on the owner's phone, so every label carries
      an inline SVG icon instead: one stroke colour, inheriting the text colour. */
-  var ICO_PATHS = {
-    folder: 'M3 7.4h5.2l1.6 2H21v8.9a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 18.3z',
-    books: 'M4 5.4h4.4v13.2H4zM9.4 5.4H14v13.2H9.4zM15.6 6.2l3.5 1-3 11.5-3.5-1z',
-    book: 'M4 5.1c2.6-1 5.2-1 7 0v13.3c-1.8-1-4.4-1-7 0zM20 5.1c-2.6-1-5.2-1-7 0v13.3c1.8-1 4.4-1 7 0z',
-    slides: 'M3.5 4.6h17v11h-17zM8 19.4h8M12 15.6v3.8',
-    doc: 'M6 3.4h8l4 4v13.2H6zM14 3.4v4h4',
-    video: 'M3.4 6.6h11.2v10.8H3.4zM14.6 11l6-3.4v8.8l-6-3.4z',
-    play: 'M8 5.4l10 6.6-10 6.6z',
-    headphones: 'M4.4 15.2v-2.6a7.6 7.6 0 0 1 15.2 0v2.6M4.4 14.2h2.5v6H5.9a1.5 1.5 0 0 1-1.5-1.5zM19.6 14.2h-2.5v6h1a1.5 1.5 0 0 0 1.5-1.5z',
-    bank: 'M3 10.1L12 4.5l9 5.6M5 10.1v9.2M9.6 10.1v9.2M14.4 10.1v9.2M19 10.1v9.2M3 20.4h18',
-    globe: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.6 12h16.8M12 3.5c2.4 2.3 3.6 5.3 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.3-3.6-8.5S9.6 5.8 12 3.5z',
-    pencil: 'M4 20l1-4.2L16.4 4.4a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.2 19z',
-    cap: 'M3 9.6L12 5l9 4.6-9 4.6zM6.6 11.7v4.1c0 1.6 2.4 2.7 5.4 2.7s5.4-1.1 5.4-2.7v-4.1',
-    moon: 'M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6z',
-    gear: 'M12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zM12 3.5l1.2 2.2 2.5-.5.6 2.5 2.2 1.2-1 2.4 1 2.4-2.2 1.2-.6 2.5-2.5-.5L12 20.5l-1.2-2.2-2.5.5-.6-2.5-2.2-1.2 1-2.4-1-2.4 2.2-1.2.6-2.5 2.5.5z',
-    link: 'M9.6 14.4l4.8-4.8M8.2 11.4l-2 2a3.5 3.5 0 0 0 5 5l2-2M15.8 12.6l2-2a3.5 3.5 0 0 0-5-5l-2 2',
-    refresh: 'M20 12a8 8 0 1 1-2.7-6M20 4.6v5.2h-5.2',
-    logout: 'M14 4.6H6.6v14.8H14M11 12h9M17.2 8.6L20.6 12l-3.4 3.4',
-    trash: 'M4.6 7h14.8M9 7V4.8h6V7M6.6 7l1 13h8.8l1-13M10.4 10.4v6.2M13.6 10.4v6.2',
-    flask: 'M9 3.6h6M10 3.6v5.2L5.7 17a1.6 1.6 0 0 0 1.4 2.4h9.8a1.6 1.6 0 0 0 1.4-2.4L14 8.8V3.6',
-    help: 'M9.4 9.2a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6M12 17.3v.2',
-    pin: 'M12 20.8s5.8-5.2 5.8-9.8a5.8 5.8 0 1 0-11.6 0c0 4.6 5.8 9.8 5.8 9.8zM12 11.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z',
-    lock: 'M6.6 10.4h10.8v9.2H6.6zM9.1 10.4V8a2.9 2.9 0 0 1 5.8 0v2.4',
-    clock: 'M12 3.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8zM12 7.6v4.8l3.2 1.9',
-    dot: 'M12 6.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z'
+  /* The icon set the owner drew: one thin line, rounded, 24×24, currentColor.
+     Each one means something different; nothing generic, nothing repeated. */
+  var ICONS = {
+    wave: ['M3 10.6v2.8M5.4 8.6v6.8M7.8 6.4v11.2M10.2 9.4v5.2M12.6 4.4v15.2M15 9.4v5.2M17.4 6.4v11.2M19.8 8.6v6.8'],
+    tract: ['M15.6 3.4c-4.7 0-8.2 3.5-8.2 7.7 0 2 .8 3.3.8 4.7 0 1.3-1.3 2.5-1.3 4.3v1h4.6v-2.6',
+            'M13.2 9.4c-1.7 0-2.8 1.1-2.8 2.4 0 1.1.7 1.8 1.7 2.1M9.6 13.9c-1.2.4-1.9 1.2-1.9 2.4',
+            'M14.6 6.2c1.5.6 2.5 2 2.5 3.7'],
+    vowelgrid: ['M4.6 4.6h13.2l-2.6 15H7.2z', 'M9.4 4.6 8.6 19.6M14.2 4.6 12.8 19.6',
+            'M6 9.6h11M5.5 14.6h11.2',
+            'M9.6 9a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8', 'M14 9a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8',
+            'M8 14a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8', 'M12.4 14a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8'],
+    arrows: ['M4 6.6c3.4-2.6 6.6-2.6 10 0M14 6.6h4M18 6.6l-2-2M18 6.6l-2 2',
+            'M4 12c3.4-2.6 6.6-2.6 10 0M14 12h4M18 12l-2-2M18 12l-2 2',
+            'M4 17.4c3.4-2.6 6.6-2.6 10 0M14 17.4h4M18 17.4l-2-2M18 17.4l-2 2'],
+    gridwave: ['M3.6 5.6h16.8v12.8H3.6z', 'M3.6 9.9h16.8M3.6 14.2h16.8M9.6 5.6v12.8M14.4 5.6v12.8',
+            'M3.6 12.6c1.3 0 1.3-2 2.6-2s1.3 2 2.6 2 1.3-2 2.6-2 1.3 2 2.6 2 1.3-2 2.6-2 1.3 2 2.6 2'],
+    branch: ['M3.4 12h4.2M7.6 12c1.6 0 1.6-4.2 3.2-4.2h3.4M7.6 12c1.6 0 1.6 4.2 3.2 4.2h3.4',
+            'M14.2 7.8h3.4M17.6 7.8l-1.6-1.6M17.6 7.8l-1.6 1.6',
+            'M14.2 16.2h3.4M17.6 16.2l-1.6-1.6M17.6 16.2l-1.6 1.6',
+            'M19.4 6.4c.7 0 .7 2.8 1.4 2.8M19.4 14.8c.7 0 .7 2.8 1.4 2.8'],
+    brackets: ['M4.6 6.4v11.2M19.4 6.4v11.2',
+            'M7.4 12c1.1 0 1.1-3.2 2.2-3.2s1.1 6.4 2.2 6.4 1.1-6.4 2.2-6.4 1.1 3.2 2.2 3.2'],
+    cap: ['M3 9.6 12 5l9 4.6-9 4.6z', 'M6.6 11.7v4.1c0 1.6 2.4 2.7 5.4 2.7s5.4-1.1 5.4-2.7v-4.1',
+            'M18.6 10.4v5.2', 'M18.6 15.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2'],
+    keyboard: ['M3.6 6.6h16.8v10.8H3.6z', 'M6.6 9.9h1.4M10.3 9.9h1.4M14 9.9h1.4M17.7 9.9h1',
+            'M6.6 13.2h1.4M10.3 13.2h1.4M14 13.2h1.4M17.7 13.2h1', 'M8.2 15.9h7.6'],
+    key: ['M13.6 8.2a3.4 3.4 0 1 0-4.8 4.8 3.4 3.4 0 0 0 4.8-4.8', 'M10.2 11.6 3.4 18.4',
+            'M3.4 18.4l-1.2-1.2M5.2 16.6l-1.2-1.2', 'M18.6 3.6v3.2M17 5.2h3.2'],
+    flask: ['M9.4 3.6h5.2M10.3 3.6v5.4L5.9 17.4a1.7 1.7 0 0 0 1.5 2.5h9.2a1.7 1.7 0 0 0 1.5-2.5L13.7 9V3.6',
+            'M8.1 14.6h7.8', 'M10.4 16.8a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4',
+            'M13.6 16.1a.6.6 0 1 0 0 1.2.6.6 0 0 0 0-1.2'],
+    openbook: ['M4 5.1c2.6-1 5.2-1 7 0v13.3c-1.8-1-4.4-1-7 0z',
+            'M20 5.1c-2.6-1-5.2-1-7 0v13.3c1.8-1 4.4-1 7 0z', 'M14.4 5.6v6l1.8-1.4 1.8 1.4V5.9'],
+    bubble: ['M4 6.2h11.4v8.2H9.2l-3.6 3v-3H4z',
+            'M8.4 9.2a1.8 1.8 0 1 1 2.6 1.6c-.5.3-.8.7-.8 1.2v.3M10.2 13.5v.2'],
+    bookq: ['M5 4.6h9.6v14H5z', 'M5 4.6h2.4v14H5',
+            'M8.8 8.5a1.7 1.7 0 1 1 2.5 1.5c-.5.3-.8.6-.8 1.1v.3M10.4 12.7v.2',
+            'M15.6 13.4a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6',
+            'M14.5 15.7a1.2 1.2 0 1 1 1.8 1.1c-.3.2-.5.4-.5.8v.2M15.8 18.2v.1'],
+    aa: ['M3.2 9.4 6 3.4l2.8 6M4.2 7.2h3.6',
+            'M13.2 9.4V5.2h2.5a2.1 2.1 0 0 1 0 4.2h-2.5M13.2 7.3h2.4',
+            'M3.2 14.8h17.6M3.2 18.8h17.6', 'M8.4 13.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4',
+            'M15.2 17.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4'],
+    moon: ['M15.8 4.2A7.6 7.6 0 1 0 19.6 15 6.4 6.4 0 0 1 15.8 4.2z', 'M18.6 3.4v3.2M17 5h3.2'],
+    globe: ['M12 8.2a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4', 'M5.8 14.4h12.4',
+            'M12 8.2c1.8 1.7 2.7 3.9 2.7 6.2s-.9 4.5-2.7 6.2c-1.8-1.7-2.7-3.9-2.7-6.2s.9-4.5 2.7-6.2',
+            'M15.4 3.6h5v3.6h-3l-2 1.8v-1.8h-.6z'],
+    closedbook: ['M6.6 3.6h10.4v16.8H6.6z', 'M6.6 3.6h2.2v16.8H6.6', 'M10.6 7.2h4.4v3.4h-4.4z',
+            'M6.6 18.4c1.6.6 8.8.6 10.4 0']
   };
-  var ICO_EMOJI = {
-    '\u{1F5C2}': 'folder', '\u{1F4C1}': 'folder', '\u{1F4C2}': 'folder',
-    '\u{1F4DA}': 'books', '\u{1F4D5}': 'books',
-    '\u{1F4D6}': 'book', '\u{1F4D7}': 'book', '\u{1F4D8}': 'book', '\u{1F4D9}': 'book',
-    '\u{1F4D1}': 'slides', '\u{1F4C4}': 'doc', '\u{1F4C3}': 'doc', '\u{1F4CB}': 'doc',
-    '\u{1F3AC}': 'video', '\u25B6': 'play', '\u{1F3A7}': 'headphones', '\u{1F3A5}': 'video',
-    '\u{1F3DB}': 'bank', '\u{1F30D}': 'globe', '\u{1F310}': 'globe', '\u{1F5FA}': 'globe',
-    '\u{1F4DD}': 'pencil', '\u270F': 'pencil', '\u{1F393}': 'cap',
-    '\u{1F319}': 'moon', '\u{1F31B}': 'moon', '\u2699': 'gear',
-    '\u{1F517}': 'link', '\u{1F504}': 'refresh', '\u{1F501}': 'refresh', '\u{1F503}': 'refresh',
-    '\u{1F6AA}': 'logout', '\u{1F5D1}': 'trash', '\u{1F9EA}': 'flask',
-    '\u2753': 'help', '\u2754': 'help', '\u{1F570}': 'clock', '\u23F0': 'clock', '\u{1F551}': 'clock', '\u{1F4C5}': 'doc', '\u{1F5D3}': 'doc', '\u{1F4CC}': 'pin', '\u{1F512}': 'lock', '\u{1F513}': 'lock'
-  };
-  function svgIcon(name) {
+
+  /* which row wears which icon: the owner's own mapping first, then the same
+     set for everything else, so no two rows repeat a meaning by accident */
+  var ICON_RULES = [
+    [/الفونولوجيا|علم الأصوات|phonology/i, 'wave'],
+    [/أعضاء النطق|النطق|articulat/i, 'tract'],
+    [/المتحركة|vowels?|الحركات/i, 'vowelgrid'],
+    [/الطويلة|المزدوجة|diphthong|long/i, 'arrows'],
+    [/الاحتكاكية|fricativ|الجدول/i, 'gridwave'],
+    [/الأنفية|الجانبية|nasal|lateral/i, 'branch'],
+    [/الفونيمات|الألوفونات|النسخ|transcri|phonem/i, 'brackets'],
+    [/نظام التعلم|التعلم|learning/i, 'cap'],
+    [/لوحة الأصوات|soundboard/i, 'keyboard'],
+    [/شفرات|بصمة|code/i, 'key'],
+    [/المعمل|lab/i, 'flask'],
+    [/أسئلة المحاضرات|بنك الأسئلة|أسئلة|questions|exercises/i, 'bubble'],
+    [/كويز|quiz/i, 'bookq'],
+    [/إعدادات القراءة|حجم الخط|font|settings/i, 'aa'],
+    [/الوضع الليلي|ليلي|night|dark/i, 'moon'],
+    [/لغة العرض|لغة|language/i, 'globe'],
+    [/المقرر|المعتمد|المنهج|دليل|تنظيم|قاموس|مصطلحات|مسرد|محاضرة|lecture|مذاكرة|تقييم|نقد|موديول|أدب/i, 'openbook'],
+    [/فيديو|صوت|سلايد|slides|video|audio|فيديوهات/i, 'wave'],
+    [/رفوف|مكتبة|shelf|ملحق|ملحقات|غير المقررة|خروج|زامن|مزامنة|sync|مراجعة|review/i, 'closedbook'],
+    [/الكتاب|book/i, 'closedbook']
+  ];
+  function iconFor(text) {
+    var t = String(text || '');
+    for (var i = 0; i < ICON_RULES.length; i++) if (ICON_RULES[i][0].test(t)) return ICON_RULES[i][1];
+    return 'openbook';
+  }
+  function stripEmoji(text) {
+    return Array.from(String(text || '')).filter(function (ch) {
+      var cp = ch.codePointAt(0);
+      if (ch === '\uFE0F' || ch === '\u200D') return false;
+      return !((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF));
+    }).join('');
+  }
+  function iconSvg(name) {
     var ns = 'http://www.w3.org/2000/svg';
+    var paths = ICONS[name] || ICONS.openbook;
     var s = document.createElementNS(ns, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('class', 'ic');
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('focusable', 'false');
-    var p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', ICO_PATHS[name] || ICO_PATHS.doc);
-    s.appendChild(p);
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.5');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    for (var i = 0; i < paths.length; i++) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', paths[i]);
+      s.appendChild(p);
+    }
     return s;
   }
+  function iconHtml(name) {
+    var paths = ICONS[name] || ICONS.openbook;
+    var out = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
+    for (var i = 0; i < paths.length; i++) out += '<path d="' + paths[i] + '"/>';
+    return out + '</svg>';
+  }
+  /* labels written as plain text still get their icon here */
   function deEmoji(root) {
     if (!root || !document.createTreeWalker || !window.NodeFilter) return;
     var w = document.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
     var nodes = [], n;
     while ((n = w.nextNode())) nodes.push(n);
     nodes.forEach(function (node) {
-      var chars = Array.from(node.nodeValue || ''), hit = false, out = [];
-      chars.forEach(function (ch) {
-        if (ch === '\uFE0F' || ch === '\u200D') { hit = true; return; }
-        if (ICO_EMOJI[ch]) { out.push(svgIcon(ICO_EMOJI[ch])); hit = true; return; }
+      var raw = node.nodeValue || '';
+      var plain = stripEmoji(raw).trim();
+      if (!plain) { if (node.parentNode) node.parentNode.removeChild(node); return; }
+      var host = node.parentNode;
+      if (!host) return;
+      /* only real labels wear an icon: a greeting or a counter is just words */
+      var tag = host.tagName ? host.tagName.toLowerCase() : '';
+      var cls = (host.className || '').toString();
+      var isLabel = tag === 'button' || tag === 'b' ||
+        /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls);
+      var hadIcon = !isLabel || plain.length > 70 || (host.querySelector && host.querySelector('svg.ic'));
+      var out = [];
+      Array.from(raw).forEach(function (ch) {
         var cp = ch.codePointAt(0);
-        if ('\u2715\u2716\u2717\u2718\u2713\u2714\u00d7\u2b07\u2b06'.indexOf(ch) >= 0) { out.push(document.createTextNode(ch)); return; }
-        if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) { out.push(svgIcon('dot')); hit = true; return; }
+        if (ch === '\uFE0F' || ch === '\u200D') return;
+        if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) return;
         out.push(document.createTextNode(ch));
       });
-      if (!hit) return;
+      if (!hadIcon) out.unshift(iconSvg(iconFor(plain)));
       var frag = document.createDocumentFragment();
       out.forEach(function (x) { frag.appendChild(x); });
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
