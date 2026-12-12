@@ -27,7 +27,7 @@
   var API_ORIGIN = (function () { try { return new URL(API).origin; } catch (e) { return ''; } })();
   var AI_ORIGIN = (function () { try { return new URL(AI).origin; } catch (e) { return ''; } })();
   var SITE_PATH = '/drama-study-unit/';
-  var DIRS = ['books/pages/', 'books/live/', 'books/files/', 'books/audio/', 'videos/files/', 'slides/files/', 'audio/files/'];
+  var DIRS = ['books/pages/', 'books/files/', 'books/audio/', 'videos/files/', 'slides/files/', 'audio/files/'];   /* books/live/ مش هنا: صفحات القارئ كود، واللي بيتقفل هو الصور والنصوص جواها */
   var FILE_ROUTE = /^\/(books|videos|slides|audio)\/[a-f0-9]{8,40}(\/cover)?$/;
   var KEY = 'study-gate-token';
   var cache = null, pending = null, bar = null;
