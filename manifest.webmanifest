@@ -1,7 +1,7 @@
 {
- "name": "الدراما",
- "short_name": "الدراما",
- "description": "Drama - مذاكرة تفاعلية",
+ "name": "المذاكرة",
+ "short_name": "المذاكرة",
+ "description": "مذاكرة تفاعلية للمواد — كتب وشرح وفيديو وصوت",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
@@ -13,19 +13,19 @@
  "theme_color": "#132238",
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "icons/icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icons/icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-maskable-512.png",
+   "src": "icons/icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

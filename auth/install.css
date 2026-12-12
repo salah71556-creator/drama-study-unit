@@ -1,0 +1,24 @@
+/* شريط «ثبّت التطبيق»: سطر واحد تحت البار، بيظهر لما المتصفح يقول إن التطبيق
+   قابل للتثبيت، وبيختفي بعد التثبيت أو لما الطالب يقفله. */
+.inst-bar{position:fixed;top:56px;left:0;right:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 12px;background:#132238;color:#f7f3ea;box-shadow:0 4px 14px rgba(15,23,34,.18);
+  transform:translateY(-120%);transition:transform .25s ease;direction:rtl}
+.inst-bar.on{transform:translateY(0)}
+.inst-bar .inst-ic{width:28px;height:28px;border-radius:8px;flex:0 0 28px;background:#C9A227;
+  display:inline-flex;align-items:center;justify-content:center;color:#132238}
+.inst-bar .inst-ic svg{width:16px;height:16px}
+.inst-bar .inst-tx{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden}
+.inst-bar .inst-tx small{display:block;font-size:11px;font-weight:600;color:#c9d3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inst-bar .inst-go{flex:0 0 auto;height:40px;min-width:72px;border:0;border-radius:10px;background:#C9A227;
+  color:#132238;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 12px}
+.inst-bar .inst-x{flex:0 0 44px;width:44px;height:44px;border:0;background:none;color:#c9d3e0;
+  font-size:20px;line-height:1;cursor:pointer;padding:0}
+body.dk .inst-bar,body.dark-mode .inst-bar{background:#141E2B}
+@media (prefers-color-scheme:dark){.inst-bar{background:#141E2B}}
+
+/* على 320 النص الطويل بيتشال ويفضل العنوان والزرار */
+@media (max-width: 359px){
+  .inst-bar{padding:6px 8px;gap:8px}
+  .inst-bar .inst-tx small{display:none}
+  .inst-bar .inst-go{min-width:64px;height:44px}
+}
