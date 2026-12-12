@@ -10,7 +10,12 @@ self.addEventListener("install",function(e){
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("skills-")===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  e.waitUntil(caches.keys().then(function(ks){
+    return Promise.all(ks.filter(function(k){
+      /* كاش النسخة القديمة "sub-…" كان بيتشارك بين المواد: بنشيل بتاعنا بس */
+      return (k.indexOf("skills-")===0&&k!==CACHE)||(k.indexOf("sub-")===0&&k.indexOf("skills")>=0);
+    }).map(function(k){return caches.delete(k);}));
+  }).then(function(){return self.clients.claim();}));
 });
 self.addEventListener("fetch",function(e){
   var r=e.request;
