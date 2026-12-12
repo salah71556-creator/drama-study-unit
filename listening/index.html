@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>الاستماع والتحدث</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
 <style>
 
   :root {
@@ -1687,7 +1690,7 @@
   <!-- Top Control Bar -->
   <header class="top-bar bk-header">
     <div class="bk-pager"><div class="page-combo-wrap" id="pageComboWrap">
-        <input type="text" id="pageInput" class="page-input" inputmode="numeric" value="صفحة 1" aria-label="رقم الصفحة أو السؤال" title="اكتب الرقم واضغط Enter أو افتح القائمة ▾">
+        <input type="text" id="pageInput" class="page-input" inputmode="numeric" value="" aria-label="رقم الصفحة أو السؤال" title="اكتب الرقم واضغط Enter أو افتح القائمة ▾">
         <button type="button" id="pageDropBtn" class="page-drop-btn" aria-label="قائمة الصفحات والأسئلة" title="اختيار من القائمة">▾</button>
         <div id="pageComboMenu" class="page-combo-menu" role="listbox"></div>
       </div></div>
@@ -1763,6 +1766,9 @@
   const TOC_ITEMS = [];
   const TOC_BADGE = {"req": "<span class=\"toc-badge req\">✓ مقرر<\/span>", "later": "<span class=\"toc-badge later\">⏳ غير مقرر<\/span>", "ex": "<span class=\"toc-badge ex\">✕ مستبعد<\/span>", "mixed": "<span class=\"toc-badge mixed\">◐ جزئي<\/span>"};
   const PAGES = [""];
+  /* the book itself is served from books/live/listening.html in a frame;
+     this page keeps no text of its own, so it must not paint an empty sheet */
+  const HAS_PAGES = PAGES.some((p) => p && p.trim());
   const EN_DICT = {};
   const QUESTIONS_TOTAL = 0;
   const UNIFIED_QUESTIONS_HTML = "";
@@ -1837,6 +1843,10 @@
   const audSpeedBtn = document.getElementById("audSpeedBtn");
 
   function syncPageComboDisplay() {
+    if (!HAS_PAGES && !QUESTIONS_TOTAL) {
+      if (document.activeElement !== pageInput) pageInput.value = "";
+      return;
+    }
     if (document.activeElement !== pageInput) {
       if (state.view === "questions") {
         pageInput.value = "سؤال " + state.qNum;
@@ -2898,7 +2908,14 @@
   applyVisualPrefs();
   updateAudioBarUI();
   applyLanguageMode(state.lang);
-  if (state.view === "questions") {
+  if (!HAS_PAGES && !QUESTIONS_TOTAL) {
+    /* nothing to paint here: the frame carries the book */
+    bookViewport.style.display = "none";
+    bookPage.innerHTML = "";
+    pageInput.value = "";
+    const shellPager = document.querySelector(".bk-header .bk-pager");
+    if (shellPager) shellPager.style.display = "none";
+  } else if (state.view === "questions") {
     openQuestionsView(state.qNum);
   } else {
     goToPage(state.page);

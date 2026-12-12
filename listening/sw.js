@@ -1,6 +1,6 @@
 /* الاستماع والتحدث: offline shell for this subject. Data and page images under
    books/pages/listening/ are cached by the root service worker. */
-var VERSION="r168-phonetics-sections";
+var VERSION="listening-r169";
 var CACHE="sub-"+VERSION;
 var FILES=["index.html"];   /* the assistant scripts are gone from these pages */
 self.addEventListener("install",function(e){
