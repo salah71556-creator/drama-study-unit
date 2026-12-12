@@ -2490,44 +2490,10 @@
       });
     }
 
-    /* the book's own reading controls live behind a bar we hide, so the drawer
-       carries them: dark mode, the language of the display, and the font size */
+    /* الإعدادات (الوضع الليلي، حجم الخط، لغة العرض) مكانها «الإعدادات» بس —
+       الدرج بقى لحاجات المادة. شوف subject-home.js: openSettings(). */
     var read = el('div', 'drawer-section');
     read.id = 'readingSection';
-    read.appendChild(el('div', 'section-label', '\u2699\uFE0F \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629'));
-
-    var darkRow = nav('\u{1F319} \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a', {
-      act: function () { toggleDark(darkRow); }
-    });
-    darkRow.id = 'row-dark';
-    read.appendChild(darkRow);
-
-    var langRow = nav('\u{1F310} \u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0636', {
-      act: function () { cycleLang(langRow); }
-    });
-    langRow.id = 'row-lang';
-    read.appendChild(langRow);
-
-    var fontBox = el('div', 'setting-row');
-    fontBox.appendChild(el('span', '', 'Aa \u062d\u062c\u0645 \u0627\u0644\u062e\u0637'));
-    var fc = el('div', 'font-controls');
-    var dec = el('button', '', '-'); dec.type = 'button';
-    dec.setAttribute('aria-label', '\u062a\u0635\u063a\u064a\u0631 \u0627\u0644\u062e\u0637');
-    var val = el('span', 'font-value', '');
-    var inc = el('button', '', '+'); inc.type = 'button';
-    inc.setAttribute('aria-label', '\u062a\u0643\u0628\u064a\u0631 \u0627\u0644\u062e\u0637');
-    /* the value sits between the two buttons, so the step is never a guess */
-    var names = { 'fs-sm': '\u0635\u063a\u064a\u0631', 'fs-md': '\u0645\u062a\u0648\u0633\u0637', 'fs-lg': '\u0643\u0628\u064a\u0631' };
-    function paintFont() {
-      var m = /\bfs-(sm|md|lg)\b/.exec(document.body.className || '');
-      val.textContent = names[m ? 'fs-' + m[1] : 'fs-md'];
-    }
-    paintFont();
-    dec.addEventListener('click', function () { clickIn('fontDecBtn') || clickIn('fontDownBtn'); setTimeout(paintFont, 120); });
-    inc.addEventListener('click', function () { clickIn('fontIncBtn') || clickIn('fontUpBtn'); setTimeout(paintFont, 120); });
-    fc.appendChild(dec); fc.appendChild(val); fc.appendChild(inc);
-    fontBox.appendChild(fc);
-    read.appendChild(fontBox);
 
     /* back to the book from a sub-section (the lab, the sound board, the rules) */
     var backRow = nav('\u{1F4D6} \u0627\u0644\u0643\u062a\u0627\u0628', {

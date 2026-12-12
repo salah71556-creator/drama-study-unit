@@ -166,6 +166,84 @@
       .catch(function () { return []; });
   }
 
+  /* ── الإعدادات: الوضع الليلي، حجم الخط، لغة العرض ─────────────────────
+     دي الحاجات اللي مش بتاعة المادة، فمكانها هنا مش في درج المادة. */
+  function openSettings() {
+    if (document.getElementById('shAa')) return;
+    var scrim = el('div', 'sh-aa-scrim'); scrim.id = 'shAaScrim';
+    var sheet = el('div', 'sh-aa'); sheet.id = 'shAa';
+    sheet.setAttribute('dir', 'rtl');
+    sheet.setAttribute('role', 'dialog');
+    var hd = el('div', 'sh-aa-hd');
+    hd.appendChild(el('b', '', 'الإعدادات'));
+    var x = el('button', 'sh-aa-x', '\u2715');
+    x.type = 'button'; x.setAttribute('aria-label', 'إغلاق');
+    hd.appendChild(x);
+    sheet.appendChild(hd);
+    function close() {
+      if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
+      if (scrim.parentNode) scrim.parentNode.removeChild(scrim);
+    }
+    x.addEventListener('click', close);
+    scrim.addEventListener('click', close);
+
+    function api() { return (window.STUDY_TOOLS && window.STUDY_TOOLS.settings) || null; }
+
+    /* حجم الخط */
+    var row = el('div', 'sh-aa-row');
+    var minus = el('button', 'sh-aa-b', 'A-'); minus.type = 'button';
+    minus.setAttribute('aria-label', 'تصغير الخط');
+    var lv = el('span', 'sh-aa-lv', '');
+    var plus = el('button', 'sh-aa-b', 'A+'); plus.type = 'button';
+    plus.setAttribute('aria-label', 'تكبير الخط');
+    function paintPx() {
+      var px = 17;
+      try { px = Math.round(parseFloat(getComputedStyle(document.body).fontSize)) || 17; } catch (e) {}
+      lv.textContent = px + 'px';
+    }
+    function step(d) {
+      var a = api();
+      if (a && a.fontStep) a.fontStep(d);
+      setTimeout(paintPx, 120);
+    }
+    minus.addEventListener('click', function () { step(-1); });
+    plus.addEventListener('click', function () { step(1); });
+    row.appendChild(minus); row.appendChild(lv); row.appendChild(plus);
+    sheet.appendChild(row);
+    paintPx();
+
+    /* الوضع الليلي */
+    var dark = el('button', 'sh-aa-item');
+    dark.type = 'button';
+    dark.id = 'shAaDark';
+    function paintDark() { dark.textContent = 'الوضع الليلي: ' + (isDark() ? 'مفتوح' : 'مقفول'); }
+    dark.addEventListener('click', function () { toggleDark(); paintDark(); });
+    paintDark();
+    sheet.appendChild(dark);
+
+    /* لغة العرض */
+    var a2 = api();
+    if (a2 && a2.cycleLang) {
+      var lang = el('button', 'sh-aa-item');
+      lang.type = 'button';
+      lang.id = 'shAaLang';
+      function paintLang() {
+        var v = 'ثنائي';
+        try { v = a2.lang() || 'ثنائي'; } catch (e) {}
+        lang.textContent = 'لغة العرض: ' + v;
+      }
+      lang.addEventListener('click', function () {
+        try { a2.cycleLang(); } catch (e) {}
+        setTimeout(paintLang, 160);
+      });
+      paintLang();
+      sheet.appendChild(lang);
+    }
+
+    document.body.appendChild(scrim);
+    document.body.appendChild(sheet);
+  }
+
   /* ── الشريط السفلي: أربع تابات ثابتة، بيختفي وقت التشغيل والقراءة ── */
   var TABS = [
     { id: 'home', label: 'الرئيسية', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
@@ -184,7 +262,7 @@
     { id: 'mine', label: 'كتبي', icon: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/>',
       act: function () { drawerRow('كتب'); } },
     { id: 'set', label: 'الإعدادات', icon: '<circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.51 1z"/>',
-      act: function () { if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open(); else drawerRow('إعدادات'); } }
+      act: function () { openSettings(); } }
   ];
   function drawerRow(match) {
     if (window.StudyDrawer && window.StudyDrawer.open) window.StudyDrawer.open();
