@@ -34,6 +34,8 @@
     'body.dark-mode .syllabus-badge-bar .spb-sub{color:#9CA6B5 !important}',
     'body.dark-mode .chapter-kicker{color:#E2B857 !important}',
     'body.dark-mode .chapter-banner{border-bottom-color:#8A6D2F !important}',
+    /* الفهرس: قائمة بعرض الشاشة تحت الشريط، مش 265px تطلع بره 320 */
+    '#tocMenu{position:fixed !important;inset-inline-start:12px !important;inset-inline-end:12px !important;top:56px !important;width:auto !important;max-width:none !important;min-width:0 !important}',
     /* كل هدف لمس في الكتاب ≥ 44×44 من غير ما المقاس الظاهر يكبر */
     '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}'
   ].join('');
