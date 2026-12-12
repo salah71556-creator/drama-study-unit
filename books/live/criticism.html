@@ -1799,7 +1799,7 @@
     rate: 0.5,
     repeatTarget: 1,
     highlights: [],
-    qHighlights: ""
+    qHighlights: []
   };
 
   try {
@@ -1815,7 +1815,7 @@
       if (typeof saved.darkMode === "boolean") state.darkMode = saved.darkMode;
       if (typeof saved.rate === "number" && saved.rate >= 0.5 && saved.rate <= 2.0) state.rate = saved.rate;
       if (Array.isArray(saved.highlights)) state.highlights = saved.highlights;
-      if (typeof saved.qHighlights === "string") state.qHighlights = saved.qHighlights;
+      if (Array.isArray(saved.qHighlights)) state.qHighlights = saved.qHighlights;
     }
   } catch (e) {}
 
@@ -2530,9 +2530,14 @@
     if (!selectedText) return;
 
     if (state.view === "questions") {
+      const occurrence = computeOccurrenceIndex(selectedText, range);
       unwrapMarksInsideRange(range);
-      wrapRangeWithColor(range, color);
-      state.qHighlights = bookPage.innerHTML;
+      applySavedHighlightItem({ text: selectedText, occurrence: occurrence, color: color });
+      const qn = questionNumOf(range.startContainer);
+      state.qHighlights = state.qHighlights.filter(
+        h => !(h.q === qn && h.text === selectedText && (h.occurrence || 0) === occurrence)
+      );
+      state.qHighlights.push({ q: qn, text: selectedText, occurrence: occurrence, color: color });
       saveState();
       sel.removeAllRanges();
       hlToolbar.classList.remove("visible");
@@ -2575,7 +2580,10 @@
     unwrapMarksInsideRange(range);
 
     if (state.view === "questions") {
-      state.qHighlights = bookPage.innerHTML;
+      const qn = questionNumOf(range.startContainer);
+      state.qHighlights = state.qHighlights.filter(
+        h => !(h.q === qn && selectedText && (h.text.includes(selectedText) || selectedText.includes(h.text)))
+      );
       saveState();
     } else if (selectedText) {
       state.highlights = state.highlights.filter(
@@ -2624,6 +2632,32 @@
       if (ancestorMark && ancestorMark.getAttribute("data-color") === item.color) return;
       wrapRangeWithColor(r, item.color);
     } catch (e) {}
+  }
+
+  /* السؤال اللي جواه النص المحدد — التظليل بيتخزن مربوط بالسؤال مش بصفحة كاملة */
+  function questionNumOf(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    var card = el && el.closest ? el.closest(".q-card") : null;
+    return card ? Number(card.getAttribute("data-qnum")) || 0 : 0;
+  }
+
+  var qHlApplied = {};
+  function restoreQuestionHighlights() {
+    if (!Array.isArray(state.qHighlights) || !state.qHighlights.length) return;
+    state.qHighlights.forEach(function (h) {
+      if (!h || !h.text) return;
+      var key = h.q + "|" + (h.occurrence || 0) + "|" + h.text;
+      if (qHlApplied[key]) return;
+      var card = h.q ? document.getElementById("q-card-" + h.q) : null;
+      if (h.q && !card) return;
+      var marked = false;
+      bookPage.querySelectorAll("mark.user-hl").forEach(function (m) {
+        if (m.textContent.indexOf(h.text) === 0) marked = true;
+      });
+      if (marked) { qHlApplied[key] = true; return; }
+      applySavedHighlightItem(h);
+      qHlApplied[key] = true;
+    });
   }
 
   function restorePageHighlights() {
@@ -2858,6 +2892,7 @@
       });
       QB.list.appendChild(QB.more);
     }
+    try { restoreQuestionHighlights(); } catch (e) {}
   }
 
   function qbInstall() {
@@ -2929,10 +2964,10 @@
         qbRender(true);
         try { enhanceEnglishBlocks(); } catch (e) {}
       } catch (e) {
-        bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+        bookPage.innerHTML = UNIFIED_QUESTIONS_HTML;
         enhanceEnglishBlocks();
       }
-    })(state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML);
+    })(UNIFIED_QUESTIONS_HTML);
     try { qbInstall(); } catch (e) {}
     updateActiveIndicators();
     syncHideAnswersUI();

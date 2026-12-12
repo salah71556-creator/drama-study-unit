@@ -1899,7 +1899,7 @@
     clone.querySelectorAll(".active-reading").forEach((el) => el.classList.remove("active-reading"));
     clone.querySelectorAll(".jump-flash").forEach((el) => el.classList.remove("jump-flash"));
     if (state.view === "questions") {
-      state.qHighlights = clone.innerHTML;
+      state.qHighlights = "";
     } else {
       state.highlights[String(state.page)] = clone.innerHTML;
     }
@@ -2156,10 +2156,10 @@ function openQuestionsView(scrollToQNum) {
     saveState();
 
     try {
-      qbPaint(state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML);
+      qbPaint(UNIFIED_QUESTIONS_HTML);
       qbInstall();
     } catch (err) {
-      bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+      bookPage.innerHTML = UNIFIED_QUESTIONS_HTML;
     }
     enhanceEnglishElements();
     updateActiveIndicators();

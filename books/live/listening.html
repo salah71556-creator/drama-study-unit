@@ -2606,7 +2606,7 @@
     if (state.view === "questions") {
       unwrapMarksInsideRange(range);
       wrapRangeWithColor(range, color);
-      state.qHighlights = bookPage.innerHTML;
+      state.qHighlights = "";
       saveState();
       sel.removeAllRanges();
       hlToolbar.classList.remove("visible");
@@ -2649,7 +2649,7 @@
     unwrapMarksInsideRange(range);
 
     if (state.view === "questions") {
-      state.qHighlights = bookPage.innerHTML;
+      state.qHighlights = "";
       saveState();
     } else if (selectedText) {
       state.highlights = state.highlights.filter(
@@ -2953,10 +2953,10 @@ function openQuestionsView(scrollToQNum) {
     saveState();
 
     try {
-      qbPaint(state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML);
+      qbPaint(UNIFIED_QUESTIONS_HTML);
       qbInstall();
     } catch (err) {
-      bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+      bookPage.innerHTML = UNIFIED_QUESTIONS_HTML;
     }
     enhanceEnglishBlocks();
     fixQuestionHeaders();

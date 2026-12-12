@@ -2755,7 +2755,7 @@
     clone.querySelectorAll(".active-reading").forEach((el) => el.classList.remove("active-reading"));
     clone.querySelectorAll(".jump-flash").forEach((el) => el.classList.remove("jump-flash"));
     if (state.view === "questions") {
-      state.qHighlights = clone.innerHTML;
+      state.qHighlights = "";
     } else if (state.view === "quizzes") {
       state.quizHighlights = clone.innerHTML;
     } else {
@@ -3044,10 +3044,10 @@
         qbRender(true);
         try { enhanceEnglishElements(); } catch (e) {}
       } catch (e) {
-        bookPage.innerHTML = fixBidiParens(state.qHighlights ? state.qHighlights : EXTRA("qHtml"));
+        bookPage.innerHTML = fixBidiParens(EXTRA("qHtml"));
         enhanceEnglishElements();
       }
-    })(state.qHighlights ? state.qHighlights : EXTRA("qHtml"));
+    })(EXTRA("qHtml"));
     try { qbInstall(); } catch (e) {}
     updateActiveIndicators();
     syncHideAnswersUI();
