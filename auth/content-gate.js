@@ -21,6 +21,11 @@
     try { return window.STUDY_GATE_ENABLED === true || /[?&]gate=1\b/.test(location.search); } catch (e) { return false; }
   })();
 
+  /* البوابة مقفولة = الملف ده مايعملش أي حاجة خالص. كان بيرجع قبل start() بس،
+     بعد ما كان لافّ window.fetch — فأي طلب لملف محتوى أو للمساعد كان بيطلع
+     شريط «سجّل دخولك» لطالب مش محتاج تسجيل، والباب مقفول. */
+  if (!ON) return;
+
   /* the Worker that holds the files, and the assistant */
   var API = 'https://study-books-next.salah-study.workers.dev';
   var AI = 'https://study-ai-next.salah-study.workers.dev';
