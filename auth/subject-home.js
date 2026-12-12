@@ -200,17 +200,27 @@
     document.addEventListener('play', function () { bar.classList.add('hide'); }, true);
     document.addEventListener('pause', function () { bar.classList.remove('hide'); }, true);
     document.addEventListener('ended', function () { bar.classList.remove('hide'); }, true);
+    /* «في القراءة» = صفحة الكتاب مفتوحة في الصفحات الجديدة، أو sh-reading في
+       الخمس مواد القديمة (الكتاب فيها مش لوحة #p-book). قبل كده الشريط كان
+       بيختفي في الدراما ويفضل ظاهر في الاستماع/المهارات/الترجمة/المقال/الصوتيات. */
+    function inReading() {
+      var pb = document.getElementById('p-book');
+      return !!((pb && pb.classList.contains('on')) || document.body.classList.contains('sh-reading'));
+    }
     document.addEventListener('touchstart', function () {
-      var reading = document.getElementById('p-book');
-      if (reading && reading.classList.contains('on')) return;
+      if (inReading()) return;
       bar.classList.remove('hide');
     }, { passive: true });
     var pBook = document.getElementById('p-book');
-    if (pBook && window.MutationObserver) {
-      new MutationObserver(function () {
-        bar.classList.toggle('hide', pBook.classList.contains('on'));
-      }).observe(pBook, { attributes: true, attributeFilter: ['class'] });
+    if (window.MutationObserver) {
+      if (pBook) {
+        new MutationObserver(function () { bar.classList.toggle('hide', inReading()); })
+          .observe(pBook, { attributes: true, attributeFilter: ['class'] });
+      }
+      new MutationObserver(function () { bar.classList.toggle('hide', inReading()); })
+        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
+    bar.classList.toggle('hide', inReading());
   }
   /* العدّاد الوحيد على صفحة المادة: كبسولة 64×32 في البار، رقمها من الكتاب
      اللي جوه الإطار، والضغط عليها بيروح لخانة رقم الصفحة نفسها. */

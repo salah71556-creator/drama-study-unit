@@ -2602,21 +2602,27 @@
     if (l) l.value = s.lang;
   }
 
+  /* فتح درج المادة من أي مكان (منها بوابة المحتوى: «سجّل دخولك»).
+     بتشتغل حتى لو الدرج لسه ما اتبناش، وبترجّع true/false. */
   function open() {
-    build();
+    if (!DRW || !BD) build();
+    if (!DRW || !BD) return false;
     try { if (window.StudyMenu && window.StudyMenu.mount) window.StudyMenu.mount(DRW, '#readingSection'); } catch (e) {}
     clearBookBar();
     sync();
     BD.classList.add('open');
     DRW.classList.add('open');
     document.body.classList.add('course-drawer-open');
+    return true;
   }
   function close() {
     if (BD) BD.classList.remove('open');
     if (DRW) DRW.classList.remove('open');
     document.body.classList.remove('course-drawer-open');
   }
-  window.StudyDrawer = { open: open, close: close };
+  window.StudyDrawer = { open: open, close: close, isOpen: function () { return !!(DRW && DRW.classList.contains('open')); } };
+  /* اسم واضح لوكيل الحساب وبوابة المحتوى */
+  window.openCourseDrawer = open;
 
   function boot() {
     if (ready) return;
