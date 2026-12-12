@@ -1423,6 +1423,19 @@
     }
   }
 
+  /* اسم مقروء للملف اللي بيتنزل: من عنوان العنصر، مش من الهاش */
+  function fileLabel(v, ext) {
+    var raw = String((v && (v.title || v.section)) || '');
+    raw = raw.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, ' ');
+    raw = raw.split('|')[0];
+    var sp = splitNum(raw);
+    var base = (sp.text || raw).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (sp.num) base = base + ' - ' + sp.num;
+    if (!base) base = 'المادة';
+    if (base.length > 48) base = base.slice(0, 48).trim();
+    return base + '.' + (ext || 'mp4');
+  }
+
   function openPlayer(v) {
     var list = MEDIA.videos, index = list.indexOf(v);
     var old = document.getElementById('videoSheet');
@@ -1494,9 +1507,21 @@
       caches.open(VID_CACHE).then(function (c) {
         return fetch(videoUrl(v.id), { cache: 'no-store' }).then(function (r) {
           if (!r.ok) throw new Error('http' + r.status);
+          var ctype = r.headers.get('content-type') || 'video/mp4';
+          var declared = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+          var fname = fileLabel(v, /pdf/i.test(ctype) ? 'pdf' : /audio/i.test(ctype) ? 'm4a' : 'mp4');
+          /* الهيدرز لازم ASCII: الاسم العربي بيتكتب بصيغة RFC 5987 */
+          var asciiName = fname.replace(/[^\x20-\x7E]/g, '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!/[A-Za-z0-9]/.test(asciiName)) asciiName = 'media-' + Date.now() + (/pdf/i.test(ctype) ? '.pdf' : /audio/i.test(ctype) ? '.m4a' : '.mp4');
+          var disp = 'attachment; filename="' + asciiName + '"; filename*=UTF-8\'\'' + encodeURIComponent(fname);
           if (!r.body || !r.body.getReader) {
             return r.blob().then(function (b) {
-              return c.put(videoUrl(v.id), new Response(b)).then(function () { return { size: b.size }; });
+              return c.put(videoUrl(v.id), new Response(b, { headers: {
+                'Content-Type': ctype,
+                'Content-Length': String(b.size),
+                'Accept-Ranges': 'bytes',
+                'Content-Disposition': disp
+              } })).then(function () { return { size: b.size, blob: b, type: ctype, expected: declared || v.size || 0 }; });
             });
           }
           var reader = r.body.getReader(), chunks = [];
@@ -1510,17 +1535,35 @@
             });
           }
           return pump().then(function () {
-            var blob = new Blob(chunks, { type: r.headers.get('content-type') || 'video/mp4' });
-            return c.put(videoUrl(v.id), new Response(blob)).then(function () { return { size: blob.size }; });
+            var blob = new Blob(chunks, { type: ctype });
+            return c.put(videoUrl(v.id), new Response(blob, { headers: {
+              'Content-Type': ctype,
+              'Content-Length': String(blob.size),
+              'Accept-Ranges': 'bytes',
+              'Content-Disposition': disp
+            } })).then(function () { return { size: blob.size, blob: blob, type: ctype, expected: declared || v.size || 0 }; });
           });
         });
       }).then(function (res) {
-        if (v.size && Math.abs(res.size - v.size) > 1024) throw new Error('size');
+        /* الناقص بس هو اللي غلط: مقارنة بالطول اللي الرد نفسه قاله، مش برقم
+           الـAPI اللي ممكن يكون لحجم النسخة الأصلية قبل الضغط */
+        if (res.expected && res.size < res.expected - 1024) throw new Error('short');
+        /* الملف بيتحفظ باسم مقروء، مش بهاش */
+        if (res.blob && window.URL && URL.createObjectURL) {
+          try {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(res.blob);
+            a.download = fileLabel(v, /pdf/i.test(res.type || '') ? 'pdf' : /audio/i.test(res.type || '') ? 'm4a' : 'mp4');
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+          } catch (e) {}
+        }
         note.textContent = '\u062a\u0645. \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0628\u0642\u0649 \u0645\u062a\u062e\u0632\u0646.';
         dl.textContent = '\u2B07\uFE0F \u0646\u0632\u0651\u0644 \u0644\u0644\u0645\u0634\u0627\u0647\u062f\u0629 \u0623\u0648\u0641\u0644\u0627\u064a\u0646 (' + fmtSize(v.size) + ')';
         dl.disabled = false;
         refresh();
-      }).catch(function () {
+      }).catch(function (err) {
         note.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0646\u0632\u0644\u0647 \u062f\u0644\u0648\u0642\u062a\u064a.';
         dl.textContent = '\u2B07\uFE0F \u0646\u0632\u0651\u0644 \u0644\u0644\u0645\u0634\u0627\u0647\u062f\u0629 \u0623\u0648\u0641\u0644\u0627\u064a\u0646 (' + fmtSize(v.size) + ')';
         dl.disabled = false;

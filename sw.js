@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r224-nums";
+var VERSION="r225-media";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js","auth/install.js","auth/install.css","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
@@ -33,20 +33,79 @@ function isMedia(url){
   }catch(err){}
   return false;
 }
+/* ── الوسائط: الهيدرز بتفضل زي ما هي، والـ206 مايتخزنش ─────────────────
+   الكاش API بيرفض يخزن رد 206 (Partial Content) وبيرمي استثناء، والنتيجة
+   إن الفيديو بينزل من الأول كل مرة. وكمان لما بنرد من نسخة مخزنة، لازم
+   نحافظ على Content-Type وإلا المتصفح يسمّي الملف .bin ويبقى مش معروف.
+   ولو فيه نسخة كاملة مخزنة، طلب الـRange بيتقطع منها هنا بدل ما نروح للشبكة
+   (سفاري بيفشل لو رجّعنا 200 لطلب Range). */
+function mediaHeaders(resp,fallbackType){
+  var h={};
+  if(resp&&resp.headers){
+    ["content-type","content-disposition","content-length","accept-ranges","etag","last-modified","cache-control"].forEach(function(k){
+      var v=resp.headers.get(k);
+      if(v)h[k]=v;
+    });
+  }
+  if(!h["content-type"]&&fallbackType)h["content-type"]=fallbackType;
+  if(!h["accept-ranges"])h["accept-ranges"]="bytes";
+  return h;
+}
+function guessType(url){
+  /* مسارات الوركر من غير امتداد: /videos/<id> و /audio/<id> و /slides/<id> */
+  if(/\/videos\//.test(url))return "video/mp4";
+  if(/\/audio\//.test(url))return "audio/mp4";
+  if(/\/slides\//.test(url))return "application/pdf";
+  if(/\.pdf(\?|$)/i.test(url))return "application/pdf";
+  if(/\.(mp3|m4a|aac|wav)(\?|$)/i.test(url))return "audio/mp4";
+  if(/\.(mp4|m4v)(\?|$)/i.test(url))return "video/mp4";
+  if(/\.webp(\?|$)/i.test(url))return "image/webp";
+  return "application/octet-stream";
+}
+function sliceFrom(full,rangeHeader){
+  return full.blob().then(function(blob){
+    var size=blob.size;
+    var m=/bytes=(\d*)-(\d*)/.exec(rangeHeader||"");
+    var start=m&&m[1]?parseInt(m[1],10):0;
+    var end=m&&m[2]?parseInt(m[2],10):size-1;
+    if(!m||isNaN(start)||start<0)start=0;
+    if(isNaN(end)||end>=size)end=size-1;
+    if(end<start)end=start;
+    var part=blob.slice(start,end+1,blob.type||guessType(full.url||""));
+    var h=mediaHeaders(full,guessType(full.url||""));
+    h["content-range"]="bytes "+start+"-"+end+"/"+size;
+    h["content-length"]=String(end-start+1);
+    return new Response(part,{status:206,statusText:"Partial Content",headers:h});
+  });
+}
+function mediaFetch(r){
+  var range=r.headers.get("range");
+  return caches.open(MEDIA_CACHE).then(function(c){
+    return c.match(r.url,{ignoreSearch:false}).then(function(hit){
+      if(hit){
+        /* نسخة كاملة على الجهاز: بنرد منها، وبنقطع الـRange هنا */
+        if(range&&hit.status===200)return sliceFrom(hit,range).catch(function(){return hit;});
+        /* المحتوى بيرجع زي ما هو: النوع محفوظ، والمتصفح بياخد الامتداد منه */
+        return hit;
+      }
+      return fetch(r).then(function(resp){
+        /* 206 مايتخزنش أبدًا؛ والكامل بس هو اللي بيتخزن، بهيدرزه */
+        if(resp&&resp.status===200&&resp.type!=="opaque"){
+          var copy=resp.clone();
+          try{c.put(r.url,copy);}catch(err){}
+        }
+        return resp;
+      }).catch(function(){return Response.error();});
+    });
+  }).catch(function(){return Response.error();});
+}
+
 self.addEventListener("fetch",function(e){
   var r=e.request;
   if(r.method!=="GET")return;
   /* stream=1 معناه المستخدم قال «شغّلها من غير ما تخزنها» (بيانات موبايل) */
   if(isMedia(r.url) && r.url.indexOf("stream=1")<0){
-    e.respondWith(caches.open(MEDIA_CACHE).then(function(c){
-      return c.match(r.url,{ignoreSearch:false}).then(function(hit){
-        if(hit)return hit;
-        return fetch(r).then(function(resp){
-          if(resp&&resp.ok&&resp.type!=="opaque")c.put(r.url,resp.clone());
-          return resp;
-        }).catch(function(){return new Response("offline",{status:503});});
-      });
-    }));
+    e.respondWith(mediaFetch(r));
     return;
   }
   var key=relKey(r.url);
@@ -55,7 +114,7 @@ self.addEventListener("fetch",function(e){
      معاينة بتوصل جديدة مهما كان الكاش اللي على الجهاز */
   if (r.url.indexOf("?") >= 0) {
     e.respondWith(fetch(new Request(r.url, { cache: "no-store" })).catch(function () {
-      return new Response("offline", { status: 503 });
+      return Response.error();
     }));
     return;
   }
