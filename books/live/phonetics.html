@@ -3695,7 +3695,7 @@
     if (state.section === "lab") {
       pageInput.value = `تمرين ${state.labIdx + 1}`;
       pageComboMenu.innerHTML = LAB_EXERCISES.map((ex, i) => `
-        <button type="button" class="page-combo-item ${i === state.labIdx ? 'active' : ''}" data-jump="${i}">
+        <button type="button" class="page-combo-item ${i === state.labIdx ? 'active' : ''}" data-val="${i}" data-jump="${i}">
           ${i + 1}. ${ex.word} ${state.labSolved[i] ? '✅' : (state.labWrong[i] ? '❌' : '')}
         </button>
       `).join("");
@@ -3703,14 +3703,14 @@
       const mIdx = Math.max(0, SYS_MODULES.findIndex(m => m.id === state.sysMod));
       pageInput.value = `وحدة ${mIdx + 1}`;
       pageComboMenu.innerHTML = SYS_MODULES.map((m, i) => `
-        <button type="button" class="page-combo-item ${i === mIdx ? 'active' : ''}" data-jumpsys="${m.id}">
+        <button type="button" class="page-combo-item ${i === mIdx ? 'active' : ''}" data-val="${i}" data-jumpsys="${m.id}">
           ${m.title}
         </button>
       `).join("");
     } else {
       pageInput.value = `صفحة ${state.page + 1}`;
       pageComboMenu.innerHTML = PAGES.map((_, i) => `
-        <button type="button" class="page-combo-item ${i === state.page ? 'active' : ''}" data-jump="${i}">
+        <button type="button" class="page-combo-item ${i === state.page ? 'active' : ''}" data-val="${i}" data-jump="${i}">
           صفحة ${i + 1}
         </button>
       `).join("");

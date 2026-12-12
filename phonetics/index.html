@@ -4383,8 +4383,6 @@ document.addEventListener("click",function(e){
 })();
 
 </script>
-<script src="../study-audio.js?v=10" defer></script>
-<script src="../study-tap.js?v=1" defer></script>
 <script>
 /* original-book chapters inside the index menu: the file holds the page offset of each chapter,
    and the overlay scrolls to that child. Nothing here changes the book itself. */
@@ -4455,21 +4453,56 @@ document.addEventListener("click",function(e){
 <script src="../auth/book-chrome.js"></script>
 <script src="../auth/course-drawer.js"></script>
 <script>
-/* the drawer's rows, wired to this page's own controls */
-window.STUDY_TOOLS = {
-  shelf: function () { location.href = new URL('../', location.href).href; },
-  questions: function () { BookChrome.click('questionsBtn'); },
-  index: function () { BookChrome.openMenu('toc'); },
-  words: function () { if (window.StudyAssistant) StudyAssistant.vocab(); },
-  original: function () { BookChrome.click('pbkOpen'); },
-  settings: {
-    dark: function () { return document.body.classList.contains('dark') || document.body.classList.contains('dark-mode') || document.body.classList.contains('dk'); },
-    setDark: function () { BookChrome.click('themeBtn'); },
-    fontStep: function (d) { BookChrome.click(d < 0 ? 'fontDecBtn' : 'fontIncBtn'); },
-    lang: function () { return BookChrome.langLabel(); },
-    cycleLang: function () { BookChrome.cycleLang(); }
+/* the drawer's rows, wired to the book in the frame: the book's own bar is
+   hidden behind ours, so its theme, font and language controls are the ones
+   that count, and the questions are the book's own exercises file */
+window.STUDY_TOOLS = (function () {
+  function bookDoc() {
+    var f = document.getElementById('bkLiveBook');
+    try { return f ? f.contentDocument : null; } catch (e) { return null; }
   }
-};
+  function inBook(id) {
+    var d = bookDoc(), b = d && d.getElementById(id);
+    if (b) { b.click(); return true; }
+    return false;
+  }
+  function langItems() {
+    var d = bookDoc();
+    return d ? [].slice.call(d.querySelectorAll('#langMenu .menu-item')) : [];
+  }
+  function swapTo(name) {
+    var f = document.getElementById('bkLiveBook');
+    if (!f) return false;
+    var cur = f.getAttribute('src') || '';
+    var back = cur.indexOf(name) >= 0;
+    f.setAttribute('src', new URL('../books/live/' + (back ? 'phonetics.html' : name), location.href).href);
+    return true;
+  }
+  return {
+    shelf: function () { location.href = new URL('../', location.href).href; },
+    questions: function () { return swapTo('phonetics-questions.html'); },
+    index: function () { return BookChrome.openMenu('toc'); },
+    words: function () { if (window.StudyAssistant) StudyAssistant.vocab(); },
+    original: function () { return BookChrome.click('pbkOpen'); },
+    settings: {
+      dark: function () { var d = bookDoc(); return !!(d && d.body.classList.contains('dark-mode')); },
+      setDark: function () { return inBook('themeBtn') || BookChrome.click('themeBtn'); },
+      fontStep: function (step) { return inBook(step < 0 ? 'fontDecBtn' : 'fontIncBtn') || BookChrome.click(step < 0 ? 'fontDecBtn' : 'fontIncBtn'); },
+      lang: function () {
+        var on = langItems().filter(function (b) { return b.classList.contains('active'); })[0];
+        return on ? on.textContent.replace(/[✓\s]+$/, '').trim() : BookChrome.langLabel();
+      },
+      cycleLang: function () {
+        var items = langItems();
+        if (!items.length) return BookChrome.cycleLang();
+        var cur = -1;
+        for (var i = 0; i < items.length; i++) if (items[i].classList.contains('active')) cur = i;
+        items[(cur + 1) % items.length].click();
+        return true;
+      }
+    }
+  };
+})();
 </script>
 <script src="../auth/site-footer.js"></script>
 </body>
