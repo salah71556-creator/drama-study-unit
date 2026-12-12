@@ -355,6 +355,9 @@
           var self = this;
           var hit = locked(v);
           if (!hit) return d.set.call(self, v);
+          /* العنصر ده اتغلّف: sweep مايعيدش يضبط src بتاعه، وإلا بيتحمّل مرتين
+             (مرة من الرابط العام ومرة من الـWorker) */
+          try { self.__gateHandled = 1; } catch (e) {}
           token().then(function (t) {
             if (!t) return d.set.call(self, v);
             d.set.call(self, withToken(hit, t, inPath && hit.kind === 'site'));
@@ -369,9 +372,11 @@
     var list = (root || document).querySelectorAll('img,iframe,video,audio,source');
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
+      if (el.__gateHandled) continue;
       var raw = el.getAttribute('src');
       if (!raw) continue;
       if (!locked(raw)) continue;
+      try { el.__gateHandled = 1; } catch (e) {}
       try { el.src = raw; } catch (e) {}
     }
   }
