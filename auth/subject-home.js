@@ -62,19 +62,9 @@
         cb(fromDrawer()); return;          /* الفهرس لسه مجاش: بنقرا من الدرج */
       }
       var groups = [].slice.call(d.querySelectorAll('.toc-group-header'));
-      var units = [];
-      groups.forEach(function (g) {
-        var t = (g.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!t) return;
-        if (!/مقرر/.test((g.querySelector('.toc-badge-in') || {}).textContent || '★ مقرر')) return;
-        var m = t.match(/الوحدة\s+(الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|\d+)/);
-        if (!m) return;                       /* المقرر نفسه والقواميس مش وحدات */
-        var name = t.replace(/^★\s*/, '').replace(/\s*\(.*?\)\s*$/, '').trim();
-        units.push({ name: name, n: m[1] });
-      });
-      var ORD = { 'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6, 'السابعة': 7, 'الثامنة': 8, 'التاسعة': 9, 'العاشرة': 10 };
-      units.forEach(function (u) { u.o = ORD[u.n] || (parseInt(u.n, 10) || 99); });
-      units.sort(function (a, b) { return a.o - b.o; });
+      var titles = groups.map(function (g) { return g.textContent; });
+      var units = parseUnits(titles);
+      if (!units.length) { cb(fromDrawer()); return; }
       cb(units);
     })();
   }
@@ -82,27 +72,63 @@
      موضوع الوحدة لوحده. كل المواد بنفس الشكل. */
   var ORD_N = { 'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6, 'السابعة': 7, 'الثامنة': 8, 'التاسعة': 9, 'العاشرة': 10 };
   function unitTopic(u) {
-    var t = String(u.name || '').replace(/^★\s*/, '');
-    t = t.replace(/الوحدة\s+(الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|\d+)\s*[:：-]?\s*/, '');
-    return t.trim() || String(u.name || '').trim();
+    var t = String(u.name || '').replace(/^★\s*/, '').trim();
+    t = t.replace(UNIT_RE, '').replace(/^[:：\-–—]\s*/, '');
+    t = t.replace(/\s*\((?:Unit|Lecture|Chapter)[^)]*\)\s*$/i, '').trim();
+    return t || String(u.name || '').trim();
   }
   function unitNum(u) { return ORD_N[u.n] || parseInt(u.n, 10) || u.o || 0; }
+  /* الوحدات بأي تسمية بيسميها الكتاب: وحدة / محاضرة / فصل. الرقم من الكلمة
+     الترتيبية نفسها (الوحدة الثانية = 2) مش من ترتيب الصف، عشان الترقيم يتبع
+     الكتاب مش ترتيب القائمة. */
+  var ORD_W = { 'الأولى': 1, 'الاولى': 1, 'الأول': 1, 'التانية': 2, 'الثانية': 2, 'الثاني': 2, 'الثالثة': 3, 'الثالث': 3,
+    'الرابعة': 4, 'الرابع': 4, 'الخامسة': 5, 'الخامس': 5, 'السادسة': 6, 'السادس': 6, 'السابعة': 7, 'السابع': 7,
+    'الثامنة': 8, 'الثامن': 8, 'التاسعة': 9, 'التاسع': 9, 'العاشرة': 10, 'العاشر': 10,
+    'أولاً': 1, 'اولا': 1, 'ثانياً': 2, 'ثانيا': 2, 'ثالثاً': 3, 'ثالثا': 3, 'رابعاً': 4, 'رابعا': 4 };
+  var ORD_ANY = Object.keys(ORD_W).join('|');
+  var UNIT_RE = new RegExp('(?:الوحدة|المحاضرة|الفصل|الجزء|Unit|Lecture|Chapter)\\s*[#:]?\\s*(' + ORD_ANY + '|\\d+)', 'i');
+  var PLAIN_ORD = new RegExp('^(' + ORD_ANY + ')\\s*[:：]', 'i');
+  var NOT_UNIT = /(خريطة المقرر|مدخل|بنك الأسئلة|قواميس|قاموس|دليل|فهرس|غلاف|مقدمة الكتاب|البداية|الكتاب الأصلي|صور الصفحات|الجزء الناقص|مراجعة نهائية)/;
+  function parseUnits(titles) {
+    var out = [], seq = 0;
+    titles.forEach(function (raw) {
+      var t = String(raw || '').replace(/\s+/g, ' ').replace(/^★\s*/, '').trim();
+      if (!t || NOT_UNIT.test(t)) return;
+      var m = t.match(UNIT_RE), n = 0, kind = 'الوحدة';
+      if (m) {
+        kind = (/المحاضرة|Lecture/i.test(m[0]) ? 'المحاضرة' : /الفصل|Chapter/i.test(m[0]) ? 'الفصل' : /الجزء/.test(m[0]) ? 'الجزء' : 'الوحدة');
+        n = ORD_W[m[1]] || parseInt(m[1], 10) || 0;
+      } else {
+        var p = t.match(PLAIN_ORD);            /* «أولاً: …» عند الترجمة */
+        if (!p) return;                        /* مش وحدة ولا قسم مرقّم: صف فرعي */
+        n = ORD_W[p[1]] || 0;
+        kind = 'القسم';
+      }
+      if (!n) { seq += 1; n = seq; } else { seq = n; }
+      if (out.some(function (x) { return x.o === n; })) return;
+      out.push({ name: t, n: String(n), o: n, kind: kind });
+    });
+    out.sort(function (a, b) { return a.o - b.o; });
+    /* مادة مفيهاش تسمية «وحدة/محاضرة/فصل»: بناخد كل الأقسام المهمة بترتيبها،
+       أحسن من إن الطالب ميشوفش أي تقسيم للمنهج */
+    if (out.length < 2) {
+      out = [];
+      var k = 0;
+      titles.forEach(function (raw) {
+        var t2 = String(raw || '').replace(/\s+/g, ' ').replace(/^★\s*/, '').trim();
+        if (!t2 || NOT_UNIT.test(t2)) return;
+        k += 1;
+        out.push({ name: t2, n: String(k), o: k, kind: 'القسم' });
+      });
+    }
+    return out;
+  }
   /* نفس الوحدات اللي في الدرج: مصدر تاني خفيف لو فهرس الإطار لسه بيتحمّل */
   function fromDrawer() {
     var d = document.getElementById('courseDrawer');
     if (!d) return [];
-    var rows = [].slice.call(d.querySelectorAll('.nav-item, .drawer-row, button'));
-    var out = [], ORD = { 'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6, 'السابعة': 7, 'الثامنة': 8, 'التاسعة': 9, 'العاشرة': 10 };
-    rows.forEach(function (r) {
-      var tx = (r.textContent || '').replace(/\s+/g, ' ').trim();
-      var m = tx.match(/الوحدة\s+(الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|\d+)/);
-      if (!m) return;
-      var n = ORD[m[1]] || parseInt(m[1], 10);
-      if (!n || out.some(function (x) { return x.o === n; })) return;
-      out.push({ name: tx, n: m[1], o: n });
-    });
-    out.sort(function (a, b) { return a.o - b.o; });
-    return out;
+    var rows = [].slice.call(d.querySelectorAll('.nav-item, .drawer-row'));
+    return parseUnits(rows.map(function (r) { return r.textContent; }));
   }
   function count(list) { return list && list.length ? list.length : 0; }
   function fetchList(kind, subject) {
@@ -516,7 +542,11 @@
     buildCounter();
     buildDock();
 
-    readToc(function (units) {
+    var unitsHost = el('div', 'sh-acc-body');
+    unitsHost.id = 'shUnits';
+    unitsBox.appendChild(unitsHost);
+    function renderUnits(units) {
+      unitsHost.innerHTML = '';
       note.remove();
       if (!units.length) {
         var emp = el('div', 'sh-empty');
@@ -526,23 +556,29 @@
         emp.appendChild(el('p', '', 'الفهرس لسه مجاش. جرّب تحدّثه، ولو فضل فاضي افتح الكتاب مرة.'));
         var eb = el('button', '', 'تحديث الفهرس');
         eb.type = 'button';
-        eb.addEventListener('click', function () { location.reload(); });
+        eb.addEventListener('click', function () {
+          eb.disabled = true;
+          eb.textContent = 'بحدث…';
+          var box = document.getElementById('shUnits');
+          if (box) { box.innerHTML = '<div class="sh-note">بقرا الفهرس…</div>'; }
+          readToc(function (u2) { renderUnits(u2); });
+        });
         emp.appendChild(eb);
-        unitsBox.appendChild(emp);
+        unitsHost.appendChild(emp);
         return;
       }
       units.forEach(function (u, i) {
         var box = el('div', 'sh-unit' + (i === 0 ? ' open' : ''));
         var sum = el('button', 'sh-sum');
         sum.type = 'button';
-        sum.appendChild(el('span', 'sh-num', String(i + 1)));
+        sum.appendChild(el('span', 'sh-num', String(unitNum(u))));   /* رقم الكتاب، مش ترتيب الصف */
         sum.appendChild(el('span', 'sh-name', unitTopic(u)));
         var ch = el('span', 'sh-chev');
         ch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
         sum.appendChild(ch);
         sum.addEventListener('click', function () { box.classList.toggle('open'); });
         box.appendChild(sum);
-        unitsBox.appendChild(box);
+        unitsHost.appendChild(box);
       });
 
       /* صف «قيد الإنشاء»: وحدات في الفهرس وملهاش ملفات فيديو/صوت/سلايدات لسه */
@@ -568,9 +604,10 @@
           wl.appendChild(r);
         });
         wip.appendChild(wl);
-        unitsBox.appendChild(wip);
+        unitsHost.appendChild(wip);
       }
-    });
+    }
+    readToc(function (units) { renderUnits(units); });
   }
 
   /* the drawer already lists every source; the cards go straight to that list */
