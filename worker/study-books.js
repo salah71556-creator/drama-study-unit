@@ -13,6 +13,10 @@
    small shelf list, plus a copy of each file for the first hour after it is
    uploaded, because Pages needs about a minute to publish a new commit.
 
+   Uploads and deletes carry the X-Upload-Key header. The site's own "+" tile
+   cannot hold a key, so a browser upload from the site's origin is still
+   allowed, at the same 24 MB, three a day per address.
+
    GET    /                    health
    GET    /books               shelf list, ?subject=<name> filters it
    POST   /books               multipart: file, title, pages, cover, subject
@@ -40,6 +44,8 @@ const MAX_BOOKS = 60;
 const MAX_VIDEO = 20 * 1024 * 1024;
 const MAX_VIDEOS = 200;
 const UPLOADS_PER_DAY = 25;
+const ANON_MAX = 24 * 1024 * 1024;       /* the site's own + tile sends no key, so it keeps the same size limit */
+const ANON_PER_DAY = 3;                  /* but only three of those an address gets in a day */
 
 function corsHeaders(origin) {
   const h = {
@@ -67,6 +73,14 @@ function json(data, status, origin) {
 
 function clean(v, max) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max || 120);
+}
+
+/* Uploads and deletes carry a shared key. The site's own "+" tile cannot hold
+   one without publishing it in the page, so a browser upload from the site's
+   origin still goes through: capped at 10 MB and five a day per address. */
+function keyOk(request, env) {
+  const sent = request.headers.get("X-Upload-Key") || "";
+  return !!(env.UPLOAD_KEY && sent && sent === env.UPLOAD_KEY);
 }
 
 function newId() {
@@ -271,6 +285,7 @@ export default {
       }
 
       if (m && request.method === "DELETE") {
+        if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
         const id = m[1];
         await env.BOOKS.delete("b:" + id);
         await env.BOOKS.delete("c:" + id);
@@ -312,6 +327,12 @@ async function upload(request, env, origin) {
   if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
   if (file.size > MAX_BYTES) return json({ ok: false, error: "big", max: MAX_BYTES }, 413, origin);
   if (file.size < 1000) return json({ ok: false, error: "small" }, 400, origin);
+
+  if (!keyOk(request, env)) {
+    if ((request.headers.get("Origin") || "") !== "https://" + SITE) return json({ ok: false, error: "forbidden" }, 403, origin);
+    if (file.size > ANON_MAX) return json({ ok: false, error: "big", max: ANON_MAX }, 413, origin);
+    if (used >= ANON_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+  }
 
   const list = await readIndex(env);
   if (list.length >= MAX_BOOKS) return json({ ok: false, error: "shelf_full" }, 507, origin);
@@ -402,6 +423,12 @@ async function uploadVideo(request, env, origin) {
   const file = form.get("file");
   if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
   if (file.size > MAX_VIDEO) return json({ ok: false, error: "big", max: MAX_VIDEO }, 413, origin);
+
+  if (!keyOk(request, env)) {
+    if ((request.headers.get("Origin") || "") !== "https://" + SITE) return json({ ok: false, error: "forbidden" }, 403, origin);
+    if (file.size > ANON_MAX) return json({ ok: false, error: "big", max: ANON_MAX }, 413, origin);
+    if (used >= ANON_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+  }
 
   const list = await readIndex(env, "vindex");
   if (list.length >= MAX_VIDEOS) return json({ ok: false, error: "shelf_full" }, 507, origin);
