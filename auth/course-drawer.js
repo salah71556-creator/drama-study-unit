@@ -988,10 +988,6 @@
   }
 
   /* ── subtitles: a .vtt beside the audio file, shown only when it is really there ── */
-  function vttUrl(a) {
-    if (a.vtt) return a.vtt;                                  /* the catalogue may name it */
-    return '../audio/files/' + a.id + '.vtt';                 /* the same name as the clip */
-  }
   function parseVtt(text) {
     var out = [], blocks = String(text || '').replace(/\r/g, '').split('\n\n');
     for (var i = 0; i < blocks.length; i++) {
@@ -1012,13 +1008,26 @@
     return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10) + parseInt((m[4] + '00').slice(0, 3), 10) / 1000;
   }
   function attachSubs(a, wrap, au) {
-    fetch(vttUrl(a), { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('none');
-      return r.text();
-    }).then(function (txt) {
-      if (!/WEBVTT/.test(txt)) throw new Error('not vtt');
-      var cues = parseVtt(txt);
-      if (!cues.length) throw new Error('empty');
+    /* the subtitle sits next to the clip: the same URL with .vtt on the end,
+       and the file in the site's own folder as the second chance */
+    var tries = [];
+    if (a.vtt) tries.push(a.vtt);
+    tries.push(BOOKS_API + '/audio/' + a.id + '.vtt');
+    tries.push('../audio/files/' + a.id + '.vtt');
+    (function attempt(i) {
+      if (i >= tries.length) return;                       /* nothing there: no button at all */
+      fetch(tries[i], { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('none');
+        return r.text();
+      }).then(function (txt) {
+        if (!/WEBVTT/.test(txt)) throw new Error('not vtt');
+        var cues = parseVtt(txt);
+        if (!cues.length) throw new Error('empty');
+        showSubs(txt, cues);
+      }).catch(function () { attempt(i + 1); });
+    })(0);
+
+    function showSubs(txt, cues) {
       var track = document.createElement('track');
       track.kind = 'subtitles';
       track.label = '\u0627\u0644\u0646\u0635';
@@ -1032,7 +1041,7 @@
       btn.type = 'button';
       var panel = el('div', 'sub-panel');
       panel.hidden = false;
-      cues.forEach(function (c, i) {
+      cues.forEach(function (c) {
         var row = el('button', 'sub-line');
         row.type = 'button';
         row.textContent = c.text;
@@ -1042,11 +1051,11 @@
       if (bar) bar.appendChild(btn);
       wrap.appendChild(panel);
       btn.addEventListener('click', function () {
-        var show = !panel.hidden;
-        panel.hidden = show;
-        btn.classList.toggle('on', !show);
+        var hide = !panel.hidden;
+        panel.hidden = hide;
+        btn.classList.toggle('on', !hide);
         var tt = au.textTracks && au.textTracks[0];
-        if (tt) tt.mode = show ? 'hidden' : 'showing';
+        if (tt) tt.mode = hide ? 'hidden' : 'showing';
       });
       var rows = panel.querySelectorAll('.sub-line');
       au.addEventListener('timeupdate', function () {
@@ -1060,7 +1069,7 @@
           }
         }
       });
-    }).catch(function () { /* no subtitle file: no button, nothing broken */ });
+    }
   }
 
   function openPlayer(v) {
