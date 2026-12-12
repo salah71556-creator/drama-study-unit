@@ -164,15 +164,13 @@ body.sh-ui .sh-card.wide .sh-ico svg{width:32px;height:32px}
 body.sh-ui .sh-card .sh-t{font-size:14px;font-weight:700;line-height:1.3}
 body.sh-ui .sh-card.wide .sh-t{font-size:16px;font-weight:700}
 body.sh-ui .sh-card .sh-d{font-size:12px;line-height:1.35;color:#525866}
+body.dk .sh-card .sh-d,body.dark-mode .sh-card .sh-d,html.site-dark .sh-card .sh-d{color:#9fb0c4}
 body.sh-ui .sh-card .sh-badge{font-size:11px;font-weight:700}
 body.sh-ui .sh-grid{gap:12px}
 /* زر «ابدأ المذاكرة» جوه كارت الكتاب */
 body.sh-ui .sh-start{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;
   padding:0 14px;border-radius:10px;background:#132238;color:#f7f3ea;font-size:13px;font-weight:700;margin-top:4px}
 /* الهيدر: أفاتار 36 بحد ذهبي شمال، وشريط تقدم 4px */
-body.sh-ui .sh-av{order:4;flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:2px solid #C9A227;
-  background:#8A6D2F;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;margin-inline-start:6px}
-body.sh-ui .sh-av-i{width:16px;height:16px;border-radius:50%;background:#FFFDF9;opacity:.9}
 body.sh-ui .sh-prog{order:3;flex:0 0 56px;width:56px;height:4px;border-radius:2px;background:#E5D9C3;overflow:hidden;display:block;margin-inline-start:auto}
 body.sh-ui .sh-prog i{display:block;height:4px;width:0;background:#C9A227;transition:width .25s ease}
 body.sh-ui .sh-hd-t b{font-size:17px;font-weight:700}
@@ -207,9 +205,8 @@ body.sh-ui .sh-card.wide .sh-start{grid-area:btn;position:static;justify-self:st
 body.sh-ui .sh-card.wide .sh-ico{grid-area:ico}
 body.sh-ui .sh-card.wide .sh-d{display:none}
 body.sh-ui .sh-card.wide .sh-arrow{top:12px;inset-inline-start:12px}
-body.sh-ui .sh-av{display:none !important}
 
-body.sh-ui .bk-header .acct,body.sh-ui .bk-header .avatar-btn,body.sh-ui .bk-header .drama-avatar{display:none !important}
+body.sh-ui .bk-header .acct,body.sh-ui .bk-header .avatar-btn{display:none !important}
 body.sh-ui .sh-card.wide{max-height:none;min-height:104px;padding:14px}
 body.sh-ui .sh-card.wide .sh-t{line-height:1.35;overflow:visible}
 body.sh-home-on .sh-dock{display:none}

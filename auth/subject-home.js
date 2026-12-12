@@ -234,15 +234,6 @@
     pi.id = 'shProgBar';
     pr.appendChild(pi);
     hd.appendChild(pr);
-    var av = el('button', 'sh-av');
-    av.type = 'button';
-    av.setAttribute('aria-label', 'الحساب');
-    av.innerHTML = '<span class="sh-av-i"></span>';
-    av.addEventListener('click', function () {
-      if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
-      else drawerRow('الإعدادات');
-    });
-    hd.appendChild(av);
     function frame() {
       var f = document.getElementById('bkLiveBook'), d = null;
       try { d = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { d = null; }
@@ -395,107 +386,15 @@
     });
   }
 
+  /* كان هنا درج تاني (الفهرس/الشرح/الأسئلة/العرض) وكان مخفي في الحالتين
+     (بيتخفي على الرئيسية وبيتزح بره في القراءة) — يعني زرار ميّت. الدرج الظاهر
+     هو .bk-dock بتاع book-chrome، فاتشال ده من الكود. الكلاس فضل لأن عليه
+     مساحة تحت المحتوى. */
   function buildDock() {
-    if (document.getElementById('shDock')) return;
-    var dock = el('div', 'sh-dock');
-    dock.id = 'shDock';
-    var ic = {
-      toc: '<path d="M4 6h16M4 12h16M4 18h10"/>',
-      note: '<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/><path d="M9 13h6M9 17h4"/>',
-      quiz: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8 12l2.5 2.5L16 9"/>',
-      aa: '<path d="M4 18l5-12 5 12M6 14h6"/><path d="M15.5 18l3-8 3 8M16.5 15.5h4"/>'
-    };
-    function btn(key, label, act) {
-      var b = el('button', 'sh-dock-b');
-      b.type = 'button';
-      b.setAttribute('aria-label', label);
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + ic[key] + '</svg>';
-      b.addEventListener('click', act);
-      dock.appendChild(b);
-      return b;
-    }
-    btn('toc', 'الفهرس', function () {
-      var d = frameDoc(), t = d && d.getElementById('tocBtn');
-      if (t) { t.click(); return; }
-      openDrawerAt('toc');
-    });
-    btn('note', 'الشرح', function () {
-      document.body.classList.add('sh-home-on');
-      if (document.getElementById('p-summary') && window.go) { window.go('summary'); return; }
-      openDrawerAt('summary');
-    });
-    btn('quiz', 'الأسئلة', function () {
-      document.body.classList.add('sh-home-on');
-      if (document.getElementById('p-questions') && window.go) { window.go('questions'); return; }
-      openDrawerAt('questions');
-    });
-    btn('aa', 'العرض', openAa);
-    document.body.appendChild(dock);
     document.body.classList.add('has-sh-dock');
   }
 
   /* شيت العرض: حجم الخط، الوضع الليلي، واللغة — كل عنصر 44 أو أكتر */
-  function openAa() {
-    var old = document.getElementById('shAa');
-    if (old) old.parentNode.removeChild(old);
-    var scrim = el('div', 'sh-aa-scrim');
-    var sheet = el('div', 'sh-aa');
-    sheet.id = 'shAa';
-    var head = el('div', 'sh-aa-hd');
-    head.appendChild(el('b', '', 'العرض'));
-    var x = el('button', 'sh-aa-x', '\u00d7');
-    x.type = 'button';
-    x.setAttribute('aria-label', 'إغلاق');
-    head.appendChild(x);
-    sheet.appendChild(head);
-    function close() { if (sheet.parentNode) sheet.parentNode.removeChild(sheet); if (scrim.parentNode) scrim.parentNode.removeChild(scrim); }
-    x.addEventListener('click', close);
-    scrim.addEventListener('click', close);
-
-    var d = frameDoc();
-    function px() {
-      var v = 0;
-      try { v = parseFloat((d && d.body && d.body.style.fontSize) || '') || 0; } catch (e) {}
-      if (!v && d && d.defaultView) v = parseFloat(d.defaultView.getComputedStyle(d.body).fontSize) || 17;
-      return v || 17;
-    }
-    function setPx(n) {
-      n = Math.max(13, Math.min(24, n));
-      try { if (d && d.body) d.body.style.fontSize = n + 'px'; } catch (e) {}
-      lv.textContent = Math.round(n) + 'px';
-    }
-    var row = el('div', 'sh-aa-row');
-    var minus = el('button', 'sh-aa-b', 'A-');
-    var lv = el('span', 'sh-aa-lv', Math.round(px()) + 'px');
-    var plus = el('button', 'sh-aa-b', 'A+');
-    [minus, plus].forEach(function (b) { b.type = 'button'; });
-    minus.addEventListener('click', function () { setPx(px() - 1); });
-    plus.addEventListener('click', function () { setPx(px() + 1); });
-    row.appendChild(minus); row.appendChild(lv); row.appendChild(plus);
-    sheet.appendChild(row);
-
-    var dark = el('button', 'sh-aa-item');
-    dark.type = 'button';
-    function paintDark() { dark.textContent = 'الوضع الليلي: ' + (isDark() ? 'مفتوح' : 'مقفول'); }
-    dark.addEventListener('click', function () { toggleDark(); paintDark(); });
-    paintDark();
-    sheet.appendChild(dark);
-
-    if (typeof window.setLang === 'function') {
-      var lang = el('button', 'sh-aa-item');
-      lang.type = 'button';
-      var cur = 'ar';
-      try { cur = (JSON.parse(localStorage.getItem('study_settings_v1') || '{}').lang) || 'ar'; } catch (e) {}
-      function paintLang() { lang.textContent = 'اللغة: ' + (cur === 'en' ? 'English' : 'العربي'); }
-      lang.addEventListener('click', function () { cur = cur === 'en' ? 'ar' : 'en'; window.setLang(cur); paintLang(); });
-      paintLang();
-      sheet.appendChild(lang);
-    }
-
-    document.body.appendChild(scrim);
-    document.body.appendChild(sheet);
-  }
-
   function buildHeader(sub) {
     document.body.classList.add('sh-ui');
     var hd = document.querySelector('.bk-header');
