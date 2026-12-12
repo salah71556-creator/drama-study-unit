@@ -849,8 +849,11 @@
     '.src-sheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1300;background:#0d1626;display:flex;flex-direction:column;direction:rtl;color:#e9eef5}',
     '#videosSection .nav-item{align-items:center;gap:8px;flex-wrap:nowrap}',
     '#videosSection .nav-label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:right;overflow:hidden}',
-    '#videosSection .v-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.45}',
-    '#videosSection .nav-label .v-sub{display:block;flex:0 0 auto;order:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8d96a1;font-size:11.5px;font-weight:600;margin-top:1px}',
+    '#videosSection .v-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:12.5px}',
+    '#videosSection .nav-item.video-item{min-height:92px;height:92px;box-sizing:border-box}',
+    '#videosSection .nav-label .v-sub{display:flex;align-items:center;gap:6px;flex:0 0 auto;order:0;max-width:100%;overflow:hidden;color:#8d96a1;font-size:11.5px;font-weight:600;margin-top:2px;white-space:nowrap}',
+    '#videosSection .v-sub .v-kind{overflow:hidden;text-overflow:ellipsis;min-width:0}',
+    '#videosSection .v-sub .badge-count{flex:0 0 auto;margin:0}',
     '#videosSection .m-num{flex:0 0 auto}',
     '#videosSection .badge-count{flex:0 0 auto}',
     '#videosSection .arrow{flex:0 0 auto}',
@@ -1034,9 +1037,16 @@
     if (chip) row.appendChild(chip);
     var box = el('span', 'nav-label');
     box.appendChild(el('span', 'v-name', shortName(text)));
-    if (sub) box.appendChild(el('span', 'v-sub', sub));
+    /* المدة/الحجم على سطر النوع مش عمود لوحده: عمود الشارة كان بياكل 53px من
+       عرض الاسم، والاسم الطويل (زي «الأصوات الأنفية وغيرها من السواكن
+       (Nasal & Other Consonants)») كان بيتقص في نصه */
+    if (sub || badge) {
+      var subLine = el('span', 'v-sub');
+      if (sub) subLine.appendChild(el('span', 'v-kind', sub));
+      if (badge) subLine.appendChild(el('span', 'badge-count', badge));
+      box.appendChild(subLine);
+    }
     row.appendChild(box);
-    if (badge) row.appendChild(el('span', 'badge-count', badge));
     row.appendChild(el('span', 'arrow', '\u203A'));
     if (act) row.addEventListener('click', act);
     return row;
