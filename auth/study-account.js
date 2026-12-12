@@ -117,6 +117,10 @@
     drawer = el('aside', 'side-drawer');
     drawer.id = 'sideDrawer';
     drawer.setAttribute('dir', 'rtl');
+    /* لوحة بيفتحها زرار: تقرا كـdialog، والمفتاح بيرجع لمكانه لما تتقفل */
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', 'القائمة الشخصية');
 
     /* رأس واحد: أفاتار + اسم + إيميل + ✕ في سطر واحد (56px) */
     var hd = el('div', 'acct-hd');
@@ -210,7 +214,7 @@
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
-    drawer.__parts = { avL: avL, name: nm, mail: em, state: st, syncRow: syncRow, outRow: outRow, inRow: inRow };
+    drawer.__parts = { avL: avL, name: nm, mail: em, state: st, syncRow: syncRow, outRow: outRow, inRow: inRow, close: xBtn };
   }
 
   /* the page's own settings, if it has any */
@@ -426,13 +430,19 @@
     backdrop.classList.add('open');
     drawer.classList.add('open');
     document.documentElement.classList.add('acct-drawer-open');
+    try { drawer.__parts.close.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function close() {
     if (!drawer) return;
+    var had = drawer.contains(document.activeElement);
     drawer.classList.remove('open');
     backdrop.classList.remove('open');
     document.documentElement.classList.remove('acct-drawer-open');
+    if (had) {
+      var back = (mounts[0] && mounts[0].__parts && mounts[0].__parts.btn) || null;
+      try { if (back) back.focus({ preventScroll: true }); } catch (e) {}
+    }
   }
 
   var PERSON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.9 20c.9-3.6 3.7-5.6 7.1-5.6s6.2 2 7.1 5.6"/></svg>';
