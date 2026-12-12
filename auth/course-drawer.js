@@ -954,6 +954,41 @@
     watchGate(wrap);
   }
 
+  /* the sign-in bar sits above everything at the bottom of the screen: a
+     full-screen sheet gives it that height back so nothing hides under it */
+  function clearGate(sheet) {
+    var bar = document.querySelector('[data-study-gate]');
+    sheet.style.paddingBottom = bar ? (bar.offsetHeight + 8) + 'px' : '';
+  }
+  function watchGate(sheet) {
+    clearGate(sheet);
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () { clearGate(sheet); });
+    mo.observe(document.body, { childList: true });
+    setTimeout(function () { mo.disconnect(); }, 20000);
+  }
+
+  /* ── subtitles: a .vtt beside the audio file, shown only when it is really there ── */
+  function parseVtt(text) {
+    var out = [], blocks = String(text || '').replace(/\r/g, '').split('\n\n');
+    for (var i = 0; i < blocks.length; i++) {
+      var lines = blocks[i].split('\n').filter(function (l) { return l.trim(); });
+      if (!lines.length) continue;
+      var j = 0;
+      if (lines[0].indexOf('-->') < 0 && lines[1] && lines[1].indexOf('-->') >= 0) j = 1;
+      if (!lines[j] || lines[j].indexOf('-->') < 0) continue;
+      var m = lines[j].split('-->');
+      var cue = { start: vttTime(m[0]), end: vttTime(m[1]), text: lines.slice(j + 1).join(' ') };
+      if (cue.start != null && cue.end != null && cue.text) out.push(cue);
+    }
+    return out;
+  }
+  function vttTime(s) {
+    var m = String(s || '').trim().match(/(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/);
+    if (!m) return null;
+    return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10) + parseInt((m[4] + '00').slice(0, 3), 10) / 1000;
+  }
+
   /* the audio overview: waveform, transport, speeds and a transcript panel */
   function openAudio(a) {
     var old = document.getElementById('audioSheet');
