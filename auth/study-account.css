@@ -233,3 +233,49 @@ html.acct-drawer-open, html.acct-drawer-open body { overflow: hidden; }
   60% { box-shadow: 0 0 0 6px rgba(216, 185, 106, 0); }
   100% { box-shadow: 0 0 0 0 rgba(216, 185, 106, 0); }
 }
+
+/* ── the menus follow the page into dark mode (added) ────────────────── */
+body.dark-mode .side-drawer,
+html.site-dark .side-drawer { background-color: #101c2e; color: #e8eef6; box-shadow: 4px 0 20px rgba(0, 0, 0, 0.45); }
+body.dark-mode .side-drawer .drawer-item,
+body.dark-mode .side-drawer .drawer-control,
+html.site-dark .side-drawer .drawer-item,
+html.site-dark .side-drawer .drawer-control { color: #e8eef6; }
+body.dark-mode .side-drawer .drawer-item:hover,
+html.site-dark .side-drawer .drawer-item:hover { background-color: #16283f; }
+body.dark-mode .side-drawer .drawer-divider,
+html.site-dark .side-drawer .drawer-divider { border-top-color: #24334a; }
+body.dark-mode .side-drawer .drawer-footer,
+html.site-dark .side-drawer .drawer-footer { border-top-color: #24334a; }
+body.dark-mode .side-drawer .section-label,
+body.dark-mode .side-drawer .acct-note,
+body.dark-mode .side-drawer .profile-info span,
+html.site-dark .side-drawer .section-label,
+html.site-dark .side-drawer .acct-note,
+html.site-dark .side-drawer .profile-info span { color: #9fb0c4; }
+body.dark-mode .side-drawer .drawer-lesson,
+html.site-dark .side-drawer .drawer-lesson { color: #e8eef6; }
+body.dark-mode .side-drawer .font-btns button,
+html.site-dark .side-drawer .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
+body.dark-mode .side-drawer .toggle-switch,
+html.site-dark .side-drawer .toggle-switch { background: #31415a; }
+body.dark-mode .side-drawer .drawer-item.logout,
+html.site-dark .side-drawer .drawer-item.logout { color: #f79a9a; }
+
+/* the two blocks themselves, on either menu */
+body.dark-mode .acct-set-row,
+html.site-dark .acct-set-row { color: #e8eef6; }
+body.dark-mode .acct-set-row.on,
+html.site-dark .acct-set-row.on { background-color: rgba(216, 185, 106, 0.14); color: #E7C77F; }
+body.dark-mode .acct-social,
+html.site-dark .acct-social { background: #0b1626; border-color: rgba(216, 185, 106, 0.32); }
+body.dark-mode .acct-note,
+html.site-dark .acct-note { color: #9fb0c4; }
+body.dark-mode .acct-social .acct-note,
+html.site-dark .acct-social .acct-note { color: #a9b8ca; }
+body.dark-mode .acct-settings .drawer-control,
+html.site-dark .acct-settings .drawer-control { color: #e8eef6; }
+body.dark-mode .acct-settings .font-btns button,
+html.site-dark .acct-settings .font-btns button { background: #16283f; color: #e8eef6; border-color: #31415a; }
+body.dark-mode .course-drawer .drama-close,
+html.site-dark .course-drawer .drama-close { background: #16283f; color: #e8eef6; }
