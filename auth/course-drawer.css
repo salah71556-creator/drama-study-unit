@@ -279,3 +279,10 @@ body.dark-mode .course-drawer .nav-item.book-item .book-meta{color:#9aa7b6}
 .au-line-h{flex:0 0 auto;color:#e0c078}
 .au-line-h svg{width:17px;height:17px}
 body.dark-mode .audio-sheet{background:#0b1320}
+
+/* the drawer's lists read as cards: one row, one card, comfortable spacing */
+.course-drawer .nav-item{background:#fffdf9;border:1px solid #eee4d3;border-radius:14px;margin:6px 8px;padding:12px 13px;box-shadow:0 1px 2px rgba(19,34,56,.04)}
+.course-drawer .nav-item:active{background:#f8f2e6}
+.course-drawer .section-label{margin:14px 10px 2px}
+body.dark-mode .course-drawer .nav-item{background:#16233a;border-color:#23324a;box-shadow:none}
+body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}

@@ -74,6 +74,14 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .cover.hasimg .in{display:none}
 .cover.hasimg{background:#fffdf9}
 
+.extra-card{display:block;width:calc(100% - 12px);margin:4px 6px 22px;text-align:right;border:1px solid var(--bd);border-radius:16px;background:linear-gradient(180deg,#fffdf9,#f8f2e6);padding:16px 16px 14px;box-shadow:var(--sh);cursor:pointer}
+.extra-card .extra-top{display:flex;align-items:center;gap:8px}
+.extra-card b{font-size:1em;font-weight:800;color:var(--nv);flex:1}
+.extra-card .cv{color:var(--gd);font-weight:800;font-size:1.2em;line-height:1}
+.extra-card i{display:block;font-style:normal;margin-top:6px;font-size:.78em;font-weight:700;color:var(--mu)}
+.sheet .extra-link{display:block;text-decoration:none;border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:#fffdf9}
+.sheet .extra-link b{display:block;font-size:.86em;font-weight:800;color:var(--nv);line-height:1.4}
+.sheet .extra-link i{display:block;font-style:normal;margin-top:3px;font-size:.74em;font-weight:700;color:var(--mu)}
 .hint{color:var(--mu);font-size:.76em;text-align:center;padding:2px 18px 14px;line-height:1.5}
 .sec{display:flex;align-items:baseline;gap:7px;padding:12px 8px 7px}
 .sec b{font-size:.86em;font-weight:800;color:var(--nv)}
@@ -281,6 +289,32 @@ function importedCover(b){
   return a;
 }
 
+function extraCard(list){
+  var card=el("button","extra-card");
+  card.type="button";
+  var top=el("div","extra-top");
+  top.appendChild(el("b","",'باقي الكتب والملازم ('+list.length+')'));
+  top.appendChild(el("span","cv","\u203A"));
+  card.appendChild(top);
+  card.appendChild(el("i","",'لينك مباشر لكل ملف — من غير ما تفتح جوه الموقع'));
+  card.addEventListener("click",function(){ openExtraSheet(list); },false);
+  return card;
+}
+function openExtraSheet(list){
+  openSheet('باقي الكتب والملازم ('+list.length+')',function(b){
+    list.forEach(function(x){
+      var a=el("a","extra-link");
+      a.href=API+"/books/"+x.id; a.target="_blank"; a.rel="noopener";
+      a.appendChild(el("b","",x.title||"كتاب"));
+      var bits=[];
+      if(x.pages) bits.push(x.pages+" صفحة");
+      if(x.size) bits.push(Math.round(x.size/1048576*10)/10+" ميجا");
+      a.appendChild(el("i","",bits.join(" \u00b7 ")));
+      b.appendChild(a);
+    });
+  });
+}
+
 function render(){
   var grid=document.getElementById("grid"), hint=document.getElementById("hint");
   grid.innerHTML="";
@@ -307,16 +341,12 @@ function render(){
   }
   if(state.shelf!=="curriculum"){
     if(state.shelf==="all") grid.appendChild(section("كتبي",mine.length));
-    var rows=rowsOf(mine);
-    if(!rows.length){
+    if(!mine.length){
       var r0=el("div","row"); r0.appendChild(addTile()); grid.appendChild(r0);
     } else {
-      rows.forEach(function(chunk,idx){
-        var row=el("div","row");
-        chunk.forEach(function(b){ row.appendChild(importedCover(b)); });
-        if(idx===rows.length-1) row.appendChild(addTile());
-        grid.appendChild(row);
-      });
+      /* the extra files stay reachable, but as one row of links: the seven
+         curriculum books are the ones that open inside the site */
+      grid.appendChild(extraCard(mine));
     }
   }
   hint.textContent = state.shelf==="mine"
