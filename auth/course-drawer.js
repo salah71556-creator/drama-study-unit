@@ -960,6 +960,18 @@
      is the next slide of the subject, whichever unit it belongs to */
   var MEDIA = { videos: [], slides: [], audio: [] };
 
+  /* a clip whose length the shelf never learned (duration=0) keeps its badge
+     empty until the student plays it once; then the length is on the row for
+     good, with no extra request on a data budget */
+  function clipLength(v) {
+    if (v.duration) return v.duration;
+    try { return +localStorage.getItem('vdur:' + v.id) || 0; } catch (e) { return 0; }
+  }
+  function keepLength(id, sec) {
+    if (!sec || !isFinite(sec)) return;
+    try { localStorage.setItem('vdur:' + id, String(Math.round(sec))); } catch (e) {}
+  }
+
   function fillVideos(body) {
     var name = SUBJECT_AR[subjectId()];
     if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
@@ -1008,7 +1020,7 @@
           var headT = pipeAt > 0 ? rawT.slice(0, pipeAt).trim() : rawT;
           var tailT = pipeAt > 0 ? rawT.slice(pipeAt + 1).trim() : '';
           var vt = mediaText(mediaLabel(headT, v.section, false), v.section);
-          var row = nav('\u25B6\uFE0F ' + vt.text, { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
+          var row = nav('\u25B6\uFE0F ' + vt.text, { arrow: false, badge: (clipLength(v) ? fmtDur(clipLength(v)) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var vchip = numChip(vt.num);
           if (vchip) {
@@ -1312,14 +1324,17 @@
     if (ahead.num) hd.appendChild(numChip(ahead.num));
     var x = el('button', 'plan-x', '\u2715');
     x.type = 'button';
-    x.addEventListener('click', function () { var au = wrap.querySelector('audio'); if (au) au.pause(); wrap.remove(); });
+    x.addEventListener('click', function () { stopAudio(); wrap.remove(); });
     hd.appendChild(x);
     wrap.appendChild(hd);
 
     var au = document.createElement('audio');
     au.preload = 'auto';
-    au.src = BOOKS_API + '/audio/' + a.id;
     au.style.display = 'none';
+    /* one download feeds the player and the waveform. It used to be two: a
+       fetch for the peaks and the <audio> pulling the same 6 MB again. */
+    var aSrc = BOOKS_API + '/audio/' + a.id;
+    var loadP = null, loadCtl = null, blobUrl = null;
 
     var card = el('div', 'au-card');
     /* the owner's call: no cover artwork in the player — the golden waveform
@@ -1444,9 +1459,11 @@
       caches.open(VID_CACHE).then(function (c) { return c.delete(aurl); }).then(function () { adel.textContent = adelLabel; anote.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a. \u0627\u0644\u0635\u0648\u062a \u0644\u0633\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639.'; aPaint(); });
     });
     aPaint();
-    sheetStep(wrap, list, index, openAudio, function () { var au3 = wrap.querySelector('audio'); if (au3) au3.pause(); }, 'audio');
+    sheetStep(wrap, list, index, openAudio, stopAudio, 'audio');
+    loadAudio();
 
-    /* the waveform: real peaks from the file, a shape from its length if that fails */
+    /* the waveform: real peaks from the bytes we already have, a shape from
+       its length if the decode fails */
     var peaks = null, BARS = 88;
     function drawWave(progress) {
       if (!wave) return;
@@ -1471,23 +1488,72 @@
     }
     window.addEventListener('resize', function () { drawWave(au.duration ? au.currentTime / au.duration : 0); });
 
-    fetch(au.src).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) throw new Error('no audio ctx');
-      var ac = new AC();
-      return ac.decodeAudioData(buf).then(function (audio) {
-        var ch = audio.getChannelData(0), step = Math.floor(ch.length / BARS) || 1, out = [];
-        for (var i = 0; i < BARS; i++) {
-          var s = i * step, peak = 0;
-          for (var j = 0; j < step; j += 40) { var v = Math.abs(ch[s + j] || 0); if (v > peak) peak = v; }
-          out.push(peak);
-        }
-        var max = Math.max.apply(null, out) || 1;
-        peaks = out.map(function (v) { return Math.pow(v / max, 0.75); });
-        ac.close && ac.close();
-        drawWave(au.duration ? au.currentTime / au.duration : 0);
-      });
-    }).catch(function () { /* keep the drawn shape */ });
+    /* one fetch, with the percentage on the note line, and a stop when the
+       student closes the sheet instead of downloading to the end */
+    function peaksFrom(b) {
+      b.arrayBuffer().then(function (buf) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('no audio ctx');
+        var ac = new AC();
+        return ac.decodeAudioData(buf).then(function (audio) {
+          var ch = audio.getChannelData(0), step = Math.floor(ch.length / BARS) || 1, out = [];
+          for (var i = 0; i < BARS; i++) {
+            var s = i * step, peak = 0;
+            for (var j = 0; j < step; j += 40) { var v = Math.abs(ch[s + j] || 0); if (v > peak) peak = v; }
+            out.push(peak);
+          }
+          var max = Math.max.apply(null, out) || 1;
+          peaks = out.map(function (v) { return Math.pow(v / max, 0.75); });
+          ac.close && ac.close();
+          drawWave(au.duration ? au.currentTime / au.duration : 0);
+        });
+      }).catch(function () {});
+    }
+    function paintLoad(pct) {
+      anote.textContent = '\u0628\u0646\u062d\u0645\u0651\u0644 \u0627\u0644\u0635\u0648\u062a\u2026 ' + pct + '%';
+    }
+    function loadAudio() {
+      if (loadP) return loadP;
+      loadCtl = window.AbortController ? new AbortController() : null;
+      loadP = fetch(aSrc, loadCtl ? { signal: loadCtl.signal, cache: 'no-store' } : { cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('http' + r.status);
+          var total = +(r.headers.get('content-length') || a.size || 0), got = 0;
+          if (!r.body || !r.body.getReader) return r.blob();
+          var reader = r.body.getReader(), chunks = [];
+          function pump() {
+            return reader.read().then(function (x) {
+              if (x.done) return;
+              chunks.push(x.value); got += x.value.length;
+              if (total) paintLoad(Math.min(99, Math.round(got / total * 100)));
+              return pump();
+            });
+          }
+          return pump().then(function () { return new Blob(chunks, { type: 'audio/mpeg' }); });
+        })
+        .then(function (b) {
+          if (!b || !b.size) throw new Error('empty');
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          blobUrl = URL.createObjectURL(b);
+          au.src = blobUrl;
+          paintLoad(100);
+          aPaint();
+          peaksFrom(b);
+          return b;
+        })
+        .catch(function (e) {
+          loadP = null;
+          if (e && e.name === 'AbortError') return null;
+          anote.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062d\u0645\u0651\u0644 \u0627\u0644\u0635\u0648\u062a. \u0627\u0644\u0646\u062a \u0648\u0627\u0642\u0639\u061f \u062f\u0648\u0633 \u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u062a\u0627\u0646\u064a.';
+          return null;
+        });
+      return loadP;
+    }
+    function stopAudio() {
+      try { au.pause(); } catch (e) {}
+      if (loadCtl && loadCtl.abort) { try { loadCtl.abort(); } catch (e) {} }
+      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    }
 
     var dragging = false;
     function tick() {
@@ -1501,7 +1567,15 @@
     au.addEventListener('loadedmetadata', function () { tick(); if (!a.duration && au.duration) tot.textContent = fmtDur(au.duration); });
     au.addEventListener('play', function () { wrap.classList.add('playing'); play.setAttribute('aria-label', '\u0625\u064a\u0642\u0627\u0641'); });
     au.addEventListener('pause', function () { wrap.classList.remove('playing'); play.setAttribute('aria-label', '\u062a\u0634\u063a\u064a\u0644'); });
-    play.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
+    play.addEventListener('click', function () {
+      if (!au.paused) { au.pause(); return; }
+      if (!au.src) {
+        /* the bytes are still on their way: start as soon as they land */
+        loadAudio().then(function (b) { if (b) au.play().catch(function () {}); });
+        return;
+      }
+      au.play().catch(function () { anote.textContent = '\u062f\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u0627\u0631 \u062a\u0627\u0646\u064a \u0639\u0634\u0627\u0646 \u064a\u0634\u062a\u063a\u0644.'; });
+    });
     prog.addEventListener('pointerdown', function () { dragging = true; });
     prog.addEventListener('pointerup', function () { dragging = false; });
     prog.addEventListener('input', function () {
@@ -1698,6 +1772,10 @@
       fail(!navigator.onLine
         ? '\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u062f\u0647 \u0645\u0634 \u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643\u060c \u0648\u0645\u0641\u064a\u0634 \u0646\u062a \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0646\u0632\u0651\u0644\u0647 \u0623\u0648\u0641\u0644\u0627\u064a\u0646 \u0623\u0648\u0644 \u0645\u0627 \u062a\u0631\u062c\u0639 \u0627\u0644\u0634\u0628\u0643\u0629.'
         : '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648. \u0627\u0644\u0646\u062a \u0648\u0627\u0642\u0639 \u062f\u0644\u0648\u0642\u062a\u064a\u061f');
+    });
+    video.addEventListener('loadedmetadata', function () {
+      keepLength(v.id, video.duration);
+      paintBig();
     });
     box.appendChild(video);
     box.appendChild(big);
