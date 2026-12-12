@@ -179,7 +179,38 @@
       ".sa-caprow{position:fixed;left:0;right:0;bottom:60px;z-index:1100;display:none;gap:8px;padding:10px 12px;background:#fffdf9;border-top:1px solid #e6ddcb}" +
       ".sa-caprow.on{display:flex}" +
       ".sa-capin{flex:1;min-width:0;font:inherit;font-size:.86em;padding:9px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#fff;color:#1e3557}" +
-      ".sa-capok{font:inherit;font-size:.82em;padding:9px 16px;border:0;border-radius:999px;background:#132238;color:#f7f3ea;cursor:pointer}";
+      ".sa-capok{font:inherit;font-size:.82em;padding:9px 16px;border:0;border-radius:999px;background:#132238;color:#f7f3ea;cursor:pointer}" +
+      /* الوضع الليلي: المكتبة كانت بتفضل بيضة بالكامل جوه الوضع الليلي */
+      "body.dark-mode .voc{background:#0f1a2b;color:#e8e2d4}" +
+      "body.dark-mode .voc-h{background:#0c1728;color:#e8e2d4}" +
+      "body.dark-mode .voc-g,body.dark-mode .voc-import{background:#101c2e;border-color:#1c2a3f}" +
+      "body.dark-mode .voc-g-name,body.dark-mode .voc-en,body.dark-mode .voc-empty-t{color:#e8e2d4}" +
+      "body.dark-mode .voc-g-count,body.dark-mode .voc-ar,body.dark-mode .voc-meta,body.dark-mode .voc-rel{color:#9ca6b5}" +
+      "body.dark-mode .voc-bar{background:#1c2a3f}" +
+      "body.dark-mode .voc-row{border-bottom-color:#1c2a3f;color:#e8e2d4}" +
+      "body.dark-mode .voc-search,body.dark-mode .voc-sort,body.dark-mode .voc-in,body.dark-mode .voc-ta{background:#182332;border-color:#2a394e;color:#e8e2d4}" +
+      "body.dark-mode .voc-save{background:#c9a24a;color:#101c2e}" +
+      "body.dark-mode .voc-open{background:#182332;border-color:#2a394e;color:#e8e2d4}" +
+      "body.dark-mode .voc-st{background:#182332;border-color:#2a394e;color:#9ca6b5}" +
+      "body.dark-mode .voc-st.learned{background:#16281c;border-color:#2f4a33;color:#a9d39a}" +
+      "body.dark-mode .voc-st.learning{background:#2a2416;border-color:#4a3d1f;color:#e2c78a}" +
+      "body.dark-mode .voc-del{color:#f08a80;border-color:#2a394e}" +
+      "body.dark-mode .voc-empty,body.dark-mode .voc-empty-p{color:#9ca6b5}" +
+      "body.dark-mode .voc-shade{background:rgba(0,0,0,.6)}" +
+      "body.dark-mode .voc-sheet{background:#101c2e;color:#e8e2d4}" +
+      "body.dark-mode .voc-sheet h3{color:#e8e2d4}" +
+      "body.dark-mode .voc-lab{color:#9ca6b5}" +
+      "body.dark-mode .voc-fld{background:#182332;border-color:#2a394e;color:#e8e2d4}" +
+      "body.dark-mode .voc-save-b{background:#c9a24a;color:#101c2e}" +
+      "body.dark-mode .voc-cancel-b{background:#182332;color:#e8e2d4}" +
+      "body.dark-mode .voc-del-b{background:#1b1418;border-color:#4a2b2b;color:#f08a80}" +
+      "body.dark-mode .voc-grab{background:#2a394e}" +
+      "body.dark-mode .voc-empty-b{background:#c9a24a;color:#101c2e}" +
+      /* مساحة اللمس: علامة الحذف كانت 26px والإغلاق 32px، بنخلي مساحة اللمس 44 من غير ما الشكل يتغير */
+      ".voc-x{position:relative}" +
+      ".voc-x::after{content:\"\";position:absolute;inset:-6px;border-radius:50%}" +
+      ".voc-del{position:relative}" +
+      ".voc-del::after{content:\"\";position:absolute;inset:-9px;border-radius:50%}";
     document.head.appendChild(s);
   }
 
@@ -498,6 +529,7 @@
   }
   /* شارة الدرجة: «7 أيام» / «متقنة» / «متعثرة» */
   function vBadge(w) {
+    if (!w.correct && !w.wrong) return "جديدة";
     var box = vClampBox(w.box);
     if (box >= VLADDER_MAX) return "متقنة";
     if (box === 1 && w.wrong) return "متعثرة";
