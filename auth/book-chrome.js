@@ -17,7 +17,12 @@
   try {
     if (window.top !== window.self) {
       var embedded = document.createElement('style');
-      embedded.textContent = '.bk-pager,.pg-nav{display:none !important}';
+      embedded.textContent = '.bk-pager,.pg-nav{display:none !important}' +
+        /* الشاشة فوقها بار موحّد وكبسولة أدوات، فشريط الكتاب الداخلي بيتشال
+           كله عشان مايبقاش فيه بارين فوق بعض */
+        ' header.top-bar{display:none !important}' +
+        ' body{padding-top:0 !important}' +
+        ' #wrap,#bookWrap,#bookViewport{padding-top:0 !important;margin-top:0 !important}';
       document.head.appendChild(embedded);
     }
   } catch (e) {}

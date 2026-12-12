@@ -113,3 +113,34 @@ body.sh-legacy #p-home.sh-panel{display:block;padding:0;background:#FAF6EE;min-h
 
 /* إطار الكتاب بيمسك اللمس حتى وهو مخفي تحته: بنشيله من الشاشة طول ما الرئيسية ظاهرة */
 body.sh-ui.sh-home-on iframe.bk-live-book,body.sh-ui.sh-home-on iframe#bkLiveBook{display:none !important;pointer-events:none !important}
+
+/* ── كبسولة أدوات القارئ: فوق الشريط السفلي، في نطاق الإبهام ───────────── */
+.sh-dock{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));height:52px;
+  z-index:40;display:flex;align-items:center;justify-content:space-around;
+  background:#FFFDF9;border:1px solid #E5D9C3;border-radius:26px;box-shadow:0 4px 12px rgba(15,23,34,.10)}
+.sh-dock-b{flex:0 0 44px;width:44px;height:44px;border:0;background:none;border-radius:22px;
+  display:inline-flex;align-items:center;justify-content:center;color:#18243A;cursor:pointer;padding:0}
+.sh-dock-b:active{background:#F3ECE0}
+.sh-dock-b svg{width:22px;height:22px}
+body.dk .sh-dock,body.dark-mode .sh-dock,html.site-dark .sh-dock{background:#182332;border-color:#2A394E}
+body.dk .sh-dock-b,body.dark-mode .sh-dock-b,html.site-dark .sh-dock-b{color:#eae4d7}
+/* المحتوى بيسيب مساحة للكبسولة والشريط */
+body.has-sh-dock #bookViewport{padding-bottom:128px}
+body.has-sh-dock .sh-home{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+/* الكبسولة تختفي مع الشريط وقت القراءة وترجع بأول لمسة */
+body.sh-reading .sh-dock{transform:translateY(140%);transition:transform .25s ease}
+/* شيت العرض */
+.sh-aa-scrim{position:fixed;inset:0;background:rgba(10,16,26,.45);z-index:80}
+.sh-aa{position:fixed;left:0;right:0;bottom:0;z-index:81;min-height:220px;background:#FFFDF9;
+  border-radius:18px 18px 0 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(19,34,56,.2)}
+.sh-aa-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sh-aa-hd b{font-size:15px;font-weight:700;color:#18243A}
+.sh-aa-x{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;color:#525866;cursor:pointer}
+.sh-aa-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 10px}
+.sh-aa-b{min-width:44px;height:44px;border-radius:12px;border:1px solid #E5D9C3;background:#F7F3EA;
+  color:#18243A;font-size:15px;font-weight:800;cursor:pointer}
+.sh-aa-lv{min-width:56px;text-align:center;font-size:14px;font-weight:700;color:#525866;font-variant-numeric:tabular-nums}
+.sh-aa-item{display:block;width:100%;min-height:48px;border:0;background:none;text-align:right;
+  font-family:inherit;font-size:15px;font-weight:600;color:#18243A;cursor:pointer;padding:0 4px}
+body.dk .sh-aa,body.dark-mode .sh-aa{background:#182332}
+body.dk .sh-aa-hd b,body.dk .sh-aa-item{color:#eae4d7}
