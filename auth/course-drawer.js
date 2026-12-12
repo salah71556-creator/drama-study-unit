@@ -820,10 +820,12 @@
       fetch(BOOKS_API + '/videos?subject=' + encodeURIComponent(name), { cache: 'no-store' })
         .then(function (r) { return r.json(); }).catch(function () { return { videos: [] }; }),
       fetch(BOOKS_API + '/slides?subject=' + encodeURIComponent(name), { cache: 'no-store' })
-        .then(function (r) { return r.json(); }).catch(function () { return { slides: [] }; })
+        .then(function (r) { return r.json(); }).catch(function () { return { slides: [] }; }),
+      fetch(BOOKS_API + '/audio?subject=' + encodeURIComponent(name), { cache: 'no-store' })
+        .then(function (r) { return r.json(); }).catch(function () { return { audio: [] }; })
     ])
       .then(function (both) {
-        var j = both[0] || {}, slides = (both[1] && both[1].slides) || [];
+        var j = both[0] || {}, slides = (both[1] && both[1].slides) || [], audio = (both[2] && (both[2].audio || both[2].clips)) || [];
         var list = (j && j.videos) || [];
         body.innerHTML = '';
         var box = body.parentNode;
@@ -851,6 +853,21 @@
             });
             srow.classList.add('slide-item');
             body.appendChild(srow);
+          });
+
+          /* and the audio overview of the same section */
+          var clips = audio.filter(function (a) {
+            var x = String(a.section || '').trim(), y = String(v.section || '').trim();
+            return x && y && (x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0);
+          });
+          clips.forEach(function (a) {
+            var arow = nav('\u{1F3A7} ' + (a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'), {
+              arrow: true,
+              badge: (a.duration ? fmtDur(a.duration) : ''),
+              act: function () { openAudio(a); }
+            });
+            arow.classList.add('slide-item', 'audio-item');
+            body.appendChild(arow);
           });
         });
       })
@@ -897,6 +914,44 @@
     open.href = url; open.target = '_blank'; open.rel = 'noopener';
     open.textContent = '\u2B06\uFE0F \u0627\u0641\u062a\u062d \u0628\u0631\u0627\u0647';
     bar.appendChild(open);
+    wrap.appendChild(bar);
+    document.body.appendChild(wrap);
+  }
+
+  /* the audio overview: a plain player with a speed control */
+  function openAudio(a) {
+    var old = document.getElementById('audioSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = el('div', 'video-sheet audio-sheet');
+    wrap.id = 'audioSheet';
+    wrap.setAttribute('dir', 'rtl');
+    var hd = el('div', 'plan-hd');
+    hd.appendChild(el('b', '', a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'));
+    var x = el('button', 'plan-x', '\u2715');
+    x.type = 'button';
+    x.addEventListener('click', function () { var au = wrap.querySelector('audio'); if (au) au.pause(); wrap.remove(); });
+    hd.appendChild(x);
+    wrap.appendChild(hd);
+
+    var box = el('div', 'audio-box');
+    var au = document.createElement('audio');
+    au.controls = true;
+    au.preload = 'metadata';
+    au.src = BOOKS_API + '/audio/' + a.id;
+    box.appendChild(au);
+    wrap.appendChild(box);
+
+    var bar = el('div', 'video-bar');
+    [0.75, 1, 1.25, 1.5, 2].forEach(function (r) {
+      var b = el('button', 'speed' + (r === 1 ? ' on' : ''), (r === 1 ? '\u0639\u0627\u062f\u064a' : r + '\u00d7'));
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        au.playbackRate = r;
+        var all = bar.querySelectorAll('.speed');
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+      });
+      bar.appendChild(b);
+    });
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
   }
