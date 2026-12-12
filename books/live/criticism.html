@@ -1196,6 +1196,41 @@
     gap: 16px;
   }
 
+  /* العدّاد وزر «المزيد» لترقيم بنك الأسئلة */
+  .q-pager-count {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 8px 0 2px;
+  }
+
+  .q-pager-more {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(184, 137, 30, 0.55);
+    background: linear-gradient(135deg, #fffdf9, #f7f0dd);
+    color: #132238;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(19, 34, 56, 0.10);
+  }
+
+  .q-pager-more:active { transform: scale(0.98); }
+
+  body.dark-mode .q-pager-count { color: #9fb0c8; }
+
+  body.dark-mode .q-pager-more {
+    background: #1b2740;
+    color: #f3e9d2;
+    border-color: rgba(223, 184, 76, 0.6);
+  }
+
   .q-card {
     border-radius: 15px;
     border: 1.5px solid var(--q-border, #cbd5e1);
@@ -2758,6 +2793,10 @@
   }
 
   function jumpToQuestionCard(qNum) {
+    if (window.__qbJump && !window.__qbJumping) {
+      window.__qbJumping = true;
+      try { return window.__qbJump(qNum); } finally { window.__qbJumping = false; }
+    }
     const target = document.getElementById("q-card-" + qNum);
     if (!target) return;
     state.qNum = qNum;
@@ -2770,6 +2809,80 @@
     void target.offsetWidth;
     target.classList.add("jump-flash");
     setTimeout(() => target.classList.remove("jump-flash"), 1300);
+  }
+
+
+  /* ── ترقيم بنك الأسئلة ──────────────────────────────────────────────
+     البنك كله بيتحط في الذاكرة مرة واحدة، والـDOM بياخد 20 سؤال بس،
+     فالصفحة بتفتح بسرعة والذاكرة ما تتعبأش. الفلترة بتشتغل على المصفوفة. */
+  var QB = { all: [], page: 0, size: 20, filter: "all", list: null, more: null, count: null };
+
+  function qbFiltered() {
+    return QB.all.filter(function (n) {
+      if (QB.filter === "all") return true;
+      return n.getAttribute("data-qcat") === QB.filter;
+    });
+  }
+
+  function qbRender(reset) {
+    if (!QB.list) return;
+    var set = qbFiltered();
+    if (reset) QB.page = 0;
+    while (QB.list.firstChild) QB.list.removeChild(QB.list.firstChild);
+    var cards = set.filter(function (n) { return n.classList.contains("q-card"); });
+    var want = Math.min(cards.length, (QB.page + 1) * QB.size);
+    var frag = document.createDocumentFragment();
+    var idx = 0;
+    set.forEach(function (n) {
+      if (n.classList.contains("q-card")) {
+        if (idx < want) frag.appendChild(n);
+        idx += 1;
+      } else if (idx < want) {
+        frag.appendChild(n);
+      }
+    });
+    QB.list.appendChild(frag);
+    QB.count = document.createElement("div");
+    QB.count.className = "q-pager-count";
+    QB.count.textContent = cards.length + " سؤال — بتشوف " + want;
+    QB.list.appendChild(QB.count);
+    if (want < cards.length) {
+      QB.more = document.createElement("button");
+      QB.more.type = "button";
+      QB.more.className = "q-pager-more";
+      QB.more.textContent = "المزيد (" + (cards.length - want) + " فاضل)";
+      QB.more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        QB.page += 1;
+        qbRender(false);
+      });
+      QB.list.appendChild(QB.more);
+    }
+  }
+
+  function qbInstall() {
+    if (window.__qbInstalled) return;
+    window.__qbInstalled = true;
+    bookPage.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".q-cat-filter");
+      if (!b) return;
+      e.stopPropagation();
+      e.preventDefault();
+      QB.filter = b.getAttribute("data-filter") || "all";
+      bookPage.querySelectorAll(".q-cat-filter").forEach(function (x) { x.classList.toggle("active", x === b); });
+      qbRender(true);
+    }, true);
+    /* القفز لسؤال: بنوصل لصفحته الأول لو لسه مش في الـDOM */
+    var jumpOrig = jumpToQuestionCard;
+    window.__qbJump = function (n) {
+      var guard = 0;
+      while (!document.getElementById("q-card-" + n) && guard < 40) {
+        var cards = qbFiltered().filter(function (x) { return x.classList.contains("q-card"); });
+        if ((QB.page + 1) * QB.size >= cards.length) break;
+        QB.page += 1; qbRender(false); guard += 1;
+      }
+      return jumpOrig(n);
+    };
   }
 
   function openQuestionsView(scrollToQNum) {
@@ -2795,8 +2908,32 @@
     }
     saveState();
 
-    bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
-    enhanceEnglishBlocks();
+    /* البنك: بنحط الأقسام في الذاكرة ونعرض 20 سؤال بس في الـDOM.
+       لو أي حاجة فشلت، بنرجع للطريقة القديمة زي ما هي. */
+    (function paintQuestions(html) {
+      try {
+        bookPage.innerHTML = "";
+        var tpl = document.createElement("template");
+        tpl.innerHTML = html;
+        var list = tpl.content.querySelector(".q-cards-list");
+        if (!list) throw new Error("no-list");
+        var items = [].slice.call(list.children).filter(function (n) {
+          return n.classList && (n.classList.contains("q-card") || n.classList.contains("q-sec-divider"));
+        });
+        items.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+        bookPage.appendChild(tpl.content);
+        QB.all = items;
+        QB.list = bookPage.querySelector(".q-cards-list");
+        QB.filter = "all";
+        QB.page = 0;
+        qbRender(true);
+        try { enhanceEnglishBlocks(); } catch (e) {}
+      } catch (e) {
+        bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+        enhanceEnglishBlocks();
+      }
+    })(state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML);
+    try { qbInstall(); } catch (e) {}
     updateActiveIndicators();
     syncHideAnswersUI();
     animateFlip("next");
