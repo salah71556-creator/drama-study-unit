@@ -125,8 +125,8 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 
 /* «المقرر»: the whole term in one sheet */
 .plan-sheet{position:fixed;inset:0;z-index:1200;background:#fbf7ef;overflow:auto;direction:rtl}
-.plan-hd{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#132238;color:#f7f3ea}
-.plan-hd b{flex:1;font:800 15px/1.2 inherit}
+.plan-hd{position:sticky;top:0;display:flex;align-items:center;gap:8px;min-height:52px;max-height:56px;padding:8px 12px;background:#132238;color:#f7f3ea}
+.plan-hd b{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plan-x{width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#f7f3ea;font:800 15px/1 inherit;cursor:pointer}
 .plan-body{padding:12px 12px 28px;display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
 .plan-card{background:#fffdf9;border:1px solid #e6ddcb;border-radius:14px;padding:12px 14px;box-shadow:0 1px 6px rgba(19,34,56,.06)}
@@ -258,7 +258,7 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 
 /* ── the audio player: cover, waveform, transport, speeds, current sentence ── */
 .audio-sheet{background:#0d1626;padding:0 10px;overflow:auto}
-.au-card{background:linear-gradient(180deg,#0b1424,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;overflow:hidden;margin:4px 0 12px}
+.au-card{background:linear-gradient(180deg,#0b1424,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;overflow:hidden;margin:12px 0 12px}
 .au-cover{position:relative;height:172px;background:radial-gradient(120% 90% at 50% 20%,#20324f,#0b1424 70%);isolation:isolate}
 .au-cover-img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95;position:relative;z-index:0}
 .au-cover.shot{height:250px}
