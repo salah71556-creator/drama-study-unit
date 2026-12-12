@@ -809,6 +809,57 @@
 
   /* ── videos: list, play, and keep a copy for offline ─────────────────── */
   var VID_CACHE = 'site-media-v1';
+
+  /* ── the player's own styles ────────────────────────────────────────────
+     They live here, beside the code that builds the player, so the shared
+     stylesheet keeps its single owner. Nothing here touches the drawer. */
+  var PLAYER_CSS = [
+    '.video-box{position:relative}',
+    '.video-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border:0;border-radius:50%;background:rgba(216,185,106,.95);color:#141E2B;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer}',
+    '.video-big svg{width:28px;height:28px;margin-inline-start:3px}',
+    '.video-big[hidden]{display:none}',
+    '.video-msg{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);z-index:4;text-align:center;color:#f4efe6;font:700 13px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:rgba(13,22,38,.95);border:1px solid #3a4657;border-radius:14px;padding:14px}',
+    '.video-msg[hidden]{display:none}',
+    '.video-msg button{margin-top:10px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#C9A227;color:#141E2B;font:800 13px/1 inherit;cursor:pointer}',
+    '.video-sheet .books-note a{color:#D8B96A;font-weight:800;text-decoration:underline}',
+    '.slide-box.deck{flex-direction:column;align-items:stretch}',
+    '.slide-pages{flex:1;min-height:0;width:100%;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;background:#0d1626}',
+    '.slide-pages canvas{display:block;margin:0 auto;border-radius:8px;background:#fff}',
+    '.slide-pages .slide-loading{color:#9fb0c4;font:700 13px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:22px 10px;text-align:center}',
+    '.slide-pgnav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 0}',
+    '.slide-pgnav button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 16px/1 inherit;cursor:pointer}',
+    '.slide-pgnav button:disabled{opacity:.35;cursor:default}',
+    '.slide-pgnav .pg-n{font:800 12px/1 inherit;color:#9fb0c4;min-width:56px;text-align:center;direction:ltr}'
+  ].join('\n');
+  function playerCss() {
+    if (document.getElementById('playerCss')) return;
+    var st = document.createElement('style');
+    st.id = 'playerCss';
+    st.textContent = PLAYER_CSS;
+    document.head.appendChild(st);
+  }
+
+  /* PDF.js is already in the repo: the phone's own browser refuses to draw a
+     PDF inside an iframe, so the deck is drawn here as pages instead */
+  var PDF_LIB = null, PDF_LOAD = null;
+  function pdfjs() {
+    if (PDF_LIB) return Promise.resolve(PDF_LIB);
+    if (PDF_LOAD) return PDF_LOAD;
+    PDF_LOAD = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = new URL('../vendor/pdf.min.js', location.href).href;
+      s.onload = function () {
+        var lib = window.pdfjsLib;
+        if (!lib) { rej(new Error('no-lib')); return; }
+        try { lib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.js', location.href).href; } catch (e) {}
+        PDF_LIB = lib; res(lib);
+      };
+      s.onerror = function () { rej(new Error('no-script')); };
+      document.head.appendChild(s);
+    });
+    PDF_LOAD.catch(function () { PDF_LOAD = null; });
+    return PDF_LOAD;
+  }
   function fmtDur(sec) {
     sec = Math.max(0, sec | 0);
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -843,6 +894,24 @@
   function secKey(s) { return String(s == null ? '' : s).trim(); }
   /* "الوحدة 1 — الدراما وأشكالها — سلايدات" under a unit already named
      "الوحدة 1" only needs the last part to be clear */
+  /* the row's own number and its words: the number comes from the title when
+     it carries one, otherwise from the section it belongs to. Every slide and
+     audio row used to read «سلايدات» / «ملخص صوتي» alone, so four rows looked
+     identical and the unit was gone. */
+  function mediaText(title, section) {
+    var t = String(title || '').trim();
+    var sec = secKey(section);
+    var m = sec.match(/\d+(?:[.\-]\d+)?/);
+    var num = m ? m[0] : '';
+    if (num) {
+      var re = new RegExp('^(?:\\u0627\\u0644\\u0648\\u062d\\u062f\\u0629\\s*)?' + num.replace('.', '\\.') + '\\s*(?:[\\u2014\\u2013:\\-|]\\s*)?');
+      var cut = t.replace(re, '').trim();
+      if (cut && cut !== t) t = cut;
+    }
+    if (sec && t.indexOf(sec) === 0) t = t.slice(sec.length).replace(/^[\s\u2014\u2013:\-]+/, '');
+    return { num: num, text: t || sec || String(title || '').trim() };
+  }
+
   function mediaLabel(title, section, lastOnly) {
     var t = String(title || '').trim(), sec = secKey(section);
     if (sec && t.indexOf(sec) === 0) t = t.slice(sec.length).replace(/^[\s\u2014\u2013:\-]+/, '');
@@ -922,7 +991,7 @@
           var pipeAt = rawT.indexOf('|');
           var headT = pipeAt > 0 ? rawT.slice(0, pipeAt).trim() : rawT;
           var tailT = pipeAt > 0 ? rawT.slice(pipeAt + 1).trim() : '';
-          var vt = splitNum(mediaLabel(headT, v.section, false));
+          var vt = mediaText(mediaLabel(headT, v.section, false), v.section);
           var row = nav('\u25B6\uFE0F ' + vt.text, { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var vchip = numChip(vt.num);
@@ -943,7 +1012,7 @@
         });
         u.slides.forEach(function (sl) {
           MEDIA.slides.push(sl);
-          var st = splitNum(mediaLabel(sl.title || sl.section, sl.section, true));
+          var st = mediaText(sl.title || sl.section, sl.section);
           var srow = nav('\u{1F4D1} ' + st.text, { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
           srow.classList.add('slide-item');
           var schip = numChip(st.num);
@@ -956,7 +1025,7 @@
         });
         u.audio.forEach(function (a) {
           MEDIA.audio.push(a);
-          var at = splitNum(mediaLabel(a.title || a.section, a.section, true));
+          var at = mediaText(a.title || a.section, a.section);
           var arow = nav('\u{1F3A7} ' + at.text, { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
           arow.classList.add('slide-item', 'audio-item');
           var achip = numChip(at.num);
@@ -1055,25 +1124,104 @@
     hd.appendChild(x);
     wrap.appendChild(hd);
 
+    playerCss();
     var url = BOOKS_API + '/slides/' + sl.id;
     var isPdf = !sl.ext || /pdf/i.test(sl.ext);
     var box = el('div', 'slide-box');
+    var pages = null, canvas = null, docP = null, pageNo = 1, pageCount = 0, busy = false;
+    var pgPrev = null, pgNext = null, pgN = null;
+
+    function showPage() {
+      if (!docP || !pages || !canvas) return;
+      docP.then(function (doc) {
+        if (!doc || busy) return;
+        busy = true;
+        doc.getPage(pageNo).then(function (page) {
+          var base = page.getViewport({ scale: 1 });
+          var avail = Math.max(160, (pages.clientWidth || 340) - 8);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var vp = page.getViewport({ scale: (avail / base.width) * dpr });
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          canvas.style.width = Math.round(vp.width / dpr) + 'px';
+          canvas.style.height = Math.round(vp.height / dpr) + 'px';
+          return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        }).then(function () {
+          busy = false;
+          if (pgN) pgN.textContent = pageNo + ' / ' + pageCount;
+          if (pgPrev) pgPrev.disabled = pageNo <= 1;
+          if (pgNext) pgNext.disabled = pageNo >= pageCount;
+          if (pages) pages.scrollTop = 0;
+        }).catch(function () { busy = false; });
+      });
+    }
+    function goPage(n) {
+      if (n < 1 || (pageCount && n > pageCount) || n === pageNo) return;
+      pageNo = n; showPage();
+    }
+    /* a browser with no PDF viewer inside a frame leaves a white box; this one
+       draws the deck itself, one page at a time, and keeps the frame as a
+       fallback for the day PDF.js cannot load */
+    function openDeck() {
+      var vendorBase = new URL('../vendor/', location.href).href;
+      docP = pdfjs().then(function (lib) {
+        return lib.getDocument({
+          url: url,
+          cMapUrl: vendorBase + 'cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: vendorBase + 'standard_fonts/'
+        }).promise;
+      }).then(function (doc) {
+        pageCount = doc.numPages || 1;
+        var load = pages && pages.querySelector('.slide-loading');
+        if (load && load.parentNode) load.parentNode.removeChild(load);
+        if (canvas) canvas.hidden = false;
+        showPage();
+        return doc;
+      }).catch(function () {
+        if (pages && pages.parentNode) {
+          var fr = document.createElement('iframe');
+          fr.src = url;
+          fr.className = 'slide-frame';
+          fr.title = sl.title || '\u0633\u0644\u0627\u064a\u062f\u0632';
+          pages.parentNode.replaceChild(fr, pages);
+          pages = null;
+          if (list && list.length > 1) {
+            var sl1 = el('div', 'slide-swipe l'), sr1 = el('div', 'slide-swipe r');
+            box.appendChild(sl1); box.appendChild(sr1);
+          }
+        }
+        return null;
+      });
+    }
+
     if (isPdf) {
-      var fr = document.createElement('iframe');
-      fr.src = url;
-      fr.className = 'slide-frame';
-      fr.title = sl.title || '\u0633\u0644\u0627\u064a\u062f\u0632';
-      box.appendChild(fr);
+      box.classList.add('deck');
+      pages = el('div', 'slide-pages');
+      pages.appendChild(el('div', 'slide-loading', '\u0628\u0646\u062c\u0647\u0651\u0632 \u0627\u0644\u0633\u0644\u0627\u064a\u062f\u0627\u062a\u2026'));
+      canvas = document.createElement('canvas');
+      canvas.hidden = true;
+      pages.appendChild(canvas);
+      box.appendChild(pages);
+
+      var nav = el('div', 'slide-pgnav');
+      pgPrev = el('button', '', '\u2039');
+      pgPrev.type = 'button';
+      pgPrev.setAttribute('aria-label', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u0642\u0628\u0644\u0647\u0627');
+      pgPrev.addEventListener('click', function () { goPage(pageNo - 1); });
+      pgN = el('span', 'pg-n', '\u2026');
+      pgNext = el('button', '', '\u203a');
+      pgNext.type = 'button';
+      pgNext.setAttribute('aria-label', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647\u0627');
+      pgNext.addEventListener('click', function () { goPage(pageNo + 1); });
+      nav.appendChild(pgPrev); nav.appendChild(pgN); nav.appendChild(pgNext);
+      box.appendChild(nav);
+      swipeNav(pages, function () { goPage(pageNo + 1); }, function () { goPage(pageNo - 1); });
+      openDeck();
     } else {
       var img = document.createElement('img');
       img.src = url; img.alt = ''; img.className = 'slide-img';
       box.appendChild(img);
-    }
-    /* the file is cross-origin, so its own touches never reach this page: two
-       thin strips over its edges take the swipe and leave the middle alone */
-    if (list && list.length > 1) {
-      var sl1 = el('div', 'slide-swipe l'), sr1 = el('div', 'slide-swipe r');
-      box.appendChild(sl1); box.appendChild(sr1);
     }
     wrap.appendChild(box);
 
@@ -1086,7 +1234,7 @@
     stepBar(bar, list, index, openSlides, null);
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
-    sheetStep(wrap, list, index, openSlides, null);
+    sheetStep(wrap, list, index, openSlides, null, '.slide-pages, .slide-frame, .slide-pgnav');
     deEmoji(wrap);
     watchGate(wrap);
   }
@@ -1130,6 +1278,7 @@
      the one sentence being spoken right now */
   function openAudio(a) {
     var list = MEDIA.audio, index = list.indexOf(a);
+    playerCss();
     var old = document.getElementById('audioSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = el('div', 'video-sheet audio-sheet');
@@ -1259,8 +1408,18 @@
         anote.textContent = '\u062a\u0645. \u0627\u0644\u0645\u0644\u0641 \u0628\u0642\u0649 \u0645\u062a\u062e\u0632\u0646.'; adl.disabled = false; aPaint();
       }).catch(function () { anote.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0646\u0632\u0644\u0647 \u062f\u0644\u0648\u0642\u062a\u064a.'; adl.disabled = false; });
     });
+    var adelArmed = 0, adelLabel = adel.textContent;
+    adel.setAttribute('title', '\u0628\u064a\u0634\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062a\u062e\u0632\u0646\u0629 \u0645\u0646 \u0627\u0644\u062c\u0647\u0627\u0632 \u0645\u0634 \u0627\u0644\u0635\u0648\u062a \u0646\u0641\u0633\u0647');
     adel.addEventListener('click', function () {
-      caches.open(VID_CACHE).then(function (c) { return c.delete(aurl); }).then(function () { anote.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a.'; aPaint(); });
+      if (!adelArmed) {
+        adelArmed = 1;
+        adel.textContent = '\u0645\u062a\u0623\u0643\u062f\u061f \u0627\u0645\u0633\u062d';
+        anote.textContent = '\u0627\u0644\u0645\u0633\u062d \u0628\u064a\u0634\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0633\u060c \u0648\u0627\u0644\u0635\u0648\u062a \u0641\u0636\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639. \u062f\u0648\u0633 \u062a\u0627\u0646\u064a \u0639\u0634\u0627\u0646 \u062a\u0623\u0643\u062f.';
+        setTimeout(function () { if (adelArmed === 1) { adelArmed = 0; adel.textContent = adelLabel; aPaint(); } }, 6000);
+        return;
+      }
+      adelArmed = 0;
+      caches.open(VID_CACHE).then(function (c) { return c.delete(aurl); }).then(function () { adel.textContent = adelLabel; anote.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a. \u0627\u0644\u0635\u0648\u062a \u0644\u0633\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639.'; aPaint(); });
     });
     aPaint();
     sheetStep(wrap, list, index, openAudio, function () { var au3 = wrap.querySelector('audio'); if (au3) au3.pause(); }, 'audio');
@@ -1453,12 +1612,15 @@
     hd.appendChild(x);
     wrap.appendChild(hd);
 
+    playerCss();
     var box = el('div', 'video-box');
     var video = document.createElement('video');
     video.controls = true;
     video.playsInline = true;
+    video.setAttribute('playsinline', '');
     video.preload = 'metadata';
-    video.src = videoUrl(v.id);
+    var src = videoUrl(v.id);
+    video.src = src;
     /* a downloaded clip plays from the copy on the device, not from the network */
     cachedBlob(v.id).then(function (b) {
       if (!b || !b.size) return;
@@ -1466,8 +1628,58 @@
       var old = video.src;
       video.src = URL.createObjectURL(b);
       if (old && old.indexOf('blob:') !== 0) URL.revokeObjectURL(old);
+      start();
+    });
+
+    /* the ▶ in the browser's own bar is 10px on a phone and the picture sits
+       black at 0:00, so a 64px button stays on the picture until it plays */
+    var big = el('button', 'video-big');
+    big.type = 'button';
+    big.setAttribute('aria-label', '\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648');
+    big.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    var msg = el('div', 'video-msg');
+    msg.hidden = true;
+    function paintBig() {
+      var playing = !video.paused && !video.ended && video.readyState >= 2;
+      big.hidden = playing || !msg.hidden;
+    }
+    function start() {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () { paintBig(); });
+    }
+    big.addEventListener('click', function () { start(); });
+    ['play', 'playing', 'pause', 'ended', 'canplay'].forEach(function (ev) { video.addEventListener(ev, paintBig); });
+
+    /* a load that fails used to leave a black box for ever: say what happened
+       and offer one retry */
+    var tries = 0;
+    function fail(text) {
+      msg.innerHTML = '';
+      msg.appendChild(document.createTextNode(text));
+      if (tries < 2) {
+        var again = el('button', '', '\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a');
+        again.type = 'button';
+        again.addEventListener('click', function () {
+          tries++;
+          msg.hidden = true;
+          video.src = src + (src.indexOf('?') < 0 ? '?' : '&') + 'r=' + tries;
+          video.load();
+          start();
+        });
+        msg.appendChild(el('br'));
+        msg.appendChild(again);
+      }
+      msg.hidden = false;
+      paintBig();
+    }
+    video.addEventListener('error', function () {
+      fail(!navigator.onLine
+        ? '\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u062f\u0647 \u0645\u0634 \u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643\u060c \u0648\u0645\u0641\u064a\u0634 \u0646\u062a \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0646\u0632\u0651\u0644\u0647 \u0623\u0648\u0641\u0644\u0627\u064a\u0646 \u0623\u0648\u0644 \u0645\u0627 \u062a\u0631\u062c\u0639 \u0627\u0644\u0634\u0628\u0643\u0629.'
+        : '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648. \u0627\u0644\u0646\u062a \u0648\u0627\u0642\u0639 \u062f\u0644\u0648\u0642\u062a\u064a\u061f');
     });
     box.appendChild(video);
+    box.appendChild(big);
+    box.appendChild(msg);
     wrap.appendChild(box);
 
     var bar = el('div', 'video-bar');
@@ -1484,12 +1696,49 @@
     sheetStep(wrap, list, index, openPlayer, function () { if (video) video.pause(); }, 'video');
     deEmoji(wrap);
     watchGate(wrap);
+    paintBig();
+    /* the tap that opened this sheet is a real gesture, so the clip starts */
+    start();
 
+    /* the file the browser itself saves out of a video URL is named after the
+       hash in the link and lands as .bin; this saves the cached copy under the
+       clip's own name instead */
+    function clipName() {
+      var t = splitNum(v.title || v.section || 'video').text || 'video';
+      t = t.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'video';
+      return t + '.mp4';
+    }
+    function saveLink() {
+      var a = document.createElement('a');
+      a.href = '#';
+      a.textContent = '\u0627\u062d\u0641\u0638 \u0627\u0644\u0645\u0644\u0641 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        cachedBlob(v.id).then(function (b) {
+          if (!b || !b.size) { note.textContent = '\u0645\u0641\u064a\u0634 \u0646\u0633\u062e\u0629 \u0645\u062a\u062e\u0632\u0646\u0629 \u062f\u0644\u0648\u0642\u062a\u064a.'; return; }
+          var u = URL.createObjectURL(b);
+          var link = document.createElement('a');
+          link.href = u;
+          link.download = clipName();
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(function () { URL.revokeObjectURL(u); if (link.parentNode) link.parentNode.removeChild(link); }, 5000);
+        });
+      });
+      return a;
+    }
     function refresh() {
       stored(v.id).then(function (yes) {
         dl.hidden = yes;
         del.hidden = !yes;
-        note.textContent = yes ? '\u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u2014 \u0647\u064a\u062a\u0641\u0631\u062c \u0645\u0646\u0647 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a.' : '\u0645\u0634 \u0645\u062a\u062e\u0632\u0646 \u0644\u0633\u0647.';
+        delArmed = 0;
+        note.innerHTML = '';
+        if (yes) {
+          note.appendChild(document.createTextNode('\u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u2014 \u0647\u064a\u062a\u0641\u0631\u062c \u0645\u0646\u0647 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a. '));
+          note.appendChild(saveLink());
+        } else {
+          note.textContent = '\u0645\u0634 \u0645\u062a\u062e\u0632\u0646 \u0644\u0633\u0647.';
+        }
       });
     }
     dl.addEventListener('click', function () {
@@ -1569,8 +1818,19 @@
         dl.disabled = false;
       });
     });
+    var delArmed = 0, delLabel = del.textContent;
+    del.setAttribute('title', '\u0628\u064a\u0634\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062a\u062e\u0632\u0646\u0629 \u0645\u0646 \u0627\u0644\u062c\u0647\u0627\u0632 \u0645\u0634 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0646\u0641\u0633\u0647');
     del.addEventListener('click', function () {
-      caches.open(VID_CACHE).then(function (c) { return c.delete(videoUrl(v.id)); }).then(function () { note.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a.'; refresh(); });
+      /* one tap explains what «امسح النسخة» means, the second one does it */
+      if (!delArmed) {
+        delArmed = 1;
+        del.textContent = '\u0645\u062a\u0623\u0643\u062f\u061f \u0627\u0645\u0633\u062d';
+        note.textContent = '\u0627\u0644\u0645\u0633\u062d \u0628\u064a\u0634\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0633\u060c \u0648\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0641\u0636\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639. \u062f\u0648\u0633 \u062a\u0627\u0646\u064a \u0639\u0634\u0627\u0646 \u062a\u0623\u0643\u062f.';
+        setTimeout(function () { if (delArmed === 1) { delArmed = 0; del.textContent = delLabel; refresh(); } }, 6000);
+        return;
+      }
+      delArmed = 0;
+      caches.open(VID_CACHE).then(function (c) { return c.delete(videoUrl(v.id)); }).then(function () { del.textContent = delLabel; note.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a. \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0644\u0633\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639.'; refresh(); });
     });
     refresh();
   }
