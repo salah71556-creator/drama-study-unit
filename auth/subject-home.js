@@ -132,7 +132,7 @@
       }).observe(pBook, { attributes: true, attributeFilter: ['class'] });
     }
   }
-  function buildHeader() {
+  function buildHeader(sub) {
     document.body.classList.add('sh-ui');
     var hd = document.querySelector('.bk-header');
     if (!hd || hd.getAttribute('data-sh') === '1') return;
@@ -144,7 +144,7 @@
     back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
     back.addEventListener('click', function () { location.href = new URL('../', location.href).href; });
     var tt = el('div', 'sh-hd-t');
-    tt.appendChild(el('b', '', 'الدراما وأشكالها'));
+    tt.appendChild(el('b', '', sub));
     tt.appendChild(el('span', '', 'المقرر كامل — مذاكرة تفاعلية'));
     box.appendChild(tt);
     box.appendChild(back);
@@ -206,7 +206,7 @@
     wrap.appendChild(note);
     wrap.appendChild(unitsBox);
     buildBar();
-    buildHeader();
+    buildHeader(sub);
 
     readToc(function (units) {
       note.remove();
