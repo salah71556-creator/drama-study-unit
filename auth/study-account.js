@@ -21,6 +21,17 @@
   var loaded = false;
   var drawer = null, backdrop = null, built = false;
 
+  /* The owner's own accounts, under the S. Only a link he gave us is live;
+     the rest stay visibly marked as missing instead of pointing nowhere. */
+  var ICON = {"whatsapp": "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077", "facebook": "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z", "telegram": "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z", "x": "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"};
+  var SOCIAL = [
+    { id: 'whatsapp',  label: '\u0648\u0627\u062a\u0633\u0627\u0628', url: 'https://wa.me/201024206263' },
+    { id: 'instagram', label: '\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645', url: '' },
+    { id: 'facebook',  label: '\u0641\u064a\u0633\u0628\u0648\u0643', url: '' },
+    { id: 'telegram',  label: '\u062a\u0644\u064a\u062c\u0631\u0627\u0645', url: '' },
+    { id: 'x',         label: '\u0625\u0643\u0633', url: '' }
+  ];
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
@@ -129,6 +140,10 @@
     prof.appendChild(info);
     prof.id = 'drawerProfileBlock';
     drawer.appendChild(prof);
+
+    /* under the avatar: site settings, then his own accounts */
+    drawer.appendChild(settingsRow());
+    drawer.appendChild(socialBlock());
     drawer.appendChild(divider(''));
 
     // the lesson the page is showing: it left the header, it lives here now
@@ -140,76 +155,7 @@
       drawer.appendChild(divider(''));
     }
 
-    // reading settings: only when the page hands them over and the course drawer
-    // does not already carry them (it does on every subject page)
-    var set = t && t.settings && !document.getElementById('courseDrawer');
-    if (set) {
-      var sec2 = el('div', 'drawer-section');
-      sec2.appendChild(el('h3', 'section-label', 'إعدادات القراءة'));
-
-      if (set.dark && set.setDark) {
-      var c1 = el('div', 'drawer-control');
-      c1.appendChild(el('span', '', '🌙 الوضع الليلي'));
-      var toggle = document.createElement('input');
-      toggle.type = 'checkbox';
-      toggle.id = 'darkModeToggle';
-      toggle.className = 'toggle-switch';
-      toggle.checked = !!set.dark();
-      toggle.addEventListener('change', function () { set.setDark(toggle.checked); });
-      c1.appendChild(toggle);
-      sec2.appendChild(c1);
-      }
-
-      /* صورة / نص: the book page's own view switch, here beside the reading settings */
-      var flipFn = (set.flip) || (window.BookChrome && window.BookChrome.flip);
-      var viewFn = (set.view) || (window.BookChrome && window.BookChrome.view);
-      if (flipFn) {
-        var c0 = el('div', 'drawer-control');
-        c0.appendChild(el('span', '', '🖼 صورة / نص'));
-        var mode = el('span', '', '');
-        var word = function () {
-          var v = viewFn ? viewFn() : 'img';
-          return v === 'img' ? 'صورة' : 'نص';
-        };
-        mode.textContent = word();
-        c0.appendChild(mode);
-        c0.addEventListener('click', function () {
-          close();
-          flipFn();
-          setTimeout(function () { mode.textContent = word(); }, 120);
-        });
-        sec2.appendChild(c0);
-      }
-
-      if (set.fontStep) {
-      var c2 = el('div', 'drawer-control');
-      c2.appendChild(el('span', '', 'Aa حجم الخط'));
-      var btns = el('div', 'font-btns');
-      var dec = el('button', '', '-A'); dec.type = 'button';
-      var inc = el('button', '', '+A'); inc.type = 'button';
-      dec.addEventListener('click', function () { set.fontStep(-1); });
-      inc.addEventListener('click', function () { set.fontStep(1); });
-      btns.appendChild(dec); btns.appendChild(inc);
-      c2.appendChild(btns);
-      sec2.appendChild(c2);
-      }
-
-      if (set.cycleLang) {
-      var c3 = el('div', 'drawer-control');
-      var langLabel = el('span', '', '🌐 اللغة: ' + (set.lang ? set.lang() : 'عربي'));
-      c3.appendChild(langLabel);
-      var chev = el('span', '', '⌄');
-      c3.appendChild(chev);
-      c3.addEventListener('click', function () {
-        set.cycleLang();
-        langLabel.textContent = '🌐 اللغة: ' + (set.lang ? set.lang() : '');
-      });
-      sec2.appendChild(c3);
-      }
-
-      drawer.appendChild(sec2);
-      drawer.appendChild(divider(''));
-    }
+    drawer.appendChild(settingsPanel(t));
 
     // account rows
     var footer = el('div', 'drawer-footer');
@@ -237,6 +183,167 @@
 
     drawer.__parts = { avL: avL, name: nm, mail: em, state: st, syncRow: syncRow, outRow: outRow, inRow: inRow };
   }
+
+  /* the page's own settings, if it has any */
+  function settingsApi() {
+    var t = tools();
+    if (t && t.settings) return t.settings;
+    return null;
+  }
+
+  function settingsRow(jump) {
+    var b = el('button', 'drawer-item acct-set-row', '\u2699\uFE0F \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0642\u0639');
+    b.type = 'button';
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', function () {
+      if (jump) {                        /* the page already carries the panel */
+        var t = document.querySelector(jump);
+        if (t) {
+          var panel = t.closest ? t.closest('.drawer-panel, .side-drawer') : null;
+          if (panel) panel.scrollTop = Math.max(0, t.offsetTop - 18);
+          else if (t.scrollIntoView) t.scrollIntoView({ block: 'start' });
+          t.classList.add('acct-flash');
+          setTimeout(function () { t.classList.remove('acct-flash'); }, 1400);
+        }
+        return;
+      }
+      var host = b.closest ? b.closest('.drawer-panel, .side-drawer') : null;
+      var p = (host || document).querySelector('.acct-settings');
+      if (!p) return;
+      var open = p.hidden;
+      p.hidden = !open;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.classList.toggle('on', open);
+      if (open && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
+    });
+    return b;
+  }
+
+  /* the settings themselves: only the controls this page really has */
+  function settingsPanel(t) {
+    var api = settingsApi();
+    var box = el('div', 'drawer-section acct-settings');
+    box.hidden = true;
+
+    if (!api) {
+      box.appendChild(el('p', 'acct-note', '\u0627\u0644\u0635\u0641\u062d\u0629 \u062f\u064a \u0645\u0641\u064a\u0647\u0627\u0634 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0642\u0631\u0627\u0621\u0629. \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0645\u0648\u062c\u0648\u062f\u0629 \u062c\u0648\u0647 \u0635\u0641\u062d\u0627\u062a \u0627\u0644\u0645\u0648\u0627\u062f.'));
+      return box;
+    }
+
+    if (api.dark && api.setDark) {
+      var c1 = el('div', 'drawer-control');
+      c1.appendChild(el('span', '', '\u{1F319} \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a'));
+      var tg = document.createElement('input');
+      tg.type = 'checkbox';
+      tg.className = 'toggle-switch';
+      try { tg.checked = !!api.dark(); } catch (e) {}
+      tg.addEventListener('change', function () {
+        api.setDark(tg.checked);
+        document.documentElement.classList.toggle('site-dark', !!tg.checked);
+      });
+      c1.appendChild(tg);
+      box.appendChild(c1);
+    }
+
+    if (api.fontStep) {
+      var c2 = el('div', 'drawer-control');
+      c2.appendChild(el('span', '', 'Aa \u062d\u062c\u0645 \u0627\u0644\u062e\u0637'));
+      var bs = el('div', 'font-btns');
+      var dec = el('button', '', '-A'); dec.type = 'button';
+      var inc = el('button', '', '+A'); inc.type = 'button';
+      dec.addEventListener('click', function () { api.fontStep(-1); });
+      inc.addEventListener('click', function () { api.fontStep(1); });
+      bs.appendChild(dec); bs.appendChild(inc);
+      c2.appendChild(bs);
+      box.appendChild(c2);
+    }
+
+    if (api.cycleLang) {
+      var c3 = el('div', 'drawer-control');
+      var lab = el('span', '', '\u{1F310} \u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0636: ' + (api.lang ? api.lang() : ''));
+      c3.appendChild(lab);
+      c3.appendChild(el('span', 'acct-chev', '\u2304'));
+      c3.addEventListener('click', function () {
+        api.cycleLang();
+        lab.textContent = '\u{1F310} \u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0636: ' + (api.lang ? api.lang() : '');
+      });
+      box.appendChild(c3);
+    }
+
+    var flip = api.flip || (window.BookChrome && window.BookChrome.flip);
+    var view = api.view || (window.BookChrome && window.BookChrome.view);
+    if (flip) {
+      var c4 = el('div', 'drawer-control');
+      c4.appendChild(el('span', '', '\u{1F5BC} \u0635\u0648\u0631\u0629 / \u0646\u0635'));
+      var mode = el('span', '', view && view() === 'img' ? '\u0635\u0648\u0631\u0629' : '\u0646\u0635');
+      c4.appendChild(mode);
+      c4.addEventListener('click', function () {
+        flip();
+        setTimeout(function () { mode.textContent = view && view() === 'img' ? '\u0635\u0648\u0631\u0629' : '\u0646\u0635'; }, 140);
+      });
+      box.appendChild(c4);
+    }
+
+    return box;
+  }
+
+  /* his accounts, with the official marks; a missing link says so */
+  function socialBlock() {
+    var wrap = el('div', 'acct-social');
+    wrap.setAttribute('dir', 'rtl');
+    wrap.appendChild(el('div', 'section-label', '\u062d\u0633\u0627\u0628\u0627\u062a\u064a'));
+
+    var row = el('div', 'acct-social-row');
+    var note = el('p', 'acct-note acct-social-note', '');
+    var missing = [];
+
+    for (var i = 0; i < SOCIAL.length; i++) {
+      (function (it) {
+        var node;
+        var svg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICON[it.id] + '"/></svg>';
+        if (it.url) {
+          node = document.createElement('a');
+          node.href = it.url;
+          node.target = '_blank';
+          node.rel = 'noopener';
+          node.className = 'soc';
+        } else {
+          node = document.createElement('button');
+          node.type = 'button';
+          node.className = 'soc miss';
+          missing.push(it.label);
+          node.addEventListener('click', function () {
+            note.textContent = it.label + ': \u0627\u0644\u0644\u064a\u0646\u0643 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062a\u0633\u062c\u0644.';
+            note.hidden = false;
+          });
+        }
+        node.setAttribute('aria-label', it.label + (it.url ? '' : ' \u2014 \u0627\u0644\u0644\u064a\u0646\u0643 \u0646\u0627\u0642\u0635'));
+        node.innerHTML = svg;
+        row.appendChild(node);
+      })(SOCIAL[i]);
+    }
+
+    wrap.appendChild(row);
+    if (missing.length) {
+      note.textContent = '\u0644\u064a\u0646\u0643 \u0646\u0627\u0642\u0635: ' + missing.join('\u060c ');
+      note.hidden = false;
+    }
+    wrap.appendChild(note);
+    return wrap;
+  }
+
+  /* the course drawer on the subject pages opens from the same S: it gets the
+     same two blocks, and its settings row jumps to the panel it already has */
+  function mountInto(host, jump) {
+    if (!host || host.getAttribute('data-study-menu') === '1') return;
+    host.setAttribute('data-study-menu', '1');
+    host.appendChild(settingsRow(jump || null));
+    if (!jump) host.appendChild(settingsPanel(tools()));
+    host.appendChild(socialBlock());
+    var hr = divider('');
+    host.appendChild(hr);
+  }
+  window.StudyMenu = { mount: mountInto };
 
   function goShelf() { location.href = new URL('../', location.href).href; }
 

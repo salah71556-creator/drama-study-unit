@@ -106,6 +106,20 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .sheet .opt.on{color:var(--gd)}
 .sheet .opt.on .cnt{color:var(--gd)}
 .grip{width:38px;height:4px;border-radius:2px;background:#d8cdb6;margin:2px auto 8px}
+
+/* الوضع الليلي وحجم الخط للرئيسية (إعدادات الموقع من قايمة S) */
+html.site-dark{--bg:#0f1a2b;--pp:#152238;--bd:#26364d;--tx:#e8eef6;--mu:#9fb0c4;--nv:#0b1626;--nv2:#16283f;--gs:rgba(216,185,106,.14);--gd:#d8b96a;--sh:0 2px 10px rgba(0,0,0,.35)}
+html.site-dark .bar{background:#0b1626}
+html.site-dark .sheet{background:#132238;color:#e8eef6}
+html.site-dark .sheet-x{background:#1e3557;color:#e8eef6}
+html.site-dark .sheet .extra-link{background:#152238}
+html.site-dark .sheet .extra-link b{color:#e8eef6}
+html.site-dark .extra-card{background:linear-gradient(180deg,#152238,#111c2e);border-color:#26364d}
+html.site-dark .extra-card b{color:#e8eef6}
+html.site-dark .grip{background:#3a4a61}
+html.site-dark .cover.hasimg{background:#152238}
+html.site-dark .sec b{color:#e8eef6}
+html.site-dark .fab{background:#152238}
 </style>
 </head>
 <body class="shelf-home">
@@ -139,6 +153,26 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="grip"></div><h2 id="sheetTitle">الرفوف</h2><div id="sheetBody"></div></div>
 
+<script>
+/* إعدادات الموقع على الصفحة الرئيسية: الوضع الليلي وحجم الخط، محفوظة على الجهاز */
+(function () {
+  var LS = 'site_look';
+  function state() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
+  function apply() {
+    var s = state();
+    document.documentElement.classList.toggle('site-dark', !!s.dark);
+    document.documentElement.style.fontSize = (16 + (s.font || 0)) + 'px';
+  }
+  apply();
+  window.STUDY_TOOLS = window.STUDY_TOOLS || {};
+  window.STUDY_TOOLS.settings = {
+    dark: function () { return !!state().dark; },
+    setDark: function (v) { var s = state(); s.dark = !!v; save(s); apply(); },
+    fontStep: function (d) { var s = state(); s.font = Math.max(-2, Math.min(4, (s.font || 0) + d)); save(s); apply(); }
+  };
+})();
+</script>
 <script>
 (function(){
 "use strict";

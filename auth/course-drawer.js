@@ -1473,6 +1473,9 @@
     hd.appendChild(meta);
     DRW.appendChild(hd);
 
+    /* إعدادات الموقع وحسابات صلاح under the same S, same blocks as the account menu */
+    try { if (window.StudyMenu && window.StudyMenu.mount) window.StudyMenu.mount(DRW, '#readingSection'); } catch (e) {}
+
     /* «المقرر» sits right under the account, before the course itself */
     var planBox = el('div', 'drawer-section');
     planBox.appendChild(nav('\u{1F4DA} \u0627\u0644\u0645\u0642\u0631\u0631', {
@@ -1622,6 +1625,7 @@
 
   function open() {
     build();
+    try { if (window.StudyMenu && window.StudyMenu.mount) window.StudyMenu.mount(DRW, '#readingSection'); } catch (e) {}
     clearBookBar();
     sync();
     BD.classList.add('open');
