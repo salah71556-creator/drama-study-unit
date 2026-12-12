@@ -949,6 +949,54 @@
     color: #132238;
   }
 
+  /* شريط مصدر الأسئلة — نفس ستايل شريط مشغل الفيديو (.src-tab في course-drawer) */
+  .q-src-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+
+  .q-src-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 2px 0 0;
+  }
+
+  .q-src-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid #3a4657;
+    background: #101c2e;
+    color: #cfd8e3;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .q-src-tab.on {
+    background: #1b2942;
+    border-color: #D8B96A;
+    color: #F5DE9E;
+  }
+
+  .q-src-line {
+    text-align: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
   .q-cards-list {
     display: flex;
     flex-direction: column;
@@ -1509,6 +1557,7 @@
     inQuestions: false,
     qIndex: 0,
     qFilter: "all",
+    qSrc: "book",
     hideAnswers: true,
     headerDismissed: false,
     langMode: "ar-only",
@@ -2136,28 +2185,89 @@
   // ==========================================================================
   // 8. SEPARATE EXAM QUESTION BANK SECTION (95 QUESTIONS — DESCENDING ORDER)
   // ==========================================================================
-  function computeQuizStats() {
+  /* الدرجة بتتحسب على المصدر اللي الطالب واقف فيه (كتاب/محاضرات) */
+  function computeQuizStats(src) {
     let answered = 0;
     let correct = 0;
+    let total = 0;
     QUESTIONS.forEach(q => {
+      if (src && qSrcOf(q) !== src) return;
+      total++;
       const chosen = state.quizAnswers[q.num];
       if (chosen !== undefined && chosen !== null) {
         answered++;
         if (chosen === q.ans) correct++;
       }
     });
-    return { answered, correct, total: QUESTIONS.length };
+    return { answered, correct, total };
   }
 
   /* ── ترقيم بنك الأسئلة ──────────────────────────────────────────────
      الـ95 كارت بيتعملوا في الذاكرة مرة واحدة، والـDOM بياخد 20 كارت بس. */
   var Q_CARDS = [];
-  var QPAGE = { size: 20, pages: 1, filter: "all" };
+  var QPAGE = { size: 20, pages: 1, filter: "all", src: "book" };
+
+  /* مصدر السؤال: "lecture" من المحاضرة، وأي حاجة تانية = كتاب */
+  function qSrcOf(item) {
+    return item && item.src === "lecture" ? "lecture" : "book";
+  }
 
   function qpSet() {
     return Q_CARDS.filter(function (c) {
+      if ((c.dataset.src || "book") !== QPAGE.src) return false;
       return QPAGE.filter === "all" || c.dataset.group === QPAGE.filter;
     });
+  }
+
+  /* الشريط وصف الفلترة بيتزامنوا مع المصدر الحالي */
+  function qpSyncUi() {
+    var tabs = document.querySelectorAll(".q-src-tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i].dataset.src === QPAGE.src);
+    var row = document.getElementById("qFilterRow");
+    if (row) row.style.display = QPAGE.src === "book" ? "" : "none";
+    var chips = document.querySelectorAll(".q-cat-filter");
+    for (var j = 0; j < chips.length; j++) chips[j].classList.toggle("active", chips[j].dataset.filter === QPAGE.filter);
+    var title = document.querySelector(".q-main-title");
+    if (title) {
+      var n = QPAGE.src === "lecture" ? QPAGE.nLecture : QPAGE.nBook;
+      if (n) title.setAttribute("data-total", String(n));
+    }
+  }
+
+  /* ── الشريط لازم يبان تحت البار الثابت وشريط التثبيت ───────────────── */
+  function qSrcFit() {
+    var bar = document.getElementById("qSrcBar");
+    if (!bar) return;
+    var r = bar.getBoundingClientRect();
+    if (r.top < -4) return;                       /* اتسكرول: القياس مش مظبوط */
+    var need = 0, els = document.querySelectorAll(".top-bar,.top,.inst-bar");
+    for (var i = 0; i < els.length; i++) {
+      var cs = getComputedStyle(els[i]);
+      if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
+      var b = els[i].getBoundingClientRect();
+      if (b.height > 0 && b.top <= 2) need = Math.max(need, Math.round(b.bottom));
+    }
+    var pad = need + 6 - Math.round(r.top);
+    bar.style.paddingTop = pad > 0 ? pad + "px" : "";
+  }
+  window.addEventListener("resize", qSrcFit);
+  try { new MutationObserver(qSrcFit).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+
+  function qpSrcSet(src) {
+    if (!src || src === QPAGE.src) return;
+    QPAGE.src = src;
+    state.qSrc = src;
+    /* مجموعات الكتاب مالهاش معنى في أسئلة المحاضرات */
+    if (src !== "book") {
+      QPAGE.filter = "all";
+      state.qFilter = "all";
+    }
+    saveState();
+    qpSyncUi();
+    qpRender(true);
+    const st = computeQuizStats(src);
+    const pill = document.getElementById("qScorePill");
+    if (pill) pill.textContent = `الدرجة: ${st.correct} / ${st.total} (تم حل ${st.answered})`;
   }
 
   function qpRender(reset) {
@@ -2213,21 +2323,49 @@
     stopSentenceAudio(true);
     hlToolbar.classList.remove("visible");
     state.inQuestions = true;
+    /* المصدر المختار لازم يكون موجود في الداتا، وإلا نرجع للكتاب */
+    const lectureCount = QUESTIONS.filter(q => qSrcOf(q) === "lecture").length;
+    const bookCount = QUESTIONS.length - lectureCount;
+    QPAGE.src = (state.qSrc === "lecture" && lectureCount > 0) ? "lecture" : "book";
+    if (state.qSrc !== QPAGE.src) state.qSrc = QPAGE.src;
     questionsBtn.classList.add("active");
     bookPage.classList.remove("flip-next", "flip-prev");
     bookPage.classList.add("questions-mode-page");
     bookPage.classList.toggle("hide-answers-mode", !!state.hideAnswers);
 
-    const stats = computeQuizStats();
+    const stats = computeQuizStats(QPAGE.src);
 
-    const filterButtonsHtml = QUESTION_GROUPS.map(g => `
-      <button type="button" class="q-cat-filter ${state.qFilter === g.id ? "active" : ""}" data-filter="${g.id}">${g.label}</button>
+    /* عدّاد المجموعة بيتحسب من أسئلة الكتاب بس، عشان ما يتناقضش مع الشريط */
+    const bookByGroup = {};
+    QUESTIONS.forEach(q => { if (qSrcOf(q) === "book") bookByGroup[q.groupId] = (bookByGroup[q.groupId] || 0) + 1; });
+    const filterButtonsHtml = QUESTION_GROUPS.map(g => {
+      const n = g.id === "all" ? bookCount : (bookByGroup[g.id] || 0);
+      const base = g.label.replace(/\s*\(\d+\)\s*$/, "");
+      return `<button type="button" class="q-cat-filter ${state.qFilter === g.id ? "active" : ""}" data-filter="${g.id}">${base} (${n})</button>`;
+    }).join("");
+    QPAGE.nBook = bookCount;
+    QPAGE.nLecture = lectureCount;
+
+    /* أجزاء الشريط: الكتاب دايمًا، والمحاضرات والامتحانات بس لو فيهم أسئلة */
+    const srcTabsHtml = [
+      { id: "book", label: "أسئلة الكتاب", n: bookCount },
+      { id: "lecture", label: "أسئلة المحاضرات", n: lectureCount },
+      { id: "exam", label: "أسئلة الامتحانات", n: 0 }
+    ].filter(s => s.id === "book" || s.n > 0).map(s => `
+      <button type="button" class="q-src-tab${QPAGE.src === s.id ? " on" : ""}" data-src="${s.id}">${s.label} (${s.n})</button>
     `).join("");
+    const srcLineText = lectureCount
+      ? `${lectureCount} سؤال في المحاضرات · ${bookCount} في الكتاب`
+      : `${bookCount} سؤال في الكتاب`;
 
     bookPage.innerHTML = `
+      <div class="q-src-bar" id="qSrcBar">
+        <div class="q-src-tabs" id="qSrcTabs">${srcTabsHtml}</div>
+        <div class="q-src-line">${srcLineText}</div>
+      </div>
       <div class="q-exam-header ${state.headerDismissed ? "header-dismissed" : ""}" id="qExamHeader">
         <button type="button" class="q-header-close-btn" id="qHeaderCloseBtn" title="إخفاء شريط العنوان">✕</button>
-        <h2 class="section-heading q-main-title" data-total="${QUESTIONS.length}"></h2>
+        <h2 class="section-heading q-main-title" data-total="${QPAGE.src === "lecture" ? lectureCount : bookCount}"></h2>
         <div class="q-selftest-bar">
           <span class="q-count-pill" id="qScorePill">الدرجة: ${stats.correct} / ${stats.total} (تم حل ${stats.answered})</span>
           <div class="q-actions-row">
@@ -2237,7 +2375,7 @@
             <button type="button" class="q-selftest-toggle" id="qResetQuizBtn" title="إعادة ضبط الإجابات">🔄 إعادة</button>
           </div>
         </div>
-        <div class="q-filter-row" id="qFilterRow">${filterButtonsHtml}</div>
+        <div class="q-filter-row" id="qFilterRow"${QPAGE.src === "book" ? "" : ' style="display:none"'}>${filterButtonsHtml}</div>
       </div>
       <div class="q-cards-list" id="qCardsList"></div>
     `;
@@ -2256,6 +2394,7 @@
       card.className = `q-card ${themeClass}${isAnswered ? " revealed" : ""}${state.qFilter !== "all" && state.qFilter !== item.groupId ? " q-hidden-by-filter" : ""}`;
       card.id = "q-card-" + idx;
       card.dataset.group = item.groupId;
+      card.dataset.src = qSrcOf(item);
 
       const optsHtml = item.opts.map((opt, oIdx) => {
         let cls = `q-opt-btn ${opt.isEn ? "opt-en" : "opt-ar"}`;
@@ -2313,7 +2452,7 @@
             else if (bIdx === oIdx) b.classList.add("wrong");
           });
 
-          const st = computeQuizStats();
+          const st = computeQuizStats(QPAGE.src);
           const pill = document.getElementById("qScorePill");
           if (pill) pill.textContent = `الدرجة: ${st.correct} / ${st.total} (تم حل ${st.answered})`;
         });
@@ -2377,6 +2516,14 @@
       });
     });
 
+    document.querySelectorAll(".q-src-tab").forEach(tab => {
+      tab.addEventListener("click", () => qpSrcSet(tab.dataset.src));
+    });
+    qpSyncUi();
+    qSrcFit();
+    setTimeout(qSrcFit, 400);
+    setTimeout(qSrcFit, 1500);
+
     updateComboDisplay();
     saveState();
   }
@@ -2391,12 +2538,25 @@
 
     // Ensure card is visible even if filtered or not painted yet
     const item = QUESTIONS[idx];
-    if (item && QPAGE.filter !== "all" && QPAGE.filter !== item.groupId) {
-      state.qFilter = "all";
-      QPAGE.filter = "all";
-      document.querySelectorAll(".q-cat-filter").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
-      QPAGE.pages = 1;
-      qpRender(true);
+    if (item) {
+      let moved = false;
+      const wantSrc = qSrcOf(item);
+      if (QPAGE.src !== wantSrc) {
+        QPAGE.src = wantSrc;
+        state.qSrc = wantSrc;
+        moved = true;
+      }
+      if (QPAGE.filter !== "all" && QPAGE.filter !== item.groupId) {
+        state.qFilter = "all";
+        QPAGE.filter = "all";
+        moved = true;
+      }
+      if (moved) {
+        saveState();
+        qpSyncUi();
+        QPAGE.pages = 1;
+        qpRender(true);
+      }
     }
     const set = qpSet();
     let pos = -1;

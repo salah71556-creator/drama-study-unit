@@ -1129,6 +1129,54 @@
     }
     .bar-group { flex: 0 1 auto; }
   }
+  /* شريط مصدر الأسئلة — نفس ستايل شريط مشغل الفيديو (.src-tab في course-drawer) */
+  .q-src-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+
+  .q-src-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 2px 0 0;
+  }
+
+  .q-src-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid #3a4657;
+    background: #101c2e;
+    color: #cfd8e3;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .q-src-tab.on {
+    background: #1b2942;
+    border-color: #D8B96A;
+    color: #F5DE9E;
+  }
+
+  .q-src-line {
+    text-align: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
 </style>
 <style>.bk-header .bk-hidden{display:none !important}</style>
 <style>#bkCurtain{position:fixed;inset:0;z-index:9998;background:#f7f3ea;display:flex;align-items:center;justify-content:center;transition:opacity .18s ease}#bkCurtain.off{opacity:0;pointer-events:none}#bkCurtain i{width:34px;height:34px;border-radius:50%;border:3px solid #e6ddcb;border-top-color:#b8891e;animation:bksp .8s linear infinite;display:block}@keyframes bksp{to{transform:rotate(360deg)}}</style>
@@ -1407,6 +1455,43 @@
     closeDropdowns();
     if (!wasOpen) langMenu.classList.add("open");
   });
+
+  /* ── الشريط لازم يبان تحت البار الثابت وشريط التثبيت ───────────────── */
+  function qSrcFit() {
+    var bar = document.getElementById("qSrcBar");
+    if (!bar) return;
+    var r = bar.getBoundingClientRect();
+    if (r.top < -4) return;                       /* اتسكرول: القياس مش مظبوط */
+    var need = 0, els = document.querySelectorAll(".top-bar,.top,.inst-bar");
+    for (var i = 0; i < els.length; i++) {
+      var cs = getComputedStyle(els[i]);
+      if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
+      var b = els[i].getBoundingClientRect();
+      if (b.height > 0 && b.top <= 2) need = Math.max(need, Math.round(b.bottom));
+    }
+    var pad = need + 6 - Math.round(r.top);
+    bar.style.paddingTop = pad > 0 ? pad + "px" : "";
+  }
+  window.addEventListener("resize", qSrcFit);
+  try { new MutationObserver(qSrcFit).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+
+  /* شريط مصدر الأسئلة: أسئلة المادة دي كلها من الكتاب، والشريط بيقول للطالب هو فين */
+  function qSrcBarInstall(total) {
+    var old = document.getElementById("qSrcBar");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var n = Number(total) || (bookPage ? bookPage.querySelectorAll(".q-card").length : 0);
+    if (!n) return;
+    var bar = document.createElement("div");
+    bar.className = "q-src-bar";
+    bar.id = "qSrcBar";
+    bar.setAttribute("data-no-word", "1");
+    bar.innerHTML = '<div class="q-src-tabs"><button type="button" class="q-src-tab on" data-src="book" aria-current="true">أسئلة الكتاب (' + n + ')</button></div>' +
+      '<div class="q-src-line">' + n + ' سؤال في الكتاب</div>';
+    if (bookPage) bookPage.insertBefore(bar, bookPage.firstChild);
+    qSrcFit();
+    setTimeout(qSrcFit, 400);
+    setTimeout(qSrcFit, 1500);
+  }
 
   questionsBtn.addEventListener("click", () => {
     closeDropdowns();
@@ -2029,6 +2114,7 @@
     saveState();
 
     bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+    qSrcBarInstall();
     enhanceEnglishElements();
     updateActiveIndicators();
     syncHideAnswersUI();

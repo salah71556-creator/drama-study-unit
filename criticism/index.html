@@ -66,6 +66,13 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .subtab{flex:1;min-height:44px;border:none;border-radius:9px;background:transparent;color:var(--mu);font:800 13px inherit;cursor:pointer}
 .subtab.on{background:var(--nv);color:#dfb84c}
 body.dk .subtab.on{background:var(--gd);color:#132238}
+/* شريط مصدر الأسئلة — نفس ستايل شريط مشغل الفيديو (.src-tab في course-drawer) */
+#p-questions .q-src-bar{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+#p-questions .q-src-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:2px 0 0}
+#p-questions .subtab.q-src-tab{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid #3a4657;background:#101c2e;color:#cfd8e3;font-weight:800;font-size:12.5px;line-height:1;font-family:inherit;white-space:nowrap}
+#p-questions .subtab.q-src-tab.on{background:#1b2942;border-color:#D8B96A;color:#F5DE9E}
+#p-questions .q-src-n{font-weight:800;font-style:normal;unicode-bidi:isolate}
+#p-questions .q-src-line{text-align:center;font-weight:700;font-size:12.5px;line-height:1.5;color:var(--mu)}
 .subpanel{display:none}.subpanel.on{display:block}
 
 .c{background:var(--pp);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:var(--sh)}
@@ -537,9 +544,12 @@ body.dk .st-phsubject{color:var(--gd)}
     </section>
 
     <section class="panel" id="p-questions">
-      <div class="subtabs" data-no-word="1">
-        <button type="button" class="subtab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Lecture questions">أسئلة المحاضرات</span></button>
-        <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span></button>
+      <div class="q-src-bar" id="qSrcBar" data-no-word="1">
+        <div class="q-src-tabs">
+          <button type="button" class="subtab q-src-tab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Lecture questions">أسئلة المحاضرات</span> <span class="q-src-n" id="qSrcNLecture">(16)</span></button>
+          <button type="button" class="subtab q-src-tab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span> <span class="q-src-n" id="qSrcNBook">(38)</span></button>
+        </div>
+        <div class="q-src-line" id="qSrcLine">16 سؤال في المحاضرات · 38 في الكتاب</div>
       </div>
       <div class="subpanel on" id="qp-lecture"></div>
       <div class="subpanel" id="qp-book"></div>
@@ -976,7 +986,7 @@ function setSub(panel,sub){
  $all("#p-"+panel+" .subpanel").forEach(function(p){p.classList.remove("on");});
  var target=$(map[panel][sub]);
  target.classList.add("on");
- if(panel==="questions")ensureQSub(sub);
+ if(panel==="questions"){ensureQSub(sub);qSrcFit();setTimeout(qSrcFit,400);}
 }
 function openReviewTab(){go("review");}
 function gotoBook(p){S.page=(PAGEMAP[p]!=null?PAGEMAP[p]:Math.min(p,BOOK_PAGES.length-1));saveProgress();go("book");}
@@ -1963,12 +1973,41 @@ function qpLoad(){
    });
    window.BOOK_QUESTIONS=CRIT_Q.filter(function(o){return o.c==="book";});
    window.QUIZ_QUESTIONS=CRIT_Q.filter(function(o){return o.c==="lecture";});
+   qSrcCounts();
    return true;
   })
   .catch(function(){qpPromise=null;return false;});
  return qpPromise;
 }
+  /* ── الشريط لازم يبان تحت البار الثابت وشريط التثبيت ───────────────── */
+  function qSrcFit() {
+    var bar = document.getElementById("qSrcBar");
+    if (!bar) return;
+    var r = bar.getBoundingClientRect();
+    if (r.top < -4) return;                       /* اتسكرول: القياس مش مظبوط */
+    var need = 0, els = document.querySelectorAll(".top-bar,.top,.inst-bar");
+    for (var i = 0; i < els.length; i++) {
+      var cs = getComputedStyle(els[i]);
+      if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
+      var b = els[i].getBoundingClientRect();
+      if (b.height > 0 && b.top <= 2) need = Math.max(need, Math.round(b.bottom));
+    }
+    var pad = need + 6 - Math.round(r.top);
+    bar.style.paddingTop = pad > 0 ? pad + "px" : "";
+  }
+  window.addEventListener("resize", qSrcFit);
+  try { new MutationObserver(qSrcFit).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+
 var qSub={};
+/* أعداد الشريط بتتكتب من الداتا نفسها، مش رقم ثابت في الصفحة */
+function qSrcCounts(){
+ var nb=window.BOOK_QUESTIONS?window.BOOK_QUESTIONS.length:0;
+ var nl=window.QUIZ_QUESTIONS?window.QUIZ_QUESTIONS.length:0;
+ var b=document.getElementById("qSrcNBook"), l=document.getElementById("qSrcNLecture"), line=document.getElementById("qSrcLine");
+ if(b&&nb)b.textContent="("+nb+")";
+ if(l&&nl)l.textContent="("+nl+")";
+ if(line)line.textContent=(nl?nl+" سؤال في المحاضرات · ":"")+nb+" في الكتاب";
+}
 function qCurSub(){
  var on=null;
  $all("#p-questions .subtab").forEach(function(b){if(b.classList.contains("on"))on=b;});
