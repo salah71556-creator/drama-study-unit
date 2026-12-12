@@ -27,7 +27,7 @@
   padding:11px 8px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:600;color:#1E293B;
   text-align:right;cursor:pointer;text-decoration:none;line-height:1.5}
 .course-drawer .nav-item:hover{background:#EFECE6}
-.course-drawer .nav-item .arrow{margin-inline-start:auto;color:#94A3B8;font-size:16px;line-height:1}
+.course-drawer .nav-item .arrow{margin-inline-start:auto;color:#6f7a8a;font-size:16px;line-height:1}
 .course-drawer .nav-item .badge-count{margin-inline-start:auto;background:rgba(154,123,62,.14);color:#8A6D3B;
   font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
 .course-drawer .nav-item.muted{color:#64748B}
@@ -134,7 +134,7 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .plan-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .plan-open{height:36px;padding:0 12px;border-radius:10px;border:0;background:#132238;color:#f7f3ea;font:800 12px/1 inherit;cursor:pointer}
 .plan-more{font:800 11px/1 inherit;color:#7b8794}
-.plan-none{font:700 12px/1.6 inherit;color:#9aa3ad}
+.plan-none{font:700 12px/1.6 inherit;color:#66707b}
 
 /* videos: the list, and the player with its offline copy */
 .videos-body{display:flex;flex-direction:column;gap:2px}
@@ -148,7 +148,7 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .video-box video{width:100%;max-height:100%;background:#000;border-radius:10px}
 .video-bar{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;justify-content:center;background:#0d1626}
 .video-del{height:36px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
-.video-sheet .books-note{color:#9aa3ad;text-align:center;padding:6px 12px 18px}
+.video-sheet .books-note{color:#8d96a1;text-align:center;padding:6px 12px 18px}
 
 /* landscape: a shorter bar so the book keeps the height */
 @media (orientation: landscape) and (max-height: 520px){
