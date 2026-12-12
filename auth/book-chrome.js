@@ -81,6 +81,12 @@
       st.id = 'bkBookType';
       st.textContent = BOOK_TYPE;
       (doc.head || doc.documentElement).appendChild(st);
+      /* قائمة الفهرس جوه حاوية فيها transform، فـposition:fixed بتتحسب عليها
+         وبتطلع صفر عرض. بننقلها لجسم الصفحة نفسها. */
+      try {
+        var menu = doc.getElementById('tocMenu');
+        if (menu && doc.body && menu.parentNode !== doc.body) doc.body.appendChild(menu);
+      } catch (e) {}
     } catch (e) {}
   }
   function paintBookFrames() {

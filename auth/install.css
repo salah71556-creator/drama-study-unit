@@ -9,7 +9,7 @@
 .inst-bar .inst-ic svg{width:16px;height:16px}
 .inst-bar .inst-tx{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden}
 .inst-bar .inst-tx small{display:block;font-size:11px;font-weight:600;color:#c9d3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inst-bar .inst-go{flex:0 0 auto;height:40px;min-width:72px;border:0;border-radius:10px;background:#C9A227;
+.inst-bar .inst-go{flex:0 0 auto;height:44px;min-height:44px;min-width:72px;border:0;border-radius:10px;background:#C9A227;
   color:#132238;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 12px}
 .inst-bar .inst-x{flex:0 0 44px;width:44px;height:44px;border:0;background:none;color:#c9d3e0;
   font-size:20px;line-height:1;cursor:pointer;padding:0}
