@@ -148,6 +148,25 @@
       ".voc-st.learning{background:#fdf1d8;border-color:#e6cf9b;color:#8a6a1e}" +
       ".voc-del{width:26px;height:26px;border:1px solid #e6ddcb;border-radius:50%;background:transparent;color:#8c1d18;font-size:13px;line-height:1;cursor:pointer}" +
       ".voc-empty{font-size:.82em;color:#7b8794;text-align:center;padding:18px 0}" +
+      ".voc-empty-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 18px;text-align:center}" +
+      ".voc-empty-ic{width:48px;height:48px;color:#8a6d2f;opacity:.85}" +
+      ".voc-empty-ic svg{width:48px;height:48px}" +
+      ".voc-empty-t{margin:0;font-size:1.05em;font-weight:700;color:#1f2933}" +
+      ".voc-empty-p{margin:0;font-size:.88em;line-height:1.6;color:#6b7785;max-width:17em}" +
+      ".voc-empty-b{margin-top:10px;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#0e2a44;color:#fff;font:inherit;font-size:.95em;font-weight:700}" +
+      ".voc-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:62px}" +
+      ".voc-rel{font-size:.7em;color:#8a94a0;white-space:nowrap}" +
+      ".voc-row{min-height:80px}" +
+      ".voc-shade{position:fixed;inset:0;background:rgba(8,20,32,.45);z-index:60}" +
+      ".voc-sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(8,20,32,.25);max-height:70vh;overflow:auto;padding:8px 16px 18px}" +
+      ".voc-grab{width:40px;height:4px;border-radius:2px;background:#d3d9df;margin:6px auto 10px}" +
+      ".voc-sheet h3{margin:0 0 10px;font-size:1.02em;font-weight:700;color:#1f2933}" +
+      ".voc-lab{display:block;font-size:.78em;font-weight:700;color:#6b7785;margin:10px 0 4px}" +
+      ".voc-fld{width:100%;box-sizing:border-box;min-height:48px;padding:0 12px;border:1px solid #d7dde3;border-radius:12px;font:inherit;font-size:.98em;background:#fff;color:#1f2933}" +
+      ".voc-fld:focus{outline:2px solid #b8891e;outline-offset:1px}" +
+      ".voc-save-b{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:#0e2a44;color:#fff;font:inherit;font-size:1em;font-weight:700}" +
+      ".voc-del-b{width:100%;min-height:48px;margin-top:8px;border:1px solid #f0c9c9;border-radius:12px;background:#fff;color:#b42318;font:inherit;font-size:.95em;font-weight:700}" +
+      ".voc-cancel-b{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#f2f5f7;color:#3d4a57;font:inherit;font-size:.95em;font-weight:700}" +
       ".voc-g-foot{margin-top:8px}" +
       ".voc-open{font:inherit;font-size:.78em;padding:7px 12px;border:1px solid #d8cdb5;border-radius:999px;background:#f7f3ea;color:#132238;cursor:pointer}" +
       ".voc-import{border:1px solid #e6ddcb;border-radius:14px;background:#fffdf9;padding:12px;margin-bottom:12px}" +
@@ -418,41 +437,75 @@
     { id: "criticism", name: "النقد" },
     { id: "phonetics", name: "الصوتيات" }
   ];
-  var VINTERVAL = [0, 1, 3, 7, 14];
+  /* سلم المراجعة: 1 · 2 · 3 · 7 · 14 · 30 · 90 يومًا.
+     صح = درجة لفوق (بحد أقصى 90)، غلط = رجوع لدرجة 1 (ولو هي في 1 تفضل 1
+     والمراجعة بكره مش النهاردة عشان ما تعلقش في نفس الجلسة). */
+  var VINTERVAL = [1, 2, 3, 7, 14, 30, 90];
+  var VLADDER_MAX = VINTERVAL.length;   /* 7 درجات */
+
+  function vClampBox(n) {
+    n = parseInt(n, 10) || 1;
+    if (n < 1) n = 1;
+    if (n > VLADDER_MAX) n = VLADDER_MAX;
+    return n;
+  }
 
   function vLoad() {
     var raw = null;
     try { raw = localStorage.getItem(VKEY); } catch (e) { raw = null; }
     if (!raw) return { words: [] };
-    try { var d = JSON.parse(raw); return d && d.words ? d : { words: [] }; } catch (e) { return { words: [] }; }
+    try {
+      var d = JSON.parse(raw);
+      if (!d || !d.words) return { words: [] };
+      /* بيانات قديمة كانت بتبدأ من 0: بنرفعها لسلم 1..7 */
+      d.words.forEach(function (w) { w.box = vClampBox((w.box || 0) + 1); });
+      return d;
+    } catch (e) { return { words: [] }; }
   }
   function vSave(d) {
     try { localStorage.setItem(VKEY, JSON.stringify(d)); } catch (e) {}
   }
   function vDay(ts) { return Math.floor(ts / 86400000); }
   function vState(w) {
-    if (w.box >= VINTERVAL.length - 1) return "learned";
-    if (w.box <= 0 && !w.correct) return "new";
+    if (vClampBox(w.box) >= VLADDER_MAX) return "learned";
+    if (!w.correct && !w.wrong) return "new";
     return "learning";
+  }
+  /* شارة الدرجة: «7 أيام» / «متقنة» / «متعثرة» */
+  function vBadge(w) {
+    var box = vClampBox(w.box);
+    if (box >= VLADDER_MAX) return "متقنة";
+    if (box === 1 && w.wrong) return "متعثرة";
+    var d = VINTERVAL[box - 1];
+    return d === 1 ? "1 يوم" : d + " أيام";
   }
   function vNext(w) { return (w.next || 0); }
   function vDue(w) { return vNext(w) <= vDay(Date.now()); }
   function vLabel(st) { return st === "learned" ? "متعلمة" : (st === "learning" ? "قيد التعلم" : "جديدة"); }
 
   function vStamp(w, ok) {
+    var from = vClampBox(w.box);
+    var to;
     if (ok) {
       w.correct = (w.correct || 0) + 1;
-      w.box = Math.min(VINTERVAL.length - 1, (w.box || 0) + 1);
+      to = Math.min(VLADDER_MAX, from + 1);
     } else {
       w.wrong = (w.wrong || 0) + 1;
-      w.box = 0;
+      to = 1;                       /* الغلط بيرجّع لدرجة 1 */
     }
-    w.last = vDay(Date.now());
-    w.next = w.last + VINTERVAL[w.box];
+    w.box = to;
+    /* الموعد من وقت الإجابة + فاصل الدرجة الجديدة */
+    var days = VINTERVAL[to - 1];
+    if (!ok && to === 1) days = 1;  /* غلط في الدرجة 1: بكره، مش النهاردة */
+    w.last = Date.now();
+    w.next = vDay(w.last) + days;
+    w.hist = (w.hist || []).concat([{ from: from, to: to, event: ok ? "correct" : "wrong", at: w.last }]);
+    if (w.hist.length > 200) w.hist = w.hist.slice(-200);
     return w;
   }
 
   var vocEl = null, vocQuery = "", vocSort = "az";
+  var vocShown = {};   /* كم كلمة معروضة في كل جروب */
 
   function openVocab() {
     shut();
@@ -557,7 +610,7 @@
       d.words.push({
         id: "w" + Date.now() + Math.floor(Math.random() * 10000) + added,
         en: r.en, ar: r.ar, ex: r.ex || "", group: r.group,
-        box: 0, correct: 0, wrong: 0, last: 0, next: 0
+        box: 1, correct: 0, wrong: 0, last: 0, next: 0
       });
       added++;
     });
@@ -691,6 +744,110 @@
       .catch(function () {});
   }
 
+  /* ---------- شيت التعديل (إضافة/تعديل/حذف) ---------- */
+  function openEdit(w) {
+    var isNew = !w;
+    var shade = el("div", "voc-shade");
+    var sheet = el("div", "voc-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.appendChild(el("div", "voc-grab"));
+    sheet.appendChild(el("h3", null, isNew ? "كلمة جديدة" : "تعديل الكلمة"));
+
+    function field(labelText, tag, value) {
+      sheet.appendChild(el("label", "voc-lab", labelText));
+      var inp = document.createElement(tag);
+      inp.className = "voc-fld";
+      if (tag === "input") { inp.type = "text"; inp.value = value || ""; }
+      sheet.appendChild(inp);
+      return inp;
+    }
+    var en = field("الكلمة بالإنجليزي", "input", w ? w.en : "");
+    var ar = field("المعنى بالعربي", "input", w ? w.ar : "");
+    sheet.appendChild(el("label", "voc-lab", "المجموعة"));
+    var gsel = document.createElement("select");
+    gsel.className = "voc-fld";
+    VGROUPS.forEach(function (g) {
+      var op = document.createElement("option");
+      op.value = g.id; op.textContent = g.name;
+      if ((w ? w.group : subject) === g.id) op.selected = true;
+      gsel.appendChild(op);
+    });
+    sheet.appendChild(gsel);
+
+    var dirty = false;
+    [en, ar].forEach(function (i) { i.addEventListener("input", function () { dirty = true; }, false); });
+    gsel.addEventListener("change", function () { dirty = true; }, false);
+
+    function close(force) {
+      if (!force && dirty) {
+        if (!window.confirm("فيه تعديل مش محفوظ. تسيبه وتخرج؟")) return;
+      }
+      document.removeEventListener("keydown", onKey, false);
+      if (shade.parentNode) shade.parentNode.removeChild(shade);
+      if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
+      document.body.classList.remove("voc-sheet-open");
+    }
+    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(false); } }
+    document.addEventListener("keydown", onKey, false);
+    shade.addEventListener("click", function () { close(false); }, false);
+
+    var save = el("button", "voc-save-b", isNew ? "أضف الكلمة" : "احفظ التعديل");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      var e1 = en.value.trim(), a1 = ar.value.trim();
+      if (!e1 || !a1) {
+        var miss = !e1 ? en : ar;
+        miss.setAttribute("aria-invalid", "true");
+        miss.focus();
+        return;
+      }
+      var dd = vLoad();
+      if (isNew) {
+        var hit = null;
+        dd.words.forEach(function (z) { if (z.en.toLowerCase() === e1.toLowerCase() && z.group === gsel.value) hit = z; });
+        if (hit) { hit.ar = hit.ar.indexOf(a1) < 0 ? hit.ar + " / " + a1 : hit.ar; }
+        else {
+          dd.words.push({ id: "w" + Date.now() + Math.floor(Math.random() * 1000), en: e1, ar: a1, group: gsel.value, box: 1, correct: 0, wrong: 0, last: 0, next: 0, hist: [] });
+        }
+      } else {
+        dd.words.forEach(function (z) {
+          if (z.id === w.id) { z.en = e1; z.ar = a1; z.group = gsel.value; }
+        });
+      }
+      vSave(dd);
+      dirty = false;
+      close(true);
+      vPaint();
+    }, false);
+    sheet.appendChild(save);
+
+    if (!isNew) {
+      var del = el("button", "voc-del-b", "احذف الكلمة");
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (!window.confirm("تحذف «" + w.en + "»؟ مش هينفع ترجعها.")) return;
+        var dd = vLoad();
+        dd.words = dd.words.filter(function (z) { return z.id !== w.id; });
+        vSave(dd);
+        dirty = false;
+        close(true);
+        vPaint();
+      }, false);
+      sheet.appendChild(del);
+    }
+
+    var cancel = el("button", "voc-cancel-b", "إلغاء");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () { close(false); }, false);
+    sheet.appendChild(cancel);
+
+    document.body.appendChild(shade);
+    document.body.appendChild(sheet);
+    document.body.classList.add("voc-sheet-open");
+    setTimeout(function () { try { en.focus(); } catch (e) {} }, 60);
+  }
+
   function vPaint() {
     var body = vocEl.querySelector(".voc-body");
     var d = vLoad();
@@ -781,17 +938,29 @@
       else mine.sort(function (a, b) { return vNext(a) - vNext(b); });
 
       var list = el("div");
-      mine.slice(0, 40).forEach(function (w) {
+      var lim = vocShown[g.id] || 40;
+      mine.slice(0, lim).forEach(function (w) {
         var st = vState(w);
         var row = el("div", "voc-row");
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.title = "دوس للتعديل";
+        row.addEventListener("click", function () { openEdit(w); }, false);
+        row.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openEdit(w); }
+        }, false);
         row.appendChild(el("span", "voc-en", w.en));
         row.appendChild(el("span", "voc-ar", w.ar));
-        var badge = el("span", "voc-st " + st, vLabel(st));
-        badge.title = vDue(w) ? "مستحقة للمراجعة" : "المراجعة بعد " + Math.max(0, vNext(w) - vDay(Date.now())) + " يوم";
-        row.appendChild(badge);
+        var right = el("span", "voc-side");
+        var badge = el("span", "voc-st " + st, vBadge(w));
+        right.appendChild(badge);
+        var rel = vNext(w) - vDay(Date.now());
+        right.appendChild(el("span", "voc-rel", rel <= 0 ? "النهاردة" : rel === 1 ? "بكرة" : "بعد " + rel + " يوم"));
+        row.appendChild(right);
         var ok = el("button", "voc-open", "عارفها");
         ok.type = "button";
-        ok.addEventListener("click", function () {
+        ok.addEventListener("click", function (ev) {
+          ev.stopPropagation();
           var dd = vLoad();
           dd.words.forEach(function (z) { if (z.id === w.id) vStamp(z, true); });
           vSave(dd); vPaint();
@@ -799,7 +968,8 @@
         row.appendChild(ok);
         var no = el("button", "voc-open", "مش فاكرها");
         no.type = "button";
-        no.addEventListener("click", function () {
+        no.addEventListener("click", function (ev) {
+          ev.stopPropagation();
           var dd = vLoad();
           dd.words.forEach(function (z) { if (z.id === w.id) vStamp(z, false); });
           vSave(dd); vPaint();
@@ -808,7 +978,9 @@
         var del = el("button", "voc-del", "✕");
         del.type = "button";
         del.setAttribute("aria-label", "احذف الكلمة");
-        del.addEventListener("click", function () {
+        del.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (!window.confirm("تحذف «" + w.en + "»؟ مش هينفع ترجعها.")) return;
           var dd = vLoad();
           dd.words = dd.words.filter(function (z) { return z.id !== w.id; });
           vSave(dd); vPaint();
@@ -817,11 +989,30 @@
         list.appendChild(row);
       });
       if (!mine.length) list.appendChild(el("div", "voc-empty", "مفيش كلمات هنا لسه."));
+      if (mine.length > lim) {
+        var more = el("button", "voc-open", "عرض المزيد (" + (mine.length - lim) + " فاضل)");
+        more.type = "button";
+        more.style.width = "100%";
+        more.addEventListener("click", function () { vocShown[g.id] = lim + 40; vPaint(); }, false);
+        list.appendChild(more);
+      }
       card.appendChild(list);
       body.appendChild(card);
     });
 
-    if (!d.words.length) body.appendChild(el("div", "voc-empty", "ابدأ بكلمة واحدة. كل حاجة بتتخزن على جهازك، من غير نت."));
+    if (!d.words.length) {
+      var emp = el("div", "voc-empty-state");
+      var eic = el("span", "voc-empty-ic");
+      eic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.6 4.3 6 4.3H3.5v13.4H6c2.6 0 4.5.7 6 2.2 1.5-1.5 3.4-2.2 6-2.2h2.5V4.3H18c-2.6 0-4.5.7-6 2.2z"/><path d="M12 6.5v13.4"/></svg>';
+      emp.appendChild(eic);
+      emp.appendChild(el("h3", "voc-empty-t", "لسه مفيش كلمات"));
+      emp.appendChild(el("p", "voc-empty-p", "ضيف أول كلمة وهنبدأ نراجعها بعد يوم"));
+      var first = el("button", "voc-empty-b", "+ إضافة أول كلمة");
+      first.type = "button";
+      first.addEventListener("click", function () { openEdit(null); }, false);
+      emp.appendChild(first);
+      body.appendChild(emp);
+    }
   }
 
   /* ===== capture while reading: no form over the text, no network ===== */
@@ -1154,6 +1345,13 @@
     build();
     if (subject) { vCaptureSetup(); lockBind(); lockPaint(); }
   }
+
+  /* المكتبة تفضل شغالة حتى لما بنشيل أدوات المساعد من صفحة الكتاب،
+     فدروج الحاجات بينده عليها من هنا */
+  window.StudyAssistant = {
+    vocab: openVocab,
+    lock: function (on) { lockSet(!!on); lockPaint(); }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });

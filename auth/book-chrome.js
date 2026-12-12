@@ -641,6 +641,32 @@
     essay: [['الكتاب', 'book']]
   };
 
+  /* المفردات: أدوات المساعد بتتشال من صفحة الكتاب، فالمكتبة بتتفتح من هنا */
+  function addVocabRow() {
+    var d = document.getElementById('sideDrawer');
+    if (!d || document.getElementById('sec-vocab')) return;
+    if (!(window.StudyAssistant && typeof window.StudyAssistant.vocab === 'function')) return;
+    var anchor = document.getElementById('sec-index') || document.getElementById('sec-book');
+    var prof = d.querySelector('.drawer-profile') || d.querySelector('.drawer-item');
+    if (!anchor && !prof) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drawer-item';
+    b.id = 'sec-vocab';
+    b.innerHTML = rowHtml('index', 'المفردات');
+    b.addEventListener('click', function () {
+      if (window.StudyAccount && window.StudyAccount.close) window.StudyAccount.close();
+      var dd = document.getElementById('sideDrawer');
+      if (dd && dd.classList.contains('open')) {
+        var back = document.querySelector('.drawer-backdrop');
+        if (back) back.click();
+      }
+      setTimeout(function () { try { window.StudyAssistant.vocab(); } catch (e) {} }, 200);
+    });
+    if (anchor) anchor.insertAdjacentElement('afterend', b);
+    else prof.insertAdjacentElement('afterend', b);
+  }
+
   function drawerRowByText(word) {
     var d = document.getElementById('sideDrawer');
     if (!d) return null;
@@ -902,12 +928,12 @@
     buildDock();
     dropZoomPair();
     dropAudio();
-    setTimeout(addSectionRows, 1000);
-    setTimeout(addSectionRows, 2200);
+    setTimeout(function () { addSectionRows(); addVocabRow(); }, 1000);
+    setTimeout(function () { addSectionRows(); addVocabRow(); }, 2200);
     document.addEventListener('click', function () {
       setTimeout(orderDrawer, 120);
-      setTimeout(addSectionRows, 150);
-      setTimeout(addSectionRows, 700);
+      setTimeout(function () { addSectionRows(); addVocabRow(); }, 150);
+      setTimeout(function () { addSectionRows(); addVocabRow(); }, 700);
     }, true);
     /* the per-page recorded audio is off the book pages: he does not want it */
     // loadAudioManifest();
