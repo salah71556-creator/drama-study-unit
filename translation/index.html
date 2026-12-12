@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>الترجمة</title>
+<link rel="icon" type="image/png" href="../icon-192.png">
 <style>
   :root {
     --navy: #132238;
@@ -1393,7 +1394,7 @@
 (function() {
   "use strict";
 
-  const STORAGE_KEY = "translation_unified_book_v1";
+  const STORAGE_KEY = "translation_shell_v1";
   const TOC_ITEMS = [];
   const PAGES = [""];
   const QUESTIONS = [];
@@ -2352,6 +2353,8 @@
 <script src="study-tap.js?v=1"></script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});});}
+/* the curtain belongs to the book frame; if the book never arrives, never leave a blank screen */
+setTimeout(function(){var c=document.getElementById("bkCurtain");if(c&&!c.classList.contains("off")){c.classList.add("off");setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},260);}},7000);
 </script>
 
 <script>

@@ -1,13 +1,13 @@
 /* الترجمة: offline shell for this subject. Data and page images under
    books/pages/translation/ are cached by the root service worker. */
-var VERSION="r168-phonetics-sections";
+var VERSION="r169-translation-reader";
 var CACHE="sub-"+VERSION;
 var FILES=["index.html"];   /* the assistant scripts are gone from these pages */
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("sub-")===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("sub-")===0&&k.indexOf("translation")>=0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
 });
 self.addEventListener("fetch",function(e){
   var r=e.request;
