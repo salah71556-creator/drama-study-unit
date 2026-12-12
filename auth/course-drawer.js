@@ -1186,6 +1186,9 @@
       var isLabel = tag === 'button' || tag === 'b' ||
         /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls);
       var hadIcon = !isLabel || plain.length > 70 || (host.querySelector && host.querySelector('svg.ic'));
+      /* nothing to add and nothing to take away: leave the node alone, or this
+         pass would keep rewriting itself through the observer forever */
+      if (hadIcon && stripEmoji(raw) === raw) return;
       var out = [];
       Array.from(raw).forEach(function (ch) {
         var cp = ch.codePointAt(0);
