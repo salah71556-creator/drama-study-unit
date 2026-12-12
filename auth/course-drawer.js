@@ -1282,7 +1282,7 @@
       var cls = (host.className || '').toString();
       var isLabel = (tag === 'button' || tag === 'b' ||
         /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls)) &&
-        plain.length > 1 && !/^[+\-\u2212\u00d7\u2715\u2039\u203a]+$/.test(plain);
+        plain.length > 1 && !/^[+\-\u2212\u00d7\u2715\u2039\u203a\d\s.,xX]+$/.test(plain);
       var hadIcon = !isLabel || plain.length > 70 || (host.querySelector && host.querySelector('svg.ic'));
       /* nothing to add and nothing to take away: leave the node alone, or this
          pass would keep rewriting itself through the observer forever */
