@@ -1467,13 +1467,24 @@
       var cs = getComputedStyle(els[i]);
       if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
       var b = els[i].getBoundingClientRect();
-      if (b.height > 0 && b.top <= 2) need = Math.max(need, Math.round(b.bottom));
+      /* البار الثابت ممكن يبدأ من فوق (0) أو تحت بار تاني (شريط التثبيت) */
+      if (b.height > 0 && b.height <= 200 && b.width >= 300 && b.top <= 200) {
+        need = Math.max(need, Math.round(b.bottom));
+      }
     }
     var pad = need + 6 - Math.round(r.top);
     bar.style.paddingTop = pad > 0 ? pad + "px" : "";
   }
   window.addEventListener("resize", qSrcFit);
-  try { new MutationObserver(qSrcFit).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  /* شريط التثبيت بيظهر بعد التحميل وبعد ما بياخد ارتفاعه، فبنعيد الضبط بعده */
+  var qSrcFitT = 0;
+  function qSrcFitSoon() {
+    clearTimeout(qSrcFitT);
+    qSrcFitT = setTimeout(qSrcFit, 80);
+    setTimeout(qSrcFit, 500);
+  }
+  window.addEventListener("load", qSrcFitSoon);
+  try { new MutationObserver(qSrcFitSoon).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
 
   /* شريط مصدر الأسئلة: أسئلة المادة دي كلها من الكتاب، والشريط بيقول للطالب هو فين */
   function qSrcBarInstall(total) {
@@ -1491,6 +1502,101 @@
     qSrcFit();
     setTimeout(qSrcFit, 400);
     setTimeout(qSrcFit, 1500);
+  }
+
+  /* ── بنك الأسئلة: بيتجاب جزء-جزء وقت الفتح، مش مع الصفحة ────────────
+     الجزء الأول ~60 كيلو، والباقي بييجي لما الطالب يدوس «المزيد». */
+  var QB = { part: 0, parts: 0, total: 0, cards: [], list: null, page: 0, size: 20, loading: false };
+  var QP_BASE = "../books/live/data/essay-questions";
+  var QP_ALT = "https://salah71556-creator.github.io/drama-study-unit/books/live/data/essay-questions";
+
+  function qbFetch(url, tries) {
+    tries = tries || 3;
+    var n = 0;
+    function attempt() {
+      n++;
+      return fetch(url, n === 1 ? { cache: "no-cache" } : {}).then(function (r) {
+        if (!r.ok) throw new Error("q" + r.status);
+        return r.json();
+      }).catch(function (e) {
+        if (n < tries) return new Promise(function (res) { setTimeout(res, 1200); }).then(attempt);
+        throw e;
+      });
+    }
+    return attempt();
+  }
+
+  function qbParse(html) {
+    var tpl = document.createElement("template");
+    tpl.innerHTML = html || "";
+    return [].slice.call(tpl.content.querySelectorAll("section.q-card, .q-sec-divider"));
+  }
+
+  function qbLoadPart(i) {
+    var one = QP_BASE + "-" + (i + 1) + ".json";
+    return qbFetch(one).catch(function () {
+      return qbFetch(QP_ALT + "-" + (i + 1) + ".json", 2);
+    }).then(function (j) {
+      if (i === 0) {
+        bookPage.innerHTML = (j.head || "") + '<div class="q-cards-list"></div>';
+        QB.list = bookPage.querySelector(".q-cards-list");
+        QB.total = j.total || 0;
+        QB.parts = j.parts || 1;
+        qSrcBarInstall(QB.total);
+      }
+      QB.cards = QB.cards.concat(qbParse(j.html));
+      QB.part = i;
+      qbRender(true);
+      if (typeof enhanceEnglishBlocks === "function") enhanceEnglishBlocks();
+      if (typeof enhanceEnglishElements === "function") enhanceEnglishElements();
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function qbRender(reset) {
+    if (!QB.list) return;
+    if (reset) QB.page = 0;
+    while (QB.list.firstChild) QB.list.removeChild(QB.list.firstChild);
+    var want = Math.min(QB.cards.length, (QB.page + 1) * QB.size);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < want; i++) frag.appendChild(QB.cards[i]);
+    QB.list.appendChild(frag);
+    var count = document.createElement("div");
+    count.className = "q-pager-count";
+    count.textContent = QB.total + " سؤال — بتشوف " + want;
+    QB.list.appendChild(count);
+    if (QB.cards.length > want || QB.part + 1 < QB.parts) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "q-pager-more";
+      more.textContent = "المزيد";
+      more.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if ((QB.page + 1) * QB.size < QB.cards.length) { QB.page += 1; qbRender(false); return; }
+        more.disabled = true;
+        more.textContent = "بجيب…";
+        qbLoadPart(QB.part + 1).then(function (ok) {
+          if (!ok) { more.disabled = false; more.textContent = "مش قادر أجيب الباقي — جرّب تاني"; return; }
+          QB.page += 1;
+          qbRender(false);
+        });
+      });
+      QB.list.appendChild(more);
+    }
+  }
+
+  function qbFail() {
+    bookPage.innerHTML = '<div class="qgroup" style="padding:28px 12px;text-align:center;font-weight:800">مش قادر أجيب الأسئلة دلوقتي — اتأكد من النت وجرب تاني.</div>';
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "q-selftest-toggle";
+    b.style.cssText = "display:block;margin:12px auto 0";
+    b.textContent = "جرّب تاني";
+    b.addEventListener("click", function () {
+      QB.cards = []; QB.part = 0; QB.page = 0; QB.list = null;
+      openQuestionsView(state.qNum);
+    });
+    bookPage.appendChild(b);
   }
 
   questionsBtn.addEventListener("click", () => {
@@ -2113,8 +2219,18 @@
     }
     saveState();
 
-    bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
-    qSrcBarInstall();
+    if (!QB.cards.length) {
+      if (!QB.loading) {
+        QB.loading = true;
+        bookPage.innerHTML = '<div class="qgroup" style="padding:28px 12px;text-align:center;font-weight:800">بجيب الأسئلة…</div>';
+        qbLoadPart(0).then(function (ok) {
+          QB.loading = false;
+          if (ok) openQuestionsView(state.qNum);
+          else qbFail();
+        });
+      }
+      return;
+    }
     enhanceEnglishElements();
     updateActiveIndicators();
     syncHideAnswersUI();

@@ -5947,13 +5947,24 @@
       var cs = getComputedStyle(els[i]);
       if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue;
       var b = els[i].getBoundingClientRect();
-      if (b.height > 0 && b.top <= 2) need = Math.max(need, Math.round(b.bottom));
+      /* البار الثابت ممكن يبدأ من فوق (0) أو تحت بار تاني (شريط التثبيت) */
+      if (b.height > 0 && b.height <= 200 && b.width >= 300 && b.top <= 200) {
+        need = Math.max(need, Math.round(b.bottom));
+      }
     }
     var pad = need + 6 - Math.round(r.top);
     bar.style.paddingTop = pad > 0 ? pad + "px" : "";
   }
   window.addEventListener("resize", qSrcFit);
-  try { new MutationObserver(qSrcFit).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  /* شريط التثبيت بيظهر بعد التحميل وبعد ما بياخد ارتفاعه، فبنعيد الضبط بعده */
+  var qSrcFitT = 0;
+  function qSrcFitSoon() {
+    clearTimeout(qSrcFitT);
+    qSrcFitT = setTimeout(qSrcFit, 80);
+    setTimeout(qSrcFit, 500);
+  }
+  window.addEventListener("load", qSrcFitSoon);
+  try { new MutationObserver(qSrcFitSoon).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
 
   /* شريط مصدر الأسئلة: أسئلة المادة دي كلها من الكتاب، والشريط بيقول للطالب هو فين */
   function qSrcBarInstall(total) {
