@@ -849,8 +849,8 @@
     '.src-sheet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1300;background:#0d1626;display:flex;flex-direction:column;direction:rtl;color:#e9eef5}',
     '#videosSection .nav-item{align-items:center;gap:8px;flex-wrap:nowrap}',
     '#videosSection .nav-label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:right;overflow:hidden}',
-    '#videosSection .v-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:12.5px}',
-    '#videosSection .nav-item.video-item{min-height:92px;height:92px;box-sizing:border-box}',
+    '#videosSection .v-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:12.5px}',
+    '#videosSection .nav-item.video-item{min-height:80px;height:80px;box-sizing:border-box}',
     '#videosSection .nav-label .v-sub{display:flex;align-items:center;gap:6px;flex:0 0 auto;order:0;max-width:100%;overflow:hidden;color:#8d96a1;font-size:11.5px;font-weight:600;margin-top:2px;white-space:nowrap}',
     '#videosSection .v-sub .v-kind{overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '#videosSection .v-sub .badge-count{flex:0 0 auto;margin:0}',
@@ -1323,6 +1323,8 @@
 
   function openSources(kind, item) {
     playerCss();
+    /* الدرج كان بيفضل مفتوح وبيبان شريط منه تحت الشاشة — يتقفل خالص بدل ما يتزح */
+    try { if (window.StudyDrawer && window.StudyDrawer.isOpen()) window.StudyDrawer.close(); } catch (e) {}
     var old = document.getElementById('sourcesSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = el('div', 'src-sheet');
