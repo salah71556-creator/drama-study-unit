@@ -4557,8 +4557,11 @@
   }
 </style>
 <style>.bk-header .bk-hidden{display:none !important}</style>
+<style>#bkCurtain{position:fixed;inset:0;z-index:9998;background:#f7f3ea;display:flex;align-items:center;justify-content:center;transition:opacity .18s ease}#bkCurtain.off{opacity:0;pointer-events:none}#bkCurtain i{width:34px;height:34px;border-radius:50%;border:3px solid #e6ddcb;border-top-color:#b8891e;animation:bksp .8s linear infinite;display:block}@keyframes bksp{to{transform:rotate(360deg)}}</style>
 </head>
 <body class="mode-ar-only">
+<div id="bkCurtain" aria-hidden="true"><i></i></div>
+
 
   <!-- Top Control Bar -->
   <header class="top-bar bk-header">

@@ -128,11 +128,21 @@
     f.addEventListener('load', function () {
       bindFrameFocus(f);
       if (document.body.classList.contains('bk-focus')) { focusFrame(false); focusFrame(true); }
+      liftCurtain();
     });
     /* his file brings its own page bar, so our counter would lie */
     var counters = document.querySelectorAll('.pg-pill, .bk-header .bk-pager');
     for (var c = 0; c < counters.length; c++) counters[c].style.display = 'none';
     addLiveExtraRow();
+  }
+
+  /* the shell used to paint in full before the book arrived; a curtain in the
+     page's own HTML covers that gap and lifts the moment the book is in */
+  function liftCurtain() {
+    var c = document.getElementById('bkCurtain');
+    if (!c) return;
+    c.classList.add('off');
+    setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 220);
   }
 
   function addLiveExtraRow() {
@@ -789,6 +799,7 @@
     stripAssistant();
     mountLiveBook();
     setTimeout(mountLiveBook, 900);
+    setTimeout(liftCurtain, 6000);
     setTimeout(mountLiveBook, 2000);
     [80, 400, 1200, 2500].forEach(function (t) { setTimeout(stripAssistant, t); });
     setTimeout(function () { addContactLinks(); orderDrawer(); }, 600);

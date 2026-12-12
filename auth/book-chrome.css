@@ -37,14 +37,15 @@
 .bk-menu-host .dropdown-menu.open{display:block !important}
 
 /* «رفوف الكتب»: back to the shelves, bottom left, balancing the assistant button */
-.back-shelves-fab{position:fixed;left:auto;right:16px;bottom:76px;z-index:900;display:inline-flex;align-items:center;gap:8px;
-  height:42px;padding:0 16px 0 14px;border-radius:999px;background:#0F1E36;color:#fff;
+.back-shelves-fab{position:fixed;left:auto;right:10px;bottom:64px;z-index:900;display:inline-flex;align-items:center;justify-content:center;gap:0;
+  width:44px;height:44px;padding:0;border-radius:50%;background:#0F1E36;color:#fff;opacity:.94;
   border:1px solid #9A7B3E;box-shadow:0 2px 10px rgba(19,34,56,.14);
   font:800 12.5px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
   cursor:pointer;direction:rtl;transition:opacity .16s ease,transform .16s ease}
 .back-shelves-fab:active{transform:scale(.97)}
 .back-shelves-fab[hidden]{display:none !important}
 .back-shelves-fab svg{flex:0 0 auto}
+.back-shelves-fab span{display:none}  /* icon only: the label was a slab across the text */
 
 /* ── الحوار الصوتي في الهيدر (his spec) ─────────────────────────────── */
 .header-audio-btn {
