@@ -1072,7 +1072,7 @@
     var subBtn = el('button', 'speed sub-btn', '\u0627\u0644\u0646\u0635');
     subBtn.type = 'button';
     subBtn.hidden = true;
-    bar.insertBefore(subBtn, bar.firstChild);   /* first in the row, so it never gets cut */
+    bar.appendChild(subBtn);   /* last in an LTR row: the multipliers read 0.75 → 2 first */
     card.appendChild(bar);
     wrap.appendChild(card);
     wrap.appendChild(au);
@@ -1187,6 +1187,31 @@
       card.appendChild(top); card.appendChild(body);
       wrap.appendChild(card);
 
+      /* what is coming next, blurred, until the student signs in */
+      var peek = el('div', 'au-peek');
+      var lines = el('div', 'au-peek-lines');
+      /* tapping the blurred lines is the same sign-in as the login button */
+      var lock = el('span', 'au-peek-lock');
+      lock.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' +
+        '<span>\u0627\u0644\u062c\u0645\u0644 \u0627\u0644\u062c\u0627\u064a\u0629 \u2014 \u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0639\u0634\u0627\u0646 \u062a\u0634\u0648\u0641\u0647\u0627</span>';
+      peek.appendChild(lines);
+      peek.appendChild(lock);
+      peek.addEventListener('click', function () {
+        try { if (window.StudyAccount && window.StudyAccount.signIn) window.StudyAccount.signIn(); } catch (e) {}
+      });
+      wrap.appendChild(peek);
+      var signedIn = false;
+      try { signedIn = !!(window.StudyAccount && window.StudyAccount.signedIn && window.StudyAccount.signedIn()); } catch (e) {}
+      peek.hidden = signedIn;
+      var lastPeek = -1;
+      function paintPeek(idx) {
+        if (peek.hidden || idx === lastPeek) return;
+        lastPeek = idx;
+        var parts = [];
+        for (var k = idx + 1; k < cues.length && parts.length < 3; k++) parts.push(cues[k].text);
+        lines.textContent = parts.join(' ');
+      }
+
       subBtn.hidden = false;
       subBtn.classList.add('on');
       subBtn.addEventListener('click', function () {
@@ -1203,7 +1228,7 @@
         for (var i = 0; i < cues.length; i++) if (t >= cues[i].start && t <= cues[i].end) { idx = i; break; }
         if (idx < 0) return;
         var c = cues[idx];
-        if (idx !== active) { active = idx; when.textContent = '\u2022 ' + fmtDur(c.start); }
+        if (idx !== active) { active = idx; when.textContent = '\u2022 ' + fmtDur(c.start); paintPeek(idx); }
         var frac = Math.max(0, Math.min(1, (t - c.start) / Math.max(0.4, c.end - c.start)));
         var cut = Math.round(c.text.length * frac);
         done.textContent = c.text.slice(0, cut);
