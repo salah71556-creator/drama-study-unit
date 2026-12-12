@@ -216,3 +216,8 @@ body.has-live-book{overflow:hidden !important}
 .contact-brand.wa{background:#25D366}
 .contact-row .contact-label{font-weight:700}
 .contact-row .contact-arrow{margin-inline-start:auto;opacity:.42;font-size:13px;line-height:1}
+
+/* landscape: a shorter bar so the book keeps the height */
+@media (orientation: landscape) and (max-height: 520px){
+  .bk-header{height:46px !important;min-height:46px !important;max-height:46px !important}
+}
