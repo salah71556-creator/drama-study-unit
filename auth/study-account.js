@@ -89,7 +89,7 @@
     btn.id = 'profileBtn';
     btn.type = 'button';
     btn.setAttribute('aria-label', 'القائمة الشخصية');
-    btn.hidden = !always;
+    btn.hidden = false;
     var ini = el('span', 'avatar-btn__i');
     var img = document.createElement('img');
     img.alt = '';
@@ -101,7 +101,8 @@
     host.appendChild(btn);
 
     btn.addEventListener('click', function () { toggle(); });
-    if (always) { ini.textContent = 'S'; ini.hidden = false; }
+    /* المساحة محجوزة دايمًا، والوش بيتحسب من الحساب: حرف أو أيقونة، ومفيش حرف ثابت */
+    ini.hidden = false;
     host.__parts = { btn: btn, ini: ini, img: img, dot: dot, always: always };
   }
 
@@ -413,10 +414,16 @@
     document.documentElement.classList.remove('acct-drawer-open');
   }
 
-  function initialOf(i, fallbackS) {
-    var s = (i.name || i.email || '').trim();
-    if (s) return s.charAt(0).toUpperCase();
-    return fallbackS ? 'S' : '?';
+  var PERSON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.9 20c.9-3.6 3.7-5.6 7.1-5.6s6.2 2 7.1 5.6"/></svg>';
+  function initialOf(i) {
+    var s = String((i && (i.name || i.email)) || '').trim();
+    return s ? s.charAt(0).toUpperCase() : '';
+  }
+  function paintFace(span, i) {
+    if (!span) return;
+    var ch = initialOf(i);
+    if (ch) { span.textContent = ch; span.classList.remove('neutral'); }
+    else { span.innerHTML = PERSON_ICON; span.classList.add('neutral'); }
   }
 
   function stateWord(i) {
@@ -458,12 +465,12 @@
     for (var i = 0; i < mounts.length; i++) {
       var p = mounts[i].__parts;
       if (!p) continue;
-      var hide = info.status === 'setup' || info.configured === false || !signedIn;
+      var hide = info.status === 'setup' || info.configured === false;
       if (p.always) hide = false;      // the book header always shows its circle
       mounts[i].hidden = hide;
       p.btn.hidden = hide;
       if (hide) continue;
-      p.ini.textContent = initialOf(info, p.always);
+      paintFace(p.ini, info);
       p.ini.hidden = false;
       p.btn.dataset.tone = toneOf(info);
       p.dot.dataset.tone = toneOf(info);
@@ -473,7 +480,7 @@
     var prof = document.getElementById('drawerProfileBlock');
     if (prof) prof.hidden = signedIn;      /* signed in: no account block in the menu */
     var d = drawer.__parts;
-    d.avL.textContent = initialOf(info, true);
+    paintFace(d.avL, info);
     d.name.textContent = info.name || '';
     d.name.hidden = !info.name;
     d.mail.textContent = info.email || '';

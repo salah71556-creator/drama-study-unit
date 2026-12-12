@@ -6,7 +6,7 @@
    added, marked below. */
 
 /* ── host slot in the site's top bar (added) ─────────────────────────── */
-.acct {
+.acct { width:44px; height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -16,6 +16,7 @@
 
 .avatar-btn {
   position: relative;
+  margin: 0 auto;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -305,3 +306,13 @@ html.site-dark .acct-close{background:#16233a;color:#e8eef6}
 /* room for the close button above the first row */
 .side-drawer{padding-top:62px}
 .side-drawer .drawer-profile{padding-inline-start:0}
+
+/* الوش: حرف من الحساب، أو أيقونة شخص لما مفيش حساب — بنفس المقاس */
+.avatar-btn__i.neutral svg,.avatar-large.neutral svg,.drama-avatar .ini.neutral svg{width:20px;height:20px;display:block}
+.drama-avatar .ini.neutral svg{width:22px;height:22px}
+
+/* الهدف 44×44 للمس، والدائرة المرئية 36×36 في نصه — والمقاس ثابت قبل وبعد الدخول */
+.acct .avatar-btn{width:44px;height:44px;min-width:44px;background:transparent !important;position:relative}
+.acct .avatar-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#9A7B3E;z-index:0}
+.acct .avatar-btn>*{position:relative;z-index:1}
+.acct .avatar-btn .status-dot{position:absolute;bottom:6px;left:6px;z-index:2}

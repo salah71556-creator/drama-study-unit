@@ -306,6 +306,9 @@
     return { cur: cur, total: total };
   }
   function paintPage() {
+    /* الوش بيتأكد كل نبضة: لو أي حاجة على الصفحة مسحت الأيقونة، بترجع */
+    var face = document.getElementById('courseAvatarIni');
+    if (face && !face.textContent.trim() && !face.querySelector('svg')) paintFace(face, accountName());
     var n = document.getElementById('coursePageNum');
     if (!n) return;
     var info = pageInfo();
@@ -447,9 +450,18 @@
     try { if (window.StudyAccount && !window.StudyAccount.signedIn()) return 'حسابك'; } catch (e) {}
     return 'حسابك';
   }
+  /* مفيش حرف ثابت: أول حرف من الاسم أو الإيميل، ولو مفيش حاجة أيقونة شخص */
+  var PERSON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.9 20c.9-3.6 3.7-5.6 7.1-5.6s6.2 2 7.1 5.6"/></svg>';
   function initial(name) {
     var t = String(name || '').trim();
-    return t ? t.charAt(0) : 'S';
+    if (!t || t === '\u062d\u0633\u0627\u0628\u0643') return '';
+    return t.charAt(0).toUpperCase();
+  }
+  function paintFace(span, name) {
+    if (!span) return;
+    var ch = initial(name);
+    if (ch) { span.textContent = ch; span.classList.remove('neutral'); }
+    else { span.innerHTML = PERSON_ICON; span.classList.add('neutral'); }
   }
   function buildBar() {
     var h = document.querySelector('.bk-header');
@@ -478,7 +490,7 @@
     var av = el('button', 'drama-avatar');
     av.type = 'button';
     av.setAttribute('aria-label', 'الحساب');
-    var ini = el('span', 'ini', 'S');
+    var ini = el('span', 'ini');
     ini.id = 'courseAvatarIni';
     ini.style.lineHeight = '1';
     av.appendChild(ini);
@@ -515,7 +527,7 @@
     paintPage();
 
     var nm = accountName();
-    ini.textContent = initial(nm);
+    paintFace(ini, nm);
     var nmEl = document.getElementById('courseUserName');
     if (nmEl) nmEl.textContent = nm;
   }
