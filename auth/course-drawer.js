@@ -852,6 +852,24 @@
     }
     return t || sec || String(title || '').trim();
   }
+  /* «1.1 — ليه بتدرس النقد» → العنوان «ليه بتدرس النقد» والرقم شارة صغيرة.
+     الرقم مش ترتيب يعرفه الطالب، فمابيبقاش جزء من العنوان. */
+  function splitNum(t) {
+    var raw = String(t || '').trim();
+    var m = /^(\d+(?:\.\d+)?)\s*(?:[\u2014\u2013\-:|\u00b7]\s*)?(.+)$/.exec(raw);
+    if (!m) return { num: '', text: raw };
+    var rest = String(m[2] || '').trim();
+    /* رقم لوحده من غير عنوان مش بنلمسه */
+    if (!rest || !/[\u0621-\u064A]/.test(rest)) return { num: '', text: raw };
+    return { num: m[1], text: rest };
+  }
+  function numChip(n) {
+    if (!n) return null;
+    var c = el('span', 'm-num', n);
+    return c;
+  }
+  function titledRowText(txt) { return splitNum(txt).text; }
+
   function secNum(s) { var m = secKey(s).match(/^(\d+)(?:[.\-](\d+))?/); return m ? [parseInt(m[1], 10), parseInt(m[2] || '0', 10)] : [9999, 9999]; }
   /* the flat, ordered lists the sheets step through: a slide viewer's «next»
      is the next slide of the subject, whichever unit it belongs to */
@@ -904,8 +922,15 @@
           var pipeAt = rawT.indexOf('|');
           var headT = pipeAt > 0 ? rawT.slice(0, pipeAt).trim() : rawT;
           var tailT = pipeAt > 0 ? rawT.slice(pipeAt + 1).trim() : '';
-          var row = nav('\u25B6\uFE0F ' + mediaLabel(headT, v.section, false), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
+          var vt = splitNum(mediaLabel(headT, v.section, false));
+          var row = nav('\u25B6\uFE0F ' + vt.text, { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
+          var vchip = numChip(vt.num);
+          if (vchip) {
+            var lbl = row.querySelector('.nav-label') || row.firstChild;
+            if (lbl && lbl.parentNode === row) row.insertBefore(vchip, lbl);
+            else row.appendChild(vchip);
+          }
           if (tailT) {
             row.classList.add('has-sub');
             var sub = el('span', 'v-sub', tailT);
@@ -918,14 +943,28 @@
         });
         u.slides.forEach(function (sl) {
           MEDIA.slides.push(sl);
-          var srow = nav('\u{1F4D1} ' + mediaLabel(sl.title || sl.section, sl.section, true), { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
+          var st = splitNum(mediaLabel(sl.title || sl.section, sl.section, true));
+          var srow = nav('\u{1F4D1} ' + st.text, { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
           srow.classList.add('slide-item');
+          var schip = numChip(st.num);
+          if (schip) {
+            var slbl = srow.querySelector('.nav-label') || srow.firstChild;
+            if (slbl && slbl.parentNode === srow) srow.insertBefore(schip, slbl);
+            else srow.appendChild(schip);
+          }
           body.appendChild(srow);
         });
         u.audio.forEach(function (a) {
           MEDIA.audio.push(a);
-          var arow = nav('\u{1F3A7} ' + mediaLabel(a.title || a.section, a.section, true), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
+          var at = splitNum(mediaLabel(a.title || a.section, a.section, true));
+          var arow = nav('\u{1F3A7} ' + at.text, { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
           arow.classList.add('slide-item', 'audio-item');
+          var achip = numChip(at.num);
+          if (achip) {
+            var albl = arow.querySelector('.nav-label') || arow.firstChild;
+            if (albl && albl.parentNode === arow) arow.insertBefore(achip, albl);
+            else arow.appendChild(achip);
+          }
           body.appendChild(arow);
         });
       });
@@ -1007,7 +1046,9 @@
     wrap.id = 'slideSheet';
     wrap.setAttribute('dir', 'rtl');
     var hd = el('div', 'plan-hd');
-    hd.appendChild(el('b', '', sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'));
+    var slhead = splitNum(sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632');
+    hd.appendChild(el('b', '', slhead.text));
+    if (slhead.num) hd.appendChild(numChip(slhead.num));
     var x = el('button', 'plan-x', '\u2715');
     x.type = 'button';
     x.addEventListener('click', function () { wrap.remove(); });
@@ -1095,7 +1136,9 @@
     wrap.id = 'audioSheet';
     wrap.setAttribute('dir', 'rtl');
     var hd = el('div', 'plan-hd');
-    hd.appendChild(el('b', '', a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a'));
+    var ahead = splitNum(a.title || a.section || '\u0645\u0644\u062e\u0635 \u0635\u0648\u062a\u064a');
+    hd.appendChild(el('b', '', ahead.text));
+    if (ahead.num) hd.appendChild(numChip(ahead.num));
     var x = el('button', 'plan-x', '\u2715');
     x.type = 'button';
     x.addEventListener('click', function () { var au = wrap.querySelector('audio'); if (au) au.pause(); wrap.remove(); });
@@ -1388,7 +1431,9 @@
     wrap.id = 'videoSheet';
     wrap.setAttribute('dir', 'rtl');
     var hd = el('div', 'plan-hd');
-    hd.appendChild(el('b', '', v.title || '\u0641\u064a\u062f\u064a\u0648'));
+    var vhead = splitNum(v.title || '\u0641\u064a\u062f\u064a\u0648');
+    hd.appendChild(el('b', '', vhead.text));
+    if (vhead.num) hd.appendChild(numChip(vhead.num));
     var x = el('button', 'plan-x', '\u2715');
     x.type = 'button';
     x.addEventListener('click', function () { var vi = wrap.querySelector('video'); if (vi) vi.pause(); wrap.remove(); });

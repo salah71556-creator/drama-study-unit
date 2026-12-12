@@ -74,7 +74,10 @@
   function unitTopic(u) {
     var t = String(u.name || '').replace(/^★\s*/, '').trim();
     t = t.replace(UNIT_RE, '').replace(/^[:：\-–—]\s*/, '');
-    t = t.replace(/\s*\((?:Unit|Lecture|Chapter)[^)]*\)\s*$/i, '').trim();
+    t = t.replace(/\s*\((?:Unit|Lecture|Chapter|Module|Part|Lesson)[^)]*\)\s*$/i, '').trim();
+    /* الرقم «1.0 —» أو «1.2:» بيبقى شارة جنب الاسم، مش جزء منه */
+    t = t.replace(/^\d+(?:\.\d+)?\s*[\u2014\u2013\-:|\u00b7]\s*/, '').trim();
+    t = t.replace(/\s*\((?:Module|Unit)\s*[^)]*\)\s*$/i, '').trim();
     return t || String(u.name || '').trim();
   }
   function unitNum(u) { return ORD_N[u.n] || parseInt(u.n, 10) || u.o || 0; }

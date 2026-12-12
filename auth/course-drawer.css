@@ -362,3 +362,8 @@ html.site-dark .course-drawer .drawer-item.on{color:#E7C77F}
   border:1px solid var(--cd-bd);border-radius:10px;background:var(--cd-card);color:var(--cd-mu);
   font:800 11.5px/1 inherit;cursor:pointer}
 .course-drawer .nav-item.book-item .book-meta{order:2}
+
+/* رقم الوحدة شارة صغيرة على جنب العنوان، مش جزء منه */
+.m-num{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8A6D2F;background:#F7F0E0;border:1px solid #E7D9BC;
+  border-radius:999px;padding:1px 7px;line-height:1.7;direction:ltr;letter-spacing:.2px;margin-inline-end:6px}
+html.site-dark .m-num,body.dark-mode .m-num,body.dk .m-num{color:#E3C77E;background:#22303F;border-color:#33465C}
