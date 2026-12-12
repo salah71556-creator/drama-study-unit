@@ -215,3 +215,7 @@ body.sh-ui .sh-card.wide .sh-t{line-height:1.35;overflow:visible}
 body.sh-home-on .sh-dock{display:none}
 body.sh-ui .sh-card.wide{overflow:visible}
 body.sh-ui .sh-card.wide .sh-t{line-height:1.45;padding-top:2px}
+
+/* آخر صف في قايمة الوحدات مايقعدش تحت الشريط السفلي */
+body.sh-ui .sh-home{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+body.sh-ui .sh-acc .sh-unit:last-child{margin-bottom:8px}
