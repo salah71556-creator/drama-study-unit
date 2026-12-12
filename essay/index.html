@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>كتابة المقال</title>
+<meta name="theme-color" content="#132238">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <style>
   :root {
     --navy: #132238;
@@ -1206,7 +1210,7 @@
 (function() {
   "use strict";
 
-  const STORAGE_KEY = "essay_writing_complete_unified_v1";
+  const STORAGE_KEY = "essay_shell_ui_v1"; /* the book in the frame owns essay_writing_complete_unified_v1 */
 
   const TOC_ITEMS = [];
   const PAGES = [""];
@@ -2117,7 +2121,7 @@
     goToBookPage(state.page);
   }
 
-  window.visiblePage=function(){try{return state.page;}catch(e){return 0;}};window.SUBJECT_SPANS=[null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];window.SUBJECT_PAGES=229;
+  window.visiblePage=function(){try{return state.page;}catch(e){return 0;}};window.SUBJECT_SPANS=[null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];window.SUBJECT_PAGES=60;
   })();
 </script>
 <script src="study-audio.js?v=1"></script><script src="study-tap.js?v=1"></script>
@@ -2165,5 +2169,50 @@ window.STUDY_TOOLS = {
 };
 </script>
 <script src="../auth/site-footer.js"></script>
+<script>
+/* offline: this subject keeps its own service worker */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).catch(function () {});
+  });
+}
+/* the book itself lives in books/live/essay.html and is fetched by the frame, so
+   this worker cannot cache it. The page keeps a copy on the device and, when the
+   frame comes up empty (no network), book.html paints that copy instead. */
+(function () {
+  var BOOK = "../books/live/essay.html", BOOK_CACHE = "essaybook-v1";
+  var frame = null, polled = 0;
+  function bookReady() {
+    if (!frame) return false;
+    var d = null;
+    try { d = frame.contentDocument; } catch (e) { return false; }
+    return !!(d && d.getElementById && d.getElementById("bookPage"));
+  }
+  function fallback() {
+    if (!frame || bookReady() || frame.getAttribute("data-offline") === "1") return;
+    frame.setAttribute("data-offline", "1");
+    frame.src = new URL("book.html", location.href).href;
+  }
+  function keep() {
+    if (!("caches" in window) || !navigator.onLine || !bookReady()) return;
+    caches.open(BOOK_CACHE).then(function (c) {
+      return c.match(BOOK).then(function (hit) {
+        return hit || c.add(new Request(BOOK, { cache: "force-cache" }));
+      });
+    }).catch(function () {});
+  }
+  function watch() {
+    frame = document.getElementById("bkLiveBook");
+    if (!frame) { if (polled++ < 40) setTimeout(watch, 150); return; }
+    frame.addEventListener("load", function () {
+      setTimeout(function () { if (bookReady()) keep(); else fallback(); }, 500);
+    });
+    setTimeout(fallback, 9000);
+    setTimeout(keep, 4000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+})();
+</script>
 </body>
 </html>

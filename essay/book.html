@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>كتاب المقال</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f7f3ea; color: #1c2430;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+  #fallback { display: none; max-width: 520px; margin: 16vh auto 0; padding: 0 22px;
+    text-align: center; line-height: 1.9; }
+  #fallback b { display: block; font-size: 1.08em; margin-bottom: 10px; }
+  #fallback button { margin-top: 18px; border: 0; border-radius: 12px; padding: 12px 22px;
+    background: #132238; color: #fbf8f1; font: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="fallback">
+  <b>الكتاب مش محفوظ على الجهاز</b>
+  <span>افتح الصفحة والنت شغال مرة واحدة، وبعد كده هتفتح أوفلاين.</span>
+  <button type="button" id="retry">جرّب تاني</button>
+</div>
+<script>
+/* The book is one self-contained HTML file. It is loaded from the network when
+   there is one, and from the copy the page kept on the device when there isn't. */
+(function () {
+  var SRC = "../books/live/essay.html";
+  var CACHE = "essaybook-v1";
+  function paint(html) { document.open(); document.write(html); document.close(); }
+  function saved() {
+    if (!("caches" in window)) return Promise.reject(new Error("no cache api"));
+    return caches.match(SRC, { ignoreSearch: true }).then(function (hit) {
+      if (!hit) throw new Error("not saved");
+      return hit.text();
+    });
+  }
+  document.getElementById("retry").addEventListener("click", function () { location.reload(); });
+  fetch(SRC).then(function (r) {
+    if (!r.ok) throw new Error("bad status " + r.status);
+    return r.text();
+  }).catch(saved).then(paint).catch(function () {
+    document.getElementById("fallback").style.display = "block";
+  });
+})();
+</script>
+</body>
+</html>
