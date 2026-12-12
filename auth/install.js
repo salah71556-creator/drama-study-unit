@@ -34,7 +34,7 @@
     bar.setAttribute('aria-label', 'تثبيت التطبيق');
     bar.innerHTML =
       '<span class="inst-ic">' + icon() + '</span>' +
-      '<span class="inst-tx">ثبّت التطبيق<small>يفتح من الشاشة الرئيسية ويشتغل أوفلاين</small></span>' +
+      '<span class="inst-tx">ثبّت التطبيق<small>يفتح من الشاشة الرئيسية</small></span>' +
       '<button type="button" class="inst-go">تثبيت</button>' +
       '<button type="button" class="inst-x" aria-label="إغلاق">\u00d7</button>';
     document.body.appendChild(bar);
