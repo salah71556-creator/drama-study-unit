@@ -666,14 +666,20 @@
           return;
         }
         list.forEach(function (b) {
-          var row = nav('\u{1F4C4} ' + (b.title || '\u0643\u062a\u0627\u0628'), {
+          var row = nav(b.title || '\u0643\u062a\u0627\u0628', {
             arrow: true,
-            badge: ((b.pages ? b.pages + ' \u0635' : '') + (b.size ? ' \u00b7 ' + fmtSize(b.size) : '')).trim(),
             act: function () {
               close();
               location.href = new URL('../read/?id=' + encodeURIComponent(b.id), location.href).href;
             }
           });
+          /* pages and weight on their own line, so a long title never pushes them into the link */
+          var meta = [b.pages ? b.pages + ' \u0635\u0641\u062d\u0629' : '', b.size ? fmtSize(b.size) : '']
+            .filter(Boolean).join(' \u00b7 ');
+          if (meta) {
+            row.classList.add('book-item');
+            row.appendChild(el('span', 'book-meta', meta));
+          }
           /* the file's own address, so it can be opened or sent to anyone */
           var lnk = el('button', 'book-link', '\u{1F517} \u0644\u064a\u0646\u0643');
           lnk.type = 'button';

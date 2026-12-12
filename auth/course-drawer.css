@@ -229,3 +229,8 @@ body.dark-mode .course-drawer .section-label svg.ic{stroke:#E0C078}
 body.dark-mode .audio-sheet .sub-panel{background:#111c2b;border-color:#25344a}
 body.dark-mode .audio-sheet .sub-line{color:#cfd7e2;border-bottom-color:rgba(255,255,255,.06)}
 body.dark-mode .audio-sheet .sub-line.on{background:#1d2b3f;color:#f0d79a}
+
+/* a book row keeps its title on one line and its pages/weight underneath */
+.course-drawer .nav-item.book-item{flex-wrap:wrap;row-gap:2px}
+.course-drawer .nav-item.book-item .book-meta{flex:1 0 100%;order:3;font:700 11px/1.5 inherit;color:#66707b;margin-top:2px}
+body.dark-mode .course-drawer .nav-item.book-item .book-meta{color:#9aa7b6}
