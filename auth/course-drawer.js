@@ -453,7 +453,7 @@
     var prev = el('button', 'pn-btn', '\u2039');
     prev.type = 'button';
     prev.setAttribute('aria-label', '\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629');
-    nav.appendChild(next); nav.appendChild(num); nav.appendChild(prev);
+    nav.appendChild(prev); nav.appendChild(num); nav.appendChild(next);
     nav.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!t || !t.classList) return;
