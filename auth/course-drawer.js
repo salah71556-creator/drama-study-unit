@@ -604,7 +604,12 @@
   /* ── the panel ──────────────────────────────────────────────────────── */
   /* «ص 11 – 12» flips in an RTL line, so a range is isolated as LTR */
   function labelHtml(text) {
-    var esc = String(text == null ? '' : text)
+    /* الإيموجي بتطلع مربعات فاضية على تليفونه، والأرقام كفاية: بنشيلها من
+       نص الصفوف كلها، وكل صف بيفضل يقول اللي بيفتحه بالكلام */
+    var clean = String(text == null ? '' : text)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, '')
+      .replace(/^\s+|\s+$/g, '');
+    var esc = String(clean)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return esc.replace(/(\d+\s*[\u2013\u2014-]\s*\d+)/g, '<bdi dir="ltr">$1</bdi>');
   }
@@ -1849,6 +1854,7 @@
     if (DRW) DRW.classList.remove('open');
     document.body.classList.remove('course-drawer-open');
   }
+  window.StudyDrawer = { open: open, close: close };
 
   function boot() {
     if (ready) return;

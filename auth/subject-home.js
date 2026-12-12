@@ -51,8 +51,8 @@
       var d = null;
       try { d = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { d = null; }
       if (!d || !d.querySelector('.toc-group-header')) {
-        if (++tries < 24) { setTimeout(look, 500); return; }
-        cb([]); return;
+        if (++tries < 40) { setTimeout(look, 500); return; }
+        cb(fromDrawer()); return;          /* الفهرس لسه مجاش: بنقرا من الدرج */
       }
       var groups = [].slice.call(d.querySelectorAll('.toc-group-header'));
       var units = [];
@@ -80,6 +80,23 @@
     return t.trim() || String(u.name || '').trim();
   }
   function unitNum(u) { return ORD_N[u.n] || parseInt(u.n, 10) || u.o || 0; }
+  /* نفس الوحدات اللي في الدرج: مصدر تاني خفيف لو فهرس الإطار لسه بيتحمّل */
+  function fromDrawer() {
+    var d = document.getElementById('courseDrawer');
+    if (!d) return [];
+    var rows = [].slice.call(d.querySelectorAll('.nav-item, .drawer-row, button'));
+    var out = [], ORD = { 'الأولى': 1, 'الثانية': 2, 'الثالثة': 3, 'الرابعة': 4, 'الخامسة': 5, 'السادسة': 6, 'السابعة': 7, 'الثامنة': 8, 'التاسعة': 9, 'العاشرة': 10 };
+    rows.forEach(function (r) {
+      var tx = (r.textContent || '').replace(/\s+/g, ' ').trim();
+      var m = tx.match(/الوحدة\s+(الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|\d+)/);
+      if (!m) return;
+      var n = ORD[m[1]] || parseInt(m[1], 10);
+      if (!n || out.some(function (x) { return x.o === n; })) return;
+      out.push({ name: tx, n: m[1], o: n });
+    });
+    out.sort(function (a, b) { return a.o - b.o; });
+    return out;
+  }
   function count(list) { return list && list.length ? list.length : 0; }
   function fetchList(kind, subject) {
     return fetch(API + '/' + kind + '?subject=' + encodeURIComponent(subject), { cache: 'no-store' })
@@ -111,8 +128,11 @@
       act: function () { if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open(); else drawerRow('إعدادات'); } }
   ];
   function drawerRow(match) {
-    var av = document.querySelector('.drama-avatar') || document.querySelector('.course-avatar');
-    if (av) av.click();
+    if (window.StudyDrawer && window.StudyDrawer.open) window.StudyDrawer.open();
+    else {
+      var av = document.querySelector('.drama-avatar') || document.querySelector('.course-avatar');
+      if (av) av.click();
+    }
     setTimeout(function () {
       var d = document.getElementById('courseDrawer');
       if (!d) return;
@@ -169,15 +189,27 @@
       try { d = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { d = null; }
       return d;
     }
+    /* الإجمالي من الـAPI (عدد صفحات الـPDF)، والصفحة الحالية «—» لحد ما يبقى
+       عندنا رقم صفحة PDF حقيقي: رقم الإطار هو صفحات الشرح ومش رقم الكتاب. */
+    var apiTotal = 0;
+    fetch(API + '/books', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var list = (j && j.books) || [], sub = SUBJECTS[key()], best = 0;
+      list.forEach(function (x) {
+        if (sub && x.subject !== sub) return;
+        if ((x.pages || 0) > best) best = x.pages || 0;
+      });
+      apiTotal = best;
+      read();
+    }).catch(function () {});
     function read() {
       var d = frame(), t = '';
       if (d) {
-        var inp = d.querySelector('.page-input'), pill = d.querySelector('#pgPill');
+        var inp = d.querySelector('.page-input');
         var v = inp ? String(inp.value || '').trim() : '';
         if (/^\d+\s*\/\s*\d+$/.test(v)) t = v.replace(/\s*/g, '');
-        else if (pill) t = (pill.textContent || '').trim();
       }
-      if (b.textContent !== (t || '— / —')) b.textContent = t || '— / —';
+      if (!t) t = apiTotal ? '— / ' + apiTotal : '— / —';
+      if (b.textContent !== t) b.textContent = t;
     }
     b.addEventListener('click', function () {
       var d = frame(); if (!d) return;
@@ -453,7 +485,7 @@
     readToc(function (units) {
       note.remove();
       if (!units.length) {
-        unitsBox.appendChild(el('div', 'sh-note', 'مفيش وحدات في فهرس الكتاب.'));
+        unitsBox.appendChild(el('div', 'sh-note', 'مش قادر أقرا فهرس الكتاب دلوقتي. افتح الفهرس من الكبسولة تحت، وارجع للشاشة دي.'));
         return;
       }
       units.forEach(function (u, i) {
@@ -500,8 +532,11 @@
 
   /* the drawer already lists every source; the cards go straight to that list */
   function openDrawerAt(kind) {
-    var av = document.querySelector('.drama-avatar') || document.querySelector('.course-avatar');
-    if (av) av.click();
+    if (window.StudyDrawer && window.StudyDrawer.open) window.StudyDrawer.open();
+    else {
+      var av = document.querySelector('.drama-avatar') || document.querySelector('.course-avatar');
+      if (av) av.click();
+    }
     var labels = { videos: 'فيديوهات المادة', audio: 'ملخصات', slides: 'سلايدات' };
     setTimeout(function () {
       var d = document.getElementById('courseDrawer');
