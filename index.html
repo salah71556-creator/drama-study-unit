@@ -102,9 +102,6 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 </head>
 <body class="shelf-home">
 <div class="bar">
-  <button type="button" id="menuBtn" aria-label="القائمة">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
   <button class="ttl" type="button" id="shelfBtn" aria-label="تبديل الرف">
     <span class="n" id="shelfName">المنهج</span>
     <svg class="ico cv" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg>
@@ -113,7 +110,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
     <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
   </button>
   <button type="button" id="sortBtn" aria-label="ترتيب">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+    <svg class="ico" viewBox="0 0 24 24"><path d="M7 4v15M7 19l-3-3M7 19l3-3M13 7h8M13 12h6M13 17h4"/></svg>
   </button>
   <div data-study-account></div>
 </div>
@@ -379,17 +376,6 @@ document.getElementById("sortBtn").addEventListener("click",function(){
       var btn=el("button","opt"+(state.sort===o[0]?" on":"")); btn.type="button";
       btn.appendChild(document.createTextNode(o[1]));
       btn.addEventListener("click",function(){ state.sort=o[0]; closeSheet(); render(); },false);
-      b.appendChild(btn);
-    });
-  });
-},false);
-
-document.getElementById("menuBtn").addEventListener("click",function(){
-  openSheet("القائمة",function(b){
-    [["كل الكتب","all"],["المنهج","curriculum"],["كتبي","mine"]].forEach(function(o){
-      var btn=el("button","opt"); btn.type="button";
-      btn.appendChild(document.createTextNode(o[0]));
-      btn.addEventListener("click",function(){ state.shelf=o[1]; closeSheet(); render(); setFab(); },false);
       b.appendChild(btn);
     });
   });
