@@ -225,3 +225,11 @@ body.sh-ui .sh-soon{margin-inline-start:auto;white-space:nowrap;font-size:11px;f
   background:#FEF3C7;border-radius:999px;padding:3px 8px}
 body.sh-ui .sh-unit.soon .sh-sum{opacity:.72;cursor:default}
 body.dk.sh-ui .sh-soon,body.dark-mode.sh-ui .sh-soon{background:rgba(226,184,87,.16);color:#E2B857}
+
+/* «نزّل المادة كلها» */
+.sh-dlall{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:4px 0 18px;padding:0 0 4px}
+.sh-dlall-b{height:44px;border-radius:12px;border:1px solid #E5D9C3;background:#FFFDF9;
+  font-family:inherit;font-size:14px;font-weight:700;color:#18243A;cursor:pointer}
+.sh-dlall-b:disabled{opacity:.75}
+.sh-dlall-n{font-size:12px;color:#525866;text-align:center;min-height:16px}
+body.dk .sh-dlall-b,body.dark-mode .sh-dlall-b{background:#182332;border-color:#2A394E;color:#eae4d7}

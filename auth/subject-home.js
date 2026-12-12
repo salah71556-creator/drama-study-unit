@@ -96,6 +96,8 @@
       if (!t) return;
       /* الكتاب نفسه بيقول على دول «غير مقرر حتى الآن» فمش جزء من المنهج */
       if (key() === 'listening' && /(Chapter\s*8|Chapter\s*9|الوحدة الثامنة|الوحدة التاسعة)/.test(t)) return;
+      /* الكتاب نفسه معلّم على الوحدة «غير مقررة»: مش جزء من المنهج، مبتتعرضش خالص */
+      if (/غير\s*مقرر/.test(t)) return;
       var m = t.match(UNIT_RE), n = 0, kind = 'الوحدة';
       /* كلمة زي «مدخل» أو «دليل» مبتخرجش وحدة مكتوب عليها «الوحدة 1» */
       if (!m && NOT_UNIT.test(t)) return;
@@ -285,6 +287,76 @@
     var f = document.getElementById('bkLiveBook');
     try { return f ? (f.contentDocument || (f.contentWindow && f.contentWindow.document)) : null; } catch (e) { return null; }
   }
+  /* ── «نزّل المادة كلها»: كل وسائط المادة مرة واحدة، بحجمها قبل التنزيل
+     وبنسية تقدم. على بيانات الموبايل بيسأل الأول. ─────────────── */
+  function fmtMB(n) {
+    if (!n) return '';
+    return n > 1048576 ? (Math.round(n / 1048576 * 10) / 10) + 'MB' : Math.round(n / 1024) + 'KB';
+  }
+  function onWifi() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return true;                       /* مش عارف: مانعرضش تحذير كاذب */
+    if (c.type) return c.type === 'wifi' || c.type === 'ethernet';
+    return !/^(slow-)?2g$|^3g$/.test(c.effectiveType || '');
+  }
+  function mediaList(sub) {
+    return Promise.all([fetchList('videos', sub), fetchList('audio', sub), fetchList('slides', sub)])
+      .then(function (r) {
+        var out = [];
+        /* نفس مسارات التشغيل اللي في الدرج: /videos/<id> و /audio/<id> و /slides/<id> */
+        [['videos', r[0]], ['audio', r[1]], ['slides', r[2]]].forEach(function (pair) {
+          pair[1].forEach(function (x) {
+            if (!x || !x.id) return;
+            out.push({ url: API + '/' + pair[0] + '/' + x.id, size: x.size || 0 });
+          });
+        });
+        return out;
+      });
+  }
+  function buildDownloadAll(sub) {
+    if (document.getElementById('shDlAll')) return;
+    var box = el('div', 'sh-dlall');
+    box.id = 'shDlAll';
+    var b = el('button', 'sh-dlall-b', 'نزّل المادة كلها');
+    b.type = 'button';
+    var note = el('span', 'sh-dlall-n', '');
+    box.appendChild(b); box.appendChild(note);
+    var host = document.getElementById('p-home');
+    if (host) host.appendChild(box);
+    var list = null;
+    mediaList(sub).then(function (l) { list = l; });
+    b.addEventListener('click', function () {
+      if (!window.caches) { note.textContent = 'المتصفح ده مش بيدعم التخزين أوفلاين.'; return; }
+      Promise.resolve(list || mediaList(sub)).then(function (l) {
+        list = l;
+        if (!l.length) { note.textContent = 'مفيش وسائط للمادة دي.'; return; }
+        var total = l.reduce(function (a, x) { return a + (x.size || 0); }, 0);
+        if (!onWifi() && !window.confirm('انت على بيانات موبايل. تنزيل المادة كلها حوالي ' + (fmtMB(total) || 'غير معروف') + ' — أكمل؟')) return;
+        var done = 0;
+        b.disabled = true;
+        function step(i) {
+          if (i >= l.length) {
+            b.textContent = 'كل المادة متخزنة';
+            note.textContent = fmtMB(total) + ' على الجهاز';
+            return;
+          }
+          var it = l[i];
+          fetch(it.url).then(function (r) { if (r.ok) return r.blob(); }).then(function (blob) {
+            if (!blob) throw new Error('x');
+            return caches.open('drama-media-v1').then(function (c) { return c.put(it.url, new Response(blob, { headers: { 'Content-Type': blob.type || 'application/octet-stream' } })); });
+          }).catch(function () {}).then(function () {
+            done += 1;
+            var pct = Math.round(done / l.length * 100);
+            b.textContent = 'بننزل… ' + pct + '%';
+            note.textContent = done + ' من ' + l.length + (total ? ' · ' + fmtMB(total) : '');
+            step(i + 1);
+          });
+        }
+        step(0);
+      });
+    });
+  }
+
   function buildDock() {
     if (document.getElementById('shDock')) return;
     var dock = el('div', 'sh-dock');
@@ -545,6 +617,7 @@
     buildHeader(sub);
     buildCounter();
     buildDock();
+    buildDownloadAll(sub);
 
     var unitsHost = el('div', 'sh-acc-body');
     unitsHost.id = 'shUnits';

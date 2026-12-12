@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r201-soon2";
+var VERSION="r202-media";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
@@ -20,9 +20,35 @@ function relKey(url){
   if(r.slice(-1)==="/")r+="index.html";
   return r;
 }
+/* ── الوسائط: الفيديو والصوت والسلايدات بتتخزن أول ما تتحمّل، وأي فتحة تانية
+   صفر نت. الكاش ده عمره ما بيتمسح مع تحديث النسخة: الملفات الكبيرة مش هتنزل
+   تاني لمجرد إني غيّرت حاجة في الكود. ── */
+var MEDIA_CACHE="drama-media-v1";
+function isMedia(url){
+  try{
+    var u=new URL(url);
+    if(u.host==="study-books.salah-study.workers.dev"&&/^\/(videos|audio|slides)\//.test(u.pathname))return true;
+    if(u.origin===self.location.origin&&/\/books\/audio\//.test(u.pathname))return true;
+    if(u.origin===self.location.origin&&/\/books\/(videos|slides)\//.test(u.pathname))return true;
+  }catch(err){}
+  return false;
+}
 self.addEventListener("fetch",function(e){
   var r=e.request;
   if(r.method!=="GET")return;
+  /* stream=1 معناه المستخدم قال «شغّلها من غير ما تخزنها» (بيانات موبايل) */
+  if(isMedia(r.url) && r.url.indexOf("stream=1")<0){
+    e.respondWith(caches.open(MEDIA_CACHE).then(function(c){
+      return c.match(r.url,{ignoreSearch:false}).then(function(hit){
+        if(hit)return hit;
+        return fetch(r).then(function(resp){
+          if(resp&&resp.ok&&resp.type!=="opaque")c.put(r.url,resp.clone());
+          return resp;
+        }).catch(function(){return new Response("offline",{status:503});});
+      });
+    }));
+    return;
+  }
   var key=relKey(r.url);
   if(!key)return;
   /* أي لينك فيه ?query بيتجاب من الشبكة على طول ومش بيتخزن: كده ?ui= وأي
