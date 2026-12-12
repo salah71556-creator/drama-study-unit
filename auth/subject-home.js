@@ -151,16 +151,14 @@
   var TABS = [
     { id: 'home', label: 'الرئيسية', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
       act: function () {
-        var h = document.getElementById('p-home');
-        if (h) {
-          [].slice.call(document.querySelectorAll('.panel')).forEach(function (p) { p.classList.remove('on'); });
-          h.classList.add('on');
-          document.body.classList.add('sh-home-on');
-          document.body.classList.remove('sh-reading');
-          if (window.scrollTo) window.scrollTo(0, 0);
-          return;
-        }
-        location.href = new URL('../', location.href).href;
+        /* عمرها ما بتطلّع الطالب بره المادة: لو الشاشة لسه ما اتبنتش بنبنيها */
+        var h = document.getElementById('p-home') || (typeof ensureHost === 'function' ? ensureHost() : null);
+        if (!h) return;
+        [].slice.call(document.querySelectorAll('.panel')).forEach(function (p) { p.classList.remove('on'); });
+        h.classList.add('on');
+        document.body.classList.add('sh-home-on');
+        document.body.classList.remove('sh-reading');
+        if (window.scrollTo) window.scrollTo(0, 0);
       } },
     { id: 'plan', label: 'المقرر', icon: '<path d="M4 19.5V6a2 2 0 0 1 2-2h12v16H6.5a2.5 2.5 0 0 0 0 5H18"/><path d="M8 7h7"/>',
       act: function () { drawerRow('المقرر'); } },
@@ -310,11 +308,32 @@
   /* ── «ابدأ من هنا»: زر واحد في كل مادة يودّي لأول حاجة ناقصة ────────
      لو الطالب واقف في نص الكتاب بيكمّل من مكانه، ولو جديد بيفتح أول وحدة
      ليها ملفات. مفيش قرار على الطالب. */
-  /* فتح الكتاب من أي مكان: بيشيل شاشة المادة وبيحمّل الإطار فورًا لو كان
-     مؤجّل، وبيروح لصفحة الكتاب. ده اللي بيستخدمه درج «الكتاب». */
+  /* فتح الكتاب من أي مكان. مبدأين:
+     1) الشاشة بتتفتح فورًا — مش بنستنى الإطار ولا بنستنى أي حاجة تانية.
+     2) المسار ده عمره ما بيعمل تنقل (مفيش location/history): لو الإطار لسه
+        بيتحمّل بنعرض «بنجهّز الكتاب…» لحد ما يجي، ومش بنرجع للرف. */
+  function bookWait(on) {
+    var w = document.getElementById('shBookWait');
+    if (!on) { if (w && w.parentNode) w.parentNode.removeChild(w); return; }
+    if (w) return;
+    w = el('div', 'sh-bookwait');
+    w.id = 'shBookWait';
+    w.innerHTML = '<span class="sh-bw-sp"></span><span>بنجهّز الكتاب…</span>';
+    (document.getElementById('p-book') || document.getElementById('bookViewport') || document.body).appendChild(w);
+  }
   function openBook() {
     document.body.classList.remove('sh-home-on');
-    frameNow();
+    var f = frameEl();
+    if (f) {
+      var empty = !f.getAttribute('src');
+      if (empty) {
+        bookWait(true);
+        f.addEventListener('load', function () { bookWait(false); }, { once: true });
+        /* شبكة بطيئة: لو الإطار اتأخر أكتر من 20 ثانية منسيبش الرسالة معلّقة للأبد */
+        setTimeout(function () { if (f.getAttribute('src')) bookWait(false); }, 20000);
+      }
+      frameNow();
+    }
     if (typeof window.go === 'function') { window.go('book'); return true; }
     openLegacy();
     return true;
@@ -327,14 +346,7 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg><span>ابدأ من هنا</span>';
     var host = document.querySelector('#p-home .sh-home') || document.getElementById('p-home');
     if (host) host.insertBefore(b, host.firstChild);
-    b.addEventListener('click', function () {
-      document.body.classList.remove('sh-home-on');
-      frameNow();
-      var saved = 0;
-      try { saved = +localStorage.getItem('pg_' + (location.pathname.replace(/[^a-z]/g, ''))) || 0; } catch (e) {}
-      if (window.go) window.go('book');
-      else openLegacy();
-    });
+    b.addEventListener('click', openBook);
   }
 
   function buildDownloadAll(sub) {
@@ -406,8 +418,10 @@
     back.setAttribute('aria-label', 'رجوع');
     back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
     back.addEventListener('click', function () {
-      if (backToSubject()) return;   /* صفحة المادة، مش الرئيسية */
-      location.href = new URL('../', location.href).href;
+      /* رجوع = شاشة المادة. الخروج للرف بقى من زر «رفوف الكتب» في الدرج بس. */
+      if (backToSubject()) return;
+      if (typeof ensureHost === 'function') ensureHost();
+      backToSubject();
     });
     var tt = el('div', 'sh-hd-t');
     tt.appendChild(el('b', '', sub));
@@ -537,12 +551,7 @@
     var book = card({
       wide: true, icon: 'book', title: 'الكتاب التفاعلي', state: 'ok',
       desc: 'المقرر كامل — اقرأ، ظلّل، واسأل',
-      act: function () {
-        document.body.classList.remove('sh-home-on');
-        frameNow();
-        if (window.go) { window.go('book'); return; }
-        openLegacy();
-      }
+      act: openBook
     });
     grid.appendChild(book);
 

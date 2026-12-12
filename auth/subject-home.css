@@ -270,3 +270,12 @@ body.dk .sh-aa-item,body.dark-mode .sh-aa-item,html.site-dark body .sh-aa-item{c
 body.dk .sh-aa-lv,body.dark-mode .sh-aa-lv,
 body.dk .sh-aa-x,body.dark-mode .sh-aa-x,html.site-dark body .sh-aa-x{color:#9CA6B5}
 body.dk .sh-aa-b,body.dark-mode .sh-aa-b,html.site-dark body .sh-aa-b{background:#1B3154;border-color:#2A394E;color:#eae4d7}
+
+/* «بنجهّز الكتاب…»: بيتعرض بس لما الإطار لسه بيتحمّل، ومش بيمنع أي حاجة */
+.sh-bookwait{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:1200;
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
+  background:rgba(19,34,56,.92);color:#f7f3ea;font:700 13px/1.2 inherit;box-shadow:0 6px 18px rgba(19,34,56,.25)}
+body.dk .sh-bookwait,body.dark-mode .sh-bookwait{background:rgba(24,35,50,.96);color:#eae4d7}
+.sh-bookwait .sh-bw-sp{width:14px;height:14px;border-radius:50%;border:2px solid rgba(247,243,234,.35);
+  border-top-color:#dfb84c;animation:shbw .8s linear infinite}
+@keyframes shbw{to{transform:rotate(360deg)}}
