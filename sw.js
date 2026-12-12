@@ -1,7 +1,7 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r230-all";
+var VERSION="r232-all";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
 /* shell only: the page, the shelf data and the icons. Everything else (a subject
@@ -9,7 +9,7 @@ var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stal
    it. Pre-caching the five book files alone was 5,191 KB raw (1,378 KB over the wire)
    of background download on a first visit over mobile data the student never asked
    for, and one missing file in addAll() made the whole install fail. */
-var FILES=["index.html","subjects.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png"];
+var FILES=["index.html","subjects.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","auth/content-gate.js","auth/book-chrome.js","auth/course-drawer.js"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     return Promise.all(FILES.map(function(f){
@@ -128,7 +128,7 @@ self.addEventListener("fetch",function(e){
     return;
   }
   var isImage=/^books\/pages\/[a-z]+\/[0-9]{3}\.webp$/.test(key);
-  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
+  var isDoc=/^(index\.html|subjects\.json|read\/index\.html|criticism\/index\.html|drama\/index\.html|phonetics\/index\.html|essay\/index\.html|books\/live\/[a-z-]+\.html|study-audio\.js|study-tap\.js|[a-z]+\/study-assistant\.js|manifest\.webmanifest|drama\/reader\/[a-z0-9.-]+\.js|drama\/study-tools\.js|drama\/index-data\.json|drama\/pages\.json|books\/live\/[a-z-]+-extras\.js|vendor\/standard_fonts\/[A-Za-z0-9_.-]+\.(ttf|otf)|vendor\/cmaps\/[A-Za-z0-9_.-]+\.bcmap|vendor\/[a-z0-9.-]+\.js|auth\/[a-z0-9.-]+\.(js|css)|books\/pages\/[a-z]+\/(text\/[a-z0-9-]+\.json|(text|summary|study|pairs|q-train|q-book|definitions|cards|lessons|words)\.json)|books\/live\/data\/[a-z-]+\.json)$/.test(key);
   var isStatic=/^(icon-[a-z0-9-]+\.png|vendor\/[a-z0-9.-]+\.js|books\/[a-z0-9.-]+\.pdf)$/.test(key);
   if(!(isImage||isDoc||isStatic))return;
   e.respondWith(caches.open(CACHE).then(function(c){

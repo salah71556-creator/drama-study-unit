@@ -53,12 +53,9 @@
     '#tocMenu{position:fixed !important;inset-inline-start:12px !important;inset-inline-end:12px !important;top:56px !important;width:auto !important;max-width:none !important;min-width:0 !important}',
     /* الفهرس: لازم يبقى بعرض الشاشة ناقص 12 من كل ناحية، ومفيش قاعدة تانية تكسره */
     '#tocMenu,#tocMenu.open,.dropdown-menu#tocMenu{left:12px !important;right:12px !important;width:auto !important;' +
-      'max-width:none !important;min-width:0 !important;display:block !important;box-sizing:border-box !important}',
+      'max-width:none !important;min-width:0 !important;box-sizing:border-box !important}',
     /* كل هدف لمس في الكتاب ≥ 44×44 من غير ما المقاس الظاهر يكبر */
     '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}',
-    /* شريط الكتاب الداخلي بيتشال لما الكتاب يبقى جوه شاشة المادة: فوقه بار
-       موحّد وكبسولة أدوات، وشريطه بيزيد عن 320 فبيتقص */
-    'header.top-bar{display:none !important}',
     /* كل هدف لمس 44 من غير ما الشكل يكبر: منطقة اللمس شفافة حوالين الأيقونة */
     '.font-btn,.theme-btn,.toolbar button,.sheet .hd button,.dropdown-menu button{min-width:44px !important;min-height:44px !important}',
     /* بنك الأسئلة بيحط ٢٢ ألف عنصر في الصفحة: المتصفح بيتخطى تخطيط ورسم أي
@@ -259,7 +256,12 @@
       'body.dark-mode #wpop .wp-en{color:#f0d48a}' +
       'body.dark-mode #wpop .wp-ar{color:#dbe6f1}' +
       'body.dark-mode #wpop .wp-ex{color:#9fb0c2}' +
-      'body.dark-mode #wpop .wp-x{color:#dbe6f1;background:#22303f;border-color:#33465c}';
+      'body.dark-mode #wpop .wp-x{color:#dbe6f1;background:#22303f;border-color:#33465c}' +
+      '#wpopToast{position:fixed;z-index:1401;display:inline-block;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;background:#132238;color:#f7f3ea;' +
+      'font:inherit;font-size:.85em;line-height:1.5;padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(8,20,32,.3);' +
+      'direction:rtl;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}' +
+      '#wpopToast.on{opacity:1;transform:translateY(0)}' +
+      'body.dark-mode #wpopToast{background:#e8eef6;color:#16202c}';
     document.head.appendChild(s);
   }
 
@@ -286,6 +288,29 @@
   function wpopHide() {
     var el = document.getElementById('wpop');
     if (el) el.classList.remove('on');
+  }
+
+  /* كلمة إنجليزي اتلمست ومش في المكتبة: رد فعل صغير بدل ما يبان إن الموقع عطل */
+  var toastTimer = null;
+  function wpopToast(text, cx, cy) {
+    wpopCSS();
+    var el = document.getElementById('wpopToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'wpopToast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('on');
+    var q = el.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(8, Math.min((cx || vw / 2) - q.width / 2, vw - q.width - 8));
+    var top = Math.max(8, Math.min((cy || vh / 2) + 18, vh - q.height - 8));
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 1600);
   }
 
   function wpopShow(word, entry, cx, cy, box) {
@@ -394,7 +419,12 @@
             if (k.split(/[^a-z']+/).indexOf(low) >= 0) { found = map[k]; break; }
           }
         }
-        if (!found) { wpopHide(); return; }   /* مش في المكتبة: مفيش اختراع */
+        if (!found) {
+          /* مفيش ترجمة من عندنا، بس مفيش سكوت برضه */
+          wpopHide();
+          wpopToast('الكلمة دي مش في مكتبتك', cx, cy);
+          return;
+        }
         wpopShow(word, found, cx, cy, box);
       });
     }
