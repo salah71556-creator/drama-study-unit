@@ -1168,6 +1168,46 @@
     deEmoji(wrap);
     watchGate(wrap);
 
+    /* the audio saves offline the same way a video does: one gold button, and
+       «امسح النسخة» only once the file is really on the device */
+    var abar = el('div', 'video-bar');
+    var adl = el('button', 'plan-open', '\u2B07\uFE0F \u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0635\u0648\u062a\u064a' + (a.size ? ' (' + fmtSize(a.size) + ')' : ''));
+    adl.type = 'button';
+    var adel = el('button', 'video-del', '\u{1F5D1} \u0627\u0645\u0633\u062d \u0627\u0644\u0646\u0633\u062e\u0629');
+    adel.type = 'button';
+    var anote = el('div', 'books-note', '');
+    abar.appendChild(adl); abar.appendChild(adel);
+    wrap.appendChild(abar);
+    wrap.appendChild(anote);
+    var aurl = BOOKS_API + '/audio/' + a.id;
+    function aHas() {
+      if (!window.caches) return Promise.resolve(false);
+      return caches.open(VID_CACHE).then(function (c) { return c.match(aurl); }).then(function (h) { return !!h; }).catch(function () { return false; });
+    }
+    function aPaint() {
+      aHas().then(function (yes) {
+        adl.hidden = yes; adel.hidden = !yes;
+        anote.textContent = yes ? '\u0645\u062a\u062e\u0632\u0646 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u2014 \u0647\u064a\u062a\u0634\u063a\u0644 \u0645\u0646\u0647 \u0645\u0646 \u063a\u064a\u0631 \u0646\u062a.' : '';
+      });
+    }
+    adl.addEventListener('click', function () {
+      if (!window.caches) { anote.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0647 \u0645\u0634 \u0628\u064a\u062f\u0639\u0645 \u0627\u0644\u062a\u062e\u0632\u064a\u0646 \u0623\u0648\u0641\u0644\u0627\u064a\u0646.'; return; }
+      adl.disabled = true; anote.textContent = '\u0628\u0646\u0646\u0632\u0644\u2026';
+      caches.open(VID_CACHE).then(function (c) {
+        return fetch(aurl, { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('http' + r.status);
+          return c.put(aurl, r.clone()).then(function () { return true; });
+        });
+      }).then(function () {
+        anote.textContent = '\u062a\u0645. \u0627\u0644\u0645\u0644\u0641 \u0628\u0642\u0649 \u0645\u062a\u062e\u0632\u0646.'; adl.disabled = false; aPaint();
+      }).catch(function () { anote.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0646\u0632\u0644\u0647 \u062f\u0644\u0648\u0642\u062a\u064a.'; adl.disabled = false; });
+    });
+    adel.addEventListener('click', function () {
+      caches.open(VID_CACHE).then(function (c) { return c.delete(aurl); }).then(function () { anote.textContent = '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u062a\u0645\u0633\u062d\u062a.'; aPaint(); });
+    });
+    aPaint();
+    sheetStep(wrap, list, index, openAudio, function () { var au3 = wrap.querySelector('audio'); if (au3) au3.pause(); }, 'audio');
+
     /* the waveform: real peaks from the file, a shape from its length if that fails */
     var peaks = null, BARS = 88;
     function drawWave(progress) {

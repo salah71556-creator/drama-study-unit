@@ -133,7 +133,8 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .plan-name{font:800 14px/1.4 inherit;color:#132238;margin-bottom:6px}
 .plan-stop{font:700 12.5px/1.7 inherit;color:#4a5663;margin-bottom:8px}
 .plan-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.plan-open{height:36px;padding:0 12px;border-radius:10px;border:0;background:#132238;color:#f7f3ea;font:800 12px/1 inherit;cursor:pointer}
+/* the download is the bar's one primary action: gold fill, 44px target */
+.plan-open{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#C9A227;color:#141E2B;font-size:12.5px;font-weight:800;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .plan-more{font:800 11px/1 inherit;color:#7b8794}
 .plan-none{font:700 12px/1.6 inherit;color:#66707b}
 
@@ -148,7 +149,7 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .video-box{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:0}
 .video-box video{width:100%;max-height:100%;background:#000;border-radius:10px}
 .video-bar{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;justify-content:center;background:#0d1626}
-.video-del{height:36px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
+.video-del{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #3a4657;background:none;color:#dfe5ec;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .video-sheet .books-note{color:#8d96a1;text-align:center;padding:6px 12px 18px}
 
 /* landscape: a shorter bar so the book keeps the height */
@@ -195,7 +196,7 @@ body.dark-mode .drawer-panel .nav-item .badge-count{background:rgba(216,180,92,.
 .slide-swipe.l{left:0}.slide-swipe.r{right:0}
 /* one paging bar under a sheet: back on the right, forward on the left */
 .sheet-step{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin-top:2px}
-.sheet-step .step-btn{flex:0 1 auto;height:34px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
+.sheet-step .step-btn{flex:0 1 auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a4657;background:none;color:#dfe5ec;font-size:12.5px;font-weight:800;cursor:pointer}
 .sheet-step .step-btn:disabled{opacity:.35;cursor:default}
 .sheet-step .step-n{font:800 12px/1 inherit;color:#9fb0c4;min-width:48px;text-align:center}
 .slide-frame{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
@@ -286,9 +287,9 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-rule{height:1px;background:rgba(201,211,224,.14);margin:0 14px}
 .au-speeds{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:12px 10px 14px;scrollbar-width:none}
 .au-speeds::-webkit-scrollbar{display:none}
-.au-chip{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:6px 9px;font:700 11px/1 inherit;cursor:pointer;white-space:nowrap}
+.au-chip{flex:0 0 auto;min-height:36px;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:0 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .au-chip.on{border-color:#e8c98a;color:#f0d79a;background:rgba(232,201,138,.10)}
-.audio-sheet .sub-btn{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:6px 9px;font:800 11px/1 inherit;cursor:pointer;white-space:nowrap}
+.audio-sheet .sub-btn{flex:0 0 auto;min-height:36px;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:0 12px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .audio-sheet .sub-btn.on{border-color:#e8c98a;color:#f0d79a}
 .au-now{background:linear-gradient(180deg,#16233a,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;padding:14px 16px 18px;margin-bottom:18px}
 .au-now[hidden]{display:none}
