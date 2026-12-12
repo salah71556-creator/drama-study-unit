@@ -5,7 +5,10 @@
   if (window.BookChrome) return;
 
   /* the site's own way back: the bar's ‹ المواد link pointed at the shelf folder */
-  function shelfUrl() { return new URL('../', location.href).href; }
+  /* BASE is this script's folder (.../auth/): the shelves are one level up from
+     it, whatever depth the page that loaded it sits at */
+  var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '');
+  function shelfUrl() { return new URL('../', BASE).href; }
   function goToBookshelves() { location.href = shelfUrl(); }
   window.goToBookshelves = goToBookshelves;
 
@@ -261,10 +264,10 @@
     playerBar.innerHTML =
       '<div class="player-top-info">' +
         '<span class="hosts-badge">🎧 <span id="dialoguePageLabel">حوار صوتي • ص 1</span></span>' +
-        '<span class="audio-time" id="audioTimeDisplay">00:00 / 00:00</span>' +
+        '<span class="audio-time" id="audioTimeDisplay" dir="ltr">00:00 / 00:00</span>' +
         '<button type="button" class="close-player-btn" id="closeDialogueBtn" aria-label="إغلاق">✕</button>' +
       '</div>' +
-      '<div class="player-controls-row">' +
+      '<div class="player-controls-row" dir="ltr">' +
         '<button type="button" class="play-circle-btn" id="playPauseDialogueBtn">▶</button>' +
         '<button type="button" class="speed-pill-btn" id="speedDialogueBtn">1x</button>' +
         '<input class="audio-seek-bar" id="audioSeekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="التقدم">' +

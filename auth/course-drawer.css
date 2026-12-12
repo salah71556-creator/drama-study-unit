@@ -1,3 +1,4 @@
+@import url("direction.css");
 /* The drama course drawer (his spec). It replaces the site drawer on the drama
    page only: the course map, the study tools, the reading settings and the
    account rows live here, so the book's own top bar can stay out of the way. */
@@ -188,7 +189,15 @@ body.dark-mode .drawer-panel .nav-item .badge-count{background:rgba(216,180,92,.
 
 /* a slide row sits under its video, a touch indented */
 .course-drawer .slide-item{padding-inline-start:18px;font-weight:700}
-.slide-box{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:6px}
+.slide-box{position:relative;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;padding:6px}
+/* the slide file is cross-origin: two thin strips take the swipe for it */
+.slide-swipe{position:absolute;top:0;bottom:0;width:30px;z-index:3}
+.slide-swipe.l{left:0}.slide-swipe.r{right:0}
+/* one paging bar under a sheet: back on the right, forward on the left */
+.sheet-step{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin-top:2px}
+.sheet-step .step-btn{flex:0 1 auto;height:34px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
+.sheet-step .step-btn:disabled{opacity:.35;cursor:default}
+.sheet-step .step-n{font:800 12px/1 inherit;color:#9fb0c4;min-width:48px;text-align:center}
 .slide-frame{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
 .slide-img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain;background:#fff}
 body.dark-mode .slide-item{color:#cfd8e3}
@@ -237,6 +246,9 @@ body.dark-mode .course-drawer .nav-item.book-item .book-meta{color:#9aa7b6}
 
 
 
+/* every sheet header keeps its ✕ on the right, the side the drawers use */
+.plan-hd .plan-x{order:-1}
+
 /* the drawer's lists read as cards: one row, one card, comfortable spacing */
 .course-drawer .nav-item{background:#fffdf9;border:1px solid #eee4d3;border-radius:14px;margin:6px 8px;padding:12px 13px;box-shadow:0 1px 2px rgba(19,34,56,.04)}
 .course-drawer .nav-item:active{background:#f8f2e6}
@@ -258,8 +270,8 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-prog{-webkit-appearance:none;appearance:none;width:calc(100% - 28px);margin:10px 14px 0;height:4px;border-radius:2px;background:rgba(203,213,225,.28);outline:0}
 .au-prog::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#eef2f7;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 .au-prog::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#eef2f7;border:0;cursor:pointer}
-.au-times{display:flex;justify-content:space-between;margin:6px 14px 0;font:700 12px/1.4 inherit;color:#c9d3e0;direction:ltr;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-.au-ctrl{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 12px;direction:ltr}
+.au-times{display:flex;justify-content:space-between;margin:6px 14px 0;font:700 12px/1.4 inherit;color:#c9d3e0;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.au-ctrl{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 12px}
 .au-play{width:54px;height:54px;border-radius:50%;border:0;background:#f3f6fb;color:#16233a;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .au-play svg{width:23px;height:23px}
 .au-play .i-pause{display:none}
@@ -271,7 +283,7 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-mute svg{width:23px;height:23px}
 .au-mute.off{color:#7a8798}
 .au-rule{height:1px;background:rgba(201,211,224,.14);margin:0 14px}
-.au-speeds{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:12px 10px 14px;scrollbar-width:none;direction:ltr}
+.au-speeds{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:12px 10px 14px;scrollbar-width:none}
 .au-speeds::-webkit-scrollbar{display:none}
 .au-chip{flex:0 0 auto;border:1px solid rgba(201,211,224,.28);background:rgba(255,255,255,.05);color:#e7edf5;border-radius:999px;padding:6px 9px;font:700 11px/1 inherit;cursor:pointer;white-space:nowrap}
 .au-chip.on{border-color:#e8c98a;color:#f0d79a;background:rgba(232,201,138,.10)}
@@ -280,7 +292,7 @@ body.dark-mode .course-drawer .nav-item:active{background:#1b2a44}
 .au-now{background:linear-gradient(180deg,#16233a,#111c2e);border:1px solid rgba(216,185,106,.16);border-radius:18px;padding:14px 16px 18px;margin-bottom:18px}
 .au-now[hidden]{display:none}
 .au-now-top{display:flex;align-items:center;justify-content:center;gap:8px;color:#9fb0c4;font:700 12px/1.4 inherit}
-.au-now-t{direction:ltr;color:#c9d3e0}
+.au-now-t{color:#c9d3e0}
 .au-now-w svg{width:16px;height:16px;color:#8fa3ba}
 .au-now-x{margin-top:10px;text-align:center;font:800 19px/1.7 inherit;color:#f4f7fb}
 .au-done{color:#f0d08a}

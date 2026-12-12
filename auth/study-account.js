@@ -367,7 +367,9 @@
   }
   window.StudyMenu = { mount: mountInto, social: socialInto };
 
-  function goShelf() { location.href = new URL('../', location.href).href; }
+  /* the shelves are the site root, and BASE is this script's own folder, so the
+     link lands on the root from any depth (a book page sits two levels down) */
+  function goShelf() { location.href = new URL('../', BASE).href; }
 
   function divider(cls) {
     var hr = el('hr', 'drawer-divider' + (cls ? ' ' + cls : ''));

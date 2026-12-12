@@ -848,6 +848,10 @@
     return t || sec || String(title || '').trim();
   }
   function secNum(s) { var m = secKey(s).match(/^(\d+)(?:[.\-](\d+))?/); return m ? [parseInt(m[1], 10), parseInt(m[2] || '0', 10)] : [9999, 9999]; }
+  /* the flat, ordered lists the sheets step through: a slide viewer's «next»
+     is the next slide of the subject, whichever unit it belongs to */
+  var MEDIA = { videos: [], slides: [], audio: [] };
+
   function fillVideos(body) {
     var name = SUBJECT_AR[subjectId()];
     if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
@@ -873,6 +877,7 @@
       vids.forEach(function (v) { unit(v.section).videos.push(v); });
       slides.forEach(function (s) { unit(s.section).slides.push(s); });
       audio.forEach(function (a) { unit(a.section).audio.push(a); });
+      MEDIA = { videos: [], slides: [], audio: [] };
       order.sort(function (a, b) { var x = secNum(a), y = secNum(b); return x[0] - y[0] || x[1] - y[1] || (a < b ? -1 : a > b ? 1 : 0); });
 
       if (!order.length) { if (box) box.style.display = 'none'; return; }
@@ -886,6 +891,7 @@
           body.appendChild(el('div', 'media-sec', u.sec || '\u0648\u062d\u062f\u0629 \u063a\u064a\u0631 \u0645\u0631\u0642\u0651\u0645\u0629'));
         }
         u.videos.forEach(function (v) {
+          MEDIA.videos.push(v);
           var row = nav('\u25B6\uFE0F ' + mediaLabel(v.title, v.section, false), { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var state = el('span', 'v-state', '');
@@ -894,11 +900,13 @@
           body.appendChild(row);
         });
         u.slides.forEach(function (sl) {
+          MEDIA.slides.push(sl);
           var srow = nav('\u{1F4D1} ' + mediaLabel(sl.title || sl.section, sl.section, true), { arrow: true, badge: fmtSize(sl.size), act: function () { openSlides(sl); } });
           srow.classList.add('slide-item');
           body.appendChild(srow);
         });
         u.audio.forEach(function (a) {
+          MEDIA.audio.push(a);
           var arow = nav('\u{1F3A7} ' + mediaLabel(a.title || a.section, a.section, true), { arrow: true, badge: (a.duration ? fmtDur(a.duration) : fmtSize(a.size)), act: function () { openAudio(a); } });
           arow.classList.add('slide-item', 'audio-item');
           body.appendChild(arow);
@@ -911,8 +919,71 @@
       });
   }
 
+  /* ── ONE SWIPE RULE FOR THE WHOLE SITE ───────────────────────────────────
+     a drag toward the LEFT goes forward, a drag toward the RIGHT goes back.
+     Every paging surface calls this helper, so no two of them can end up
+     mirrored. `skip` names a subtree whose own gestures belong to it. */
+  function swipeNav(node, onNext, onPrev, skip) {
+    var sx = null, sy = 0, st = 0, moved = false;
+    node.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { sx = null; return; }
+      if (skip && e.target && e.target.closest && e.target.closest(skip)) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); moved = false;
+    }, { passive: true });
+    node.addEventListener('touchmove', function (e) {
+      if (sx === null || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) { moved = true; if (e.cancelable) e.preventDefault(); }
+    }, { passive: false });
+    node.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+      sx = null;
+      if (!moved || dt > 800 || Math.abs(dx) < 50 || Math.abs(dy) > 70) return;
+      if (dx < 0) { if (onNext) onNext(); } else if (onPrev) onPrev();
+    }, { passive: true });
+  }
+
+  /* step a sheet to its neighbour in the same unit, the same way every time */
+  function sheetStep(wrap, list, index, openFn, pause, skip) {
+    if (!list || list.length < 2) return;
+    function step(n) {
+      if (n < 0 || n >= list.length) return;
+      if (pause) pause();
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      openFn(list[n], list, n);
+    }
+    swipeNav(wrap, function () { step(index + 1); }, function () { step(index - 1); }, skip);
+  }
+
+  /* the two arrows a paging sheet carries: forward is the left one */
+  function stepBar(bar, list, index, openFn, pause) {
+    if (!list || list.length < 2) return;
+    var row = el('div', 'sheet-step');
+    function mk(txt, label, n) {
+      var b = el('button', 'step-btn', txt);
+      b.type = 'button'; b.setAttribute('aria-label', label);
+      b.disabled = n < 0 || n >= list.length;
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        if (pause) pause();
+        var w = bar.parentNode;
+        if (w && w.parentNode) w.parentNode.removeChild(w);
+        openFn(list[n], list, n);
+      });
+      return b;
+    }
+    row.appendChild(mk('\u2039 \u0627\u0644\u0644\u064a \u0642\u0628\u0644\u0647', '\u0627\u0644\u0633\u0627\u0628\u0642', index - 1));
+    var n = el('span', 'step-n', (index + 1) + ' / ' + list.length);
+    n.setAttribute('dir', 'ltr');
+    row.appendChild(n);
+    row.appendChild(mk('\u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647 \u203a', '\u0627\u0644\u062a\u0627\u0644\u064a', index + 1));
+    bar.appendChild(row);
+  }
+
   /* slides: the file on the worker, shown in an overlay over the site */
   function openSlides(sl) {
+    var list = MEDIA.slides, index = list.indexOf(sl);
     var old = document.getElementById('slideSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = el('div', 'video-sheet slide-sheet');
@@ -940,6 +1011,12 @@
       img.src = url; img.alt = ''; img.className = 'slide-img';
       box.appendChild(img);
     }
+    /* the file is cross-origin, so its own touches never reach this page: two
+       thin strips over its edges take the swipe and leave the middle alone */
+    if (list && list.length > 1) {
+      var sl1 = el('div', 'slide-swipe l'), sr1 = el('div', 'slide-swipe r');
+      box.appendChild(sl1); box.appendChild(sr1);
+    }
     wrap.appendChild(box);
 
     var bar = el('div', 'video-bar');
@@ -948,8 +1025,10 @@
     open.href = url; open.target = '_blank'; open.rel = 'noopener';
     open.textContent = '\u2B06\uFE0F \u0627\u0641\u062a\u062d \u0628\u0631\u0627\u0647';
     bar.appendChild(open);
+    stepBar(bar, list, index, openSlides, null);
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
+    sheetStep(wrap, list, index, openSlides, null);
     deEmoji(wrap);
     watchGate(wrap);
   }
@@ -992,6 +1071,7 @@
   /* the audio overview: cover with the waveform on it, transport, speeds and
      the one sentence being spoken right now */
   function openAudio(a) {
+    var list = MEDIA.audio, index = list.indexOf(a);
     var old = document.getElementById('audioSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = el('div', 'video-sheet audio-sheet');
@@ -1022,20 +1102,24 @@
     /* the waveform gets its own strip under the cover: on top of the artwork it
        collided with the cover's own title */
     var wave = el('canvas', 'au-wave');
+    wave.setAttribute('dir', 'ltr');
     card.appendChild(wave);
 
     var prog = document.createElement('input');
     prog.type = 'range'; prog.min = 0; prog.max = 1000; prog.value = 0;
     prog.className = 'au-prog';
+    prog.setAttribute('dir', 'ltr');
     prog.setAttribute('aria-label', '\u0627\u0644\u062a\u0642\u062f\u0645');
     card.appendChild(prog);
     var times = el('div', 'au-times');
+    times.setAttribute('dir', 'ltr');
     var cur = el('span', 'au-cur', '0:00');
     var tot = el('span', 'au-tot', a.duration ? fmtDur(a.duration) : '--:--');
     times.appendChild(cur); times.appendChild(tot);
     card.appendChild(times);
 
     var ctrl = el('div', 'au-ctrl');
+    ctrl.setAttribute('dir', 'ltr');
     function jumpBtn(back) {
       var b = el('button', 'au-jump');
       b.type = 'button';
@@ -1061,6 +1145,7 @@
 
     card.appendChild(el('div', 'au-rule'));
     var bar = el('div', 'au-speeds');
+    bar.setAttribute('dir', 'ltr');
     [[0.75, '\u00d70.75'], [1, '\u0639\u0627\u062f\u064a (\u00d71.0)'], [1.25, '\u00d71.25'], [1.5, '\u00d71.5'], [2, '\u00d72']].forEach(function (sp) {
       var b = el('button', 'speed au-chip' + (sp[0] === 1 ? ' on' : ''), sp[1]);
       b.type = 'button';
@@ -1177,6 +1262,7 @@
 
       var card = el('div', 'au-now');
       var top = el('div', 'au-now-top');
+    top.setAttribute('dir', 'ltr');
       var when = el('span', 'au-now-t', '\u2022 0:00');
       var wv = el('span', 'au-now-w');
       wv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 11v2M6.5 8.5v7M10 6v12M13.5 9.5v5M17 7.5v9M20.5 10.5v3"/></svg>';
@@ -1240,6 +1326,7 @@
   }
 
   function openPlayer(v) {
+    var list = MEDIA.videos, index = list.indexOf(v);
     var old = document.getElementById('videoSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = el('div', 'video-sheet');
@@ -1277,9 +1364,11 @@
     del.type = 'button';
     var note = el('div', 'books-note', '');
     bar.appendChild(dl); bar.appendChild(del);
+    stepBar(bar, list, index, openPlayer, function () { if (video) video.pause(); });
     wrap.appendChild(bar);
     wrap.appendChild(note);
     document.body.appendChild(wrap);
+    sheetStep(wrap, list, index, openPlayer, function () { if (video) video.pause(); }, 'video');
     deEmoji(wrap);
     watchGate(wrap);
 

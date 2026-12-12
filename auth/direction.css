@@ -1,0 +1,37 @@
+/* ══ ONE DIRECTION RULE FOR THE WHOLE SITE ══════════════════════════════════
+   Base: the page is RTL — <html dir="rtl">, and every panel, sheet and drawer
+   inherits it. Nothing sets direction:rtl on its own.
+
+   Island: anything that reads left-to-right is an LTR island, and an island is
+   declared in exactly one way — the dir="ltr" attribute on the element:
+
+       <span dir="ltr">12:40</span>          (media time, a range of numbers)
+       <div dir="ltr" class="au-ctrl">…</div> (a row of transport buttons)
+
+   An island keeps its children in DOM order and never flips with the page, so
+   its neighbours cannot disagree about which way is forward.
+
+   Inside an island the reading order is the visual order:
+     · time reads  elapsed / total, left → right
+     · a scrub bar and a waveform fill left → right
+     · chips and controls run left → right
+
+   Swipe: a drag toward the LEFT goes forward (next page, next slide, next
+   video); a drag toward the RIGHT goes back. Every paging surface uses the
+   same gesture handler, so the two readers cannot end up mirrored again.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+html[dir="rtl"], html{direction:rtl}
+/* a horizontal swipe belongs to the page, never to the browser's back gesture */
+html,body{overscroll-behavior-x:none}
+
+/* the island itself */
+[dir="ltr"]{direction:ltr;unicode-bidi:isolate}
+bdi[dir="ltr"],bdo[dir="ltr"]{unicode-bidi:isolate}
+
+/* a scrub bar is always an island: a native range in an RTL box fills the
+   wrong way, which is the flip the player used to show against its waveform */
+input[type="range"]{direction:ltr}
+
+/* numbers that sit in an RTL sentence keep their own order */
+.au-times,.au-cur,.au-tot,.au-now-t,.pn-num,.badge-count,.audio-time{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}

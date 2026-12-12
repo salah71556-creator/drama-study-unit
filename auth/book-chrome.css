@@ -1,3 +1,4 @@
+@import url("direction.css");
 /* Book page chrome. One 56px header holds the account circle, the lesson name
    and the page counter; the «رفوف الكتب» pill sits at the bottom left of the
    reading page. Sizes and words are the page's own: only the chrome changes. */
@@ -110,7 +111,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  direction: ltr;
 }
 .play-circle-btn {
   width: 34px;
