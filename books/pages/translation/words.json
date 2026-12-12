@@ -1,0 +1,433 @@
+{
+ "v": 1,
+ "subject": "translation",
+ "words": [
+  {
+   "en": "slang",
+   "ar": "لغة الشارع: كلمات عامية غير رسمية",
+   "ex": "In the 1880s students at Oxford University created a slang word for the word association.",
+   "page": 39,
+   "group": "translation"
+  },
+  {
+   "en": "translation",
+   "ar": "ترجمة: نقل المعنى من لغة للغة تانية",
+   "ex": "Literary translators, such as Gregory Rabassa in If This Be Treason, argue that translation is an art, though one that it is teachable.",
+   "page": 72,
+   "group": "translation"
+  },
+  {
+   "en": "interpretation",
+   "ar": "ترجمة شفهية: نقل معنى الكلام المنطوق",
+   "ex": "The industry expects interpreters to be about 70% accurate; that is to say that interpretation is an approximate version of the original.",
+   "page": 73,
+   "group": "translation"
+  },
+  {
+   "en": "fidelity",
+   "ar": "وفاء: أمانة المترجم للنص الأصلي",
+   "ex": "The concepts of fidelity and transparency are looked at differently in recent translation theories.",
+   "page": 74,
+   "group": "translation"
+  },
+  {
+   "en": "borrowing",
+   "ar": "استعارة لغوية: إن لغة تاخد كلمة من لغة تانية",
+   "ex": "This is because it is standard practice to translate these words by the same word in the other language, borrowing it for the first time if necessary.",
+   "page": 76,
+   "group": "translation"
+  },
+  {
+   "en": "adaptation",
+   "ar": "تكييف: تعديل النص ليناسب ثقافة اللغة الهدف",
+   "ex": "The notion of localization, that is the adaptation of the translation to the target language and culture, is gaining prevalence in this area of specialization.",
+   "page": 78,
+   "group": "translation"
+  },
+  {
+   "en": "rhyme",
+   "ar": "قافية: تشابه أصوات نهاية الكلمات في الشعر",
+   "ex": "One might modify or omit rhyme in a singing translation, but the assignment of syllables to specific notes in the original musical setting places great challenges on the translator.",
+   "page": 79,
+   "group": "translation"
+  },
+  {
+   "en": "metaphor",
+   "ar": "استعارة: تشبيه بدون أداة",
+   "ex": "The concept uses linguistic translation as a tool or metaphor in analyzing the nature of transformation in cultures.",
+   "page": 82,
+   "group": "translation"
+  },
+  {
+   "en": "message",
+   "ar": "الرسالة: المعنى اللي النص بينقله",
+   "ex": "Consequently, what is supposed to change is the form and the code and what should remain unchanged is the meaning and the message.",
+   "page": 84,
+   "group": "translation"
+  },
+  {
+   "en": "poetry",
+   "ar": "شعر: كلام موزون فيه خيال وعاطفة",
+   "ex": "By the time of Plato, in regards to education, studying the interpretation of Greek poetry was a foundation of learning.",
+   "page": 85,
+   "group": "translation"
+  },
+  {
+   "en": "text",
+   "ar": "نص: الكلام المكتوب كوحدة كاملة",
+   "ex": "Source text A source text is text (usually written but sometimes oral) from which information or ideas are derived.",
+   "page": 86,
+   "group": "translation"
+  },
+  {
+   "en": "literary",
+   "ar": "أدبي: متعلق بالأدب",
+   "ex": "Literary theory, critical theory, and some branches of psychoanalysis are also involved in the discussion of meaning.",
+   "page": 87,
+   "group": "translation"
+  },
+  {
+   "en": "referent",
+   "ar": "المُشار إليه: الشيء اللي الكلمة بتشاور عليه في الواقع",
+   "ex": "Two names for the same person, then, can have different senses (or meanings): one referent might be picked out by more than one sense.",
+   "page": 92,
+   "group": "translation"
+  },
+  {
+   "en": "semantics",
+   "ar": "علم الدلالة: دراسة معاني الكلمات",
+   "ex": "Indeed, modal logic was the basis of one of the most popular and rigorous formulations in modern semantics called the Montague grammar.",
+   "page": 95,
+   "group": "translation"
+  },
+  {
+   "en": "morphology",
+   "ar": "الصرف: دراسة بناء الكلمة وأجزائها",
+   "ex": "Syntax and morphology also have a profound effect on meaning.",
+   "page": 99,
+   "group": "translation"
+  },
+  {
+   "en": "linguistic",
+   "ar": "لغوي: متعلق باللغة",
+   "ex": "The signifier is the sound of the linguistic object (like Socrates, Saussure didn't much concern himself with the written word).",
+   "page": 100,
+   "group": "translation"
+  },
+  {
+   "en": "pragmatics",
+   "ar": "التداولية: دراسة المعنى في سياق الاستخدام",
+   "ex": "The two primary forms of context important to pragmatics are linguistic context and situational context.",
+   "page": 101,
+   "group": "translation"
+  },
+  {
+   "en": "situational context",
+   "ar": "السياق الموقفي: الظروف اللي الكلام بيتقال فيها",
+   "ex": "Situational context, on the other hand, refers to every non-linguistic factor that affects the meaning of a phrase.",
+   "page": 101,
+   "group": "translation"
+  },
+  {
+   "en": "discourse",
+   "ar": "الخطاب: الكلام في سياقه الكامل",
+   "ex": "Some discourse markers are used mostly in informal speech or writing; others are more common in a formal style.",
+   "page": 108,
+   "group": "translation"
+  },
+  {
+   "en": "gender",
+   "ar": "جنس الكلمة: مذكر أو مؤنث",
+   "ex": "Verb Agreement Agreement is the determination of the inflectional form of one word according to a grammatical feature, such as number or gender, of another word.",
+   "page": 119,
+   "group": "translation"
+  },
+  {
+   "en": "grammatical",
+   "ar": "نحوي: مطابق لقواعد اللغة",
+   "ex": "Mood Mood is the use of form to indicate semantic and grammatical differences in the manner of the action of a verb.",
+   "page": 120,
+   "group": "translation"
+  },
+  {
+   "en": "subjunctive",
+   "ar": "صيغة التمني/الشرط: صيغة فعل للتمني أو الفرض",
+   "ex": "Sentences that express urging, demand, or necessity also require the subjunctive mood.",
+   "page": 121,
+   "group": "translation"
+  },
+  {
+   "en": "colloquial",
+   "ar": "عامي: لغة الكلام اليومي",
+   "ex": "But, remember, fixed similes are not 'neutral'; they are usually informal/colloquial and often humorous.",
+   "page": 152,
+   "group": "translation"
+  },
+  {
+   "en": "syllable",
+   "ar": "مقطع صوتي: وحدة النطق في الكلمة",
+   "ex": "(The other choice) Alternate, with the accent on the last syllable, can be a verb.",
+   "page": 197,
+   "group": "translation"
+  },
+  {
+   "en": "ellipsis",
+   "ar": "حذف: إنك تسيب كلمة مفهومة من السياق",
+   "ex": "They believed in responsibility, my uncle says.\" Ellipsis at end: \"My uncle says his grandfather remembered when children didn't kill each other.",
+   "page": 220,
+   "group": "translation"
+  },
+  {
+   "en": "antecedent",
+   "ar": "المرجع: الاسم اللي الضمير بيرجع له",
+   "ex": "Intensive Pronoun: An intensive pronoun re-emphasizes a noun or pronoun by taking the place of its antecedent to avoid repeating the same word.",
+   "page": 222,
+   "group": "translation"
+  },
+  {
+   "en": "pronoun",
+   "ar": "ضمير: كلمة بتحل محل الاسم",
+   "ex": "In English intensive pronouns are formed just like reflexive pronouns--by adding -self or -selves to the root pronoun.",
+   "page": 222,
+   "group": "translation"
+  },
+  {
+   "en": "dialect",
+   "ar": "لهجة: طريقة كلام خاصة بمنطقة",
+   "ex": "Standard English is especially helpful when writing because it maintains a fairly uniform standard of communication which can be understood by all speakers and users of English regardless of differences in dialect, pronunciation, and usage.",
+   "page": 224,
+   "group": "translation"
+  },
+  {
+   "en": "ambiguity",
+   "ar": "غموض: إن للكلام أكتر من معنى",
+   "ex": "Ladies and Gentlemen, let us be frank with each other, using straight-forward words and a clear conception, with no ambiguity.",
+   "page": 279,
+   "group": "translation"
+  },
+  {
+   "en": "free translation",
+   "ar": "ترجمة حرة: بتحافظ على المعنى بأسلوب طبيعي",
+   "ex": "Free translation is one which preserves the meaning of the original but uses natural forms of the target language, including normal word order and syntax, so thatthe translation can be naturally understood.",
+   "page": 306,
+   "group": "translation"
+  },
+  {
+   "en": "literal translation",
+   "ar": "ترجمة حرفية: ترجمة كلمة بكلمة",
+   "ex": "Literal translation is where the forms of the original are retained as much as possible, even if those forms are not the most natural to preserve the original meaning.",
+   "page": 306,
+   "group": "translation"
+  },
+  {
+   "en": "idiomatic",
+   "ar": "اصطلاحي: بأسلوب طبيعي زي أهل اللغة",
+   "ex": "It is often not possible to be both literal and accurate, and idiomatic translation focuses upon accuracy of meaning and function.",
+   "page": 307,
+   "group": "translation"
+  },
+  {
+   "en": "neologism",
+   "ar": "كلمة مستحدثة: كلمة جديدة دخلت اللغة",
+   "ex": "The newly created word is, by definition, a neologism.",
+   "page": 308,
+   "group": "translation"
+  },
+  {
+   "en": "paraphrase",
+   "ar": "إعادة صياغة: تقول نفس المعنى بكلمات تانية",
+   "ex": "This term, for such critics, would essentially be synonymous with paraphrase.",
+   "page": 308,
+   "group": "translation"
+  },
+  {
+   "en": "target language",
+   "ar": "لغة الهدف: اللغة اللي بتترجم إليها",
+   "ex": "The meaning parts of the source word are directly translated to equivalent meaning parts of the target language.",
+   "page": 308,
+   "group": "translation"
+  },
+  {
+   "en": "word order",
+   "ar": "ترتيب الكلمات: نظام الكلمات في الجملة",
+   "ex": "But the literal translation will typically not be very understandable, since it only has target language words but often lacks target language natural word order and syntax (grammar).",
+   "page": 308,
+   "group": "translation"
+  },
+  {
+   "en": "connotation",
+   "ar": "معنى إيحائي: الإحساس اللي الكلمة بتحمله",
+   "ex": "It includes propositional content, denotation, connotation, perlocutionary force, and illocutionary force.",
+   "page": 309,
+   "group": "translation"
+  },
+  {
+   "en": "denotation",
+   "ar": "معنى حرفي: المعنى المباشر للكلمة",
+   "ex": "It includes propositional content, denotation, connotation, perlocutionary force, and illocutionary force.",
+   "page": 309,
+   "group": "translation"
+  },
+  {
+   "en": "source language",
+   "ar": "لغة المصدر: اللغة اللي بتترجم منها",
+   "ex": "(2) Inadequate meaning Any of several categories of meaning transfer from the target language to the source language which are not adequate.",
+   "page": 309,
+   "group": "translation"
+  },
+  {
+   "en": "simultaneous",
+   "ar": "فوري/متزامن: ترجمة في نفس وقت الكلام",
+   "ex": "There two types of interpreting: consecutive and simultaneous.",
+   "page": 310,
+   "group": "translation"
+  },
+  {
+   "en": "translator",
+   "ar": "مترجم: الشخص اللي بينقل النص من لغة للغة",
+   "ex": "The key skill of a very good translator is the ability to write well, to express him/herself clearly in the target language.",
+   "page": 310,
+   "group": "translation"
+  },
+  {
+   "en": "consecutive",
+   "ar": "تتابعي: المترجم يترجم بعد ما المتكلم يخلص جزء",
+   "ex": "During consecutive interpreting the speaker stops every 1-5 minutes (usually at the end of every \"paragraph\" or a complete thought) and the interpreter then steps in to render what was said into the target language.",
+   "page": 311,
+   "group": "translation"
+  },
+  {
+   "en": "interpreter",
+   "ar": "مترجم شفهي: بيترجم الكلام المنطوق",
+   "ex": "In other words, what an interpreter does is change words into meaning, and then change meaning back into words of a different language.",
+   "page": 311,
+   "group": "translation"
+  },
+  {
+   "en": "accuracy",
+   "ar": "دقة: مطابقة الترجمة للمعنى الأصلي",
+   "ex": "Translation Glossary Accuracy Accuracy refers to preserving the meaning of the original text.",
+   "page": 312,
+   "group": "translation"
+  },
+  {
+   "en": "allusion",
+   "ar": "تلميح أدبي: إشارة لعمل أو شخصية معروفة",
+   "ex": "Allusion Allusion is an indirect reference to something else, often another piece of writing.",
+   "page": 312,
+   "group": "translation"
+  },
+  {
+   "en": "clause",
+   "ar": "عبارة فيها فعل: مجموعة كلمات فيها فاعل وفعل",
+   "ex": "Meaning occurs at many different levels of language, including the levels of the word (lexicon), phrase, clause, sentence, and discourse.",
+   "page": 312,
+   "group": "translation"
+  },
+  {
+   "en": "cohesion",
+   "ar": "ترابط شكلي: الربط بين أجزاء النص بأدوات ظاهرة",
+   "ex": "Coherence Coherence and cohesion are closely related.",
+   "page": 312,
+   "group": "translation"
+  },
+  {
+   "en": "collocation",
+   "ar": "تلازم لفظي: كلمات بتيجي مع بعض بشكل ثابت",
+   "ex": "They often occur when preserving the collocation of forms which can properly occur together in the source language, but not in the target language.",
+   "page": 313,
+   "group": "translation"
+  },
+  {
+   "en": "culture",
+   "ar": "ثقافة: عادات وأفكار مجتمع",
+   "ex": "Ultimately, the pragmatic context also includes the time, place, and culture in which the utterance was made.",
+   "page": 314,
+   "group": "translation"
+  },
+  {
+   "en": "faithfulness",
+   "ar": "أمانة الترجمة: التزام المترجم بالنص وروح اللغة",
+   "ex": "Faithfulness Faithfulness refers to how closely a translation preserves the meaning of the original.",
+   "page": 316,
+   "group": "translation"
+  },
+  {
+   "en": "equivalence",
+   "ar": "تكافؤ: إن الترجمة تعطي نفس المعنى والأثر",
+   "ex": "Functional equivalence Functional equivalence translation is a subcategory of what many call; idiomatic translation.",
+   "page": 317,
+   "group": "translation"
+  },
+  {
+   "en": "idiom",
+   "ar": "تعبير اصطلاحي: تعبير معناه مش من كلماته المفردة",
+   "ex": "Idiom An idiom is an expression which is unique to a language and cannot be understood simply from the meaning of its individual words.",
+   "page": 318,
+   "group": "translation"
+  },
+  {
+   "en": "intention",
+   "ar": "قصد المتكلم: المعنى اللي عايز يوصله",
+   "ex": "Intention Intention refers to a speaker's (or author's) meaning, including the effect he desires his utterance to have upon his hearer.",
+   "page": 319,
+   "group": "translation"
+  },
+  {
+   "en": "syntax",
+   "ar": "تركيب الجملة: ترتيب الكلمات في الجملة",
+   "ex": "Such information may be implied within the passage by the syntax, semantics, pragmatics, logic, or culture of the speakers of that language.",
+   "page": 319,
+   "group": "translation"
+  },
+  {
+   "en": "coherence",
+   "ar": "اتساق المعنى: ترابط الأفكار في النص",
+   "ex": "It can account for the coherence between portions of text.",
+   "page": 320,
+   "group": "translation"
+  },
+  {
+   "en": "irony",
+   "ar": "مفارقة/سخرية: كلام معناه عكس ظاهره",
+   "ex": "The translator must be very careful that the original intent of the Biblical author comes through in his translation of irony.",
+   "page": 320,
+   "group": "translation"
+  },
+  {
+   "en": "cultural context",
+   "ar": "السياق الثقافي: ثقافة المجتمع اللي بيتكلم",
+   "ex": "There are a variety of contexts in which we speak, including intratextual (discourse) context, speech situation contexts, and cultural context.",
+   "page": 321,
+   "group": "translation"
+  },
+  {
+   "en": "passive",
+   "ar": "المبني للمجهول: الفاعل مش مذكور",
+   "ex": "Plain English features active verbs, uses passive and complex gerund (-\"ing\") verb phrases only when required by the situation.",
+   "page": 321,
+   "group": "translation"
+  },
+  {
+   "en": "register",
+   "ar": "مستوى اللغة: رسمي أو عامي حسب الموقف",
+   "ex": "Speakers of languages are sensitive to register of language and can feel solidarity with people who speak in a register with which they are most familiar.",
+   "page": 321,
+   "group": "translation"
+  },
+  {
+   "en": "utterance",
+   "ar": "كلام منطوق: جملة بتتقال في موقف",
+   "ex": "Perlocutionary force Perlocutionary force refers to the impact a speaker intends his utterance to have upon his hearer.",
+   "page": 321,
+   "group": "translation"
+  },
+  {
+   "en": "synonym",
+   "ar": "مترادف: كلمة ليها نفس معنى كلمة تانية",
+   "ex": "Text Text is essentially a synonym for discourse.",
+   "page": 322,
+   "group": "translation"
+  }
+ ]
+}

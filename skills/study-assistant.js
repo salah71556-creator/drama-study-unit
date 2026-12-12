@@ -435,8 +435,23 @@
   var VGROUPS = [
     { id: "drama", name: "الدراما" },
     { id: "criticism", name: "النقد" },
-    { id: "phonetics", name: "الصوتيات" }
+    { id: "phonetics", name: "الصوتيات" },
+    { id: "essay", name: "المقال" },
+    { id: "listening", name: "الاستماع" },
+    { id: "skills", name: "المهارات" },
+    { id: "translation", name: "الترجمة" }
   ];
+  /* أي مجموعة كلمات في المخزن مش في اللستة فوق لازم تظهر برضه */
+  function vGroupsFor(words) {
+    var out = VGROUPS.slice();
+    var have = {};
+    out.forEach(function (g) { have[g.id] = 1; });
+    (words || []).forEach(function (w) {
+      var g = w && w.group;
+      if (g && !have[g]) { have[g] = 1; out.push({ id: g, name: g }); }
+    });
+    return out;
+  }
   /* سلم المراجعة: 1 · 2 · 3 · 7 · 14 · 30 · 90 يومًا.
      صح = درجة لفوق (بحد أقصى 90)، غلط = رجوع لدرجة 1 (ولو هي في 1 تفضل 1
      والمراجعة بكره مش النهاردة عشان ما تعلقش في نفس الجلسة). */
@@ -906,7 +921,7 @@
       return (w.en + " " + w.ar).toLowerCase().indexOf(q) >= 0;
     });
 
-    VGROUPS.forEach(function (g) {
+    vGroupsFor(d.words).forEach(function (g) {
       var all = d.words.filter(function (w) { return w.group === g.id; });
       var nw = 0, lg = 0, ln = 0, due = 0;
       all.forEach(function (w) {

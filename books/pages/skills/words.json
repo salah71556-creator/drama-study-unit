@@ -1,0 +1,324 @@
+{
+ "v": 1,
+ "subject": "skills",
+ "words": [
+  {
+   "en": "comprehension",
+   "ar": "فهم: استيعاب معنى اللي بتقراه أو بتسمعه",
+   "ex": "Comprehension Skills Reading comprehension extends beyond decoding to include the ability to understand, interpret, and analyze text.",
+   "page": 2,
+   "group": "skills"
+  },
+  {
+   "en": "denotation",
+   "ar": "المعنى الحرفي: المعنى القاموسي المباشر للكلمة",
+   "ex": "CHAPTER ONE DENOTATION AND CONNOTATION INCIDENTS like this are happening every day.",
+   "page": 5,
+   "group": "skills"
+  },
+  {
+   "en": "concrete",
+   "ar": "ملموس: معنى محسوس ومحدد",
+   "ex": "Thus abstractions are made concrete, and our reactions to the words that represent those abstractions are patterned in terms of that visual image.",
+   "page": 15,
+   "group": "skills"
+  },
+  {
+   "en": "emphasis",
+   "ar": "توكيد: إبراز فكرة عشان تلفت النظر",
+   "ex": "But this preliminary emphasis on the ways in which language may be manipulated for selfish purposes must not lead you to assume that all, or even most, writers have wicked designs upon you.",
+   "page": 16,
+   "group": "skills"
+  },
+  {
+   "en": "advertising",
+   "ar": "إعلان: الترويج لسلعة أو خدمة",
+   "ex": "EXERCISE 14 At the time this edition of Preface to Critical Reading was being prepared, these were some of the coined terms, many of them trademarks, used in advertising campaigns.",
+   "page": 28,
+   "group": "skills"
+  },
+  {
+   "en": "persuasion",
+   "ar": "إقناع: تحريك الناس عشان يقتنعوا برأي",
+   "ex": "We wish at all costs to avoid the suggestion that words, used for the purpose of persuasion, are always either evil or empty.",
+   "page": 31,
+   "group": "skills"
+  },
+  {
+   "en": "propaganda",
+   "ar": "دعاية: نشر أفكار للتأثير على الناس",
+   "ex": "But it is necessary always to remember that, as a book on How to Understand Propaganda says, “Propaganda is not all lies.",
+   "page": 39,
+   "group": "skills"
+  },
+  {
+   "en": "argument",
+   "ar": "حجة: أفكار مترابطة بتثبت رأي",
+   "ex": "EXERCISE 2 1 In political argument, as well as in other spheres of debate, the same thing is called by different names, depending on whether one is for or against it.",
+   "page": 41,
+   "group": "skills"
+  },
+  {
+   "en": "dictionary",
+   "ar": "قاموس: كتاب بيشرح معاني الكلمات",
+   "ex": "For the really inquisitive reader there exists the Oxford English Dictionary, which is an encyclopedia of the history of English words.",
+   "page": 54,
+   "group": "skills"
+  },
+  {
+   "en": "colloquial",
+   "ar": "عامي: لغة الكلام اليومي غير الرسمي",
+   "ex": "Contractions and colloquial or slang expressions are used more often in informal speech than in writing.",
+   "page": 67,
+   "group": "skills"
+  },
+  {
+   "en": "connotation",
+   "ar": "المعنى الإيحائي: الإحساس أو الظل اللي الكلمة بتضيفه فوق معناها الحرفي",
+   "ex": "Only when we are ourselves certain of the meaning and connotation of a word can we justly call someone else to account for his clumsiness in expression. 4.",
+   "page": 73,
+   "group": "skills"
+  },
+  {
+   "en": "specific",
+   "ar": "محدد: دقيق وواضح مش عام",
+   "ex": "(In the 1920s, for example, it was high praise to say of a flapper that she had plenty of “it.” “It” later became the somewhat more specific sex appeal.",
+   "page": 74,
+   "group": "skills"
+  },
+  {
+   "en": "slang",
+   "ar": "لغة الشارع: كلمات عامية غير رسمية",
+   "ex": "I will repay you on Saturday.” The language in which the first appeal is couched suggests that the speaker is the kind of person to whom slang is the normal mode of expression.",
+   "page": 75,
+   "group": "skills"
+  },
+  {
+   "en": "infer",
+   "ar": "يستنتج: يستدل على حاجة من قراين",
+   "ex": "EXERCISE 1 Use clues of diction to infer as much as you can about the person who wrote (or spoke) each of the following statements: 1.",
+   "page": 77,
+   "group": "skills"
+  },
+  {
+   "en": "audience",
+   "ar": "الجمهور: الناس اللي الكلام موجه لهم",
+   "ex": "The most famous example in recent history of the careful cultivation of rapport between speaker and audience was President Franklin D.",
+   "page": 89,
+   "group": "skills"
+  },
+  {
+   "en": "plagiarism",
+   "ar": "انتحال: تنقل كلام حد كأنه كلامك",
+   "ex": "In affairs of cheating and plagiarism, however, the integrity of the university, which depends on the integrity of its individual students, - at stake.",
+   "page": 93,
+   "group": "skills"
+  },
+  {
+   "en": "dead wood",
+   "ar": "كلام فاضي: كلمات زيادة مابتضيفش معنى",
+   "ex": "Jargon: (1) Wordiness In every handbook of composition at least one section is devoted to directions for expunging so-called “dead wood” from one’s writing.",
+   "page": 102,
+   "group": "skills"
+  },
+  {
+   "en": "headline",
+   "ar": "عنوان الخبر: العناوين الكبيرة في الجريدة",
+   "ex": "SLUM PROJECT FINANCE PLAN ANSWER SOUGHT, exclaims a headline.",
+   "page": 108,
+   "group": "skills"
+  },
+  {
+   "en": "alliteration",
+   "ar": "جناس الحروف: تكرار نفس الحرف في أول كلمات متجاورة",
+   "ex": "Still, one of the tests of a good writer is his ability to detect and get rid of unpleasant repetitions of sound, whether they are caused by too many suffixes or by excessive alliteration, assonance, or an unintentional rhyme (“jingle”).",
+   "page": 109,
+   "group": "skills"
+  },
+  {
+   "en": "technical",
+   "ar": "فني/متخصص: لغة خاصة بمجال معين",
+   "ex": "Thus technical language should be kept for times when there is 1:0 other way of concise, exact communication.",
+   "page": 111,
+   "group": "skills"
+  },
+  {
+   "en": "outline",
+   "ar": "مخطط: ملخص منظم لأفكار الموضوع",
+   "ex": "The cinema, radio, and television, born into a world in retrogression, manifested from the very first, and in pure outline, the quantification and moroni-' zation which have marked their development ever since. 3.",
+   "page": 120,
+   "group": "skills"
+  },
+  {
+   "en": "circumlocution",
+   "ar": "اللف والدوران: إنك تطوّل الكلام وتلف حوالين المعنى",
+   "ex": "Circumlocution and Euphemism One more important way in which diction may obscure (truth is the use of circumlocutions and euphemisms.",
+   "page": 123,
+   "group": "skills"
+  },
+  {
+   "en": "diction",
+   "ar": "اختيار الألفاظ: اختيار الكاتب لكلماته",
+   "ex": "Circumlocution and Euphemism One more important way in which diction may obscure (truth is the use of circumlocutions and euphemisms.",
+   "page": 123,
+   "group": "skills"
+  },
+  {
+   "en": "euphemism",
+   "ar": "تلطيف العبارة: كلمة ألطف بتستبدل كلمة قاسية",
+   "ex": "Termination of employment is a common euphemism for the firing or laying-off of ordinary workmen.",
+   "page": 124,
+   "group": "skills"
+  },
+  {
+   "en": "cliche",
+   "ar": "كليشيه: عبارة مستهلكة اتكررت كتير ففقدت أثرها",
+   "ex": "But since tired language and tired thoughts generally are inseparable, the term cliche also refers to the statement of an obvious idea.",
+   "page": 137,
+   "group": "skills"
+  },
+  {
+   "en": "platitude",
+   "ar": "كلام مبتذل: عبارة مكررة مالهاش قيمة",
+   "ex": "In this sense, it is roughly synonymous with commonplace, truism, platitude, and bromide.",
+   "page": 137,
+   "group": "skills"
+  },
+  {
+   "en": "truism",
+   "ar": "حقيقة بديهية: كلام واضح لدرجة إنه مابيضيفش جديد",
+   "ex": "In this sense, it is roughly synonymous with commonplace, truism, platitude, and bromide.",
+   "page": 137,
+   "group": "skills"
+  },
+  {
+   "en": "jargon",
+   "ar": "مصطلحات متخصصة: كلام فني صعب على غير المتخصصين",
+   "ex": "“Newspaperese” The jargon peculiar to newspapers is a combination of the cliche, dead wood, and the weak passive or impersonal construction.",
+   "page": 139,
+   "group": "skills",
+   "extra": [
+    "كلام مبهم"
+   ]
+  },
+  {
+   "en": "conclusion",
+   "ar": "نتيجة/استنتاج: اللي بتوصل له من المقدمات",
+   "ex": "Any sequence of assumptions (that is, premises) and conclusion is called an inference or an argument.",
+   "page": 154,
+   "group": "skills"
+  },
+  {
+   "en": "inference",
+   "ar": "استنتاج: نتيجة بتوصلها من مقدمات",
+   "ex": "(Conclusion) The inference has the same structural validity as the preceding one, but in addition, it is sound, because the premises are true.",
+   "page": 155,
+   "group": "skills"
+  },
+  {
+   "en": "evidence",
+   "ar": "دليل: اللي بيثبت الكلام",
+   "ex": "Most of those which are incontestably true (so far as all the evidence suggests) are found in the realm of physical science.",
+   "page": 158,
+   "group": "skills"
+  },
+  {
+   "en": "generalization",
+   "ar": "تعميم: حكم على الكل من حالات قليلة",
+   "ex": "Granting that such caution may be a good sign, we are still entitled to ask whether his generalization holds true even in as many cases as he claims.",
+   "page": 159,
+   "group": "skills"
+  },
+  {
+   "en": "fact",
+   "ar": "حقيقة: معلومة ثابتة يمكن التأكد منها",
+   "ex": "The clue to the answer was found in the fact that most of the victims had been inoculated with a vaccine made by one particular company.",
+   "page": 166,
+   "group": "skills"
+  },
+  {
+   "en": "paragraph",
+   "ar": "فقرة: مجموعة جمل مترابطة عن فكرة واحدة",
+   "ex": "EXERCISE 2 Select several assertions from the following list and, in a paragraph devoted to each, explain what kind of evidence you would require to be convinced that the assertion was true.",
+   "page": 171,
+   "group": "skills"
+  },
+  {
+   "en": "reasoning",
+   "ar": "استدلال: طريقة الوصول للنتيجة",
+   "ex": "The information you collect could be put to good use as the basis of an essay on the uses scientific investigators make of inductive reasoning.",
+   "page": 176,
+   "group": "skills"
+  },
+  {
+   "en": "premise",
+   "ar": "مقدمة القياس: الفكرة اللي عليها الاستنتاج",
+   "ex": "The premise that contains the predicate term of the conclusion is the major premise, and the one that contains the subject term of the conclusion is the minor premise.",
+   "page": 177,
+   "group": "skills"
+  },
+  {
+   "en": "glittering generalities",
+   "ar": "عموميات براقة: كلمات كبيرة فضفاضة زي الحرية والعدالة بدون تحديد",
+   "ex": "We pointed out the same thing in connection with “glittering generalities” in Chapter One.",
+   "page": 181,
+   "group": "skills"
+  },
+  {
+   "en": "logic",
+   "ar": "منطق: قواعد التفكير السليم",
+   "ex": "As will be pointed out later [page 175] they are often used to conceal the lack of logic.) 1.",
+   "page": 187,
+   "group": "skills"
+  },
+  {
+   "en": "abstract",
+   "ar": "مجرد: معنى مش محسوس بالحواس",
+   "ex": "But that has nothing to do with the abstract rights or wrongs of his position on a national issue.",
+   "page": 192,
+   "group": "skills"
+  },
+  {
+   "en": "loaded",
+   "ar": "محشو بالعاطفة: كلمة فيها شحن عاطفي بيأثر على القارئ",
+   "ex": "Another instance of the way in which emotionally loaded language can be combined with irrelevant or unproved evidence to stir prejudice may be taken from the field of art.",
+   "page": 193,
+   "group": "skills"
+  },
+  {
+   "en": "transfer device",
+   "ar": "حيلة النقل: ربط فكرة بكلمة محترمة عشان تكتسب قيمتها",
+   "ex": "The familiar testimonials of present-day advertising are another instance of the transfer device.",
+   "page": 198,
+   "group": "skills"
+  },
+  {
+   "en": "bias",
+   "ar": "تحيّز: ميل لرأي معين بيأثر على الحكم",
+   "ex": "Does their treatment reflect editorial bias or the policy of dramatizing news?",
+   "page": 212,
+   "group": "skills"
+  },
+  {
+   "en": "editorial",
+   "ar": "افتتاحية: مقال رأي في الجريدة",
+   "ex": "Does their treatment reflect editorial bias or the policy of dramatizing news?",
+   "page": 212,
+   "group": "skills"
+  },
+  {
+   "en": "opinion",
+   "ar": "رأي: وجهة نظر شخصية",
+   "ex": "Does their “counsel” (how does it differ from “opinion”?) have special authority? 3.There are over 500 members in the two houses of Congress.",
+   "page": 228,
+   "group": "skills"
+  },
+  {
+   "en": "clarity",
+   "ar": "وضوح: إن الكلام يبقى سهل الفهم",
+   "ex": "We of the Acme Note Service hire students with high point average who take notes in class, check them for accuracy and for clarity.",
+   "page": 232,
+   "group": "skills"
+  }
+ ]
+}

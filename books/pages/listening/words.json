@@ -1,0 +1,400 @@
+{
+ "v": 1,
+ "subject": "listening",
+ "words": [
+  {
+   "en": "main idea",
+   "ar": "الفكرة الرئيسية: أهم فكرة في الكلام",
+   "ex": "The course introduces students to important listening strategies such as predicting, identifying the main idea, recognizing specific information, understanding context, and taking notes.",
+   "page": 2,
+   "group": "listening"
+  },
+  {
+   "en": "aural",
+   "ar": "سمعي: متعلق بحاسة السمع والاستماع",
+   "ex": "Listening comprehension is an active process in which the listener digests aural information into relatable chunks that contain meaning.",
+   "page": 8,
+   "group": "listening"
+  },
+  {
+   "en": "listening comprehension",
+   "ar": "فهم المسموع: الإنصات بتركيز عشان تفهم معنى الكلام المنطوق",
+   "ex": "Listening comprehension is an active process in which the listener digests aural information into relatable chunks that contain meaning.",
+   "page": 8,
+   "group": "listening"
+  },
+  {
+   "en": "confident",
+   "ar": "واثق: عندك ثقة في نفسك",
+   "ex": "With effective strategies and continuous practice, learners can become more confident, active, and successful listeners.",
+   "page": 9,
+   "group": "listening"
+  },
+  {
+   "en": "listening for gist",
+   "ar": "الاستماع للفكرة العامة: تفهم المعنى العام من غير تفاصيل",
+   "ex": "Listening for Gist: Listening for gist means trying to understand the general meaning or main idea of what the speaker is saying.",
+   "page": 10,
+   "group": "listening"
+  },
+  {
+   "en": "predicting content",
+   "ar": "توقّع المحتوى: تخمين موضوع المتحدث قبل ما يبدأ يتكلم",
+   "ex": "Predicting Content: Before listening, we can often guess what the speaker is likely to talk about by looking at the situation and context.",
+   "page": 10,
+   "group": "listening"
+  },
+  {
+   "en": "pronunciation",
+   "ar": "النطق: طريقة لفظ الكلمة",
+   "ex": "Although grammar, vocabulary, and pronunciation are important, listening helps learners understand how the language is naturally used.",
+   "page": 12,
+   "group": "listening"
+  },
+  {
+   "en": "tone",
+   "ar": "نبرة الكلام: روح وأسلوب الكلام (جدي، لطيف، حزين)",
+   "ex": "Listeners can use clues such as the words, tone, situation, and relationship between speakers to understand the message.",
+   "page": 12,
+   "group": "listening"
+  },
+  {
+   "en": "feedback",
+   "ar": "تغذية راجعة: رد فعل بيرشدك تحسّن أدائك",
+   "ex": "Teachers should use motivating activities, authentic language, meaningful contexts, and appropriate feedback and correction.",
+   "page": 14,
+   "group": "listening"
+  },
+  {
+   "en": "fluency",
+   "ar": "الطلاقة: القدرة على الكلام بسلاسة من غير تعتيل",
+   "ex": "Effective speaking instruction should focus on both accuracy and fluency and should meet learners' different communication needs.",
+   "page": 14,
+   "group": "listening"
+  },
+  {
+   "en": "non-verbal",
+   "ar": "غير لفظي: تواصل من غير كلام زي الإيماءات ونظرات العين",
+   "ex": "Speaking is the process of expressing and sharing meaning through verbal and non-verbal communication.",
+   "page": 14,
+   "group": "listening"
+  },
+  {
+   "en": "rhythm",
+   "ar": "إيقاع الكلام: انتظام النبر والوقفات في الجملة",
+   "ex": "The teacher plays an important role by helping learners improve pronunciation, vocabulary, grammar, stress, intonation, rhythm, and fluency.",
+   "page": 14,
+   "group": "listening"
+  },
+  {
+   "en": "stress",
+   "ar": "النبر: الضغط على مقطع معين في الكلمة",
+   "ex": "The teacher plays an important role by helping learners improve pronunciation, vocabulary, grammar, stress, intonation, rhythm, and fluency.",
+   "page": 14,
+   "group": "listening",
+   "extra": [
+    "الضغط النفسي/التوتر"
+   ]
+  },
+  {
+   "en": "accurate",
+   "ar": "دقيق: مطابق للحقيقة ومن غير غلط",
+   "ex": "These principles help learners become more confident, accurate, fluent, and effective speakers.",
+   "page": 15,
+   "group": "listening"
+  },
+  {
+   "en": "compliment",
+   "ar": "مجاملة: كلمة مدح بتظهر إعجابك بشخص",
+   "ex": "Unit one: Greetings, Leave Talking, Compliment Extension, and Response Greetings are the beginning points of interaction among people.",
+   "page": 16,
+   "group": "listening"
+  },
+  {
+   "en": "convey",
+   "ar": "يوصل المعنى: ينقل الفكرة أو الإحساس لحد",
+   "ex": "The speakers take the help of different words, gestures, and facial expressions to convey their emotions.",
+   "page": 16,
+   "group": "listening"
+  },
+  {
+   "en": "essential",
+   "ar": "أساسي: حاجة مهمة ولازم تكون موجودة",
+   "ex": "Therefore, improving speaking skills is an essential part of students' personal, academic, and future career growth.",
+   "page": 16,
+   "group": "listening"
+  },
+  {
+   "en": "interaction",
+   "ar": "تفاعل: التواصل المتبادل بين الناس",
+   "ex": "Unit one: Greetings, Leave Talking, Compliment Extension, and Response Greetings are the beginning points of interaction among people.",
+   "page": 16,
+   "group": "listening"
+  },
+  {
+   "en": "greeting",
+   "ar": "تحية: كلام الترحيب لما تقابل حد",
+   "ex": "Formal greetings are preferred to use in professional spaces for example, in a business conference, job interview, Client meetings etc.",
+   "page": 17,
+   "group": "listening"
+  },
+  {
+   "en": "informal",
+   "ar": "غير رسمي: أسلوب كلام عادي بين الأصحاب",
+   "ex": "Common Expressions and Responses: Here are some common leave-taking expressions (both formal and informal) and its responses.",
+   "page": 23,
+   "group": "listening"
+  },
+  {
+   "en": "respond",
+   "ar": "يرد: يجاوب على كلام أو موقف",
+   "ex": "There are both formal and informal situations where you must learn how to take leave and to how to respond to it.",
+   "page": 23,
+   "group": "listening"
+  },
+  {
+   "en": "leave-taking",
+   "ar": "الوداع: التعبيرات اللي بتقولها وأنت ماشي",
+   "ex": "Informal Leaving: Informal leave-taking expressions are used in casual and friendly conversations.",
+   "page": 25,
+   "group": "listening"
+  },
+  {
+   "en": "ability",
+   "ar": "قدرة: إنك تقدر تعمل حاجة",
+   "ex": "It is a quick way to make people understand that you are impressed by their appearance, ability, successes, skills, performances, or any other accomplishments.",
+   "page": 26,
+   "group": "listening"
+  },
+  {
+   "en": "context",
+   "ar": "السياق: الكلام والموقف اللي حوالين الكلمة وبيساعد على فهمها",
+   "ex": "Paying compliments and giving responses in the appropriate context is an important aspect of communication.",
+   "page": 26,
+   "group": "listening",
+   "extra": [
+    "الظروف المحيطة"
+   ]
+  },
+  {
+   "en": "rapport",
+   "ar": "ودّ وانسجام: علاقة مريحة بين شخصين",
+   "ex": "The rapport between complimenter and complimentee is one of the major factors that influence compliment responses.",
+   "page": 26,
+   "group": "listening"
+  },
+  {
+   "en": "appreciation",
+   "ar": "تقدير: إظهار إنك ممنون لحاجة حد عملها",
+   "ex": "The above examples come under the category of appreciation ‘or an agreement token where responses are given through thanking expressions‘.",
+   "page": 29,
+   "group": "listening"
+  },
+  {
+   "en": "gratitude",
+   "ar": "امتنان: شكر واعتراف بالجميل",
+   "ex": "Moreover, they help us express a specific intention and sincere gratitude to others.",
+   "page": 34,
+   "group": "listening"
+  },
+  {
+   "en": "regret",
+   "ar": "أسف وندم: إحساس بالحزن إنك عملت حاجة غلط",
+   "ex": "Thanking, regret & apologizing including responses are the most common phrases used in the process of communication.",
+   "page": 34,
+   "group": "listening"
+  },
+  {
+   "en": "appropriate",
+   "ar": "مناسب: مظبوط على الموقف",
+   "ex": "Please find the below-mentioned list of such diverse expressions to convey thankfulness in a variety of manner by using appropriate different words.",
+   "page": 35,
+   "group": "listening"
+  },
+  {
+   "en": "gesture",
+   "ar": "إيماءة: حركة باليد أو الجسم بتعبّر عن معنى",
+   "ex": "It has become an immediate and automatic response for even the smallest gesture of exhibiting gratitude.",
+   "page": 35,
+   "group": "listening"
+  },
+  {
+   "en": "thankfulness",
+   "ar": "شكر وامتنان: التعبير عن إنك ممنون",
+   "ex": "Please find the below-mentioned list of such diverse expressions to convey thankfulness in a variety of manner by using appropriate different words.",
+   "page": 35,
+   "group": "listening"
+  },
+  {
+   "en": "apology",
+   "ar": "اعتذار: اعتراف بالغلط وطلب السماح",
+   "ex": "She writes, An apology is the act of declaring one ‘s regret, remorse, or sorrow for having insulted, failed, injured, harmed or wronged another.",
+   "page": 41,
+   "group": "listening"
+  },
+  {
+   "en": "interpersonal",
+   "ar": "بين الأشخاص: خاص بالعلاقات والتعامل بين الناس",
+   "ex": "Some apologies are interpersonal (between individuals, friends, family members, colleagues, lovers, neighbours, or strangers).",
+   "page": 41,
+   "group": "listening"
+  },
+  {
+   "en": "remorse",
+   "ar": "ندم شديد: تأنيب الضمير على غلط عملته",
+   "ex": "Remorse leads one to request a pardon for the hurt, caused deliberately or accidentally by his/her words or actions.",
+   "page": 41,
+   "group": "listening"
+  },
+  {
+   "en": "sincere",
+   "ar": "صادق: من القلب ومن غير رياء",
+   "ex": "One small, sincere apology may help you express your sincere remorse caused by the wrongful act.",
+   "page": 41,
+   "group": "listening"
+  },
+  {
+   "en": "listener",
+   "ar": "مستمع: الشخص اللي بيسمع المتحدث",
+   "ex": "Use of these words could lead the listener to thinking that you do not mean what your words are expressing.",
+   "page": 42,
+   "group": "listening"
+  },
+  {
+   "en": "disappointment",
+   "ar": "خيبة أمل: زعل لأن حاجة ماحصلتش زي ما كنت متوقع",
+   "ex": "Similarly, a clear yet polite way of expressing your dissatisfaction/disappointment to someone for their mistakes can help them learn from their mistakes.",
+   "page": 48,
+   "group": "listening"
+  },
+  {
+   "en": "dissatisfaction",
+   "ar": "عدم رضا: إنك تكون مش راضي عن حاجة",
+   "ex": "Similarly, a clear yet polite way of expressing your dissatisfaction/disappointment to someone for their mistakes can help them learn from their mistakes.",
+   "page": 48,
+   "group": "listening"
+  },
+  {
+   "en": "formal",
+   "ar": "رسمي: أسلوب مؤدب بيتقال في المواقف الرسمية",
+   "ex": "Making Formal Requests: Formal Requests are usually made when asking someone older than us or in a higher position for something.",
+   "page": 52,
+   "group": "listening"
+  },
+  {
+   "en": "advice",
+   "ar": "نصيحة: رأي بتقوله لحد يرشده يعمل إيه",
+   "ex": "There are many situations that might require us to advise others but the way we give advice is important depending on the situation.",
+   "page": 61,
+   "group": "listening",
+   "extra": [
+    "اسم غير معدود، مفيهاش جمع advice"
+   ]
+  },
+  {
+   "en": "imperative",
+   "ar": "صيغة الأمر: جملة بتأمر أو بتدي تعليمات",
+   "ex": "Using Imperatives to Give Advice: Imperative sentences are sentences that usually provide some direction, order, or instruction to others.",
+   "page": 65,
+   "group": "listening"
+  },
+  {
+   "en": "advise",
+   "ar": "ينصح: إنك تدي حد نصيحة (فعل)",
+   "ex": "Imperative verbs can also be used to advise others.",
+   "page": 66,
+   "group": "listening"
+  },
+  {
+   "en": "utterance",
+   "ar": "كلام منطوق: الجملة اللي بتتقال فعلًا",
+   "ex": "Say Say indicates making an utterance but without indicating that it is directed at any particular person.",
+   "page": 72,
+   "group": "listening"
+  },
+  {
+   "en": "suggestion",
+   "ar": "اقتراح: فكرة بتقدمها لحد يفكر فيها",
+   "ex": "Could, in addition to being the past tense of can, also indicates a suggestion.",
+   "page": 82,
+   "group": "listening"
+  },
+  {
+   "en": "obligation",
+   "ar": "إلزام: حاجة لازم تتعمل",
+   "ex": "Have to Have to indicates obligation or necessity.",
+   "page": 83,
+   "group": "listening"
+  },
+  {
+   "en": "expression",
+   "ar": "تعبير: كلمة أو جملة بتوصّل معنى معين",
+   "ex": "Look Look is an expression that indicates that you want the person you are speaking to to understand what you are going to say next.",
+   "page": 84,
+   "group": "listening"
+  },
+  {
+   "en": "sarcastic",
+   "ar": "ساخر: كلام بيهزّأ من حد بطريقة غير مباشرة",
+   "ex": "Yeah, right! is a sarcastic answer that indicates that what was said previously is ridiculous.",
+   "page": 85,
+   "group": "listening"
+  },
+  {
+   "en": "offer",
+   "ar": "عرض مساعدة: إنك تعرض على حد إنك تساعده",
+   "ex": "Offering assistance Several expressions are used to offer a favor or assistance.",
+   "page": 91,
+   "group": "listening"
+  },
+  {
+   "en": "permission",
+   "ar": "إذن: موافقة حد إنك تعمل حاجة",
+   "ex": "Would you mind if + subjunctive is a very polite way to ask permission to do something.",
+   "page": 91,
+   "group": "listening"
+  },
+  {
+   "en": "request",
+   "ar": "طلب: إنك تطلب من حد حاجة بأدب",
+   "ex": "Will you is the most direct way to request what you want and should always be preceded or followed by please.",
+   "page": 91,
+   "group": "listening"
+  },
+  {
+   "en": "rude",
+   "ar": "وقح: كلام أو تصرف فيه قلة أدب",
+   "ex": "A direct command for assistance in attaining something you want (rather than something you need) is considered rude.",
+   "page": 91,
+   "group": "listening"
+  },
+  {
+   "en": "intonation",
+   "ar": "نغمة الصوت: طلوع ونزول الصوت في الكلام",
+   "ex": "In the example conversation, with ascending intonation (from low to high), it affirms interest in what was just said.",
+   "page": 92,
+   "group": "listening"
+  },
+  {
+   "en": "conversation",
+   "ar": "محادثة: كلام متبادل بين شخصين أو أكتر",
+   "ex": "I was out of town. 72 PRACTICE MAKES PERFECT English Conversation Yeah, and you missed the chance to meet my cousin from St.",
+   "page": 93,
+   "group": "listening"
+  },
+  {
+   "en": "invitation",
+   "ar": "دعوة: طلب من حد يحضر أو يشارك في حاجة",
+   "ex": "Come on over is an informal invitation that emphasizes that the distance is really short.",
+   "page": 94,
+   "group": "listening"
+  },
+  {
+   "en": "possibility",
+   "ar": "احتمال: إن حاجة ممكن تحصل",
+   "ex": "May/might May or might + basic verb can be used to express about a 50 percent possibility of something happening.",
+   "page": 116,
+   "group": "listening"
+  }
+ ]
+}

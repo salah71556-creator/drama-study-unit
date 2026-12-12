@@ -1,0 +1,314 @@
+{
+ "v": 1,
+ "subject": "essay",
+ "words": [
+  {
+   "en": "capitalization",
+   "ar": "كتابة الحرف الكبير: استخدام الحرف الكبير في أول الجملة والأسماء",
+   "ex": "For more information, see \"Capitalization and Punctuation\" in the Writer's Handbook.",
+   "page": 6,
+   "group": "essay"
+  },
+  {
+   "en": "punctuation",
+   "ar": "علامات الترقيم: النقطة والفاصلة وعلامات الاستفهام",
+   "ex": "End punctuation includes periods (.), question marks (?), and exclamation marks (!).",
+   "page": 6,
+   "group": "essay"
+  },
+  {
+   "en": "concluding sentence",
+   "ar": "الجملة الختامية: جملة بتقفل الفقرة وتعيد الفكرة",
+   "ex": "Concluding Sentence: Restates the main idea that although they are near each other, they are clearly different in several important ways.",
+   "page": 8,
+   "group": "essay"
+  },
+  {
+   "en": "contrast",
+   "ar": "تباين: إظهار الفرق بين حاجتين",
+   "ex": "In contrast, Chile is a long, thin country along the Pacific Ocean.",
+   "page": 8,
+   "group": "essay"
+  },
+  {
+   "en": "fact",
+   "ar": "حقيقة: معلومة مؤكدة",
+   "ex": "In fact, Brazil takes up almost half of South America.",
+   "page": 8,
+   "group": "essay"
+  },
+  {
+   "en": "topic sentence",
+   "ar": "الجملة الافتتاحية: جملة بتقول الفكرة الرئيسية للفقرة",
+   "ex": "Topic Sentence: States that Brazil and Chile are near each other in South America, but differ in geography, population, and language.",
+   "page": 8,
+   "group": "essay"
+  },
+  {
+   "en": "sequence word",
+   "ar": "كلمة ترتيب: زي first / then / finally",
+   "ex": "Often a comma comes after the sequence word.",
+   "page": 9,
+   "group": "essay"
+  },
+  {
+   "en": "phrase",
+   "ar": "عبارة: مجموعة كلمات من غير فعل رئيسي",
+   "ex": "Often a key word or phrase from the topic sentence appears in the concluding sentence.",
+   "page": 10,
+   "group": "essay"
+  },
+  {
+   "en": "supporting sentence",
+   "ar": "جملة داعمة: جملة بتشرح وتدعم الفكرة الرئيسية",
+   "ex": "Every supporting sentence focuses on one unified topic: why New York City is famous worldwide (movies, tourist attractions, shopping, and theaters).",
+   "page": 11,
+   "group": "essay"
+  },
+  {
+   "en": "transition",
+   "ar": "انتقال: كلمة أو جملة بتربط بين الأفكار",
+   "ex": "Uses clear transition and sequence expressions: First, Second, In addition, Finally.",
+   "page": 11,
+   "group": "essay"
+  },
+  {
+   "en": "clause",
+   "ar": "عبارة/جملة فرعية: مجموعة كلمات فيها فاعل وفعل",
+   "ex": "Dependent clause: Subject + Verb + No complete thought = Incomplete sentence.",
+   "page": 15,
+   "group": "essay"
+  },
+  {
+   "en": "simple sentence",
+   "ar": "جملة بسيطة: عبارة مستقلة واحدة فيها فاعل وفعل",
+   "ex": "Independent clause: One subject + One verb + One complete thought = Simple Sentence.",
+   "page": 15,
+   "group": "essay"
+  },
+  {
+   "en": "subject",
+   "ar": "الفاعل: اللي بيعمل الفعل في الجملة",
+   "ex": "How many independent clauses (subject + verb pairs that can stand alone) are here? 2.",
+   "page": 16,
+   "group": "essay"
+  },
+  {
+   "en": "verb",
+   "ar": "الفعل: الكلمة اللي بتقول الحركة أو الحالة",
+   "ex": "How many independent clauses (subject + verb pairs that can stand alone) are here? 2.",
+   "page": 16,
+   "group": "essay"
+  },
+  {
+   "en": "general",
+   "ar": "عام: واسع وشامل مش محدد",
+   "ex": "Distinguishing between Too General, Too Specific, or Just Right.",
+   "page": 19,
+   "group": "essay"
+  },
+  {
+   "en": "specific",
+   "ar": "محدد: دقيق ومش عام",
+   "ex": "Summary of what makes a good topic sentence (clear, specific, and complete).",
+   "page": 19,
+   "group": "essay"
+  },
+  {
+   "en": "summary",
+   "ar": "ملخص: عرض مختصر لأهم النقاط",
+   "ex": "Summary of what makes a good topic sentence (clear, specific, and complete).",
+   "page": 19,
+   "group": "essay"
+  },
+  {
+   "en": "cause",
+   "ar": "سبب: الحاجة اللي خلت حاجة تانية تحصل",
+   "ex": "Too much stress can cause you to worry a lot, and that is not good for your health.",
+   "page": 23,
+   "group": "essay"
+  },
+  {
+   "en": "main idea",
+   "ar": "الفكرة الرئيسية: أهم فكرة في الفقرة",
+   "ex": "Main Idea Analysis: Compares modern reptiles and dinosaurs across size, leg placement, and body temperature regulation, concluding that despite seeming similar, they are actually very different.",
+   "page": 24,
+   "group": "essay"
+  },
+  {
+   "en": "controlling idea",
+   "ar": "الفكرة المسيطرة: الجزء اللي بيحدد اتجاه الفقرة",
+   "ex": "Controlling Idea: How learners connect word sounds and mental pictures, making the method effective for many language learners.",
+   "page": 25,
+   "group": "essay"
+  },
+  {
+   "en": "comma splice",
+   "ar": "فاصلة خاطئة: ربط جملتين بفاصلة بس",
+   "ex": "What is a Comma Splice and 3 ways to fix comma splices.",
+   "page": 32,
+   "group": "essay"
+  },
+  {
+   "en": "run-on sentence",
+   "ar": "جملة متلاحقة: جملتين متوصلين غلط من غير ربط",
+   "ex": "What is a Run-On Sentence and 3 ways to fix run-ons.",
+   "page": 32,
+   "group": "essay"
+  },
+  {
+   "en": "dependent clause",
+   "ar": "عبارة تابعة: فيها فاعل وفعل بس المعنى ناقص",
+   "ex": "COMMA NEEDED (Dependent clause first): When the rain stopped, we went outside.",
+   "page": 36,
+   "group": "essay"
+  },
+  {
+   "en": "independent clause",
+   "ar": "عبارة مستقلة: كلام كامل المعنى لوحده",
+   "ex": "NO COMMA (Independent clause first): We went outside when the rain stopped.",
+   "page": 36,
+   "group": "essay"
+  },
+  {
+   "en": "complex sentence",
+   "ar": "جملة معقدة: جملة رئيسية + جملة تابعة",
+   "ex": "Subordinating conjunction (complex sentence, comma if needed): The students went home early because they were tired.",
+   "page": 37,
+   "group": "essay"
+  },
+  {
+   "en": "compound sentence",
+   "ar": "جملة مركبة: جملتين مستقلتين مربوطين بأداة عطف",
+   "ex": "Comma + FANBOYS (make a compound sentence): The students were tired, so they went home early. 3.",
+   "page": 37,
+   "group": "essay"
+  },
+  {
+   "en": "conjunction",
+   "ar": "أداة ربط: كلمة بتربط بين جملتين أو كلمتين",
+   "ex": "Subordinating conjunction (complex sentence, comma if needed): The students went home early because they were tired.",
+   "page": 37,
+   "group": "essay"
+  },
+  {
+   "en": "comma",
+   "ar": "فاصلة: علامة ترقيم بتفصل أجزاء الجملة",
+   "ex": "Comma + FANBOYS (make a compound sentence): The experiment failed, so we repeated it. 3.",
+   "page": 39,
+   "group": "essay"
+  },
+  {
+   "en": "subordinating conjunction",
+   "ar": "أداة ربط تابعة: زي because / when بتربط جملة تابعة",
+   "ex": "Subordinating conjunction (complex sentence, comma if needed): After the experiment failed, we repeated it.",
+   "page": 39,
+   "group": "essay"
+  },
+  {
+   "en": "conclusion",
+   "ar": "خاتمة: آخر جزء بيلخص ويقفل الموضوع",
+   "ex": "Example: \"In conclusion, education plays a major role in developing individuals and societies.\"",
+   "page": 43,
+   "group": "essay"
+  },
+  {
+   "en": "in-text citation",
+   "ar": "توثيق داخلي: ذكر المصدر جوه الفقرة",
+   "ex": "In-text citation: A short citation written inside the paragraph, next to the quotation or borrowed information.",
+   "page": 45,
+   "group": "essay"
+  },
+  {
+   "en": "plagiarism",
+   "ar": "انتحال: تنقل كلام حد من غير توثيق",
+   "ex": "Plagiarism: Using another person's words or ideas as your own without giving credit.",
+   "page": 45,
+   "group": "essay"
+  },
+  {
+   "en": "works cited",
+   "ar": "قائمة المصادر: صفحة فيها كل المراجع في آخر البحث",
+   "ex": "Final citation (Works Cited): The complete information about the source, written at the end of the essay or assignment.",
+   "page": 45,
+   "group": "essay"
+  },
+  {
+   "en": "parenthesis",
+   "ar": "قوسين: الأقواس اللي بتحوط كلام إضافي",
+   "ex": "The full stop goes after the closing parenthesis.",
+   "page": 46,
+   "group": "essay"
+  },
+  {
+   "en": "quotation",
+   "ar": "اقتباس: نقل كلام الكاتب بحروفه",
+   "ex": "Steps: Introduce with your own words; take only the necessary words; keep quotation marks + page number.",
+   "page": 47,
+   "group": "essay"
+  },
+  {
+   "en": "quotation marks",
+   "ar": "علامات التنصيص: الأقواس اللي بتحوط الاقتباس",
+   "ex": "Steps: Introduce with your own words; take only the necessary words; keep quotation marks + page number.",
+   "page": 47,
+   "group": "essay"
+  },
+  {
+   "en": "italics",
+   "ar": "خط مائل: كتابة الكلمة مايلة لتمييزها",
+   "ex": "Four components: Author's name (the writer of the book), Title (in italics), Publisher (who published it), Year (year of publication).",
+   "page": 49,
+   "group": "essay"
+  },
+  {
+   "en": "title",
+   "ar": "عنوان: اسم الكتاب أو النص",
+   "ex": "Four components: Author's name (the writer of the book), Title (in italics), Publisher (who published it), Year (year of publication).",
+   "page": 49,
+   "group": "essay"
+  },
+  {
+   "en": "logical order",
+   "ar": "ترتيب منطقي: كل فكرة تبني على اللي قبلها",
+   "ex": "Structure of a Process Paragraph: Topic Sentence, Supporting Sentences in logical order, and Concluding Sentence.",
+   "page": 50,
+   "group": "essay"
+  },
+  {
+   "en": "narrative paragraph",
+   "ar": "فقرة سردية: فقرة بتحكي قصة",
+   "ex": "Using Past Simple and Past Continuous tenses in storytelling, followed by a complete Model Narrative Paragraph.",
+   "page": 50,
+   "group": "essay"
+  },
+  {
+   "en": "paragraph",
+   "ar": "فقرة: مجموعة جمل مترابطة بتناقش فكرة واحدة",
+   "ex": "Structure of a Narrative Paragraph: Topic Sentence (Beginning), Supporting Sentences (Middle), and Concluding Sentence (Ending).",
+   "page": 50,
+   "group": "essay"
+  },
+  {
+   "en": "process paragraph",
+   "ar": "فقرة عملية: فقرة بتشرح خطوات عمل حاجة",
+   "ex": "Structure of a Process Paragraph: Topic Sentence, Supporting Sentences in logical order, and Concluding Sentence.",
+   "page": 50,
+   "group": "essay"
+  },
+  {
+   "en": "chronological",
+   "ar": "بترتيب الوقت: حسب اللي حصل الأول فالأول",
+   "ex": "Supporting Sentences (Middle): Tell the story in chronological order: what happened first, where, when, who was involved and how it developed.",
+   "page": 56,
+   "group": "essay"
+  },
+  {
+   "en": "example",
+   "ar": "مثال: حالة بتوضح الفكرة",
+   "ex": "Example: \"It was an experience that taught me an important lesson.\"",
+   "page": 56,
+   "group": "essay"
+  }
+ ]
+}
