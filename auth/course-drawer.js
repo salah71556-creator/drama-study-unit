@@ -1231,7 +1231,7 @@
     ((c && c.sections) || []).forEach(function (sec) {
       ((sec && sec.rows) || []).forEach(function (r) {
         var t = String(r.label || '');
-        if (!/\u0627\u0644\u0648\u062d\u062f\u0629|\u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629|\u0627\u0644\u062f\u0631\u0633|Lecture|Unit/i.test(t)) return;
+        if (!/\u0648\u062d\u062f\u0629|\u0645\u062d\u0627\u0636\u0631\u0629|\u062f\u0631\u0633|Lecture|Unit/i.test(t)) return;
         var num = numOfSection(t), k;
         if (!num) { for (k in words) if (t.indexOf(k) >= 0) { num = String(words[k]); break; } }
         var name = t.replace(/^[^\u0621-\u064Aa-zA-Z0-9]+/, '')

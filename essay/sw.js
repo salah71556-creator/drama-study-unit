@@ -5,7 +5,7 @@
    subject's own files. */
 var VERSION = "essay-r1";
 var CACHE = "essay-" + VERSION;
-var FILES = ["index.html", "book.html", "study-audio.js", "study-tap.js"];
+var FILES = ["index.html", "book.html", "study-tap.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(FILES.map(function (f) {
