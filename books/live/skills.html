@@ -1206,6 +1206,41 @@
     gap: 16px;
   }
 
+  /* العدّاد وزر «المزيد» لترقيم بنك الأسئلة */
+  .q-pager-count {
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #64748b;
+    padding: 8px 0 2px;
+  }
+
+  .q-pager-more {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(184, 137, 30, 0.55);
+    background: linear-gradient(135deg, #fffdf9, #f7f0dd);
+    color: #132238;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(19, 34, 56, 0.10);
+  }
+
+  .q-pager-more:active { transform: scale(0.98); }
+
+  body.dark-mode .q-pager-count { color: #9fb0c8; }
+
+  body.dark-mode .q-pager-more {
+    background: #1b2740;
+    color: #f3e9d2;
+    border-color: rgba(223, 184, 76, 0.6);
+  }
+
   .q-card {
     border-radius: 15px;
     border: 1.5px solid var(--q-border, #cbd5e1);
