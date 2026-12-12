@@ -28,7 +28,7 @@
   text-align:right;cursor:pointer;text-decoration:none;line-height:1.5}
 .course-drawer .nav-item:hover{background:#EFECE6}
 .course-drawer .nav-item .arrow{margin-inline-start:auto;color:#657080;font-size:16px;line-height:1}
-.course-drawer .nav-item .badge-count{margin-inline-start:auto;background:rgba(154,123,62,.14);color:#8A6D3B;
+.course-drawer .nav-item .badge-count{margin-inline-start:auto;white-space:nowrap;flex:0 0 auto;background:rgba(154,123,62,.14);color:#8A6D3B;
   font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
 .course-drawer .nav-item.muted{color:#64748B}
 
