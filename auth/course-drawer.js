@@ -1251,6 +1251,18 @@
       nav.appendChild(pgPrev); nav.appendChild(pgN); nav.appendChild(pgNext);
       box.appendChild(nav);
       swipeNav(pages, function () { goPage(pageNo + 1); }, function () { goPage(pageNo - 1); });
+      /* the page was drawn for the width it had at that moment: a phone turned
+         sideways, or a narrower screen, used to keep the old, too-wide page */
+      var resizeT = null;
+      window.addEventListener('resize', function () {
+        if (!pages) return;
+        clearTimeout(resizeT);
+        resizeT = setTimeout(function () { if (pageCount) { busy = false; showPage(); } }, 180);
+      });
+      window.addEventListener('orientationchange', function () {
+        if (!pages) return;
+        setTimeout(function () { if (pageCount) { busy = false; showPage(); } }, 320);
+      });
       openDeck();
     } else {
       var img = document.createElement('img');
