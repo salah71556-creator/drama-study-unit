@@ -1575,6 +1575,9 @@
     foot.appendChild(syncBtn); foot.appendChild(outBtn); foot.appendChild(inBtn);
     DRW.appendChild(foot);
 
+    /* his own accounts are the last thing in the drawer, under every study section */
+    try { if (window.StudyMenu && window.StudyMenu.social) window.StudyMenu.social(DRW); } catch (e) {}
+
     document.body.appendChild(DRW);
     deEmoji(DRW);
     if (window.MutationObserver) {

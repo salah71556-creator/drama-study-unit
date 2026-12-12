@@ -142,7 +142,6 @@
 
     /* under the avatar: site settings, then his own accounts */
     drawer.appendChild(settingsRow());
-    drawer.appendChild(socialBlock());
     drawer.appendChild(divider(''));
 
     // the lesson the page is showing: it left the header, it lives here now
@@ -172,6 +171,8 @@
     footer.appendChild(inRow);
     footer.appendChild(outRow);
     drawer.appendChild(footer);
+    drawer.appendChild(divider(''));
+    drawer.appendChild(socialBlock());
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) close();
@@ -338,11 +339,16 @@
     host.setAttribute('data-study-menu', '1');
     host.appendChild(settingsRow(jump || null));
     if (!jump) host.appendChild(settingsPanel(tools()));
-    host.appendChild(socialBlock());
-    var hr = divider('');
-    host.appendChild(hr);
   }
-  window.StudyMenu = { mount: mountInto };
+
+  /* his own accounts sit under the study, never above it */
+  function socialInto(host) {
+    if (!host || host.getAttribute('data-study-social') === '1') return;
+    host.setAttribute('data-study-social', '1');
+    host.appendChild(divider(''));
+    host.appendChild(socialBlock());
+  }
+  window.StudyMenu = { mount: mountInto, social: socialInto };
 
   function goShelf() { location.href = new URL('../', location.href).href; }
 
