@@ -945,9 +945,26 @@
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
     deEmoji(wrap);
+    watchGate(wrap);
   }
 
   /* the audio overview: a plain player with a speed control */
+  /* the sign-in bar sits above everything at the bottom of the screen: a
+     full-screen sheet gives it that height back so nothing hides under it */
+  function clearGate(sheet) {
+    var bar = document.querySelector('[data-study-gate]');
+    sheet.style.paddingBottom = bar ? (bar.offsetHeight + 8) + 'px' : '';
+  }
+  function watchGate(sheet) {
+    clearGate(sheet);
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () { clearGate(sheet); });
+    mo.observe(document.body, { childList: true });
+    var stop = function () { mo.disconnect(); };
+    sheet.addEventListener('DOMNodeRemovedFromDocument', stop);
+    setTimeout(stop, 20000);                     /* the bar only ever arrives early */
+  }
+
   function openAudio(a) {
     var old = document.getElementById('audioSheet');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -984,6 +1001,7 @@
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
     deEmoji(wrap);
+    watchGate(wrap);
     attachSubs(a, wrap, au);
   }
 
@@ -1114,6 +1132,7 @@
     wrap.appendChild(note);
     document.body.appendChild(wrap);
     deEmoji(wrap);
+    watchGate(wrap);
 
     function refresh() {
       stored(v.id).then(function (yes) {
