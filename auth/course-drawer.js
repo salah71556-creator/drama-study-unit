@@ -1210,16 +1210,12 @@
       /* nothing to add and nothing to take away: leave the node alone, or this
          pass would keep rewriting itself through the observer forever */
       if (hadIcon && stripEmoji(raw) === raw) return;
-      var out = [];
-      Array.from(raw).forEach(function (ch) {
-        var cp = ch.codePointAt(0);
-        if (ch === '\uFE0F' || ch === '\u200D') return;
-        if (KEEP_SYMBOLS.indexOf(ch) < 0 && ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF))) return;
-        out.push(document.createTextNode(ch));
-      });
-      if (!hadIcon) out.unshift(iconSvg(iconFor(plain)));
+      /* one text node, not one per character: a row is a flex box, and flex
+         throws away whitespace-only children, which ate every space between words */
+      var text = stripEmoji(raw);
       var frag = document.createDocumentFragment();
-      out.forEach(function (x) { frag.appendChild(x); });
+      if (!hadIcon) { frag.appendChild(iconSvg(iconFor(plain))); text = text.replace(/^\s+/, ''); }
+      frag.appendChild(document.createTextNode(text));
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
     });
   }
