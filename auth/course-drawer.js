@@ -826,7 +826,7 @@
         if (box) box.style.display = '';
         list.forEach(function (v) {
           var label = '\u25B6\uFE0F ' + (v.title || '\u0641\u064a\u062f\u064a\u0648');
-          var row = nav(label, { arrow: false, badge: fmtDur(v.duration), act: function () { openPlayer(v); } });
+          var row = nav(label, { arrow: false, badge: (v.duration ? fmtDur(v.duration) : ''), act: function () { openPlayer(v); } });
           row.classList.add('video-item');
           var state = el('span', 'v-state', '');
           row.appendChild(state);
