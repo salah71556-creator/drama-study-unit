@@ -327,3 +327,12 @@ html.site-dark .course-drawer .drama-close{background:#16233a;color:#e8eef6}
 .course-drawer .drawer-item.on{background:rgba(216,185,106,.14);color:#8A6D3B}
 body.dark-mode .course-drawer .drawer-item.on,
 html.site-dark .course-drawer .drawer-item.on{color:#E7C77F}
+
+/* a book card is full width: the link chip drops under it, so the title keeps
+   the whole column and an English title reads in two lines, not four */
+.course-drawer .book-row{display:block}
+.course-drawer .book-row .nav-item{width:100%}
+.course-drawer .book-row .book-link{display:inline-flex;margin:2px 8px 10px;min-height:34px;padding:6px 12px;
+  border:1px solid var(--cd-bd);border-radius:10px;background:var(--cd-card);color:var(--cd-mu);
+  font:800 11.5px/1 inherit;cursor:pointer}
+.course-drawer .nav-item.book-item .book-meta{order:2}
