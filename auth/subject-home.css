@@ -96,9 +96,9 @@ html.site-dark body.sh-ui .sh-pg,body.dark-mode.sh-ui .sh-pg,body.dk.sh-ui .sh-p
 .sh-tab-lb{font-size:11px;font-weight:600;line-height:1.2}
 .sh-tab.on{color:#8A6D2F}
 .sh-tab.on .sh-tab-lb{font-weight:700}
-html.site-dark .sh-tabbar,body.dark-mode .sh-tabbar{background:#182332;border-top-color:#2A394E}
-html.site-dark .sh-tab,body.dark-mode .sh-tab{color:#9CA6B5}
-html.site-dark .sh-tab.on,body.dark-mode .sh-tab.on{color:#E2B857}
+html.site-dark .sh-tabbar,body.dark-mode .sh-tabbar,body.dk .sh-tabbar{background:#182332;border-top-color:#2A394E}
+html.site-dark .sh-tab,body.dark-mode .sh-tab,body.dk .sh-tab{color:#9CA6B5}
+html.site-dark .sh-tab.on,body.dark-mode .sh-tab.on,body.dk .sh-tab.on{color:#E2B857}
 body.sh-ui .sh-home{padding-bottom:calc(56px + 24px + env(safe-area-inset-bottom))}
 .sh-wip .sh-num{background:var(--sh-wip-bg);color:var(--sh-wip-tx)}
 
@@ -109,7 +109,9 @@ body.sh-legacy.sh-reading #bookViewport{display:flex !important}
 body.sh-legacy.sh-reading #bkLiveBook{display:block !important}
 body.sh-legacy.sh-reading #siteFooter{display:block !important}
 body.sh-legacy.sh-reading #p-home{display:none !important}
-body.sh-legacy #p-home.sh-panel{display:block;padding:0;background:#FAF6EE;min-height:calc(100vh - 64px)}
+/* المحتوى يبدأ تحت البار الثابت 56px وشريط التثبيت (--inst-h) — كان أول 104px مختفي وراهم */
+body.sh-legacy #p-home.sh-panel{display:block;padding:calc(56px + var(--inst-h,0px)) 0 0;background:#FAF6EE;min-height:calc(100vh - 64px)}
+html.site-dark body.sh-legacy #p-home.sh-panel,body.dark-mode.sh-legacy #p-home.sh-panel,body.dk.sh-legacy #p-home.sh-panel{background:#0F1722}
 
 /* إطار الكتاب بيمسك اللمس حتى وهو مخفي تحته: بنشيله من الشاشة طول ما الرئيسية ظاهرة */
 body.sh-ui.sh-home-on iframe.bk-live-book,body.sh-ui.sh-home-on iframe#bkLiveBook{display:none !important;pointer-events:none !important}
@@ -163,7 +165,7 @@ body.sh-ui .sh-card.wide .sh-ico{width:40px;height:40px}
 body.sh-ui .sh-card.wide .sh-ico svg{width:32px;height:32px}
 body.sh-ui .sh-card .sh-t{font-size:14px;font-weight:700;line-height:1.3}
 body.sh-ui .sh-card.wide .sh-t{font-size:16px;font-weight:700}
-body.sh-ui .sh-card .sh-d{font-size:12px;line-height:1.35;color:#525866}
+body.sh-ui .sh-card .sh-d{font-size:12px;line-height:1.35;color:var(--sh-mu)}
 body.dk .sh-card .sh-d,body.dark-mode .sh-card .sh-d,html.site-dark .sh-card .sh-d{color:#9fb0c4}
 body.sh-ui .sh-card .sh-badge{font-size:11px;font-weight:700}
 body.sh-ui .sh-grid{gap:12px}
@@ -181,7 +183,7 @@ body.dk.sh-ui .sh-card .sh-ico,body.dark-mode.sh-ui .sh-card .sh-ico{background:
 body.dk.sh-ui .sh-card.wide,body.dark-mode.sh-ui .sh-card.wide{border-color:#E2B857}
 /* صفوف الوحدات 56 برقم في مربع 28 */
 body.sh-ui .sh-sum{min-height:56px}
-body.sh-ui .sh-num{width:28px;height:28px;border-radius:8px;background:#F3ECE0;color:#8A6D2F;
+body.sh-ui .sh-num{width:28px;height:28px;border-radius:8px;background:#F3ECE0;color:#7E6229;
   font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px}
 /* الحالة الفارغة: أيقونة + سطر + زر تحديث */
 body.sh-ui .sh-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;text-align:center}
@@ -218,7 +220,7 @@ body.sh-ui .sh-home{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 body.sh-ui .sh-acc .sh-unit:last-child{margin-bottom:8px}
 
 /* علامة «قريباً» على أي وحدة مالهاش ملف */
-body.sh-ui .sh-soon{margin-inline-start:auto;white-space:nowrap;font-size:11px;font-weight:700;color:#8A6D2F;
+body.sh-ui .sh-soon{margin-inline-start:auto;white-space:nowrap;font-size:11px;font-weight:700;color:#7E6229;
   background:#FEF3C7;border-radius:999px;padding:3px 8px}
 body.sh-ui .sh-unit.soon .sh-sum{opacity:.72;cursor:default}
 body.dk.sh-ui .sh-soon,body.dark-mode.sh-ui .sh-soon{background:rgba(226,184,87,.16);color:#E2B857}
@@ -248,3 +250,15 @@ footer a,#siteFooter a,.site-footer a{min-width:44px;min-height:44px;display:inl
 .sh-start-here svg{width:20px;height:20px}
 .sh-start-here:active{transform:scale(.99)}
 body.dk .sh-start-here,body.dark-mode .sh-start-here{background:#C9A227;color:#132238}
+
+/* ── تباين في الوضع الليلي ──────────────────────────────────────────────
+   الفوتر بيجيله لونه inline من site-footer.js (#59626d) فمش بيتغيّر مع
+   الوضع الليلي: 2.91:1 على #0F1722. هنا بنرفعه لـ8A94A3 (5.87:1). */
+body.dk #siteFooter,body.dark-mode #siteFooter,html.site-dark #siteFooter,
+body.dk .site-footer,body.dark-mode .site-footer,html.site-dark .site-footer{color:#8A94A3 !important}
+
+/* جرس الإشعارات في البار: لونه #FAF8F5 للبار الكحلي، لكن البار في شاشة
+   المادة بقى كريمي (F5EFE3) فكان 1.07:1 — أيقونة مش باينة خالص. */
+body.sh-ui .bk-header .drama-icon-btn{color:#18243A;border-color:rgba(24,36,58,.16);background:rgba(24,36,58,.05)}
+html.site-dark body.sh-ui .bk-header .drama-icon-btn,body.dark-mode.sh-ui .bk-header .drama-icon-btn,
+body.dk.sh-ui .bk-header .drama-icon-btn{color:#eae4d7;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
