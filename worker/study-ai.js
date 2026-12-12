@@ -71,6 +71,110 @@ const LIMITS = {
   vision: { h: 20, d: 60, g: 800 }
 };
 
+/* ── accounts ───────────────────────────────────────────────────────────────
+   The assistant answers a signed-in account only, and counts against that
+   account rather than against an address: one account, one budget. The token
+   is the short signed one the study-books Worker issues after a Firebase
+   Google sign-in (Authorization: Bearer <session>), and the Firebase ID token
+   itself is accepted too. Both are checked here; the session token is an HMAC
+   under the same SESSION_KEY, so no state is kept. */
+
+const FIREBASE_PROJECT = "myvault-4e3b9";
+let JWKS = { at: 0, keys: {} };
+
+async function googleKeys() {
+  if (JWKS.keys && JWKS.at && Date.now() - JWKS.at < 1800e3) return JWKS.keys;
+  const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", { cf: { cacheTtl: 1800 } });
+  if (!r.ok) return JWKS.keys || {};
+  const j = await r.json();
+  const map = {};
+  for (const k of (j && j.keys) || []) if (k && k.kid) map[k.kid] = k;
+  JWKS = { at: Date.now(), keys: map };
+  return map;
+}
+
+function b64uToBytes(s) {
+  const t = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = t.length % 4 ? "=".repeat(4 - (t.length % 4)) : "";
+  const bin = atob(t + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function readSession(env, token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 2) return null;
+  const raw = String(env.SESSION_KEY || "");
+  if (!raw) return null;
+  let ok = false;
+  try {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    ok = await crypto.subtle.verify("HMAC", key, b64uToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+  } catch (e) {
+    return null;
+  }
+  if (!ok) return null;
+  let body;
+  try {
+    body = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
+  } catch (e) {
+    return null;
+  }
+  if (!body || !body.u || typeof body.e !== "number" || body.e <= Math.floor(Date.now() / 1000)) return null;
+  return { uid: String(body.u) };
+}
+
+async function verifyIdToken(env, token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) return null;
+  let header, payload;
+  try {
+    header = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
+    payload = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[1])));
+  } catch (e) {
+    return null;
+  }
+  if (!header || header.alg !== "RS256" || !header.kid) return null;
+  const keys = await googleKeys();
+  const jwk = keys[header.kid];
+  if (jwk) {
+    try {
+      const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+      const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64uToBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+      const now = Math.floor(Date.now() / 1000);
+      if (ok && payload && payload.exp > now && payload.aud === FIREBASE_PROJECT && payload.iss === "https://securetoken.google.com/" + FIREBASE_PROJECT && payload.sub) {
+        return { uid: String(payload.sub) };
+      }
+    } catch (e) {}
+  }
+  /* a key rotation must not lock the site out: Google gets the final say */
+  const key = String(env.FIREBASE_KEY || "");
+  if (!key) return null;
+  try {
+    const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + key, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: String(token) }),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const u = j && j.users && j.users[0];
+    return u && u.localId ? { uid: String(u.localId) } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function callerOf(request, env) {
+  const h = request.headers.get("Authorization") || "";
+  const m = /^Bearer\s+(\S+)$/i.exec(h);
+  if (!m) return null;
+  const s = await readSession(env, m[1]);
+  if (s) return s;
+  return await verifyIdToken(env, m[1]);
+}
+
 function cleanText(v, max) {
   return String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 }
@@ -92,53 +196,69 @@ export class RateLimit {
     this.state = state;
   }
 
+  /* one slot per account (the uid), plus a much looser slot per address so a
+     pile of throwaway accounts on one phone still runs into a wall */
   async fetch(req) {
     const u = new URL(req.url);
+    const id = u.searchParams.get("id") || "unknown";
     const ip = u.searchParams.get("ip") || "unknown";
     const now = Date.now();
     const hk = Math.floor(now / 3600000), dk = Math.floor(now / 86400000);
-    const s = (await this.state.storage.get("c")) || { dk: dk, g: 0, ips: {} };
+    const s = (await this.state.storage.get("c")) || { dk: dk, g: 0, ids: {}, ips: {} };
     if (s.dk !== dk) { s.dk = dk; s.g = 0; }
-    let me = s.ips[ip];
-    if (!me) me = { hk: hk, h: 0, dk: dk, d: 0 };
-    if (me.hk !== hk) { me.hk = hk; me.h = 0; }
-    if (me.dk !== dk) { me.dk = dk; me.d = 0; }
+    if (!s.ids) s.ids = {};
+    if (!s.ips) s.ips = {};
+    function slot(map, k) {
+      let me = map[k];
+      if (!me) me = { hk: hk, h: 0, dk: dk, d: 0 };
+      if (me.hk !== hk) { me.hk = hk; me.h = 0; }
+      if (me.dk !== dk) { me.dk = dk; me.d = 0; }
+      return me;
+    }
+    const mine = slot(s.ids, id);
+    const from = slot(s.ips, ip);
     if (u.pathname === "/check") {
       const L = { h: +u.searchParams.get("h"), d: +u.searchParams.get("d"), g: +u.searchParams.get("g") };
       let err = null;
-      if (me.h >= L.h) err = "limit_hour";
-      else if (me.d >= L.d) err = "limit_day";
+      if (mine.h >= L.h) err = "limit_hour";
+      else if (mine.d >= L.d) err = "limit_day";
+      else if (from.h >= L.h * 4) err = "limit_ip_hour";
+      else if (from.d >= L.d * 4) err = "limit_ip_day";
       else if (s.g >= L.g) err = "limit_global";
-      return new Response(JSON.stringify({ err: err, h: me.h, d: me.d, g: s.g }), { headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ err: err, h: mine.h, d: mine.d, g: s.g }), { headers: { "Content-Type": "application/json" } });
     }
     if (u.pathname === "/spend") {
-      me.h += 1;
-      me.d += 1;
+      mine.h += 1;
+      mine.d += 1;
+      from.h += 1;
+      from.d += 1;
       s.g += 1;
-      s.ips[ip] = me;
+      s.ids[id] = mine;
+      s.ips[ip] = from;
+      for (const k of Object.keys(s.ids)) { if (s.ids[k].dk !== dk) delete s.ids[k]; }
       for (const k of Object.keys(s.ips)) { if (s.ips[k].dk !== dk) delete s.ips[k]; }
       await this.state.storage.put("c", s);
-      return new Response(JSON.stringify({ ok: true, h: me.h, d: me.d, g: s.g }), { headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true, h: mine.h, d: mine.d, g: s.g }), { headers: { "Content-Type": "application/json" } });
     }
     return new Response(JSON.stringify({ error: "route" }), { status: 404, headers: { "Content-Type": "application/json" } });
   }
 }
 
-async function quota(env, ip, mode, batchKey) {
+async function quota(env, uid, ip, mode, batchKey) {
   if (batchKey && env.BATCH_KEY && batchKey === env.BATCH_KEY) return { ok: true, skip: true };
   const L = LIMITS[mode];
   if (!L) return { err: "bad_mode" };
   const stub = env.RATE.get(env.RATE.idFromName(mode));
-  const r = await stub.fetch("https://rate/check?ip=" + encodeURIComponent(ip) + "&h=" + L.h + "&d=" + L.d + "&g=" + L.g);
+  const r = await stub.fetch("https://rate/check?id=" + encodeURIComponent(uid) + "&ip=" + encodeURIComponent(ip) + "&h=" + L.h + "&d=" + L.d + "&g=" + L.g);
   const j = await r.json();
   if (j && j.err) return { err: j.err };
-  return { ok: true, mode: mode, ip: ip };
+  return { ok: true, mode: mode, id: uid, ip: ip };
 }
 
 async function spend(env, q) {
   if (!q || q.skip) return;
   const stub = env.RATE.get(env.RATE.idFromName(q.mode));
-  await stub.fetch("https://rate/spend?ip=" + encodeURIComponent(q.ip));
+  await stub.fetch("https://rate/spend?id=" + encodeURIComponent(q.id) + "&ip=" + encodeURIComponent(q.ip));
 }
 
 async function geminiText(env, model, prompt, maxTok, temp, jsonMode, schema) {
@@ -203,7 +323,7 @@ export default {
     const cors = {
       "Access-Control-Allow-Origin": ALLOWED,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type,Authorization",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     };
@@ -229,6 +349,11 @@ export default {
 
     const ip = req.headers.get("CF-Connecting-IP") || "unknown";
     const batchKey = req.headers.get("x-batch-key") || "";
+
+    /* the assistant answers a signed-in account only */
+    const who = await callerOf(req, env);
+    if (!who) return send({ error: "unauthorized", need: "signin" }, 401);
+    const uid = who.uid;
     const kv = env.RL;
 
     /* ---- read a photographed page and explain it ---- */
@@ -241,7 +366,7 @@ export default {
       if (img.length > 4200000) return send({ error: "too_large" }, 413);
       if (!/^[A-Za-z0-9+/=]+$/.test(img.slice(0, 400))) return send({ error: "bad_image" }, 400);
       const ask = cleanText(body.ask, 400) || "اشرح الصفحة دي للطالب.";
-      const q = await quota(env, ip, "vision", batchKey);
+      const q = await quota(env, uid, ip, "vision", batchKey);
       if (q.err) return send({ error: q.err }, 429);
       const prompt = LANG_RULE + "أنت مدرّس بيقرا صفحة من كتاب مقرر من صورة الطالب اللي بيصورها، وبتشرحها له. اقرا اللي في الصورة الأول، وبعدين اشرح. لو الصورة مش واضحة قول كده في سطر واحد بدل ما تخترع. ممنوع تكتب أرقام سطور ولا «Line 3» ولا أي عناوين أو تنسيق من الصورة، اكتب الشرح على طول زي كلامك لطالب. المصطلح الإنجليزي سايبه زي ما هو مكتوب في الصورة.\n\nطلب الطالب: " + ask;
       const VISION_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-4-hydrogen", "gemini-3.1-flash-lite"];
@@ -303,7 +428,7 @@ export default {
       const hit = await kv.get(key, "arrayBuffer");
       if (hit && hit.byteLength > 1000) return sendAudio(hit, true);
 
-      const q = await quota(env, ip, "tts", batchKey);
+      const q = await quota(env, uid, ip, "tts", batchKey);
       if (q.err) return send({ error: q.err }, 429);
 
       let sayTurns = turns;
@@ -397,7 +522,7 @@ export default {
       const keyEn = "ttsen:" + await sha256hex("e1|" + joinedEn);
       const hitEn = await kv.get(keyEn, "arrayBuffer");
       if (hitEn && hitEn.byteLength > 1000) return sendAudio(hitEn, true);
-      const qEn = await quota(env, ip, "tts", batchKey);
+      const qEn = await quota(env, uid, ip, "tts", batchKey);
       if (qEn.err) return send({ error: qEn.err }, 429);
       const EN_STYLE = "[Slow, clear, patient teacher. Pause about half a second between words and between pairs. Neutral English pronunciation, no emotion.] ";
       const bodyEn = {
@@ -447,7 +572,7 @@ export default {
       if (cached) {
         try { return send(JSON.parse(cached)); } catch (e) {}
       }
-      const q = await quota(env, ip, mode, batchKey);
+      const q = await quota(env, uid, ip, mode, batchKey);
       if (q.err) return send({ error: q.err }, 429);
 
       const isPhon = String(body.subject || "").toLowerCase() === "phonetics";
@@ -524,7 +649,7 @@ export default {
       if (text.length < 20) return send({ error: "too_short" }, 400);
     }
 
-    const q = await quota(env, ip, mode, batchKey);
+    const q = await quota(env, uid, ip, mode, batchKey);
     if (q.err) return send({ error: q.err }, 429);
 
     let prompt, maxTok, temp;

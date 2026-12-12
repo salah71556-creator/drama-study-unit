@@ -558,6 +558,11 @@
     setCore: function (core) { C = core; },
     loadCore: function () { return C ? Promise.resolve(C) : loadScript(BASE + 'study-sync-core.js').then(function () { C = window.StudySyncCore; return C; }); },
     isConfigured: configured,
-    hasLocalChanges: hasLocalChanges
+    hasLocalChanges: hasLocalChanges,
+    /* the account's Firebase ID token, for the Worker that holds the books */
+    idToken: function (force) {
+      if (!conn || !conn.auth || !conn.auth.currentUser) return Promise.resolve(null);
+      return conn.auth.currentUser.getIdToken(!!force).catch(function () { return null; });
+    }
   };
 })();

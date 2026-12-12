@@ -1,0 +1,264 @@
+/* Locked material behind a signed-in account.
+ *
+ * The books, page images, videos, slides and audio left the public site repo
+ * for a private one, and the study-books Worker hands them out only to a
+ * signed-in account. This file gets that account's short signed token and puts
+ * it on every request the pages make for that material, so the pages
+ * themselves did not have to be rewritten: the image, iframe and media `src`
+ * setters and window.fetch are wrapped instead.
+ *
+ * It does nothing at all unless it is switched on, either with ?gate=1 on the
+ * page or window.STUDY_GATE_ENABLED = true before this file loads. That is how
+ * the change is tested on the live site without touching a normal visit.
+ *
+ * Load it after auth/study-account.js on any page that shows material.
+ */
+(function () {
+  'use strict';
+  if (window.StudyGate) return;
+
+  var ON = (function () {
+    try { return window.STUDY_GATE_ENABLED === true || /[?&]gate=1\b/.test(location.search); } catch (e) { return false; }
+  })();
+
+  /* the Worker that holds the files, and the assistant */
+  var API = 'https://study-books-next.salah-study.workers.dev';
+  var AI = 'https://study-ai-next.salah-study.workers.dev';
+  var API_ORIGIN = (function () { try { return new URL(API).origin; } catch (e) { return ''; } })();
+  var AI_ORIGIN = (function () { try { return new URL(AI).origin; } catch (e) { return ''; } })();
+  var SITE_PATH = '/drama-study-unit/';
+  var DIRS = ['books/pages/', 'books/live/', 'books/files/', 'books/audio/', 'videos/files/', 'slides/files/', 'audio/files/'];
+  var FILE_ROUTE = /^\/(books|videos|slides|audio)\/[a-f0-9]{8,40}(\/cover)?$/;
+  var KEY = 'study-gate-token';
+  var cache = null, pending = null, bar = null;
+
+  function nowSec() { return Math.floor(Date.now() / 1000); }
+
+  function relative(pathname) {
+    var p = String(pathname || '');
+    if (p.indexOf(SITE_PATH) === 0) p = p.slice(SITE_PATH.length);
+    return p.replace(/^\/+/, '');
+  }
+
+  /* what a URL asks for, as {kind, path}, or null when it is not material */
+  function locked(url) {
+    try {
+      var abs = new URL(String(url), location.href);
+      if (abs.origin === location.origin) {
+        var p = relative(abs.pathname);
+        for (var i = 0; i < DIRS.length; i++) if (p.indexOf(DIRS[i]) === 0) return { kind: 'site', path: p, url: abs };
+        return null;
+      }
+      if (API_ORIGIN && abs.origin === API_ORIGIN) {
+        if (abs.pathname.indexOf('/f/') === 0) return { kind: 'worker', path: abs.pathname, url: abs };
+        if (FILE_ROUTE.test(abs.pathname)) return { kind: 'worker', path: abs.pathname, url: abs };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function withToken(hit, t, inPath) {
+    if (hit.kind === 'site') {
+      return inPath
+        ? API + '/f/t/' + encodeURIComponent(t) + '/' + hit.path
+        : API + '/f/' + hit.path + '?t=' + encodeURIComponent(t);
+    }
+    hit.url.searchParams.set('t', t);
+    return hit.url.toString();
+  }
+
+  function stored() {
+    try {
+      var j = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (j && j.t && j.e && j.e > nowSec() + 240) return j;
+    } catch (e) {}
+    return null;
+  }
+
+  function keep(token, exp) {
+    cache = { t: token, e: exp };
+    try { sessionStorage.setItem(KEY, JSON.stringify({ t: token, e: exp })); } catch (e) {}
+  }
+
+  function drop() {
+    cache = null;
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  /* the account's Firebase ID token, from the site's own sign-in engine */
+  function idToken(tries) {
+    var s = window.StudySync;
+    var got = (s && typeof s.idToken === 'function') ? Promise.resolve(s.idToken()).catch(function () { return null; }) : Promise.resolve(null);
+    return got.then(function (t) {
+      if (t) return t;
+      if ((tries || 0) >= 3) return null;
+      return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return idToken((tries || 0) + 1); });
+    });
+  }
+
+  function token() {
+    if (cache && cache.e > nowSec() + 240) return Promise.resolve(cache.t);
+    var j = stored();
+    if (j) { cache = j; return Promise.resolve(j.t); }
+    if (pending) return pending;
+    pending = idToken(0).then(function (id) {
+      if (!id) { pending = null; offerSignIn(); return null; }
+      return fetch(API + '/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: id })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('session ' + r.status);
+        return r.json();
+      }).then(function (j2) {
+        pending = null;
+        if (!j2 || !j2.token) { offerSignIn(); return null; }
+        keep(j2.token, j2.exp);
+        hideBar();
+        return j2.token;
+      });
+    }).catch(function () {
+      pending = null;
+      offerSignIn();
+      return null;
+    });
+    return pending;
+  }
+
+  /* ── the sign-in bar ───────────────────────────────────────────────────── */
+  function offerSignIn() {
+    if (bar || !document.body) return;
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-study-gate', '');
+    wrap.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 14px;background:#161a1f;color:#f4efe6;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.25);direction:rtl';
+    var words = document.createElement('span');
+    words.textContent = 'الكتب والفيديوهات للي مسجلين بس. سجّل دخولك تفتحها.';
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.textContent = 'تسجيل الدخول';
+    go.style.cssText = 'flex:0 0 auto;border:0;border-radius:999px;padding:8px 18px;background:#e8c98a;color:#1a1a1a;font:inherit;font-weight:600;cursor:pointer';
+    go.onclick = function () {
+      try {
+        if (window.StudyAccount && window.StudyAccount.open) return window.StudyAccount.open();
+        if (window.StudySync && window.StudySync.signIn) return window.StudySync.signIn();
+      } catch (e) {}
+      location.href = SITE_PATH + '#acct';
+    };
+    wrap.appendChild(words);
+    wrap.appendChild(go);
+    document.body.appendChild(wrap);
+    bar = wrap;
+  }
+
+  function hideBar() {
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    bar = null;
+  }
+
+  /* ── the requests the pages make ───────────────────────────────────────── */
+  var origFetch = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url);
+      var hit = url ? locked(url) : null;
+      if (hit) {
+        return token().then(function (t) {
+          if (!t) return origFetch.call(window, input, init);
+          return origFetch.call(window, withToken(hit, t, false), init);
+        });
+      }
+      var toAi = false;
+      if (url) { try { toAi = new URL(url, location.href).origin === AI_ORIGIN; } catch (e) {} }
+      if (toAi) {
+        return token().then(function (t) {
+          if (!t) { offerSignIn(); return origFetch.call(window, input, init); }
+          var opts = {};
+          if (init) for (var k in init) if (Object.prototype.hasOwnProperty.call(init, k)) opts[k] = init[k];
+          var h = new Headers(opts.headers || (typeof input === 'string' ? undefined : input && input.headers) || undefined);
+          h.set('Authorization', 'Bearer ' + t);
+          opts.headers = h;
+          return origFetch.call(window, input, opts);
+        });
+      }
+    } catch (e) {}
+    return origFetch.apply(window, arguments);
+  };
+
+  /* ── the elements that show it ─────────────────────────────────────────── */
+  /* an iframe carries the token in its path, so the relative URLs inside it
+     keep the token when they resolve */
+  function wrapSrc(ctor, inPath) {
+    if (!ctor || !ctor.prototype) return;
+    var d = Object.getOwnPropertyDescriptor(ctor.prototype, 'src');
+    if (!d || !d.set) return;
+    try {
+      Object.defineProperty(ctor.prototype, 'src', {
+        configurable: true,
+        enumerable: d.enumerable,
+        get: d.get,
+        set: function (v) {
+          var self = this;
+          var hit = locked(v);
+          if (!hit) return d.set.call(self, v);
+          token().then(function (t) {
+            if (!t) return d.set.call(self, v);
+            d.set.call(self, withToken(hit, t, inPath && hit.kind === 'site'));
+          }).catch(function () { d.set.call(self, v); });
+        }
+      });
+    } catch (e) {}
+  }
+
+  /* markup that was parsed before this file ran never went through a setter */
+  function sweep(root) {
+    var list = (root || document).querySelectorAll('img,iframe,video,audio,source');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      var raw = el.getAttribute('src');
+      if (!raw) continue;
+      if (!locked(raw)) continue;
+      try { el.src = raw; } catch (e) {}
+    }
+  }
+
+  function start() {
+    wrapSrc(window.HTMLImageElement, false);
+    wrapSrc(window.HTMLIFrameElement, true);
+    wrapSrc(window.HTMLMediaElement, false);
+    wrapSrc(window.HTMLSourceElement, false);
+    sweep(document);
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes;
+          for (var j = 0; j < added.length; j++) if (added[j].nodeType === 1) sweep(added[j].parentNode || document);
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    /* a fresh sign-in changes the token: fetch a new one and re-run the page's
+       locked pieces */
+    try {
+      if (window.StudySync && window.StudySync.on) {
+        window.StudySync.on(function (s) {
+          var signed = !!(s && (s.uid || s.email || s.state === 'ok'));
+          drop();
+          if (!signed) return;
+          token().then(function (t) { if (t) { hideBar(); sweep(document); } });
+        });
+      }
+    } catch (e) {}
+  }
+
+  if (!ON) return;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  window.StudyGate = {
+    on: true,
+    token: token,
+    url: function (path) { return token().then(function (t) { return t ? API + '/f/' + String(path).replace(/^\/+/, '') + '?t=' + encodeURIComponent(t) : null; }); },
+    signedIn: function () { return !!cache; },
+    reset: drop
+  };
+})();
