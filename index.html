@@ -24,9 +24,21 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .bar{position:sticky;top:0;z-index:20;background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;box-shadow:0 2px 10px rgba(19,34,56,.25)}
 .bar button{background:none;border:0;color:#f7f3ea;font:inherit;display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0;border-radius:12px;cursor:pointer}
 /* الزرّين الشمال: 40×40 بحدود خفيفة */
-.bar #searchBtn,.bar #sortBtn{border:1px solid rgba(247,243,234,.28);border-radius:12px;color:#f7f3ea;position:relative}
+.bar #searchBtn,.bar #sortBtn,.bar #themeBtn{border:1px solid rgba(247,243,234,.28);border-radius:12px;color:#f7f3ea;position:relative}
 /* منطقة لمس 44 والمقاس الظاهر 40 */
-.bar #searchBtn::after,.bar #sortBtn::after{content:"";position:absolute;inset:-2px}
+.bar #searchBtn::after,.bar #sortBtn::after,.bar #themeBtn::after{content:"";position:absolute;inset:-2px}
+/* أيقونة الشمس/القمر: واحدة بس ظاهرة حسب الوضع الحالي */
+#themeBtn .sun{display:none}
+html.site-dark #themeBtn .sun{display:block}
+html.site-dark #themeBtn .moon{display:none}
+/* بحث الرئيسية: ألوان من متغيرات الصفحة عشان تشتغل في الوضع الليلي */
+.sh-search{width:100%;padding:13px 12px;border:1px solid var(--bd);border-radius:12px;font:inherit;background:var(--pp);color:var(--tx)}
+.sh-res{padding:12px 2px;font-size:.85em;color:var(--mu)}
+.sh-nores{color:var(--mu);font-weight:700}
+.sh-hit{display:flex;align-items:baseline;gap:8px;padding:12px 4px;border-bottom:1px solid var(--bd);color:#132238;text-decoration:none;font-weight:800;min-height:44px}
+.sh-hit .sh-hit-t{flex:1;min-width:0}
+.sh-hit i{font-style:normal;font-size:.78em;font-weight:700;color:var(--gd);flex:0 0 auto}
+html.site-dark .sh-hit{color:#e8eef6}
 .bar #searchBtn:active,.bar #sortBtn:active{background:rgba(247,243,234,.14)}
 .bar button:active{background:rgba(255,255,255,.10)}
 /* شيب «المنهج»: 36px، radius 999، جنب الأفاتار في نفس السطر */
@@ -116,7 +128,6 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .sheet-hd{display:flex;align-items:center;gap:10px;height:56px;margin:0 0 6px}
 .sheet-hd h2{flex:1;min-width:0;margin:0;font-size:.9em;font-weight:800;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-x{position:static;flex:0 0 auto;width:40px;height:40px;border:0;border-radius:12px;background:#f2ece0;color:#132238;font:800 14px/1 inherit;cursor:pointer}
-.sheet{position:relative}
 .sheet .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:#fffdf9;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;padding:0 12px;font:inherit;font-weight:800;color:var(--tx);text-align:right;cursor:pointer}
 .sheet .opt:last-child{margin-bottom:0}
 .sheet .opt .cnt{margin-inline-start:8px;min-width:28px;height:22px;padding:0 8px;border-radius:999px;background:#f2ece0;color:var(--mu);font-size:.72em;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
@@ -142,6 +153,13 @@ html.site-dark .grip{background:#3a4a61}
 html.site-dark .cover.hasimg{background:#152238}
 html.site-dark .sec b{color:#e8eef6}
 html.site-dark .fab{background:#152238}
+
+/* 320: الشيب بياخد سطر الهيدر كله لو سبنا السهم والمسافات زي ما هي */
+@media (max-width:359px){
+  .bar{gap:6px}
+  .bar .ttl{padding:0 8px}
+  .bar .ttl .cv{display:none}
+}
 
 /* 44 كحد أدنى لكل هدف لمس */
 .drama-close,.drawer-close{width:44px !important;height:44px !important;min-width:44px;min-height:44px}
@@ -169,6 +187,10 @@ body.dk .start-here,body.dark-mode .start-here{background:#C9A227;color:#132238}
   </button>
   <button type="button" id="sortBtn" aria-label="ترتيب">
     <svg class="ico" viewBox="0 0 24 24"><path d="M7 4v15M7 19l-3-3M7 19l3-3M13 7h8M13 12h6M13 17h4"/></svg>
+  </button>
+  <button type="button" id="themeBtn" aria-label="الوضع الليلي" aria-pressed="false">
+    <svg class="ico moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z"/></svg>
+    <svg class="ico sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
   </button>
 </div>
 
@@ -203,9 +225,21 @@ body.dk .start-here,body.dark-mode .start-here{background:#C9A227;color:#132238}
   window.STUDY_TOOLS = window.STUDY_TOOLS || {};
   window.STUDY_TOOLS.settings = {
     dark: function () { return !!state().dark; },
-    setDark: function (v) { var s = state(); s.dark = !!v; save(s); apply(); },
+    setDark: function (v) { var s = state(); s.dark = !!v; save(s); apply(); paintTheme(); },
     fontStep: function (d) { var s = state(); s.font = Math.max(-2, Math.min(4, (s.font || 0) + d)); save(s); apply(); }
   };
+  /* زر الوضع الليلي في الهيدر: من أي مكان في الرئيسية، والحالة محفوظة على الجهاز */
+  var tb = document.getElementById('themeBtn');
+  function paintTheme() {
+    if (!tb) return;
+    var on = document.documentElement.classList.contains('site-dark');
+    tb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    tb.setAttribute('aria-label', on ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+  if (tb) {
+    tb.addEventListener('click', function () { window.STUDY_TOOLS.settings.setDark(!state().dark); }, false);
+    paintTheme();
+  }
 })();
 </script>
 <script>
@@ -331,13 +365,21 @@ function cover(s){
 
 var state={shelf:"all", sort:"recent"};
 
-function section(title,count){
+/* عدّاد عربي سليم: 1 / 2 / 3-10 / 11+، ومكتوب جنبه بيعَد إيه */
+function countText(n,forms){
+  if(n===1) return forms[0];
+  if(n===2) return forms[1];
+  if(n>=3 && n<=10) return n+" "+forms[2];
+  return n+" "+forms[3];
+}
+var UNIT={subject:["مادة واحدة","مادتين","مواد","مادة"],book:["كتاب واحد","كتابين","كتب","كتاب"]};
+function section(title,count,unit){
   var d=el("div","sec");
   /* اسم الرف موجود في الشيب فوق: مش بنكرره هنا، والعدّاد بيظهر مرة واحدة */
   var chip=document.getElementById("shelfName");
   var same=chip && chip.textContent.trim()===title;
   if(!same) d.appendChild(el("b",null,title));
-  d.appendChild(el("i",null,same? String(count)+" كتاب" : String(count)));
+  d.appendChild(el("i",null,countText(count,UNIT[unit]||UNIT.subject)));
   return d;
 }
 function rowsOf(list){
@@ -447,7 +489,7 @@ function render(){
 
   if(state.shelf!=="mine"){
     termGroups(subs).forEach(function(g){
-      if(state.shelf==="all") grid.appendChild(section(g.title,g.list.length));
+      if(state.shelf==="all") grid.appendChild(section(g.title,g.list.length,"subject"));
       rowsOf(g.list).forEach(function(chunk){
         var row=el("div","row");
         chunk.forEach(function(s){ row.appendChild(cover(s)); });
@@ -456,7 +498,7 @@ function render(){
     });
   }
   if(state.shelf!=="curriculum"){
-    if(state.shelf==="all") grid.appendChild(section("كتبي",mine.length));
+    if(state.shelf==="all") grid.appendChild(section("كتبي",mine.length,"book"));
     if(!mine.length){
       var r0=el("div","row"); r0.appendChild(addTile()); grid.appendChild(r0);
     } else {
@@ -531,19 +573,22 @@ document.getElementById("sortBtn").addEventListener("click",function(){
 
 document.getElementById("searchBtn").addEventListener("click",function(){
   openSheet("بحث",function(b){
-    var inp=el("input"); inp.type="search"; inp.placeholder="اسم المادة أو الكتاب";
-    inp.style.cssText="width:100%;padding:13px 12px;border:1px solid #e6ddcb;border-radius:12px;font:inherit;background:#fffdf9;color:#1d2733";
+    var inp=el("input","sh-search"); inp.type="search"; inp.placeholder="اسم المادة أو الكتاب";
+    inp.setAttribute("aria-label","بحث في المواد وكتبك");
     b.appendChild(inp);
-    var out=el("div"); out.style.cssText="padding:12px 2px;color:#7b8794;font-size:.85em"; b.appendChild(out);
+    var out=el("div","sh-res"); out.setAttribute("aria-live","polite"); b.appendChild(out);
     function run(){
       var q=(inp.value||"").trim();
-      if(!q){ out.textContent=""; return; }
-      var hits=SUBS.filter(function(s){ return s.n.indexOf(q)>-1 || s.d.indexOf(q)>-1; });
       out.innerHTML="";
-      if(!hits.length){ out.textContent="مفيش نتيجة في المنهج."; return; }
-      hits.forEach(function(s){
-        var a=el("a","hit",s.n+(s.d?" — "+s.d:""));
-        a.href=s.href; a.style.cssText="display:block;padding:12px 4px;border-bottom:1px solid #e6ddcb;color:#132238;text-decoration:none;font-weight:800";
+      if(!q) return;
+      var hits=[];
+      SUBS.forEach(function(s){ if(s.n.indexOf(q)>-1 || s.d.indexOf(q)>-1) hits.push({t:s.n+(s.d?" — "+s.d:""),h:s.href,k:"مادة"}); });
+      imported().forEach(function(x){ if((x.title||"").indexOf(q)>-1) hits.push({t:x.title,h:"read/?id="+encodeURIComponent(x.id),k:"كتابي"}); });
+      if(!hits.length){ out.appendChild(el("div","sh-nores","مفيش نتيجة في المواد ولا في كتبك.")); return; }
+      hits.forEach(function(x){
+        var a=el("a","sh-hit"); a.href=x.h;
+        a.appendChild(el("span","sh-hit-t",x.t));
+        a.appendChild(el("i","",x.k));
         out.appendChild(a);
       });
     }
