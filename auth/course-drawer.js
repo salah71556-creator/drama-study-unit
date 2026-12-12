@@ -1077,7 +1077,9 @@
     flask: 'M9 3.6h6M10 3.6v5.2L5.7 17a1.6 1.6 0 0 0 1.4 2.4h9.8a1.6 1.6 0 0 0 1.4-2.4L14 8.8V3.6',
     help: 'M9.4 9.2a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6M12 17.3v.2',
     pin: 'M12 20.8s5.8-5.2 5.8-9.8a5.8 5.8 0 1 0-11.6 0c0 4.6 5.8 9.8 5.8 9.8zM12 11.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z',
-    lock: 'M6.6 10.4h10.8v9.2H6.6zM9.1 10.4V8a2.9 2.9 0 0 1 5.8 0v2.4'
+    lock: 'M6.6 10.4h10.8v9.2H6.6zM9.1 10.4V8a2.9 2.9 0 0 1 5.8 0v2.4',
+    clock: 'M12 3.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8zM12 7.6v4.8l3.2 1.9',
+    dot: 'M12 6.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z'
   };
   var ICO_EMOJI = {
     '\u{1F5C2}': 'folder', '\u{1F4C1}': 'folder', '\u{1F4C2}': 'folder',
@@ -1090,7 +1092,7 @@
     '\u{1F319}': 'moon', '\u{1F31B}': 'moon', '\u2699': 'gear',
     '\u{1F517}': 'link', '\u{1F504}': 'refresh', '\u{1F501}': 'refresh', '\u{1F503}': 'refresh',
     '\u{1F6AA}': 'logout', '\u{1F5D1}': 'trash', '\u{1F9EA}': 'flask',
-    '\u2753': 'help', '\u2754': 'help', '\u{1F4CC}': 'pin', '\u{1F512}': 'lock', '\u{1F513}': 'lock'
+    '\u2753': 'help', '\u2754': 'help', '\u{1F570}': 'clock', '\u23F0': 'clock', '\u{1F551}': 'clock', '\u{1F4C5}': 'doc', '\u{1F5D3}': 'doc', '\u{1F4CC}': 'pin', '\u{1F512}': 'lock', '\u{1F513}': 'lock'
   };
   function svgIcon(name) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -1114,6 +1116,9 @@
       chars.forEach(function (ch) {
         if (ch === '\uFE0F' || ch === '\u200D') { hit = true; return; }
         if (ICO_EMOJI[ch]) { out.push(svgIcon(ICO_EMOJI[ch])); hit = true; return; }
+        var cp = ch.codePointAt(0);
+        if ('\u2715\u2716\u2717\u2718\u2713\u2714\u00d7\u2b07\u2b06'.indexOf(ch) >= 0) { out.push(document.createTextNode(ch)); return; }
+        if ((cp >= 0x1F300 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) { out.push(svgIcon('dot')); hit = true; return; }
         out.push(document.createTextNode(ch));
       });
       if (!hit) return;
