@@ -59,6 +59,20 @@ nav #jump{flex:0 0 auto;min-width:96px;background:none;border:0;color:var(--nv);
 #load.off{display:none}
 #load .sp{width:30px;height:30px;border-radius:50%;border:3px solid #ddd2bd;border-top-color:var(--gd);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* ── landscape: the page takes the whole width and the chrome gets out of the way ── */
+@media (orientation: landscape) and (max-height: 520px){
+  header{height:38px}
+  header a,header button{height:34px;font-size:.74em}
+  header .pg{font-size:.7em;padding:0 8px}
+  #wrap{top:38px;bottom:42px;padding:2px 0}
+  nav{height:42px;padding:0 8px;gap:6px}
+  nav button{height:34px;font-size:.8em}
+  nav #jump{min-width:78px;font-size:.7em}
+  .zoom{flex-direction:row;left:8px;bottom:48px;padding:4px;gap:4px;border-radius:14px}
+  .zoom button{width:34px;height:34px}
+  .zoom .lv{min-width:42px;line-height:34px}
+  #load{inset:38px 0 42px}
+}
 </style>
 </head>
 <body>

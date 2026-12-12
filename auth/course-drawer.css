@@ -149,3 +149,13 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .video-bar{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;justify-content:center;background:#0d1626}
 .video-del{height:36px;padding:0 12px;border-radius:10px;border:1px solid #3a4657;background:none;color:#dfe5ec;font:800 12px/1 inherit;cursor:pointer}
 .video-sheet .books-note{color:#9aa3ad;text-align:center;padding:6px 12px 18px}
+
+/* landscape: a shorter bar so the book keeps the height */
+@media (orientation: landscape) and (max-height: 520px){
+  .bk-header{height:46px !important}
+  .drama-bar{height:46px}
+  .drama-picker{height:36px;font-size:12px}
+  .drama-pagenav .pn-btn{height:38px;width:36px}
+  .drama-avatar,.drama-icon-btn{width:38px;height:38px;min-width:38px}
+  .back-shelves-fab{bottom:10px;right:8px;width:40px;height:40px}
+}
