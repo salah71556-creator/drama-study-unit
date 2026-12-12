@@ -1289,7 +1289,7 @@
       /* only real labels wear an icon: a greeting or a counter is just words */
       var tag = host.tagName ? host.tagName.toLowerCase() : '';
       var cls = (host.className || '').toString();
-      var isLabel = (tag === 'button' || tag === 'b' ||
+      var isLabel = !/\bspeed\b|sub-btn|plan-x/.test(cls) && (tag === 'button' || tag === 'b' ||
         /section-label|drama-sheet-group|media-sec|plan-hd/.test(cls)) &&
         plain.length > 1 && !/^[+\-\u2212\u00d7\u2715\u2039\u203a\d\s.,xX]+$/.test(plain);
       var hadIcon = !isLabel || plain.length > 70 || (host.querySelector && host.querySelector('svg.ic'));
