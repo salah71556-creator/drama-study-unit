@@ -221,7 +221,7 @@ body.sh-ui .sh-home{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 body.sh-ui .sh-acc .sh-unit:last-child{margin-bottom:8px}
 
 /* علامة «قريباً» على أي وحدة مالهاش ملف */
-body.sh-ui .sh-soon{margin-inline-start:auto;font-size:11px;font-weight:700;color:#8A6D2F;
+body.sh-ui .sh-soon{margin-inline-start:auto;white-space:nowrap;font-size:11px;font-weight:700;color:#8A6D2F;
   background:#FEF3C7;border-radius:999px;padding:3px 8px}
 body.sh-ui .sh-unit.soon .sh-sum{opacity:.72;cursor:default}
 body.dk.sh-ui .sh-soon,body.dark-mode.sh-ui .sh-soon{background:rgba(226,184,87,.16);color:#E2B857}
