@@ -215,5 +215,7 @@ body.dark-mode .course-drawer .course-tag{color:#b9c4d2}
 body.dark-mode .course-drawer .media-sec{color:#d9b45c}
 
 /* one-colour inline icons: the emoji they replace showed as empty boxes */
-.course-drawer svg.ic,.video-sheet svg.ic,.drama-sheet svg.ic,.plan-sheet svg.ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}
-.course-drawer .section-label svg.ic{width:16px;height:16px;stroke-width:1.8}
+.course-drawer svg.ic,.video-sheet svg.ic,.drama-sheet svg.ic,.plan-sheet svg.ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#A98A48;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}
+.course-drawer .section-label svg.ic{width:16px;height:16px;stroke:#96793E;stroke-width:1.6}
+body.dark-mode .course-drawer svg.ic,body.dark-mode .video-sheet svg.ic,body.dark-mode .drama-sheet svg.ic,body.dark-mode .plan-sheet svg.ic{stroke:#D8B96A}
+body.dark-mode .course-drawer .section-label svg.ic{stroke:#E0C078}
