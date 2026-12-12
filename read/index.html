@@ -526,13 +526,13 @@ function bootCloud(){
     console.log(err);
     var off=(typeof navigator!=="undefined"&&navigator.onLine===false);
     fail(off? "مفيش نت دلوقتي. الكتاب هيفتح أول ما الشبكة ترجع."
-            : "مش لاقي الكتاب ده. ارجع للرفوف واختار كتاب تاني.");
+            : "الرابط مش صح — الكتاب مش موجود. ارجع للرفوف واختار كتاب تاني.");
   });
 }
 
 function bootLocal(){
   get(id).then(function(b){
-    if(!b){ fail("الكتاب مش موجود على الجهاز. ارجع للرفوف واختاره من هناك."); return; }
+    if(!b){ fail("الرابط مش صح — الكتاب مش موجود. ارجع للرفوف واختاره من هناك."); return; }
     book=b;
     $("title").textContent=b.title||"كتاب";
     total=(b.pages&&b.pages.length)||1;

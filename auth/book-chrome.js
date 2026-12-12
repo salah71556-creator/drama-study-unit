@@ -51,11 +51,19 @@
     'body.dark-mode .chapter-banner{border-bottom-color:#8A6D2F !important}',
     /* الفهرس: قائمة بعرض الشاشة تحت الشريط، مش 265px تطلع بره 320 */
     '#tocMenu{position:fixed !important;inset-inline-start:12px !important;inset-inline-end:12px !important;top:56px !important;width:auto !important;max-width:none !important;min-width:0 !important}',
+    /* الفهرس: لازم يبقى بعرض الشاشة ناقص 12 من كل ناحية، ومفيش قاعدة تانية تكسره */
+    '#tocMenu,#tocMenu.open,.dropdown-menu#tocMenu{left:12px !important;right:12px !important;width:auto !important;' +
+      'max-width:none !important;min-width:0 !important;display:block !important;box-sizing:border-box !important}',
     /* كل هدف لمس في الكتاب ≥ 44×44 من غير ما المقاس الظاهر يكبر */
     '.top-bar button,.top-bar a,.font-btn,.theme-btn,.toolbar button{min-width:44px !important;min-height:44px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important}',
     /* شريط الكتاب الداخلي بيتشال لما الكتاب يبقى جوه شاشة المادة: فوقه بار
        موحّد وكبسولة أدوات، وشريطه بيزيد عن 320 فبيتقص */
     'header.top-bar{display:none !important}',
+    /* كل هدف لمس 44 من غير ما الشكل يكبر: منطقة اللمس شفافة حوالين الأيقونة */
+    '.font-btn,.theme-btn,.toolbar button,.sheet .hd button,.dropdown-menu button{min-width:44px !important;min-height:44px !important}',
+    /* بنك الأسئلة بيحط ٢٢ ألف عنصر في الصفحة: المتصفح بيتخطى تخطيط ورسم أي
+       سؤال بره الشاشة، فالصفحة بتفتح وبتتسكرول من غير ما تتعلّق */
+    '.q-card,.q-block,.q-item,[id^="q"] .q-question-area,.q-exam-header~*{content-visibility:auto;contain-intrinsic-size:180px}',
     'body{padding-top:0 !important}',
     '#wrap,#bookWrap,#bookViewport{padding-top:0 !important;margin-top:0 !important}',
     /* لو حد فتح ملف الكتاب لوحده (مش جوه شاشة المادة): البار بيبقى موجود،

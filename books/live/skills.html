@@ -5729,9 +5729,38 @@
     }
     saveState();
 
-    bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
-    enhanceEnglishBlocks();
-    fixRanges(bookPage);
+    /* بنك الأسئلة ممكن يوصل ٢٢ ألف عنصر: بنحط الجزء الأول اللي الطالب شايفه
+       فورًا، والباقي بيتضاف على دفعات في وقت الفراغ، فالضغط على «الأسئلة»
+       مابيجمّدش الصفحة. لو أي حاجة فشلت، بنرجع للطريقة القديمة زي ما هي. */
+    (function paintQuestions(html) {
+      try {
+        bookPage.innerHTML = "";
+        var tpl = document.createElement("template");
+        tpl.innerHTML = html;
+        var kids = [].slice.call(tpl.content.childNodes);
+        if (!kids.length) throw new Error("empty");
+        var i = 0;
+        function chunk(n) {
+          var end = Math.min(kids.length, i + n);
+          var frag = document.createDocumentFragment();
+          for (; i < end; i++) frag.appendChild(kids[i]);
+          bookPage.appendChild(frag);
+          if (i < kids.length) {
+            var next = function () { chunk(24); };
+            if (window.requestIdleCallback) window.requestIdleCallback(next, { timeout: 400 });
+            else setTimeout(next, 50);
+          } else {
+            try { fixRanges(bookPage); updateActiveIndicators(); syncHideAnswersUI(); } catch (e) {}
+          }
+        }
+        chunk(12);
+        try { enhanceEnglishBlocks(); fixRanges(bookPage); } catch (e) {}
+      } catch (e) {
+        bookPage.innerHTML = state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML;
+        enhanceEnglishBlocks();
+        fixRanges(bookPage);
+      }
+    })(state.qHighlights ? state.qHighlights : UNIFIED_QUESTIONS_HTML);
     updateActiveIndicators();
     syncHideAnswersUI();
     animateFlip("next");

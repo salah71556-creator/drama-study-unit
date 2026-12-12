@@ -233,3 +233,9 @@ body.dk.sh-ui .sh-soon,body.dark-mode.sh-ui .sh-soon{background:rgba(226,184,87,
 .sh-dlall-b:disabled{opacity:.75}
 .sh-dlall-n{font-size:12px;color:#525866;text-align:center;min-height:16px}
 body.dk .sh-dlall-b,body.dark-mode .sh-dlall-b{background:#182332;border-color:#2A394E;color:#eae4d7}
+
+/* أهداف اللمس: 44 كحد أدنى من غير تكبير الشكل */
+body.sh-ui .sh-back{width:44px;height:44px;flex-basis:44px}
+body.sh-ui .sh-dock-b{min-width:44px;min-height:44px}
+#courseDrawer .drama-close,#courseDrawer .drawer-close{min-width:44px;min-height:44px;width:44px;height:44px}
+#siteFooter a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}

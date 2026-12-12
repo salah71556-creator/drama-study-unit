@@ -74,14 +74,14 @@
         { title: '📚 مقرر الاستماع والتحدث (المعتمد)', rows: [
           { label: '🎧 📌 خريطة المقرر (حد المقرر: نهاية Have to (PDF ', arrow: true, page: 0 },
           { label: '🎧 مدخل إلى الاستماع والتحدث (Introduction)', arrow: true, page: 1 },
-          { label: '🎧 الوحدة الأولى: التحيات (Unit One: Greetings)', arrow: true, page: 7 },
+          { label: '🎧 الوحدة 1: التحيات (Unit One: Greetings)', arrow: true, page: 7 },
           { label: '🎧 ⚠️ الجزء الناقص (ملف 2 — ص 19–21)', arrow: true, page: 8 },
-          { label: '🎧 الوحدة الأولى: تابع المجاملات والتدريبات (pp. ', arrow: true, page: 9 },
-          { label: '🎧 الوحدة الثانية: الشكر والأسف والاعتذار والردود', arrow: true, page: 14 },
+          { label: '🎧 الوحدة 1: تابع المجاملات والتدريبات (pp. ', arrow: true, page: 9 },
+          { label: '🎧 الوحدة 2: الشكر والأسف والاعتذار والردود', arrow: true, page: 14 },
           { label: '🎧 أولاً: التعبير عن الشكر والامتنان (Gratitude ·', arrow: true, page: 19 },
           { label: '🎧 ثانيًا: الندم والاعتذار والرد عليها (Apologizi', arrow: true, page: 22 },
-          { label: '🎧 نهاية الوحدة الثانية (Unit Two Closing · pp. 4', arrow: true, page: 29 },
-          { label: '🎧 الوحدة الثالثة: تقديم الطلبات وطلب المساعدة (U', arrow: true, page: 31 },
+          { label: '🎧 نهاية الوحدة 2 (Unit Two Closing · pp. 4', arrow: true, page: 29 },
+          { label: '🎧 الوحدة 3: تقديم الطلبات وطلب المساعدة (U', arrow: true, page: 31 },
           { label: '🎧 أولاً: طلب المساعدة (Asking for Help — ص 53–55', arrow: true, page: 39 },
           { label: '🎧 ثانياً: إعطاء النصيحة (Giving Advice — ص 56–61', arrow: true, page: 42 },
           { label: '🎧 ثالثاً: مسرد المصطلحات (Glossary — ص 62)', arrow: true, page: 46 },
@@ -95,8 +95,8 @@
           { label: '🎧 المحادثة: نصيحة لصديق (Conversation)', arrow: true, page: 71 },
           { label: '🎧 طوّر محادثتك (Improving your conversation)', arrow: true, page: 73 },
           { label: '🎧 المراجعة النهائية (Review)', arrow: true, page: 80 },
-          { label: '🎧 الوحدة الثامنة: التعبير عن الشك وعدم اليقين (C', arrow: true, page: 81 },
-          { label: '🎧 الوحدة التاسعة: الحديث عن أحداث المستقبل (Chap', arrow: true, page: 87 }
+          { label: '🎧 الوحدة 8: التعبير عن الشك وعدم اليقين (C', arrow: true, page: 81 },
+          { label: '🎧 الوحدة 9: الحديث عن أحداث المستقبل (Chap', arrow: true, page: 87 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
           { label: '❓ بنك الأسئلة الشامل', click: 'questionsBtn' }
