@@ -12,6 +12,16 @@
   function goToBookshelves() { location.href = shelfUrl(); }
   window.goToBookshelves = goToBookshelves;
 
+  /* داخل شاشة المادة الكتاب بيعيش في إطار، والبار فوقه هو اللي بيحمل العدّاد:
+     عدّاد الإطار الداخلي بيتشال عشان مايبقاش فيه رقمين على نفس الشاشة. */
+  try {
+    if (window.top !== window.self) {
+      var embedded = document.createElement('style');
+      embedded.textContent = '.bk-pager,.pg-nav{display:none !important}';
+      document.head.appendChild(embedded);
+    }
+  } catch (e) {}
+
   /* ── the book page's own header block: type only, no markup touched ──────
      The four elements the reviewer named, mapped to the classes the book files
      really use: .syllabus-badge-bar (the green box), .spb-main (its badge),

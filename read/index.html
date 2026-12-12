@@ -21,10 +21,10 @@ header{position:fixed;top:0;left:0;right:0;height:56px;background:#F5EFE3;color:
 header .back{width:44px;height:44px;flex:0 0 44px;background:none;border:0;border-radius:12px;color:#18243A;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 header .back svg{width:24px;height:24px;display:block}
 header .back:active{background:rgba(19,34,56,.08)}
-header .hmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 4px}
+header .hmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 4px;transform:translateX(-10px)}
 header .tt{max-width:100%;color:#18243A;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header .sub{margin-top:2px;color:#525866;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-header .pg{flex:0 0 64px;width:64px;height:32px;border-radius:16px;border:0;background:#EDE5D4;color:#18243A;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;direction:ltr}
+header .pg{flex:0 0 64px;width:64px;height:44px;border-radius:22px;border:0;background:#EDE5D4;color:#18243A;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;direction:ltr}
 header .pg:active{background:#E2D8C4}
 @media (prefers-color-scheme:dark){
   header{background:#141E2B;color:#eae4d7;border-bottom-color:rgba(201,162,39,.4)}
@@ -113,7 +113,7 @@ body.focus #wrap{top:0;bottom:0}
 <body>
 <header>
   <button class="back" id="back" type="button" aria-label="رجوع للمواد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <span class="hmid"><span class="tt" id="title">كتاب</span><span class="sub" id="sub">شرح · — صفحة</span></span>
+  <span class="hmid"><span class="tt" id="title">كتاب</span></span>
   <button class="pg" id="pg" type="button" aria-label="روح لصفحة">— / —</button>
 </header>
 <div class="prog"><i id="progBar"></i></div>
@@ -280,13 +280,6 @@ function bar(){
   $("pg").textContent = total ? (idx+1)+" / "+total : "— / —";
   var pc=total? Math.round((idx+1)/total*100) : 0;
   var pb=$("progBar"); if(pb) pb.style.width=pc+"%";
-}
-/* «شرح · 130 صفحة» is the explanation's own page count and never enters the
-   counter. The shelf API does not send it yet, so the line stays away until it does. */
-function notesLine(){
-  var n=(book&&(book.explain||book.notes||book.explainPages))||null;
-  var el=$("sub"); if(!el) return;
-  if(n){ el.textContent="شرح · "+n+" صفحة"; el.hidden=false; } else { el.hidden=true; }
 }
 function level(){ $("lv").textContent=Math.round(z*100)+"%"; }
 
@@ -510,12 +503,12 @@ function bootCloud(){
   var meta=cachedBook(id);
   if(meta && meta.title) $("title").textContent=meta.title;
   if(meta && meta.pages) total=meta.pages;
-  if(meta) notesLine();
+  if(meta)
   if(!meta){                                   /* first time on this device: ask the shelf */
     fetch(API+"/books",{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
       var list=(j&&j.books)||[];
       for(var i=0;i<list.length;i++){
-        if(list[i].id===id){ jset("shelf_books_cache",list); if(list[i].title) $("title").textContent=list[i].title; book=list[i]; notesLine(); bar(); return; }
+        if(list[i].id===id){ jset("shelf_books_cache",list); if(list[i].title) $("title").textContent=list[i].title; book=list[i]; bar(); return; }
       }
     }).catch(function(){});
   }
@@ -528,7 +521,7 @@ function bootCloud(){
     pdf=doc; total=doc.numPages;
     idx=Math.max(0,Math.min(idx,total-1));
     cv.hidden=false; $("zoom").hidden=false;
-    bar(); level(); notesLine(); draw(); save(); hintOnce();
+    bar(); level(); draw(); save(); hintOnce();
   }).catch(function(err){
     console.log(err);
     var off=(typeof navigator!=="undefined"&&navigator.onLine===false);
@@ -544,7 +537,7 @@ function bootLocal(){
     $("title").textContent=b.title||"كتاب";
     total=(b.pages&&b.pages.length)||1;
     idx=Math.min(b.pageIndex||0,total-1);
-    done(); showText(); notesLine(); hintOnce(); save();
+    done(); showText(); hintOnce(); save();
   }).catch(function(){ fail("حصلت مشكلة في الفتح. جرّب تفتح الكتاب تاني."); });
 }
 

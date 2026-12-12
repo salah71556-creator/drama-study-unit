@@ -2944,8 +2944,8 @@
     }
   }
 
-  /* the extras come in the background after the first page is readable */
-  setTimeout(function () { loadExtras(); }, 1500);
+  /* the extras (1.2 MB) load only when a view actually needs them:
+     openQuestionsView and openQuizzesView already ask for them. */
 
   pageSelect.addEventListener("change", () => {
     if (state.view === "questions") {

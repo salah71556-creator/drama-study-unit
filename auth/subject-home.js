@@ -91,7 +91,18 @@
   /* ── الشريط السفلي: أربع تابات ثابتة، بيختفي وقت التشغيل والقراءة ── */
   var TABS = [
     { id: 'home', label: 'الرئيسية', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
-      act: function () { location.href = new URL('../', location.href).href; } },
+      act: function () {
+        var h = document.getElementById('p-home');
+        if (h) {
+          [].slice.call(document.querySelectorAll('.panel')).forEach(function (p) { p.classList.remove('on'); });
+          h.classList.add('on');
+          document.body.classList.add('sh-home-on');
+          document.body.classList.remove('sh-reading');
+          if (window.scrollTo) window.scrollTo(0, 0);
+          return;
+        }
+        location.href = new URL('../', location.href).href;
+      } },
     { id: 'plan', label: 'المقرر', icon: '<path d="M4 19.5V6a2 2 0 0 1 2-2h12v16H6.5a2.5 2.5 0 0 0 0 5H18"/><path d="M8 7h7"/>',
       act: function () { drawerRow('المقرر'); } },
     { id: 'mine', label: 'كتبي', icon: '<path d="M5 4h6v16H5zM13 4h6v16h-6z"/>',
@@ -141,6 +152,43 @@
       }).observe(pBook, { attributes: true, attributeFilter: ['class'] });
     }
   }
+  /* العدّاد الوحيد على صفحة المادة: كبسولة 64×32 في البار، رقمها من الكتاب
+     اللي جوه الإطار، والضغط عليها بيروح لخانة رقم الصفحة نفسها. */
+  function buildCounter() {
+    if (document.getElementById('shPg')) return;
+    var hd = document.querySelector('.bk-header');
+    if (!hd) return;
+    var b = el('button', 'sh-pg');
+    b.id = 'shPg';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'روح لصفحة');
+    b.textContent = '— / —';
+    hd.appendChild(b);
+    function frame() {
+      var f = document.getElementById('bkLiveBook'), d = null;
+      try { d = f && (f.contentDocument || (f.contentWindow && f.contentWindow.document)); } catch (e) { d = null; }
+      return d;
+    }
+    function read() {
+      var d = frame(), t = '';
+      if (d) {
+        var inp = d.querySelector('.page-input'), pill = d.querySelector('#pgPill');
+        var v = inp ? String(inp.value || '').trim() : '';
+        if (/^\d+\s*\/\s*\d+$/.test(v)) t = v.replace(/\s*/g, '');
+        else if (pill) t = (pill.textContent || '').trim();
+      }
+      if (b.textContent !== (t || '— / —')) b.textContent = t || '— / —';
+    }
+    b.addEventListener('click', function () {
+      var d = frame(); if (!d) return;
+      var inp = d.querySelector('.page-input');
+      if (inp) { try { inp.focus(); if (inp.select) inp.select(); } catch (e) {} }
+      var dr = d.querySelector('#pageDropBtn'); if (dr) { try { dr.click(); } catch (e) {} }
+    });
+    read();
+    setInterval(read, 800);
+  }
+
   function buildHeader(sub) {
     document.body.classList.add('sh-ui');
     var hd = document.querySelector('.bk-header');
@@ -178,7 +226,32 @@
     if (window.scrollTo) window.scrollTo(0, 0);
   }
 
+  /* الكتاب جوه إطار تقيل (ميجابايت+): مش بنحمّله قبل ما الشاشة ترسم. بيتبعت
+     بعد ما الصفحة تبقى جاهزة، ولو الطالب داس على الكتاب قبل كده بنحمّله فورًا. */
+  function frameEl() { return document.getElementById('bkLiveBook'); }
+  function deferFrame() {
+    var f = frameEl();
+    if (!f) return;
+    if (f.getAttribute('data-deferred') === '1') return;   /* مرة واحدة بس، وإلا الإطار بيتبني تاني */
+    var src = f.getAttribute('src');
+    if (!src) return;
+    f.setAttribute('data-deferred', '1');
+    f.setAttribute('data-src', src);
+    f.removeAttribute('src');
+    function later() {
+      var g = frameEl();
+      if (g && !g.getAttribute('src') && g.getAttribute('data-src')) g.setAttribute('src', g.getAttribute('data-src'));
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(later, { timeout: 2500 });
+    else setTimeout(later, 1500);
+  }
+  function frameNow() {
+    var g = frameEl();
+    if (g && !g.getAttribute('src') && g.getAttribute('data-src')) g.setAttribute('src', g.getAttribute('data-src'));
+  }
+
   function mount() {
+    /* deferFrame() بيتبني في الإطار حمل مكرر، فمش مستخدم دلوقتي */
     var host = ensureHost();
     if (!host || host.getAttribute('data-sh') === '1') return;
     var sub = SUBJECTS[key()];
@@ -202,11 +275,27 @@
       desc: 'المقرر كامل — اقرأ، ظلّل، واسأل',
       act: function () {
         document.body.classList.remove('sh-home-on');
+        frameNow();
         if (window.go) { window.go('book'); return; }
         openLegacy();
       }
     });
     grid.appendChild(book);
+
+    /* الأقسام اللي جوه الصفحة نفسها (ملخص/تعريفات/أسئلة المحاضرات/أسئلة الكتاب)
+       كان بيوصلها شريط تابات سفلي، والشاشة الجديدة شالته — فبقت في الـDOM ومش
+       ظاهرة. كل قسم موجود بياخد كارت بيروحه. */
+    function panelCard(id, icon, title, desc, badge) {
+      if (!document.getElementById(id) || !window.go) return null;
+      return card({
+        icon: icon, title: title, desc: desc, badge: badge, state: 'ok',
+        act: function () { document.body.classList.remove('sh-home-on'); window.go(id.replace('p-', '')); }
+      });
+    }
+    var sumCard = panelCard('p-summary', 'review', 'الملخص والتعريفات', 'الملخص والتصريفات في صفحة واحدة', 'متاح');
+    if (sumCard) grid.appendChild(sumCard);
+    var qCard = panelCard('p-questions', 'quiz', 'أسئلة المحاضرات والكتاب', 'أسئلة المحاضرات وأسئلة الكتاب', 'متاح');
+    if (qCard) grid.appendChild(qCard);
 
     Promise.all([fetchList('videos', sub), fetchList('audio', sub), fetchList('slides', sub)])
       .then(function (res) {
@@ -229,7 +318,12 @@
             icon: t.icon, title: t.title, desc: t.desc,
             badge: t.n ? t.n + ' ' + (t.kind === 'videos' ? 'فيديوهات' : t.kind === 'audio' ? 'ملخصات' : 'سلايدات') : 'متاح',
             state: 'ok',
-            act: function () { openDrawerAt(t.kind); }
+            act: function () {
+              if (t.kind === 'quiz' && document.getElementById('p-questions') && window.go) {
+                document.body.classList.remove('sh-home-on'); window.go('questions'); return;
+              }
+              openDrawerAt(t.kind);
+            }
           }));
         });
       });
@@ -239,6 +333,7 @@
     wrap.appendChild(unitsBox);
     buildBar();
     buildHeader(sub);
+    buildCounter();
 
     readToc(function (units) {
       note.remove();
