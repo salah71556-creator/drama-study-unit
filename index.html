@@ -22,7 +22,7 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .bar{position:sticky;top:0;z-index:20;background:var(--nv);color:#f7f3ea;display:flex;align-items:center;gap:6px;height:56px;padding:0 6px 0 4px;box-shadow:0 2px 10px rgba(19,34,56,.25)}
 .bar button{background:none;border:0;color:#f7f3ea;font:inherit;display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0;border-radius:12px;cursor:pointer}
 .bar button:active{background:rgba(255,255,255,.10)}
-.bar .ttl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;color:#f7f3ea;font:800 1.02em inherit;height:44px;padding:0 6px;border-radius:12px;cursor:pointer}
+.bar .ttl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;color:#f7f3ea;font-family:inherit;font-weight:800;font-size:1.02em;height:44px;padding:0 6px;border-radius:12px;cursor:pointer}
 .bar .ttl .cv{opacity:.75;font-size:.8em;margin-top:2px}
 .bar .ttl .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ico{width:21px;height:21px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -38,11 +38,11 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .cover .in{position:absolute;inset:0;display:flex;flex-direction:column;padding:7px 6px 26px 5px}
 .cover .k{font:800 8px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.10em;opacity:.72;text-transform:uppercase}
 .cover .t{flex:1;display:flex;align-items:center;font-weight:800;font-size:.86em;line-height:1.22;margin:3px 0 0}
-.cover .d{font-size:.56em;opacity:.78;line-height:1.3}
+.cover .d{font-size:.64em;opacity:.86;line-height:1.32}
 .cover .spine{position:absolute;top:0;bottom:0;right:0;width:4px;background:rgba(0,0,0,.22)}
 .cover .rule{height:2px;width:22px;background:currentColor;opacity:.55;margin:5px 0 0}
 .badge{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);min-width:34px;padding:2px 6px 3px;border-radius:999px;background:rgba(12,18,28,.86);color:#fff;font:800 10px/1.35 "Segoe UI",system-ui,sans-serif;text-align:center;letter-spacing:.02em;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.badge.zero{background:rgba(12,18,28,.42)}
+.badge.zero{background:rgba(12,18,28,.78)}
 
 /* cover palettes, all inside navy / cream / gold */
 .c1{background:linear-gradient(160deg,#1a2c46,#132238);color:#f7f3ea}
@@ -90,6 +90,8 @@ body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-appl
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fbf7ef;border-radius:18px 18px 0 0;padding:10px 14px 22px;transform:translateY(102%);transition:transform .22s;max-height:74vh;overflow:auto}
 .sheet.on{transform:translateY(0)}
 .sheet h2{margin:6px 0 10px;font-size:.86em;color:var(--mu);font-weight:800}
+.sheet-x{position:absolute;top:10px;inset-inline-start:12px;width:40px;height:40px;border:0;border-radius:12px;background:#f2ece0;color:#132238;font:800 14px/1 inherit;cursor:pointer}
+.sheet{position:relative}
 .sheet .opt{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--bd);padding:14px 4px;font:inherit;font-weight:700;color:var(--tx);text-align:right;cursor:pointer}
 .sheet .opt:last-child{border-bottom:0}
 .sheet .opt .cnt{margin-inline-start:auto;color:var(--mu);font-size:.8em;font-weight:700}
@@ -189,7 +191,7 @@ function pct(s){
   var done=0;
   if(s.mode==="phonetics"){
     if(p.pagesRead && p.pagesRead.length) done=p.pagesRead.length;
-    else if(typeof p.page==="number" && p.page>0) done=1; /* a bookmark is one page, not a count */
+    else if(typeof p.page==="number" && p.page>0) done=Math.max(1,p.page); /* a bookmark is the page it stopped on */
     if(p.examProgress && typeof p.examProgress==="object"){
       var keys=Object.keys(p.examProgress);
       if(keys.length){ var solved=0; for(var i=0;i<keys.length;i++){ if(p.examProgress[keys[i]]===true||p.examProgress[keys[i]]==="solved") solved++; } if(solved>done) done=solved; }
@@ -286,6 +288,10 @@ function render(){
   var grid=document.getElementById("grid"), hint=document.getElementById("hint");
   grid.innerHTML="";
   var subs=SUBS.slice();
+  var lastId=null; try{ lastId=localStorage.getItem(LS_LAST); }catch(e){}
+  if(state.sort==="recent" && lastId){
+    subs.sort(function(a,b){ return (b.id===lastId?1:0)-(a.id===lastId?1:0); });
+  }
   if(state.sort==="name") subs.sort(function(a,b){return a.n.localeCompare(b.n,"ar");});
   if(state.sort==="progress") subs.sort(function(a,b){return (pct(b)||0)-(pct(a)||0);});
   var mine=imported().slice();
@@ -316,7 +322,9 @@ function render(){
       });
     }
   }
-  hint.textContent = state.shelf==="mine" ? "الكتب دي على جهازك. تفتح وتتقرا من غير نت." : "المقرر كامل — مذاكرة تفاعلية";
+  hint.textContent = state.shelf==="mine"
+    ? (mine.length ? "الكتب اللي رفعتها — بتفتح على أي جهاز." : "مفيش كتب لسه. اضغط «ضيف كتاب» وارفع أول كتاب.")
+    : "المقرر كامل — مذاكرة تفاعلية";
   document.getElementById("shelfName").textContent = state.shelf==="all" ? "كل الكتب" : (state.shelf==="mine" ? "كتبي" : "المنهج");
 }
 
@@ -325,6 +333,8 @@ function setFab(){
   var last=null; try{ last=localStorage.getItem(LS_LAST); }catch(e){}
   var target=null;
   for(var i=0;i<SUBS.length;i++){ if(SUBS[i].id===last && SUBS[i].open) target=SUBS[i]; }
+  if(state.shelf==="mine" && imported().length){ document.getElementById("fab").style.display="none"; return; }
+  document.getElementById("fab").style.display="";
   if(!target){ var best=-1; SUBS.forEach(function(s){ if(!s.open)return; var p=pct(s)||0; if(p>best){best=p;target=s;} }); }
   if(!target) target=SUBS[0];
   document.getElementById("fab").href=target.href;
@@ -334,10 +344,21 @@ function setFab(){
 var scrim=document.getElementById("scrim"), sheet=document.getElementById("sheet");
 function openSheet(title,build){
   document.getElementById("sheetTitle").textContent=title;
+  var x=document.getElementById("sheetClose");
+  if(!x){
+    x=el("button","sheet-x","\u2715"); x.id="sheetClose"; x.type="button";
+    x.setAttribute("aria-label","\u0625\u063a\u0644\u0627\u0642");
+    x.addEventListener("click",closeSheet,false);
+    var hd=document.getElementById("sheetTitle").parentNode;
+    if(hd) hd.appendChild(x);
+  }
   var body=document.getElementById("sheetBody"); body.innerHTML=""; build(body);
   scrim.classList.add("on"); sheet.classList.add("on");
 }
 function closeSheet(){ scrim.classList.remove("on"); sheet.classList.remove("on"); }
+/* back closes an open sheet instead of leaving the shelf */
+window.addEventListener("popstate",function(){ if(sheet.classList.contains("on")){ closeSheet(); history.pushState(null,"",location.href); } },false);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeSheet(); },false);
 scrim.addEventListener("click",closeSheet,false);
 
 document.getElementById("shelfBtn").addEventListener("click",function(){
@@ -384,7 +405,13 @@ document.getElementById("searchBtn").addEventListener("click",function(){
       var q=(inp.value||"").trim();
       if(!q){ out.textContent=""; return; }
       var hits=SUBS.filter(function(s){ return s.n.indexOf(q)>-1 || s.d.indexOf(q)>-1; });
-      out.textContent = hits.length? hits.map(function(s){return s.n;}).join(" · ") : "مفيش نتيجة في المنهج.";
+      out.innerHTML="";
+      if(!hits.length){ out.textContent="مفيش نتيجة في المنهج."; return; }
+      hits.forEach(function(s){
+        var a=el("a","hit",s.n+(s.d?" — "+s.d:""));
+        a.href=s.href; a.style.cssText="display:block;padding:12px 4px;border-bottom:1px solid #e6ddcb;color:#132238;text-decoration:none;font-weight:800";
+        out.appendChild(a);
+      });
     }
     inp.addEventListener("input",run,false);
     setTimeout(function(){ try{inp.focus();}catch(e){} },260);
