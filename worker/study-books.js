@@ -1,0 +1,432 @@
+/* study-books: the shelf list, and the book and video files themselves.
+
+   The files used to live in Workers KV. KV allows 1,000 writes a day for the
+   whole Cloudflare account, and this account shares that budget with the
+   assistant's rate counter, so a busy upload day could stop the shelf from
+   taking anything new. Every file is now a plain file in the site's own repo:
+
+     books/files/<id>.pdf     the book
+     books/files/<id>.jpg     its cover
+     videos/files/<id>.mp4    a video
+
+   Reading them costs no KV operation and has no daily cap. KV keeps only the
+   small shelf list, plus a copy of each file for the first hour after it is
+   uploaded, because Pages needs about a minute to publish a new commit.
+
+   GET    /                    health
+   GET    /books               shelf list, ?subject=<name> filters it
+   POST   /books               multipart: file, title, pages, cover, subject
+   GET    /books/<id>          the PDF
+   GET    /books/<id>/cover    the cover jpeg
+   DELETE /books/<id>
+   GET    /videos              video list, ?subject=<name> filters it
+   POST   /videos              multipart: file, subject, title, section, duration
+   GET    /videos/<id>         the mp4, byte ranges passed through
+   POST   /tmp/<key>?n=<i>     a scratch part, for a file too big for one request
+   GET    /tmp/<key>?parts=<n> the scratch parts joined
+   DELETE /tmp/<key>?parts=<n>
+*/
+
+const SITE = "salah71556-creator.github.io";
+const PAGES = "https://salah71556-creator.github.io/drama-study-unit";
+const GH_REPO = "salah71556-creator/drama-study-unit";
+const GH_BRANCH = "main";
+
+const MAX_BYTES = 24 * 1024 * 1024;      /* the site refuses anything larger */
+const GIT_MAX = 16 * 1024 * 1024;        /* larger than this, KV keeps the only copy */
+const STAGE_TTL = 3600;                  /* how long a fresh upload waits in KV for Pages */
+const MAX_COVER = 400 * 1024;
+const MAX_BOOKS = 60;
+const MAX_VIDEO = 20 * 1024 * 1024;
+const MAX_VIDEOS = 200;
+const UPLOADS_PER_DAY = 25;
+
+function corsHeaders(origin) {
+  const h = {
+    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Range",
+    "Access-Control-Expose-Headers": "Content-Length,Content-Range,Accept-Ranges",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+  };
+  if (origin && (origin === "https://" + SITE || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin))) {
+    h["Access-Control-Allow-Origin"] = origin;
+  }
+  return h;
+}
+
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status: status || 200,
+    headers: Object.assign({
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    }, corsHeaders(origin)),
+  });
+}
+
+function clean(v, max) {
+  return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max || 120);
+}
+
+function newId() {
+  const a = new Uint8Array(10);
+  crypto.getRandomValues(a);
+  return Array.from(a).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function readIndex(env, key) {
+  const v = await env.BOOKS.get(key || "index", "json");
+  return Array.isArray(v) ? v : [];
+}
+
+async function writeIndex(env, list, key) {
+  await env.BOOKS.put(key || "index", JSON.stringify(list));
+}
+
+/* base64 in chunks: a 16 MB file would overflow the stack in one fromCharCode */
+function toBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(bin);
+}
+
+/* Put one file in the repo. Books get a random id, so a name never collides and
+   the contents API creates the commit without asking for an existing sha. */
+async function commitFile(env, path, bytes, note) {
+  if (!env.GH_TOKEN || !bytes || !bytes.byteLength) return false;
+  const body = JSON.stringify({
+    message: "shelf: " + (note || path),
+    content: toBase64(bytes),
+    branch: GH_BRANCH,
+  });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + path, {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + env.GH_TOKEN,
+          Accept: "application/vnd.github+json",
+          "User-Agent": "study-books-worker",
+          "Content-Type": "application/json",
+        },
+        body,
+      });
+      if (r.ok) return true;
+      if (r.status === 409) continue;          /* another commit landed first: try again */
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+  return false;
+}
+
+async function removeFile(env, path, note) {
+  if (!env.GH_TOKEN) return false;
+  const base = "https://api.github.com/repos/" + GH_REPO + "/contents/" + path;
+  const headers = {
+    Authorization: "Bearer " + env.GH_TOKEN,
+    Accept: "application/vnd.github+json",
+    "User-Agent": "study-books-worker",
+  };
+  try {
+    const got = await fetch(base + "?ref=" + GH_BRANCH, { headers });
+    if (!got.ok) return false;
+    const meta = await got.json();
+    const r = await fetch(base, {
+      method: "DELETE",
+      headers: Object.assign({ "Content-Type": "application/json" }, headers),
+      body: JSON.stringify({ message: "shelf: remove " + (note || path), sha: meta.sha, branch: GH_BRANCH }),
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* The repo is the source of the bytes; KV is only the first-hour copy of a
+   fresh upload. If Pages does not have the file, fall back to KV. */
+async function serveFile(env, request, origin, kind, id) {
+  const spec = kind === "c"
+    ? { path: "/books/files/" + id + ".jpg", type: "image/jpeg", kv: "c:" + id }
+    : kind === "v"
+      ? { path: "/videos/files/" + id + ".mp4", type: "video/mp4", kv: "v:" + id }
+      : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
+
+  const range = request.headers.get("Range");
+  let up = null;
+  try {
+    up = await fetch(PAGES + spec.path, {
+      headers: range ? { Range: range } : {},
+      cf: { cacheEverything: true, cacheTtl: 86400 },
+    });
+  } catch (e) {
+    up = null;
+  }
+
+  if (up && (up.status === 200 || up.status === 206)) {
+    const h = new Headers(corsHeaders(origin));
+    h.set("Content-Type", spec.type);
+    h.set("Accept-Ranges", "bytes");
+    h.set("Cache-Control", "public, max-age=604800");
+    ["Content-Length", "Content-Range", "ETag", "Last-Modified"].forEach((k) => {
+      const v = up.headers.get(k);
+      if (v) h.set(k, v);
+    });
+    if (kind === "b" && !range) h.set("Content-Disposition", 'inline; filename="book.pdf"');
+    return new Response(up.body, { status: up.status, headers: h });
+  }
+
+  const got = await env.BOOKS.getWithMetadata(spec.kv, "arrayBuffer");
+  if (!got || !got.value) return json({ ok: false, error: "not_found" }, 404, origin);
+  if (kind === "v") return videoResponse(got.value, request, origin);
+  return new Response(got.value, {
+    status: 200,
+    headers: Object.assign({
+      "Content-Type": spec.type,
+      "Cache-Control": "private, max-age=3600",
+      "Accept-Ranges": "none",
+    }, corsHeaders(origin)),
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+
+    try {
+      if (path === "/" && request.method === "GET") {
+        return json({ ok: true, service: "study-books", storage: "github-pages" }, 200, origin);
+      }
+
+      if (path === "/books" && request.method === "GET") {
+        const list = await readIndex(env);
+        const subject = (url.searchParams.get("subject") || "").slice(0, 40);
+        return json({ ok: true, books: subject ? list.filter((b) => b.subject === subject) : list }, 200, origin);
+      }
+
+      if (path === "/books" && request.method === "POST") {
+        return await upload(request, env, origin);
+      }
+
+      if (path === "/videos" && request.method === "GET") {
+        const subject = (url.searchParams.get("subject") || "").slice(0, 40);
+        const list = await readIndex(env, "vindex");
+        return json({ ok: true, videos: subject ? list.filter((v) => v.subject === subject) : list }, 200, origin);
+      }
+
+      if (path === "/videos" && request.method === "POST") {
+        return await uploadVideo(request, env, origin);
+      }
+
+      /* a scratch shelf: a big file that cannot come down through the normal
+         path is posted here in parts, collected once, then deleted */
+      const tm = path.match(/^\/tmp\/([a-zA-Z0-9]{6,40})$/);
+      if (tm && request.method === "POST") {
+        const n = Math.max(0, Math.min(999, parseInt(url.searchParams.get("n") || "0", 10) || 0));
+        const buf = await request.arrayBuffer();
+        if (!buf.byteLength || buf.byteLength > 8 * 1024 * 1024) return json({ ok: false, error: "part" }, 413, origin);
+        await env.BOOKS.put("t:" + tm[1] + ":" + String(n).padStart(3, "0"), buf, { expirationTtl: 3600 });
+        return json({ ok: true, n, size: buf.byteLength }, 200, origin);
+      }
+      if (tm && request.method === "GET") {
+        const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
+        const parts = [];
+        for (let i = 0; i < count; i++) {
+          const v = await env.BOOKS.get("t:" + tm[1] + ":" + String(i).padStart(3, "0"), "arrayBuffer");
+          if (v) parts.push(new Uint8Array(v));
+        }
+        if (!parts.length) return json({ ok: false, error: "empty" }, 404, origin);
+        const total = parts.reduce((s, a) => s + a.byteLength, 0);
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const a of parts) { out.set(a, off); off += a.byteLength; }
+        return new Response(out, { status: 200, headers: Object.assign({ "Content-Type": "application/pdf", "Content-Length": String(total) }, corsHeaders(origin)) });
+      }
+      if (tm && request.method === "DELETE") {
+        const count = Math.max(0, Math.min(999, parseInt(url.searchParams.get("parts") || "0", 10) || 0));
+        for (let i = 0; i < count; i++) await env.BOOKS.delete("t:" + tm[1] + ":" + String(i).padStart(3, "0"));
+        return json({ ok: true }, 200, origin);
+      }
+
+      const vm = path.match(/^\/videos\/([a-f0-9]{8,40})$/);
+      if (vm && request.method === "GET") {
+        return await serveFile(env, request, origin, "v", vm[1]);
+      }
+
+      const m = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
+      if (m && request.method === "GET") {
+        return await serveFile(env, request, origin, m[2] ? "c" : "b", m[1]);
+      }
+
+      if (m && request.method === "DELETE") {
+        const id = m[1];
+        await env.BOOKS.delete("b:" + id);
+        await env.BOOKS.delete("c:" + id);
+        const list = await readIndex(env);
+        const left = list.filter((b) => b.id !== id);
+        await writeIndex(env, left);
+        await removeFile(env, "books/files/" + id + ".pdf", id);
+        await removeFile(env, "books/files/" + id + ".jpg", id);
+        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+      }
+
+      return json({ ok: false, error: "not_found" }, 404, origin);
+    } catch (e) {
+      const msg = String(e && e.message || e);
+      /* the free plan's 1,000 KV writes a day are shared with the assistant's rate counter */
+      if (/limit exceeded/i.test(msg)) return json({ ok: false, error: "quota_day" }, 429, origin);
+      return json({ ok: false, error: "server", detail: msg.slice(0, 200) }, 500, origin);
+    }
+  },
+};
+
+async function upload(request, env, origin) {
+  const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
+  const day = new Date().toISOString().slice(0, 10);
+  const rlKey = "rl:" + ip + ":" + day;
+  const used = parseInt((await env.BOOKS.get(rlKey)) || "0", 10) || 0;
+  if (used >= UPLOADS_PER_DAY) {
+    return json({ ok: false, error: "limit_day" }, 429, origin);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch (e) {
+    return json({ ok: false, error: "form" }, 400, origin);
+  }
+
+  const file = form.get("file");
+  if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
+  if (file.size > MAX_BYTES) return json({ ok: false, error: "big", max: MAX_BYTES }, 413, origin);
+  if (file.size < 1000) return json({ ok: false, error: "small" }, 400, origin);
+
+  const list = await readIndex(env);
+  if (list.length >= MAX_BOOKS) return json({ ok: false, error: "shelf_full" }, 507, origin);
+
+  const buf = await file.arrayBuffer();
+  const id = newId();
+  const title = clean(form.get("title"), 120) || "كتاب";
+  const pages = Math.max(0, Math.min(5000, parseInt(form.get("pages") || "0", 10) || 0));
+  const added = Date.now();
+  const subject = clean(form.get("subject"), 40);
+
+  let coverBytes = null;
+  const cover = form.get("cover");
+  if (cover && typeof cover !== "string") {
+    const cv = await cover.arrayBuffer();
+    if (cv.byteLength && cv.byteLength <= MAX_COVER) coverBytes = cv;
+  }
+
+  /* the repo first: that copy is the one every reader gets */
+  const inRepo = buf.byteLength <= GIT_MAX
+    ? await commitFile(env, "books/files/" + id + ".pdf", buf, title)
+    : false;
+  const coverInRepo = inRepo && coverBytes
+    ? await commitFile(env, "books/files/" + id + ".jpg", coverBytes, title)
+    : false;
+
+  /* KV keeps the file only while Pages catches up (an hour); if the repo copy
+     did not go through, KV keeps it for good, exactly as before */
+  const opts = inRepo ? { expirationTtl: STAGE_TTL } : {};
+  await env.BOOKS.put("b:" + id, buf, Object.assign({
+    metadata: { title, pages, size: buf.byteLength, added },
+  }, opts));
+  if (coverBytes) {
+    await env.BOOKS.put("c:" + id, coverBytes, inRepo && coverInRepo ? { expirationTtl: STAGE_TTL } : {});
+  }
+
+  list.unshift({ id, title, pages, size: buf.byteLength, added, hasCover: !!coverBytes, subject });
+  await writeIndex(env, list);
+  await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
+
+  return json({ ok: true, id, title, pages, size: buf.byteLength, hasCover: !!coverBytes, subject, inRepo }, 200, origin);
+}
+
+/* ── videos: one MP4 per section of a subject, 1–2 MB each. Seeking needs byte
+      ranges; Pages serves them, and the KV fallback slices the buffer itself. ── */
+function videoResponse(buf, request, origin) {
+  const total = buf.byteLength;
+  const range = request.headers.get("Range");
+  const base = {
+    "Content-Type": "video/mp4",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, max-age=3600",
+  };
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (m) {
+      let start = m[1] === "" ? null : parseInt(m[1], 10);
+      let end = m[2] === "" ? null : parseInt(m[2], 10);
+      if (start === null && end !== null) { start = Math.max(0, total - end); end = total - 1; }
+      if (start === null) start = 0;
+      if (end === null || end >= total) end = total - 1;
+      if (start > end || start >= total) {
+        return new Response(null, { status: 416, headers: Object.assign({ "Content-Range": "bytes */" + total }, corsHeaders(origin)) });
+      }
+      const slice = buf.slice(start, end + 1);
+      return new Response(slice, {
+        status: 206,
+        headers: Object.assign({
+          "Content-Range": "bytes " + start + "-" + end + "/" + total,
+          "Content-Length": String(slice.byteLength),
+        }, base, corsHeaders(origin)),
+      });
+    }
+  }
+  return new Response(buf, { status: 200, headers: Object.assign({ "Content-Length": String(total) }, base, corsHeaders(origin)) });
+}
+
+async function uploadVideo(request, env, origin) {
+  const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
+  const day = new Date().toISOString().slice(0, 10);
+  const rlKey = "vrl:" + ip + ":" + day;
+  const used = parseInt((await env.BOOKS.get(rlKey)) || "0", 10) || 0;
+  if (used >= UPLOADS_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: "form" }, 400, origin); }
+
+  const file = form.get("file");
+  if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
+  if (file.size > MAX_VIDEO) return json({ ok: false, error: "big", max: MAX_VIDEO }, 413, origin);
+
+  const list = await readIndex(env, "vindex");
+  if (list.length >= MAX_VIDEOS) return json({ ok: false, error: "shelf_full" }, 507, origin);
+
+  const buf = await file.arrayBuffer();
+  const id = newId();
+  const rec = {
+    id,
+    subject: clean(form.get("subject"), 40),
+    title: clean(form.get("title"), 140) || "فيديو",
+    section: clean(form.get("section"), 140),
+    duration: Math.max(0, Math.min(36000, parseInt(form.get("duration") || "0", 10) || 0)),
+    size: buf.byteLength,
+    added: Date.now(),
+  };
+
+  const inRepo = buf.byteLength <= GIT_MAX
+    ? await commitFile(env, "videos/files/" + id + ".mp4", buf, rec.title)
+    : false;
+
+  await env.BOOKS.put("v:" + id, buf, Object.assign({
+    metadata: { title: rec.title, subject: rec.subject, size: rec.size },
+  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  list.unshift(rec);
+  await writeIndex(env, list, "vindex");
+  await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
+  return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
+}
