@@ -2652,7 +2652,9 @@
     if (DRW) DRW.classList.remove('open');
     document.body.classList.remove('course-drawer-open');
   }
-  window.StudyDrawer = { open: open, close: close, isOpen: function () { return !!(DRW && DRW.classList.contains('open')); } };
+  window.StudyDrawer = { open: open, close: close, isOpen: function () { return !!(DRW && DRW.classList.contains('open')); },
+    /* بناء الدرج من غير فتحه: شاشة المادة بتقرا قايمة الوحدات منه بدل ما تنزّل الكتاب */
+    ensure: function () { try { if (!DRW || !BD) build(); } catch (e) {} return !!DRW; } };
   /* اسم واضح لوكيل الحساب وبوابة المحتوى */
   window.openCourseDrawer = open;
 

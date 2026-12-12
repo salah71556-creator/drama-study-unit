@@ -230,7 +230,7 @@ body.dk.sh-ui .sh-soon,body.dark-mode.sh-ui .sh-soon,html.site-dark body.sh-ui .
 .sh-dlall-b{height:44px;border-radius:12px;border:1px solid #E5D9C3;background:#FFFDF9;
   font-family:inherit;font-size:14px;font-weight:700;color:#18243A;cursor:pointer}
 .sh-dlall-b:disabled{opacity:.75}
-.sh-dlall-n{font-size:12px;color:#525866;text-align:center;min-height:16px}
+.sh-dlall-n{font-size:12px;color:#525866;text-align:center;height:16px;line-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 body.dk .sh-dlall-b,body.dark-mode .sh-dlall-b,html.site-dark body .sh-dlall-b{background:#182332;border-color:#2A394E;color:#eae4d7}
 
 /* أهداف اللمس: 44 كحد أدنى من غير تكبير الشكل */

@@ -52,6 +52,18 @@
   }
   /* الوحدات: من فهرس الكتاب جوه الفريم (نفس الدومين) */
   function readToc(cb) {
+    /* القايمة من الدرج الأول: الدرج عنده نفس الوحدات من غير ما ننزّل الكتاب
+       (كانت بتستنى إطار الكتاب — 272 كيلو + 26 كيلو — عشان تعرض القايمة). */
+    /* الدرج لو كان مبني بالفعل: قايمة فورًا من غير أي شبكة. غير كده بنمشي على
+       مسار الإطار زي ما كان — من غير أي تأخير (التأخير كان بيأخر القايمة على
+       الشبكات البطيئة لأن سكربت الدرج نفسه بيتأخر). */
+    try { if (window.StudyDrawer && window.StudyDrawer.ensure) window.StudyDrawer.ensure(); } catch (e) {}
+    var quick = fromDrawer();
+    if (quick && quick.length) { cb(quick); return; }
+    frameToc(cb);
+  }
+  /* آخر حل: فهرس إطار الكتاب (بيحمّل الكتاب، فبنستخدمه بس لو الدرج فاضي) */
+  function frameToc(cb) {
     var tries = 0;
     (function look() {
       var f = document.getElementById('bkLiveBook');
@@ -137,7 +149,14 @@
     var d = document.getElementById('courseDrawer');
     if (!d) return [];
     var rows = [].slice.call(d.querySelectorAll('.nav-item, .drawer-row'));
-    return parseUnits(rows.map(function (r) { return r.textContent; }));
+    /* سهم الصف «›» وبادج الحجم بيدخلوا في الاسم لو قريت textContent زي ما هو */
+    return parseUnits(rows.map(function (r) {
+      var t = r.cloneNode(true);
+      [].slice.call(t.querySelectorAll('.arrow, .badge-count, .nav-size')).forEach(function (x) {
+        if (x.parentNode) x.parentNode.removeChild(x);
+      });
+      return t.textContent.replace(/[\u203A\u2039]/g, '');
+    }));
   }
   function count(list) { return list && list.length ? list.length : 0; }
   function fetchList(kind, subject) {
@@ -599,39 +618,64 @@
       audio: mediaUnit(['ملخص', 'ملخص', 'ملخصات', 'ملخص']),
       slides: mediaUnit(['سلايد', 'سلايد', 'سلايدات', 'سلايد'])
     };
+    /* كروت الوسائط بتترسم فورًا بأرقام فاضية، والأرقام بتتملا مكانها لما
+       الليستة توصل: قبل كده كانت بتتضاف بعد الرسم فبتزق اللي تحتها (CLS). */
+    var mediaTiles = [
+      { icon: 'video', title: 'فيديوهات المادة', n: 0, kind: 'videos', desc: 'شرح الوحدات بالفيديو' },
+      { icon: 'audio', title: 'ملخصات صوتية', n: 0, kind: 'audio', desc: 'اسمع وانت ماشي' },
+      { icon: 'slides', title: 'سلايدات المحاضرات', n: 0, kind: 'slides', desc: 'عرض المحاضرة' },
+      { icon: 'quiz', title: 'بنك الكويزات', n: 0, kind: 'quiz', desc: 'اختبر نفسك' }
+    ];
+    var tileEls = {};
+    mediaTiles.forEach(function (t) {
+      var c = card({
+        icon: t.icon, title: t.title, desc: t.desc, badge: '', state: 'ok',
+        act: function () {
+          if (t.kind === 'quiz' && document.getElementById('p-questions') && window.go) {
+            document.body.classList.add('sh-home-on'); window.go('questions'); return;
+          }
+          openDrawerAt(t.kind);
+        }
+      });
+      /* الشارة موجودة من الأول (مخفية) عشان كتابة الرقم فيها مغيرش ارتفاع الكارت */
+      if (!c.querySelector('.sh-badge')) {
+        var ph = el('span', 'sh-badge');
+        ph.style.visibility = 'hidden';
+        c.appendChild(ph);
+      }
+      tileEls[t.kind] = c;
+      grid.appendChild(c);
+    });
+    function setTile(kind, n) {
+      var c = tileEls[kind];
+      if (!c) return;
+      var b = c.querySelector('.sh-badge');
+      var label = n ? n + ' ' + MEDIA_UNIT[kind](n) : '';
+      if (!b) { b = el('span', 'sh-badge'); c.appendChild(b); }
+      b.textContent = label;
+      b.style.visibility = label ? '' : 'hidden';
+    }
     Promise.all([fetchList('videos', sub), fetchList('audio', sub), fetchList('slides', sub)])
       .then(function (res) {
         var vids = res[0], auds = res[1], slds = res[2];
-        var tiles = [
-          { icon: 'video', title: 'فيديوهات المادة', n: count(vids), kind: 'videos', desc: 'شرح الوحدات بالفيديو' },
-          { icon: 'audio', title: 'ملخصات صوتية', n: count(auds), kind: 'audio', desc: 'اسمع وانت ماشي' },
-          { icon: 'slides', title: 'سلايدات المحاضرات', n: count(slds), kind: 'slides', desc: 'عرض المحاضرة' },
-          { icon: 'quiz', title: 'بنك الكويزات', n: 0, kind: 'quiz', desc: 'اختبر نفسك' }
-        ];
+        setTile('videos', count(vids));
+        setTile('audio', count(auds));
+        setTile('slides', count(slds));
         /* الوحدات اللي ملهاش ملفات لسه: صف مطوي، بيتفتح بس لما يكون فيه عناصر */
         vids.concat(auds).concat(slds).forEach(function (x) {
           var s2 = String(x.section || '');
           var m2 = s2.match(/(\d+)/);
           if (m2) have[m2[1]] = 1;
         });
-        tiles.forEach(function (t) {
-          if (!t.n && t.kind !== 'quiz') return;         /* مفيش عناصر: مش بنعرض كارت فاضي */
-          grid.appendChild(card({
-            icon: t.icon, title: t.title, desc: t.desc,
-            badge: t.n ? t.n + ' ' + MEDIA_UNIT[t.kind](t.n) : '',
-            state: 'ok',
-            act: function () {
-              if (t.kind === 'quiz' && document.getElementById('p-questions') && window.go) {
-                document.body.classList.add('sh-home-on'); window.go('questions'); return;
-              }
-              openDrawerAt(t.kind);
-            }
-          }));
+        /* مفيش عناصر للنوع ده: الكارت بيتشال (نادر، وبيحصل فوق الشاشة) */
+        ['videos', 'audio', 'slides'].forEach(function (k) {
+          if (!mediaTiles.filter(function (x) { return x.kind === k; })[0]) return;
+          var n = k === 'videos' ? count(vids) : k === 'audio' ? count(auds) : count(slds);
+          if (!n && tileEls[k] && tileEls[k].parentNode) tileEls[k].parentNode.removeChild(tileEls[k]);
         });
       });
 
     wrap.appendChild(h);
-    wrap.appendChild(note);
     wrap.appendChild(unitsBox);
     buildBar();
     buildHeader(sub);
@@ -642,6 +686,7 @@
 
     var unitsHost = el('div', 'sh-acc-body');
     unitsHost.id = 'shUnits';
+    unitsHost.appendChild(note);   /* جوه الليستة: شيلها مبيزقش اللي تحتها */
     unitsBox.appendChild(unitsHost);
     function renderUnits(units) {
       unitsHost.innerHTML = '';
