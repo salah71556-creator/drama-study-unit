@@ -181,9 +181,38 @@
     }
     document.documentElement.style.setProperty('--gate-bar-h', h + 'px');
   }
+  /* جوه فريم القارئ: الشريط الثابت بيغطي آخر المحتوى والفريم مالوش تنقل سفلي،
+     فالمطلوب بلوك في التخطيط بياخد مكانه فوق، وزرار واحد بيفتح درج الحساب في
+     الصفحة الأم بـpostMessage (نفس الأصل). */
+  function inFrame() {
+    try { return window.parent !== window; } catch (e) { return true; }
+  }
+
+  function frameNotice() {
+    if (bar || !document.body) return;
+    if (barDismissed()) return;
+    var box = document.createElement('div');
+    box.setAttribute('data-study-gate', '');
+    box.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;margin:0 0 8px;background:#161a1f;color:#f4efe6;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;border-radius:12px';
+    var words = document.createElement('span');
+    words.textContent = 'الكتب والفيديوهات للمسجلين. سجّل دخولك.';
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.textContent = 'تسجيل الدخول';
+    go.style.cssText = 'flex:0 0 auto;border:0;border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#e8c98a;color:#1a1a1a;font:inherit;font-weight:600;cursor:pointer';
+    go.onclick = function () {
+      try { parent.postMessage({ studyGate: 'signin' }, location.origin); } catch (e) {}
+    };
+    box.appendChild(words);
+    box.appendChild(go);
+    document.body.insertBefore(box, document.body.firstChild);
+    bar = box;
+  }
+
   function offerSignIn() {
     watchVideo();
     if (bar || !document.body) return;
+    if (inFrame()) return frameNotice();
     if (barDismissed()) return;
     if (videoOnScreen()) return;   /* مش فوق المشغل */
     var wrap = document.createElement('div');
@@ -330,6 +359,16 @@
           for (var j = 0; j < added.length; j++) if (added[j].nodeType === 1) sweep(added[j]);
         }
       }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+    /* فريم القارئ بيطلب من الصفحة الأم تفتح درج الحساب */
+    try {
+      window.addEventListener('message', function (e) {
+        if (!e || e.origin !== location.origin) return;
+        if (!e.data || e.data.studyGate !== 'signin') return;
+        try {
+          if (window.StudyAccount && window.StudyAccount.open) window.StudyAccount.open();
+        } catch (err) {}
+      });
     } catch (e) {}
     /* a fresh sign-in changes the token: fetch a new one and re-run the page's
        locked pieces */
