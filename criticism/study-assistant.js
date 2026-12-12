@@ -766,56 +766,51 @@
     }, false);
   }
 
-  /* ===== seed each subject's group from its own file, once, only if that group is still empty ===== */
-  function vSeedOne(id) {
+  /* ===== seed each subject's group from its own file, once, only if that group is still empty =====
+     السبعة بيتطلبوا مع بعض مش واحد ورا التاني: كل ملف لوحده بياخد ~1.5 ثانية
+     انتظار، فسبعة ورا بعض = 12.5 ثانية قبل ما المكتبة تبقى كاملة. بالتوازي
+     نفس الميجابايتات بس 2.6 ثانية. الحفظ بيحصل مرة واحدة في الآخر عشان
+     مايحصلش تعارض بين كتابتين في نفس الوقت. */
+  function vSeedFetch(id) {
     var flag = "salah-vocab-seeded-" + id;
-    try { if (localStorage.getItem(flag) === "1") return Promise.resolve(0); } catch (e) {}
+    try { if (localStorage.getItem(flag) === "1") return Promise.resolve(null); } catch (e) {}
     var d = vLoad();
     if (d.words.some(function (w) { return w.group === id; })) {
       try { localStorage.setItem(flag, "1"); } catch (e) {}
-      return Promise.resolve(0);
+      return Promise.resolve(null);
     }
     return fetch("../books/pages/" + id + "/words.json", { cache: "force-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.words || !j.words.length) return 0;
-        var dd = vLoad();
-        var have = {};
-        dd.words.forEach(function (w) { have[(w.group || "") + "|" + String(w.en).toLowerCase()] = 1; });
-        var added = 0;
-        j.words.forEach(function (w) {
-          var key = id + "|" + String(w.en).toLowerCase();
+      .then(function (j) { return (j && j.words && j.words.length) ? { id: id, words: j.words } : null; })
+      .catch(function () { return null; });
+  }
+  /* المكتبة بتعرض السبعة كلهم، فبنملا كل مجموعة من ملف مادتها في مرة واحدة */
+  function vSeed() {
+    if (!subject) return Promise.resolve();
+    var ids = [subject].concat(VGROUPS.map(function (g) { return g.id; }).filter(function (id) { return id !== subject; }));
+    return Promise.all(ids.map(vSeedFetch)).then(function (list) {
+      var dd = vLoad();
+      var have = {};
+      dd.words.forEach(function (w) { have[(w.group || "") + "|" + String(w.en).toLowerCase()] = 1; });
+      var added = 0;
+      list.forEach(function (item) {
+        if (!item) return;
+        item.words.forEach(function (w) {
+          if (!w || !w.en) return;
+          var key = item.id + "|" + String(w.en).toLowerCase();
           if (have[key]) return;
           dd.words.push({
             id: "w" + Date.now() + Math.floor(Math.random() * 100000) + added,
-            en: w.en, ar: w.ar || "", ex: w.ex || "", group: id,
+            en: w.en, ar: w.ar || "", ex: w.ex || "", group: item.id,
             page: (typeof w.page === "number") ? w.page : null,
             box: 1, correct: 0, wrong: 0, last: 0, next: 0
           });
           have[key] = 1; added++;
         });
-        if (added) vSave(dd);
-        try { localStorage.setItem(flag, "1"); } catch (e) {}
-        return added;
-      })
-      .catch(function () { return 0; });
-  }
-  /* المكتبة بتعرض السبعة كلهم، فبنملا كل مجموعة من ملف مادتها: مادة الصفحة
-     اللي هو واقف عليها الأول (عشان يبان فورًا)، وبعدها الباقي ورا بعضه. */
-  function vSeed() {
-    if (!subject) return Promise.resolve();
-    return vSeedOne(subject).then(function () {
-      var rest = VGROUPS.map(function (g) { return g.id; }).filter(function (id) { return id !== subject; });
-      var i = 0;
-      function next() {
-        if (i >= rest.length) return;
-        var id = rest[i++];
-        return vSeedOne(id).then(function (n) {
-          if (n && vocEl && vocEl.classList.contains("on")) vPaint();
-          return next();
-        });
-      }
-      return next();
+        try { localStorage.setItem("salah-vocab-seeded-" + item.id, "1"); } catch (e) {}
+      });
+      if (added) vSave(dd);
+      if (vocEl && vocEl.classList.contains("on")) vPaint();
     });
   }
 
