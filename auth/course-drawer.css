@@ -179,21 +179,21 @@ html.site-dark body.sh-ui .bk-header .drama-icon-btn{color:#eae4d7;border-color:
 
 /* dark mode for the shell as well, so the header and drawer are not left bright
    around a dark page */
-body.dark-mode{background:#0f1a2b;color:#e8e2d4}
-body.dark-mode .drawer-panel.course-drawer, body.dk .drawer-panel.course-drawer {background:#101c2e;color:#e8e2d4}
-body.dark-mode .course-drawer .section-label, body.dk .course-drawer .section-label {color:#c9a24a}
-body.dark-mode .course-drawer .nav-item, body.dk .course-drawer .nav-item ,body.dark-mode .course-drawer .setting-row, body.dk .course-drawer .setting-row {color:#e8e2d4;border-bottom-color:#1c2a3f}
-body.dark-mode .course-drawer .drawer-header, body.dk .course-drawer .drawer-header {background:#0c1728}
-body.dark-mode .setting-row .font-controls button, body.dk .setting-row .font-controls button {background:#182740;border-color:#24344d;color:#e8e2d4}
-body.dark-mode .books-note, body.dk .books-note {color:#8f9aa8}
+body.dark-mode,body.dk,html.site-dark body{background:#0f1a2b;color:#e8e2d4}
+body.dark-mode .drawer-panel.course-drawer,body.dk .drawer-panel.course-drawer,html.site-dark body .drawer-panel.course-drawer{background:#101c2e;color:#e8e2d4}
+body.dark-mode .course-drawer .section-label,body.dk .course-drawer .section-label,html.site-dark body .course-drawer .section-label{color:#c9a24a}
+body.dark-mode .course-drawer .nav-item,body.dk .course-drawer .nav-item,html.site-dark body .course-drawer .nav-item,body.dark-mode .course-drawer .setting-row,body.dk .course-drawer .setting-row,html.site-dark body .course-drawer .setting-row{color:#e8e2d4;border-bottom-color:#1c2a3f}
+body.dark-mode .course-drawer .drawer-header,body.dk .course-drawer .drawer-header,html.site-dark body .course-drawer .drawer-header{background:#0c1728}
+body.dark-mode .setting-row .font-controls button,body.dk .setting-row .font-controls button,html.site-dark body .setting-row .font-controls button{background:#182740;border-color:#24344d;color:#e8e2d4}
+body.dark-mode .books-note,body.dk .books-note,html.site-dark body .books-note{color:#8f9aa8}
 
 /* the video rows follow the drawer's own rhythm */
 .course-drawer .video-item .badge-count{direction:ltr;unicode-bidi:isolate}
 .course-drawer .video-item .v-state{margin-inline-start:6px;font:800 10.5px/1 inherit;color:#2e7d52}
 .course-drawer .video-item .v-state:empty{display:none}
-body.dark-mode .book-link, body.dk .book-link {background:#182740;border-color:#24344d;color:#d8b45c}
-body.dark-mode .video-item .v-state, body.dk .video-item .v-state {color:#6fcf97}
-body.dark-mode .drawer-panel .nav-item .badge-count, body.dk .drawer-panel .nav-item .badge-count {background:rgba(216,180,92,.16);color:#d8b45c}
+body.dark-mode .book-link,body.dk .book-link,html.site-dark body .book-link{background:#182740;border-color:#24344d;color:#d8b45c}
+body.dark-mode .video-item .v-state,body.dk .video-item .v-state,html.site-dark body .video-item .v-state{color:#6fcf97}
+body.dark-mode .drawer-panel .nav-item .badge-count,body.dk .drawer-panel .nav-item .badge-count,html.site-dark body .drawer-panel .nav-item .badge-count{background:rgba(216,180,92,.16);color:#d8b45c}
 
 /* a slide row sits under its video, a touch indented */
 .course-drawer .slide-item{padding-inline-start:18px;font-weight:700}
@@ -208,7 +208,7 @@ body.dark-mode .drawer-panel .nav-item .badge-count, body.dk .drawer-panel .nav-
 .sheet-step .step-n{font:800 12px/1 inherit;color:#9fb0c4;min-width:48px;text-align:center}
 .slide-frame{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
 .slide-img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain;background:#fff}
-body.dark-mode .slide-item, body.dk .slide-item {color:#cfd8e3}
+body.dark-mode .slide-item,body.dk .slide-item,html.site-dark body .slide-item{color:#cfd8e3}
 
 /* the audio overview player */
 .audio-box{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -221,21 +221,21 @@ body.dark-mode .slide-item, body.dk .slide-item {color:#cfd8e3}
 .course-drawer .nav-item .arrow{order:-1;margin-inline-end:8px;margin-inline-start:0}
 
 /* the drawer header in dark mode: readable name, and room for the close button */
-body.dark-mode .course-drawer .drawer-header, body.dk .course-drawer .drawer-header {background:#0c1728;color:#f2ecdd}
-body.dark-mode .course-drawer .user-name, body.dk .course-drawer .user-name {color:#f7f3ea}
-body.dark-mode .course-drawer .course-tag, body.dk .course-drawer .course-tag {color:#b9c4d2}
+body.dark-mode .course-drawer .drawer-header,body.dk .course-drawer .drawer-header,html.site-dark body .course-drawer .drawer-header{background:#0c1728;color:#f2ecdd}
+body.dark-mode .course-drawer .user-name,body.dk .course-drawer .user-name,html.site-dark body .course-drawer .user-name{color:#f7f3ea}
+body.dark-mode .course-drawer .course-tag,body.dk .course-drawer .course-tag,html.site-dark body .course-drawer .course-tag{color:#b9c4d2}
 .course-drawer .drawer-header{padding-inline-start:52px}
 .course-drawer .drama-close{position:absolute;top:10px;inset-inline-start:10px;z-index:2}
 
 /* a unit that has slides or audio but no video still gets its own name */
 .course-drawer .media-sec{font:800 11.5px/1.6 "Segoe UI",system-ui,sans-serif;color:#8A6D3B;padding:8px 10px 2px}
-body.dark-mode .course-drawer .media-sec, body.dk .course-drawer .media-sec {color:#d9b45c}
+body.dark-mode .course-drawer .media-sec,body.dk .course-drawer .media-sec,html.site-dark body .course-drawer .media-sec{color:#d9b45c}
 
 /* one-colour inline icons: the emoji they replace showed as empty boxes */
 .course-drawer svg.ic,.video-sheet svg.ic,.drama-sheet svg.ic,.plan-sheet svg.ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#A98A48;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:6px}
 .course-drawer .section-label svg.ic{width:16px;height:16px;stroke:#96793E;stroke-width:1.6}
-body.dark-mode .course-drawer svg.ic, body.dk .course-drawer svg.ic ,body.dark-mode .video-sheet svg.ic, body.dk .video-sheet svg.ic ,body.dark-mode .drama-sheet svg.ic, body.dk .drama-sheet svg.ic ,body.dark-mode .plan-sheet svg.ic, body.dk .plan-sheet svg.ic {stroke:#D8B96A}
-body.dark-mode .course-drawer .section-label svg.ic, body.dk .course-drawer .section-label svg.ic {stroke:#E0C078}
+body.dark-mode .course-drawer svg.ic,body.dk .course-drawer svg.ic,html.site-dark body .course-drawer svg.ic,body.dark-mode .video-sheet svg.ic,body.dk .video-sheet svg.ic,html.site-dark body .video-sheet svg.ic,body.dark-mode .drama-sheet svg.ic,body.dk .drama-sheet svg.ic,html.site-dark body .drama-sheet svg.ic,body.dark-mode .plan-sheet svg.ic,body.dk .plan-sheet svg.ic,html.site-dark body .plan-sheet svg.ic{stroke:#D8B96A}
+body.dark-mode .course-drawer .section-label svg.ic,body.dk .course-drawer .section-label svg.ic,html.site-dark body .course-drawer .section-label svg.ic{stroke:#E0C078}
 
 /* the transcript under an audio clip, when the clip has one */
 .course-drawer .sub-panel, .audio-sheet .sub-panel{max-height:210px;overflow:auto;border:1px solid var(--bd,#e3d9c6);border-radius:12px;margin:8px 2px 4px;background:#fffdf9}
@@ -243,14 +243,14 @@ body.dark-mode .course-drawer .section-label svg.ic, body.dk .course-drawer .sec
 .audio-sheet .sub-line:last-child{border-bottom:0}
 .audio-sheet .sub-line.on{background:#fdf3d8;color:#5c4a1f;font-weight:800}
 .audio-sheet .sub-btn{font-weight:800}
-body.dark-mode .audio-sheet .sub-panel, body.dk .audio-sheet .sub-panel {background:#111c2b;border-color:#25344a}
-body.dark-mode .audio-sheet .sub-line, body.dk .audio-sheet .sub-line {color:#cfd7e2;border-bottom-color:rgba(255,255,255,.06)}
-body.dark-mode .audio-sheet .sub-line.on, body.dk .audio-sheet .sub-line.on {background:#1d2b3f;color:#f0d79a}
+body.dark-mode .audio-sheet .sub-panel,body.dk .audio-sheet .sub-panel,html.site-dark body .audio-sheet .sub-panel{background:#111c2b;border-color:#25344a}
+body.dark-mode .audio-sheet .sub-line,body.dk .audio-sheet .sub-line,html.site-dark body .audio-sheet .sub-line{color:#cfd7e2;border-bottom-color:rgba(255,255,255,.06)}
+body.dark-mode .audio-sheet .sub-line.on,body.dk .audio-sheet .sub-line.on,html.site-dark body .audio-sheet .sub-line.on{background:#1d2b3f;color:#f0d79a}
 
 /* a book row keeps its title on one line and its pages/weight underneath */
 .course-drawer .nav-item.book-item{flex-wrap:wrap;row-gap:2px}
 .course-drawer .nav-item.book-item .book-meta{flex:1 0 100%;order:3;font:700 11px/1.5 inherit;color:#66707b;margin-top:2px}
-body.dark-mode .course-drawer .nav-item.book-item .book-meta, body.dk .course-drawer .nav-item.book-item .book-meta {color:#9aa7b6}
+body.dark-mode .course-drawer .nav-item.book-item .book-meta,body.dk .course-drawer .nav-item.book-item .book-meta,html.site-dark body .course-drawer .nav-item.book-item .book-meta{color:#9aa7b6}
 
 
 
@@ -261,8 +261,8 @@ body.dark-mode .course-drawer .nav-item.book-item .book-meta, body.dk .course-dr
 .course-drawer .nav-item{background:#fffdf9;border:1px solid #eee4d3;border-radius:14px;margin:6px 8px;padding:12px 13px;box-shadow:0 1px 2px rgba(19,34,56,.04)}
 .course-drawer .nav-item:active{background:#f8f2e6}
 .course-drawer .section-label{margin:14px 10px 2px}
-body.dark-mode .course-drawer .nav-item, body.dk .course-drawer .nav-item {background:#16233a;border-color:#23324a;box-shadow:none}
-body.dark-mode .course-drawer .nav-item:active, body.dk .course-drawer .nav-item:active {background:#1b2a44}
+body.dark-mode .course-drawer .nav-item,body.dk .course-drawer .nav-item,html.site-dark body .course-drawer .nav-item{background:#16233a;border-color:#23324a;box-shadow:none}
+body.dark-mode .course-drawer .nav-item:active,body.dk .course-drawer .nav-item:active,html.site-dark body .course-drawer .nav-item:active{background:#1b2a44}
 
 /* ── the audio player: cover, waveform, transport, speeds, current sentence ── */
 .audio-sheet{background:#0d1626;padding:0 10px;overflow:auto}
@@ -319,14 +319,14 @@ body.dark-mode .course-drawer .nav-item:active, body.dk .course-drawer .nav-item
 /* ══ 4/5/6/7/9 — the drawer's own scale, one card shape, one header ══════ */
 .course-drawer{--cd-bg:#FAF8F5;--cd-card:#FFFDF9;--cd-bd:#EEE4D3;--cd-tx:#132238;--cd-mu:#64748B;--cd-gold:#96793E;--cd-gap:8px;--cd-pad:12px}
 body.dark-mode .course-drawer,
-html.site-dark .course-drawer{--cd-bg:#101c2e;--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4;--cd-gold:#E0C078}
+html.site-dark .course-drawer,body.dk .course-drawer,body.dark-mode .course-drawer{--cd-bg:#101c2e;--cd-card:#16233a;--cd-bd:#23324a;--cd-tx:#e8eef6;--cd-mu:#9fb0c4;--cd-gold:#E0C078}
 
 /* one header for every drawer, and a 40×40 close that never lands on the title */
 .course-drawer .drawer-header{min-height:52px;padding-inline-start:58px;padding-inline-end:6px;padding-bottom:10px}
 .course-drawer .drama-close{width:40px;height:40px;border-radius:12px;top:10px;inset-inline-start:10px;
   display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;background:#F2ECE0;color:#132238}
 body.dark-mode .course-drawer .drama-close,
-html.site-dark .course-drawer .drama-close{background:#16233a;color:#e8eef6}
+html.site-dark .course-drawer .drama-close,body.dk .course-drawer .drama-close,body.dark-mode .course-drawer .drama-close{background:#16233a;color:#e8eef6}
 
 /* every row is the same card: 1px border, 50px tall, 8px apart, Arabic line-height */
 .course-drawer .nav-item{min-height:50px;border:1px solid var(--cd-bd);background:var(--cd-card);
@@ -339,7 +339,7 @@ html.site-dark .course-drawer .drama-close{background:#16233a;color:#e8eef6}
 /* a video row with a «|» tail: title, then one muted line, no growth */
 .course-drawer .nav-item.video-item.has-sub{flex-wrap:wrap;align-items:center}
 .course-drawer .nav-item.video-item .v-sub{order:9;flex:0 0 100%;min-width:0;margin-top:2px;font-size:11.5px;font-weight:600;line-height:1.3;color:#7b8794;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.dark-mode .course-drawer .nav-item.video-item .v-sub, body.dk .course-drawer .nav-item.video-item .v-sub {color:#9CA6B5}
+body.dark-mode .course-drawer .nav-item.video-item .v-sub,body.dk .course-drawer .nav-item.video-item .v-sub,html.site-dark body .course-drawer .nav-item.video-item .v-sub{color:#9CA6B5}
 
 .course-drawer .nav-item.book-item{flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:12px 13px}
 .course-drawer .book-item .bt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;line-height:1.65}
@@ -357,7 +357,7 @@ body.dark-mode .course-drawer .nav-item.video-item .v-sub, body.dk .course-drawe
   border-radius:14px;margin:0 8px var(--cd-gap);padding:12px 13px;line-height:1.65;box-sizing:border-box;color:var(--cd-tx)}
 .course-drawer .drawer-item.on{background:rgba(216,185,106,.14);color:#8A6D3B}
 body.dark-mode .course-drawer .drawer-item.on,
-html.site-dark .course-drawer .drawer-item.on{color:#E7C77F}
+html.site-dark .course-drawer .drawer-item.on,body.dk .course-drawer .drawer-item.on,body.dark-mode .course-drawer .drawer-item.on{color:#E7C77F}
 
 /* a book card is full width: the link chip drops under it, so the title keeps
    the whole column and an English title reads in two lines, not four */
@@ -371,16 +371,16 @@ html.site-dark .course-drawer .drawer-item.on{color:#E7C77F}
 /* رقم الوحدة شارة صغيرة على جنب العنوان، مش جزء منه */
 .m-num{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8A6D2F;background:#F7F0E0;border:1px solid #E7D9BC;
   border-radius:999px;padding:1px 7px;line-height:1.7;direction:ltr;letter-spacing:.2px;margin-inline-end:6px}
-html.site-dark .m-num,body.dark-mode .m-num,body.dk .m-num{color:#E3C77E;background:#22303F;border-color:#33465C}
+html.site-dark .m-num,body.dk .m-num,body.dark-mode .m-num{color:#E3C77E;background:#22303F;border-color:#33465C}
 
 /* ── تباين الدرج (مقيس على 390 في الوضعين) ─────────────────────────────── */
 .course-drawer .course-tag,.course-drawer .font-controls span{color:#5F6E85}
-body.dark-mode .course-drawer .font-controls span,body.dk .course-drawer .font-controls span{color:#9CA6B5}
+body.dark-mode .course-drawer .font-controls span,body.dk .course-drawer .font-controls span,html.site-dark body .course-drawer .font-controls span{color:#9CA6B5}
 .course-drawer .nav-item .badge-count{color:#7E6229}
-body.dark-mode .course-drawer .nav-item .badge-count,body.dk .course-drawer .nav-item .badge-count{color:#D8B45C}
+body.dark-mode .course-drawer .nav-item .badge-count,body.dk .course-drawer .nav-item .badge-count,html.site-dark body .course-drawer .nav-item .badge-count{color:#D8B45C}
 .course-drawer .section-label,.course-drawer .media-sec{color:#7E6229}
 .course-drawer .acct-social .section-label{color:#C9A24A}
-body.dark-mode .course-drawer .section-label,body.dk .course-drawer .section-label{color:#D8B45C}
-body.dark-mode .course-drawer .nav-item .arrow,body.dk .course-drawer .nav-item .arrow{color:#8A96A8}
-body.dark-mode .course-drawer .drama-close,body.dk .course-drawer .drama-close{background:#16233A;color:#E8E2D4;border-color:#24344D}
-body.dark-mode .course-drawer .book-link,body.dk .course-drawer .book-link{background:#182740;border-color:#24344D;color:#D8B45C}
+body.dark-mode .course-drawer .section-label,body.dk .course-drawer .section-label,html.site-dark body .course-drawer .section-label{color:#D8B45C}
+body.dark-mode .course-drawer .nav-item .arrow,body.dk .course-drawer .nav-item .arrow,html.site-dark body .course-drawer .nav-item .arrow{color:#8A96A8}
+body.dark-mode .course-drawer .drama-close,body.dk .course-drawer .drama-close,html.site-dark body .course-drawer .drama-close{background:#16233A;color:#E8E2D4;border-color:#24344D}
+body.dark-mode .course-drawer .book-link,body.dk .course-drawer .book-link,html.site-dark body .course-drawer .book-link{background:#182740;border-color:#24344D;color:#D8B45C}
