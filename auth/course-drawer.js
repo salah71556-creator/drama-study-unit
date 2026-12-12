@@ -984,6 +984,83 @@
     wrap.appendChild(bar);
     document.body.appendChild(wrap);
     deEmoji(wrap);
+    attachSubs(a, wrap, au);
+  }
+
+  /* ── subtitles: a .vtt beside the audio file, shown only when it is really there ── */
+  function vttUrl(a) {
+    if (a.vtt) return a.vtt;                                  /* the catalogue may name it */
+    return '../audio/files/' + a.id + '.vtt';                 /* the same name as the clip */
+  }
+  function parseVtt(text) {
+    var out = [], blocks = String(text || '').replace(/\r/g, '').split('\n\n');
+    for (var i = 0; i < blocks.length; i++) {
+      var lines = blocks[i].split('\n').filter(function (l) { return l.trim(); });
+      if (!lines.length) continue;
+      var t = null, j = 0;
+      if (lines[0].indexOf('-->') < 0 && lines[1] && lines[1].indexOf('-->') >= 0) j = 1;
+      if (!lines[j] || lines[j].indexOf('-->') < 0) continue;
+      var m = lines[j].split('-->');
+      t = { start: vttTime(m[0]), end: vttTime(m[1]), text: lines.slice(j + 1).join(' ') };
+      if (t.start != null && t.end != null && t.text) out.push(t);
+    }
+    return out;
+  }
+  function vttTime(s) {
+    var m = String(s || '').trim().match(/(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/);
+    if (!m) return null;
+    return (parseInt(m[1] || '0', 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10) + parseInt((m[4] + '00').slice(0, 3), 10) / 1000;
+  }
+  function attachSubs(a, wrap, au) {
+    fetch(vttUrl(a), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('none');
+      return r.text();
+    }).then(function (txt) {
+      if (!/WEBVTT/.test(txt)) throw new Error('not vtt');
+      var cues = parseVtt(txt);
+      if (!cues.length) throw new Error('empty');
+      var track = document.createElement('track');
+      track.kind = 'subtitles';
+      track.label = '\u0627\u0644\u0646\u0635';
+      track.srclang = /[\u0600-\u06FF]/.test(cues[0].text) ? 'ar' : 'en';
+      track.src = URL.createObjectURL(new Blob([txt], { type: 'text/vtt' }));
+      track.default = true;
+      au.appendChild(track);
+
+      var bar = wrap.querySelector('.video-bar');
+      var btn = el('button', 'speed sub-btn on', '\u0627\u0644\u0646\u0635');
+      btn.type = 'button';
+      var panel = el('div', 'sub-panel');
+      panel.hidden = false;
+      cues.forEach(function (c, i) {
+        var row = el('button', 'sub-line');
+        row.type = 'button';
+        row.textContent = c.text;
+        row.addEventListener('click', function () { au.currentTime = c.start + 0.05; au.play().catch(function () {}); });
+        panel.appendChild(row);
+      });
+      if (bar) bar.appendChild(btn);
+      wrap.appendChild(panel);
+      btn.addEventListener('click', function () {
+        var show = !panel.hidden;
+        panel.hidden = show;
+        btn.classList.toggle('on', !show);
+        var tt = au.textTracks && au.textTracks[0];
+        if (tt) tt.mode = show ? 'hidden' : 'showing';
+      });
+      var rows = panel.querySelectorAll('.sub-line');
+      au.addEventListener('timeupdate', function () {
+        var t = au.currentTime, active = -1;
+        for (var i = 0; i < cues.length; i++) if (t >= cues[i].start && t <= cues[i].end) { active = i; break; }
+        for (var k = 0; k < rows.length; k++) rows[k].classList.toggle('on', k === active);
+        if (active >= 0 && !panel.hidden) {
+          var r = rows[active];
+          if (r && (r.offsetTop < panel.scrollTop || r.offsetTop > panel.scrollTop + panel.clientHeight - 40)) {
+            panel.scrollTop = r.offsetTop - panel.clientHeight / 2;
+          }
+        }
+      });
+    }).catch(function () { /* no subtitle file: no button, nothing broken */ });
   }
 
   function openPlayer(v) {

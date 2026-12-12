@@ -219,3 +219,13 @@ body.dark-mode .course-drawer .media-sec{color:#d9b45c}
 .course-drawer .section-label svg.ic{width:16px;height:16px;stroke:#96793E;stroke-width:1.6}
 body.dark-mode .course-drawer svg.ic,body.dark-mode .video-sheet svg.ic,body.dark-mode .drama-sheet svg.ic,body.dark-mode .plan-sheet svg.ic{stroke:#D8B96A}
 body.dark-mode .course-drawer .section-label svg.ic{stroke:#E0C078}
+
+/* the transcript under an audio clip, when the clip has one */
+.course-drawer .sub-panel, .audio-sheet .sub-panel{max-height:210px;overflow:auto;border:1px solid var(--bd,#e3d9c6);border-radius:12px;margin:8px 2px 4px;background:#fffdf9}
+.audio-sheet .sub-line{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid rgba(0,0,0,.05);padding:8px 10px;font:600 13px/1.6 inherit;color:#3a3f45;cursor:pointer}
+.audio-sheet .sub-line:last-child{border-bottom:0}
+.audio-sheet .sub-line.on{background:#fdf3d8;color:#5c4a1f;font-weight:800}
+.audio-sheet .sub-btn{font-weight:800}
+body.dark-mode .audio-sheet .sub-panel{background:#111c2b;border-color:#25344a}
+body.dark-mode .audio-sheet .sub-line{color:#cfd7e2;border-bottom-color:rgba(255,255,255,.06)}
+body.dark-mode .audio-sheet .sub-line.on{background:#1d2b3f;color:#f0d79a}
