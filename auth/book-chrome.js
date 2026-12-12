@@ -417,6 +417,64 @@
     doc.addEventListener('scroll', function () { wpopHide(); }, true);
   }
 
+  /* ── آخر صفحة وقف عندها ────────────────────────────────────────────────
+     الكتاب جوه فريم وبيعيد التحميل كل مرة، فبنحفظ رقم الصفحة بنفسنا ونرجّعه
+     أول ما الفريم يفتح: «الكتاب يفتح على آخر صفحة» بدل الفهرس كل مرة. */
+  function pageKey() { return 'pgidx:' + subjectId(); }
+
+  function framePage(d) {
+    try {
+      var inp = d.getElementById('pageInput');
+      if (inp) {
+        var m = /(\d+)/.exec(inp.value || '');
+        if (m) return parseInt(m[1], 10) - 1;
+      }
+      var sel = d.getElementById('pageSelect');
+      if (sel && sel.options && sel.options.length) return sel.selectedIndex;
+    } catch (e) {}
+    return null;
+  }
+
+  function goFramePage(d, n) {
+    try {
+      var inp = d.getElementById('pageInput');
+      if (inp) {
+        inp.value = String(n + 1);
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        return true;
+      }
+      var sel = d.getElementById('pageSelect');
+      if (sel && sel.options && sel.options.length) {
+        sel.selectedIndex = Math.min(n, sel.options.length - 1);
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function bindPageMemory(f) {
+    var d = null;
+    try { d = f.contentDocument; } catch (e) { d = null; }
+    if (!d || d.__pgMem) return;
+    d.__pgMem = true;
+    var saved = null;
+    try { saved = parseInt(localStorage.getItem(pageKey()), 10); } catch (e) { saved = null; }
+    if (saved != null && !isNaN(saved) && saved > 0) {
+      var cur = framePage(d);
+      if (cur !== saved) setTimeout(function () { goFramePage(d, saved); }, 120);
+    }
+    setInterval(function () {
+      try {
+        if (!f.contentDocument) return;
+        var n = framePage(f.contentDocument);
+        if (n == null || n < 0) return;
+        localStorage.setItem(pageKey(), String(n));
+      } catch (e) {}
+    }, 900);
+  }
+
   function liveFrame() { return document.getElementById('bkLiveBook'); }
 
   function mountLiveBook() {
@@ -432,6 +490,7 @@
     f.addEventListener('load', function () {
       bindFrameFocus(f);
       bindWordLookup(f);
+      bindPageMemory(f);
       if (document.body.classList.contains('bk-focus')) { focusFrame(false); focusFrame(true); }
       liftCurtain();
     });

@@ -501,7 +501,10 @@
     back.type = 'button';
     back.setAttribute('aria-label', 'رجوع');
     back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-    back.addEventListener('click', function () { location.href = new URL('../', location.href).href; });
+    back.addEventListener('click', function () {
+      if (backToSubject()) return;   /* صفحة المادة، مش الرئيسية */
+      location.href = new URL('../', location.href).href;
+    });
     var tt = el('div', 'sh-hd-t');
     tt.appendChild(el('b', '', sub));
     tt.appendChild(el('span', '', 'مذاكرة تفاعلية'));
@@ -717,6 +720,18 @@
 
   /* الشاشة الجديدة هي الافتراضي: أول ما تتزرع بتاخد الشاشة، والكتاب بيرجع
      لما الطالب يضغط «الكتاب التفاعلي». مرة واحدة بس، عشان أي زر بعد كده ميترجعش. */
+  /* رجوع لصفحة المادة نفسها (مش للرفوف): زر الرجوع جوه الكتاب بينده هنا */
+  function backToSubject() {
+    var h = document.getElementById('p-home');
+    if (!h) return false;
+    [].slice.call(document.querySelectorAll('.panel')).forEach(function (p) { p.classList.remove('on'); });
+    h.classList.add('on');
+    document.body.classList.add('sh-home-on');
+    document.body.classList.remove('sh-reading', 'bk-focus');
+    if (window.scrollTo) window.scrollTo(0, 0);
+    return true;
+  }
+
   function showHome(host) {
     if (window.__shHomeShown) return;
     window.__shHomeShown = true;
@@ -728,7 +743,7 @@
     document.body.classList.add('sh-home-on');
   }
 
-  window.StudyHome = { mount: mount };
+  window.StudyHome = { mount: mount, back: backToSubject };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
   setTimeout(mount, 1500);

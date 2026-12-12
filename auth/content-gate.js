@@ -126,13 +126,54 @@
   }
 
   /* ── the sign-in bar ───────────────────────────────────────────────────── */
+  /* الشريط بياخد مساحته في التخطيط (مش بيغطي التنقل السفلي)، وبيقعد فوق
+     التنقل مش فوقه، وله زرار إغلاق، ومابيظهرش على مشغل فيديو شغال. */
+  var BAR_KEY = 'study-gate-bar-off';
+
+  function barDismissed() {
+    try { return sessionStorage.getItem(BAR_KEY) === '1'; } catch (e) { return false; }
+  }
+  function dismissBar() {
+    try { sessionStorage.setItem(BAR_KEY, '1'); } catch (e) {}
+    hideBar();
+  }
+  function tabbarH() {
+    var t = document.getElementById('shTabbar');
+    if (!t) return 0;
+    var st = getComputedStyle(t);
+    if (st.display === 'none' || st.visibility === 'hidden') return 0;
+    if (t.classList.contains('hide')) return 0;
+    return Math.round(t.getBoundingClientRect().height) || 0;
+  }
+  function videoOnScreen() {
+    if (document.fullscreenElement) return true;
+    var vs = document.querySelectorAll('video');
+    for (var i = 0; i < vs.length; i++) {
+      var r = vs[i].getBoundingClientRect();
+      if (r.width > 120 && r.height > 80) {
+        var st = getComputedStyle(vs[i]);
+        if (st.display !== 'none' && st.visibility !== 'hidden') return true;
+      }
+    }
+    return false;
+  }
+  function layoutBar() {
+    if (!bar) return;
+    var tb = tabbarH();
+    bar.style.bottom = tb + 'px';
+    var h = Math.round(bar.getBoundingClientRect().height) || 0;
+    document.body.style.paddingBottom = (h + tb) + 'px';
+    document.documentElement.style.setProperty('--gate-bar-h', h + 'px');
+  }
   function offerSignIn() {
     if (bar || !document.body) return;
+    if (barDismissed()) return;
+    if (videoOnScreen()) return;   /* مش فوق المشغل */
     var wrap = document.createElement('div');
     wrap.setAttribute('data-study-gate', '');
-    wrap.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 14px;background:#161a1f;color:#f4efe6;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.25);direction:rtl';
+    wrap.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 44px 10px 14px;background:#161a1f;color:#f4efe6;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.25);direction:rtl';
     var words = document.createElement('span');
-    words.textContent = 'الكتب والفيديوهات للي مسجلين بس. سجّل دخولك تفتحها.';
+    words.textContent = 'الكتب والفيديوهات للمسجلين. سجّل دخولك.';
     var go = document.createElement('button');
     go.type = 'button';
     go.textContent = 'تسجيل الدخول';
@@ -144,15 +185,28 @@
       } catch (e) {}
       location.href = SITE_PATH + '#acct';
     };
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'اقفل الشريط');
+    x.textContent = '✕';
+    x.style.cssText = 'position:absolute;top:50%;left:8px;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#f4efe6;font:16px/1 system-ui;cursor:pointer';
+    x.onclick = dismissBar;
+    wrap.appendChild(x);
     wrap.appendChild(words);
     wrap.appendChild(go);
     document.body.appendChild(wrap);
     bar = wrap;
+    layoutBar();
+    window.addEventListener('resize', layoutBar);
+    window.addEventListener('orientationchange', layoutBar);
+    setTimeout(layoutBar, 60);
   }
 
   function hideBar() {
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
     bar = null;
+    if (document.body) document.body.style.paddingBottom = '';
+    document.documentElement.style.removeProperty('--gate-bar-h');
   }
 
   /* ── the requests the pages make ───────────────────────────────────────── */
