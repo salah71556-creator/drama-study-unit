@@ -27,6 +27,10 @@
    POST   /videos              multipart: file, subject, title, section, duration
    GET    /videos/<id>         the mp4, byte ranges passed through
    DELETE /videos/<id>
+   GET    /slides              slide list, ?subject=<name> filters it
+   POST   /slides              multipart: file, subject, title, section
+   GET    /slides/<id>         the deck (pdf, png, jpg or pptx)
+   DELETE /slides/<id>
    POST   /tmp/<key>?n=<i>     a scratch part, for a file too big for one request
    GET    /tmp/<key>?parts=<n> the scratch parts joined
    DELETE /tmp/<key>?parts=<n>
@@ -44,6 +48,29 @@ const MAX_COVER = 400 * 1024;
 const MAX_BOOKS = 60;
 const MAX_VIDEO = 20 * 1024 * 1024;
 const MAX_VIDEOS = 200;
+const MAX_SLIDE = 20 * 1024 * 1024;
+const MAX_SLIDES = 200;
+const SLIDE_TYPES = {
+  pdf: "application/pdf",
+  png: "image/png",
+  jpg: "image/jpeg",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  bin: "application/octet-stream",
+};
+
+/* a deck arrives as a PDF, an image or a PowerPoint file; the extension keeps
+   the Pages path and the content type right, and the record carries it so a
+   later GET or DELETE can find the file again */
+function slideExt(name, mime) {
+  const m = String(mime || "").toLowerCase();
+  if (m.indexOf("pdf") >= 0) return "pdf";
+  if (m.indexOf("png") >= 0) return "png";
+  if (m.indexOf("jpeg") >= 0 || m.indexOf("jpg") >= 0) return "jpg";
+  if (m.indexOf("presentation") >= 0) return "pptx";
+  const hit = /\.([a-z0-9]{2,5})$/.exec(String(name || "").toLowerCase());
+  if (hit && SLIDE_TYPES[hit[1]]) return hit[1] === "jpeg" ? "jpg" : hit[1];
+  return "pdf";
+}
 const UPLOADS_PER_DAY = 25;
 const ANON_MAX = 24 * 1024 * 1024;       /* the site's own + tile sends no key, so it keeps the same size limit */
 const ANON_PER_DAY = 10;                 /* and only ten of those an address gets in a day */
@@ -166,12 +193,15 @@ async function removeFile(env, path, note) {
 
 /* The repo is the source of the bytes; KV is only the first-hour copy of a
    fresh upload. If Pages does not have the file, fall back to KV. */
-async function serveFile(env, request, origin, kind, id) {
+async function serveFile(env, request, origin, kind, id, ext) {
+  const se = ext || "pdf";
   const spec = kind === "c"
     ? { path: "/books/files/" + id + ".jpg", type: "image/jpeg", kv: "c:" + id }
     : kind === "v"
       ? { path: "/videos/files/" + id + ".mp4", type: "video/mp4", kv: "v:" + id }
-      : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
+      : kind === "s"
+        ? { path: "/slides/files/" + id + "." + se, type: SLIDE_TYPES[se] || "application/pdf", kv: "s:" + id, dl: se === "pptx" }
+        : { path: "/books/files/" + id + ".pdf", type: "application/pdf", kv: "b:" + id };
 
   const range = request.headers.get("Range");
   let up = null;
@@ -194,6 +224,7 @@ async function serveFile(env, request, origin, kind, id) {
       if (v) h.set(k, v);
     });
     if (kind === "b" && !range) h.set("Content-Disposition", 'inline; filename="book.pdf"');
+    if (spec.dl) h.set("Content-Disposition", 'attachment; filename="slides.' + se + '"');
     return new Response(up.body, { status: up.status, headers: h });
   }
 
@@ -245,6 +276,16 @@ export default {
         return await uploadVideo(request, env, origin);
       }
 
+      if (path === "/slides" && request.method === "GET") {
+        const subject = (url.searchParams.get("subject") || "").slice(0, 40);
+        const list = await readIndex(env, "sindex");
+        return json({ ok: true, slides: subject ? list.filter((s) => s.subject === subject) : list }, 200, origin);
+      }
+
+      if (path === "/slides" && request.method === "POST") {
+        return await uploadSlide(request, env, origin);
+      }
+
       /* a scratch shelf: a big file that cannot come down through the normal
          path is posted here in parts, collected once, then deleted */
       const tm = path.match(/^\/tmp\/([a-zA-Z0-9]{6,40})$/);
@@ -288,6 +329,23 @@ export default {
         const left = list.filter((v) => v.id !== id);
         await writeIndex(env, left, "vindex");
         await removeFile(env, "videos/files/" + id + ".mp4", id);
+        return json({ ok: true, removed: list.length - left.length }, 200, origin);
+      }
+
+      const sm = path.match(/^\/slides\/([a-f0-9]{8,40})$/);
+      if (sm && request.method === "GET") {
+        const rec = (await readIndex(env, "sindex")).find((s) => s.id === sm[1]);
+        return await serveFile(env, request, origin, "s", sm[1], rec && rec.ext);
+      }
+
+      if (sm && request.method === "DELETE") {
+        if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
+        const list = await readIndex(env, "sindex");
+        const rec = list.find((s) => s.id === sm[1]);
+        const left = list.filter((s) => s.id !== sm[1]);
+        await env.BOOKS.delete("s:" + sm[1]);
+        await writeIndex(env, left, "sindex");
+        await removeFile(env, "slides/files/" + sm[1] + "." + ((rec && rec.ext) || "pdf"), sm[1]);
         return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
@@ -466,6 +524,56 @@ async function uploadVideo(request, env, origin) {
   }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
   list.unshift(rec);
   await writeIndex(env, list, "vindex");
+  await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
+  return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
+}
+
+/* ── slides: the deck that goes with a video, one file per section ── */
+async function uploadSlide(request, env, origin) {
+  const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
+  const day = new Date().toISOString().slice(0, 10);
+  const rlKey = "srl:" + ip + ":" + day;
+  const used = parseInt((await env.BOOKS.get(rlKey)) || "0", 10) || 0;
+  if (used >= UPLOADS_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: "form" }, 400, origin); }
+
+  const file = form.get("file");
+  if (!file || typeof file === "string") return json({ ok: false, error: "file" }, 400, origin);
+  if (file.size > MAX_SLIDE) return json({ ok: false, error: "big", max: MAX_SLIDE }, 413, origin);
+
+  if (!keyOk(request, env)) {
+    if ((request.headers.get("Origin") || "") !== "https://" + SITE) return json({ ok: false, error: "forbidden" }, 403, origin);
+    if (file.size > ANON_MAX) return json({ ok: false, error: "big", max: ANON_MAX }, 413, origin);
+    if (used >= ANON_PER_DAY) return json({ ok: false, error: "limit_day" }, 429, origin);
+  }
+
+  const list = await readIndex(env, "sindex");
+  if (list.length >= MAX_SLIDES) return json({ ok: false, error: "shelf_full" }, 507, origin);
+
+  const buf = await file.arrayBuffer();
+  const id = newId();
+  const ext = slideExt(file.name, file.type);
+  const rec = {
+    id,
+    ext,
+    subject: clean(form.get("subject"), 40),
+    title: clean(form.get("title"), 140) || "سلايدات",
+    section: clean(form.get("section"), 140),
+    size: buf.byteLength,
+    added: Date.now(),
+  };
+
+  const inRepo = buf.byteLength <= GIT_MAX
+    ? await commitFile(env, "slides/files/" + id + "." + ext, buf, rec.title)
+    : false;
+
+  await env.BOOKS.put("s:" + id, buf, Object.assign({
+    metadata: { title: rec.title, subject: rec.subject, size: rec.size, ext: ext },
+  }, inRepo ? { expirationTtl: STAGE_TTL } : {}));
+  list.unshift(rec);
+  await writeIndex(env, list, "sindex");
   await env.BOOKS.put(rlKey, String(used + 1), { expirationTtl: 90000 });
   return json(Object.assign({ ok: true, inRepo }, rec), 200, origin);
 }
