@@ -60,9 +60,9 @@
           sync.subscribe(paint);
           if (location.hash === '#acct') open();
           resolve(sync);
-        }).catch(reject);
+        }).catch(function (e) { loaded = false; reject(e); });
       };
-      s.onerror = function () { reject(new Error('engine failed to load')); };
+      s.onerror = function () { loaded = false; reject(new Error('engine failed to load')); };
       document.head.appendChild(s);
     });
   }
@@ -196,7 +196,11 @@
     syncRow.hidden = true;
     outRow.hidden = true;
     inRow.hidden = false;
-    inRow.addEventListener('click', function () { if (sync) sync.signIn(); });
+    inRow.addEventListener('click', function () {
+      if (sync) return sync.signIn();
+      /* المحرّك لسه بيتحمّل: نستناه بدل ما الزرار يبقى ضغطة ميتة */
+      loadEngine().then(function () { if (sync) sync.signIn(); }).catch(function () {});
+    });
     footer.appendChild(syncRow);
     footer.appendChild(inRow);
     var hint = el('p', 'acct-hint', '\u0633\u062c\u0651\u0644 \u0628\u062c\u0648\u062c\u0644 \u0639\u0634\u0627\u0646 \u062a\u0642\u062f\u0645\u0643 \u064a\u062a\u0632\u0627\u0645\u0646 \u0628\u064a\u0646 \u0623\u062c\u0647\u0632\u062a\u0643\u060c \u0648\u062a\u0643\u0645\u0651\u0644 \u0645\u0646 \u062d\u064a\u062b \u0648\u0642\u0641\u062a \u0639\u0644\u0649 \u0623\u064a \u062c\u0647\u0627\u0632.');

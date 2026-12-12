@@ -143,10 +143,13 @@
   text-align: right;
 }
 .drawer-item { justify-content: flex-start; gap: 10px; }
-.drawer-item .set-ico{flex:0 0 auto;display:block;color:#B8860B}
+.drawer-item .set-ico{flex:0 0 auto;display:block}
 /* الأيقونة الذهبية على الكارت الفاتح كانت 1.84:1 (يعني مش باينة)؛ الغامق ده 3.2:1، وفي الوضع الليلي بترجع ذهبي زي ما هي (9.15:1) */
-body.dark-mode .drawer-item .set-ico,
-html.site-dark .drawer-item .set-ico{color:#E2B857}
+/* اللون على الصف نفسه (side-drawer .drawer-item) بيغلب قاعدة الأيقونة، فالسطرين
+   دول بسبيسيفيكيتي أعلى: ذهبي غامق 3.2:1 على الكارت الفاتح، وذهبي الأصل 8.4:1 على الكحلي */
+.side-drawer .drawer-item .set-ico{color:#B8860B}
+body.dark-mode .side-drawer .drawer-item .set-ico,
+html.site-dark .side-drawer .drawer-item .set-ico{color:#E2B857}
 .drawer-item:hover { background-color: #EFECE6; }
 .drawer-item[hidden] { display: none !important; }
 
