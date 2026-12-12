@@ -77,12 +77,12 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
   background:rgba(255,255,255,.06);color:#FAF8F5;font-size:15px;line-height:1;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;padding:0}
 .drama-menu-btn{flex:0 0 34px;font-size:18px}
-.drama-picker{flex:1 1 0;min-width:118px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
-  background:rgba(255,255,255,.08);color:#FAF8F5;font:700 13px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
+.drama-picker{flex:1 1 auto;min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#FAF8F5;font:700 12px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Tahoma,sans-serif;
   cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drama-picker .caret{font-size:14px;opacity:.85}
-.drama-acts{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.drama-acts{gap:2px;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
 .drama-avatar{position:relative;width:44px;height:44px;border-radius:50%;background:#9A7B3E;color:#0F1E36;
   border:0;font:800 15px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .drama-avatar .dot{position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:#22C55E;border:2px solid #0F1E36}
@@ -107,10 +107,10 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
 .drama-icon-btn svg{width:19px;height:19px;display:block}
 
 /* the page nav in the bar: two 40px arrows and the page number */
-.drama-pagenav{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;margin-inline-start:2px}
-.drama-pagenav .pn-btn{width:40px;height:44px;border:0;background:none;color:#f7f3ea;font:800 20px/1 inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;cursor:pointer}
+.drama-pagenav{display:inline-flex;align-items:center;gap:0;flex:0 0 auto;margin-inline-start:0}
+.drama-pagenav .pn-btn{width:40px;height:44px;min-width:40px;border:0;background:none;color:#f7f3ea;font:800 20px/1 inherit;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;cursor:pointer}
 .drama-pagenav .pn-btn:active{background:rgba(255,255,255,.14)}
-.drama-pagenav .pn-num{min-width:54px;text-align:center;font:800 11px/1.15 inherit;color:#dfb84c;direction:ltr;unicode-bidi:isolate}
+.drama-pagenav .pn-num{min-width:42px;text-align:center;font:800 11px/1.15 inherit;color:#dfb84c;direction:ltr;unicode-bidi:isolate}
 
 /* the subject's books inside the drawer */
 .books-body{display:flex;flex-direction:column;gap:2px}

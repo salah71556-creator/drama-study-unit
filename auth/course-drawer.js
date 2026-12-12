@@ -469,7 +469,7 @@
     var pick = el('button', 'drama-picker');
     pick.type = 'button';
     pick.id = 'coursePickerBtn';
-    pick.innerHTML = '<span>اختر الوحدة أو الفصل</span><span class="caret">\u02C7</span>';
+    pick.innerHTML = '<span>اختر الوحدة</span><span class="caret">\u02C7</span>';
     pick.addEventListener('click', openPicker);
 
     var acts = el('div', 'drama-acts');
