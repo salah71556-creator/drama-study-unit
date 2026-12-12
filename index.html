@@ -486,6 +486,9 @@ function addBook(file){
     }).then(function(r){
       return uploadBook(file, r.n, r.cov);
     }).then(function(j){
+      var list=jget("shelf_books_cache")||[];
+      list.unshift({id:j.id, title:j.title, pages:j.pages, size:j.size, added:Date.now(), hasCover:!!j.hasCover});
+      jset("shelf_books_cache",list);
       ov(true,"تمام، بفتحه دلوقتي…","");
       location.href="read/?id="+encodeURIComponent(j.id);
     });
