@@ -319,6 +319,15 @@
   /* ── «ابدأ من هنا»: زر واحد في كل مادة يودّي لأول حاجة ناقصة ────────
      لو الطالب واقف في نص الكتاب بيكمّل من مكانه، ولو جديد بيفتح أول وحدة
      ليها ملفات. مفيش قرار على الطالب. */
+  /* فتح الكتاب من أي مكان: بيشيل شاشة المادة وبيحمّل الإطار فورًا لو كان
+     مؤجّل، وبيروح لصفحة الكتاب. ده اللي بيستخدمه درج «الكتاب». */
+  function openBook() {
+    document.body.classList.remove('sh-home-on');
+    frameNow();
+    if (typeof window.go === 'function') { window.go('book'); return true; }
+    openLegacy();
+    return true;
+  }
   function buildStart(sub) {
     if (document.getElementById('shStart')) return;
     var b = el('button', 'sh-start-here');
@@ -467,15 +476,8 @@
 
     var dark = el('button', 'sh-aa-item');
     dark.type = 'button';
-    function isDark() { return document.body.classList.contains('dk') || document.body.classList.contains('dark-mode'); }
     function paintDark() { dark.textContent = 'الوضع الليلي: ' + (isDark() ? 'مفتوح' : 'مقفول'); }
-    dark.addEventListener('click', function () {
-      var on = !isDark();
-      document.body.classList.toggle('dk', on);
-      document.body.classList.toggle('dark-mode', on);
-      try { if (d && d.body) d.body.classList.toggle('dk', on); } catch (e) {}
-      paintDark();
-    });
+    dark.addEventListener('click', function () { toggleDark(); paintDark(); });
     paintDark();
     sheet.appendChild(dark);
 
@@ -558,6 +560,61 @@
     if (g && !g.getAttribute('src') && g.getAttribute('data-src')) g.setAttribute('src', g.getAttribute('data-src'));
   }
 
+  /* ── الوضع الليلي: مفتاح واحد مشترك مع الرف (site_look) ────────────────
+     قبل كده التوجل كان بيقلب كلاس على الـbody وبس، فأي ريفريش بيرجّعه فاتح،
+     والرف كان ليه مفتاح تاني. دلوقتي الاتنين بيقروا ويكتبوا نفس المكان. */
+  var THEME_KEY = 'site_look';
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function themePref() {
+    var v = readJSON(THEME_KEY);
+    return (v && typeof v.dark === 'boolean') ? v.dark : null;
+  }
+  function saveThemePref(on) {
+    try {
+      var v = readJSON(THEME_KEY) || {};
+      v.dark = !!on;
+      localStorage.setItem(THEME_KEY, JSON.stringify(v));
+    } catch (e) {}
+  }
+  /* إعداد المادة نفسه (لو الصفحة بتحفظ مفتاحها) أهم من المفتاح المشترك */
+  function pageThemePref() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k === THEME_KEY || !/(_settings$|^study_settings_v1$)/.test(k)) continue;
+        var v = readJSON(k);
+        if (v && (v.theme === 'dark' || v.theme === 'light')) return v.theme === 'dark';
+      }
+    } catch (e) {}
+    return null;
+  }
+  function isDark() {
+    return document.body.classList.contains('dk') || document.body.classList.contains('dark-mode');
+  }
+  var MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
+  var SUN = '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+  function paintThemeBtn() {
+    var b = document.getElementById('courseThemeBtn');
+    if (!b) return;
+    var on = isDark();
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (on ? SUN : MOON) + '</svg>';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'الوضع النهاري' : 'الوضع الليلي');
+    b.setAttribute('title', on ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+  function applyDark(on, save) {
+    on = !!on;
+    document.body.classList.toggle('dk', on);
+    document.body.classList.toggle('dark-mode', on);
+    try { var d = frameDoc(); if (d && d.body) d.body.classList.toggle('dk', on); } catch (e) {}
+    if (save) {
+      saveThemePref(on);
+      try { if (typeof window.setTheme === 'function') window.setTheme(on ? 'dark' : 'light'); } catch (e) {}
+    }
+    paintThemeBtn();
+  }
+  function toggleDark() { applyDark(!isDark(), true); }
+
   function mount() {
     /* deferFrame() بيتبني في الإطار حمل مكرر، فمش مستخدم دلوقتي */
     var host = ensureHost();
@@ -579,9 +636,8 @@
 
     /* الكتاب التفاعلي: بعرض العمودين، وده مرجع المادة */
     var book = card({
-      wide: true, icon: 'book', title: 'الكتاب التفاعلي', state: 'ok', badge: 'متاح',
+      wide: true, icon: 'book', title: 'الكتاب التفاعلي', state: 'ok',
       desc: 'المقرر كامل — اقرأ، ظلّل، واسأل',
-      start: 'ابدأ المذاكرة',
       act: function () {
         document.body.classList.remove('sh-home-on');
         frameNow();
@@ -606,11 +662,25 @@
         }
       });
     }
-    var sumCard = panelCard('p-summary', 'review', 'الملخص والتعريفات', 'الملخص والتعريفات في صفحة واحدة', 'متاح');
+    var sumCard = panelCard('p-summary', 'review', 'الملخص والتعريفات', 'الملخص والتعريفات في صفحة واحدة');
     if (sumCard) grid.appendChild(sumCard);
-    var qCard = panelCard('p-questions', 'quiz', 'أسئلة المحاضرات والكتاب', 'أسئلة المحاضرات وأسئلة الكتاب', 'متاح');
+    var qCard = panelCard('p-questions', 'quiz', 'أسئلة المحاضرات والكتاب', 'أسئلة المحاضرات وأسئلة الكتاب');
     if (qCard) grid.appendChild(qCard);
 
+    /* شارة واحدة لكل الكروت: رقم + اللي بيعدّه، بجمع عربي سليم */
+    function mediaUnit(forms) {
+      return function (n) {
+        if (n === 1) return forms[0];
+        if (n === 2) return forms[1];
+        if (n >= 3 && n <= 10) return forms[2];
+        return forms[3];
+      };
+    }
+    var MEDIA_UNIT = {
+      videos: mediaUnit(['فيديو', 'فيديو', 'فيديوهات', 'فيديو']),
+      audio: mediaUnit(['ملخص', 'ملخص', 'ملخصات', 'ملخص']),
+      slides: mediaUnit(['سلايد', 'سلايد', 'سلايدات', 'سلايد'])
+    };
     Promise.all([fetchList('videos', sub), fetchList('audio', sub), fetchList('slides', sub)])
       .then(function (res) {
         var vids = res[0], auds = res[1], slds = res[2];
@@ -630,7 +700,7 @@
           if (!t.n && t.kind !== 'quiz') return;         /* مفيش عناصر: مش بنعرض كارت فاضي */
           grid.appendChild(card({
             icon: t.icon, title: t.title, desc: t.desc,
-            badge: t.n ? t.n + ' ' + (t.kind === 'videos' ? 'فيديوهات' : t.kind === 'audio' ? 'ملخصات' : 'سلايدات') : 'متاح',
+            badge: t.n ? t.n + ' ' + MEDIA_UNIT[t.kind](t.n) : '',
             state: 'ok',
             act: function () {
               if (t.kind === 'quiz' && document.getElementById('p-questions') && window.go) {
@@ -746,8 +816,14 @@
     document.body.classList.add('sh-home-on');
   }
 
-  window.StudyHome = { mount: mount, back: backToSubject };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
+  window.StudyHome = { mount: mount, back: backToSubject, openBook: openBook, toggleDark: toggleDark, isDark: isDark, paintTheme: paintThemeBtn };
+  function bootTheme() {
+    var pref = pageThemePref();
+    if (pref === null) pref = themePref();
+    if (pref !== null) applyDark(pref, false);
+    paintThemeBtn();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bootTheme(); mount(); });
+  else { bootTheme(); mount(); }
   setTimeout(mount, 1500);
 })();

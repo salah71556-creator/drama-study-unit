@@ -8,13 +8,35 @@
   window.__instBar = true;
 
   var KEY = 'install_dismissed_v1';
+  /* الإخفاء بيتحفظ في مكانين: localStorage وكوكي. لو التخزين مليان (QuotaExceeded)
+     أو المتصفح مانعه، setItem بيرمي والاخفاء كان بيضيع — فالشريط كان بيرجع في كل
+     صفحة. الكوكي مساحتها منفصلة وبتفضل سنة، فالإخفاء بيفضل محفوظ. */
+  var COOKIE = 'install_off';
   var deferred = null, bar = null;
 
-  function dismissed() {
+  function cookieGet() {
     try {
-      var t = +localStorage.getItem(KEY) || 0;
-      return t && (Date.now() - t) < 30 * 24 * 3600 * 1000;
-    } catch (e) { return false; }
+      var m = document.cookie.match(/(?:^|;\s*)install_off=(\d+)/);
+      return m ? +m[1] : 0;
+    } catch (e) { return 0; }
+  }
+  function cookieSet(t) {
+    try { document.cookie = COOKIE + '=' + t + ';path=/;max-age=' + (400 * 24 * 3600) + ';SameSite=Lax'; } catch (e) {}
+  }
+  function remembered() {
+    var t = 0;
+    try { t = +localStorage.getItem(KEY) || 0; } catch (e) { t = 0; }
+    if (!t) t = cookieGet();
+    return t;
+  }
+  function remember() {
+    var t = Date.now();
+    try { localStorage.setItem(KEY, String(t)); } catch (e) {}
+    cookieSet(t);
+  }
+  function dismissed() {
+    var t = remembered();
+    return !!t && (Date.now() - t) < 180 * 24 * 3600 * 1000;
   }
   function standalone() {
     try {
@@ -40,13 +62,15 @@
     document.body.appendChild(bar);
     bar.querySelector('.inst-x').addEventListener('click', function () {
       hide();
-      try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      remember();
     });
     bar.querySelector('.inst-go').addEventListener('click', function () {
       if (!deferred) return;
       deferred.prompt();
       deferred.userChoice.then(function (c) {
-        if (c && c.outcome === 'accepted') hide();
+        if (c && c.outcome === 'accepted') { hide(); remember(); }
+        /* لو قفل نافذة التثبيت بنفسه: مانرجعش نزن عليه في كل صفحة */
+        else if (c && c.outcome === 'dismissed') remember();
         deferred = null;
       }).catch(function () {});
     });
@@ -55,7 +79,7 @@
   /* الشريط بياخد مساحته في التخطيط: المحتوى بيتزح بقدر ارتفاعه بالظبط،
      والزح بيمشي مع نفس مدة الحركة عشان مفيش قفزة. */
   function reserve(on) {
-    var h = bar ? Math.round(bar.getBoundingClientRect().height) || 56 : 56;
+    var h = on ? ((bar ? Math.round(bar.getBoundingClientRect().height) : 0) || 56) : 0;
     document.body.style.setProperty('--inst-h', h + 'px');
     document.body.classList.toggle('inst-on', !!on);
   }
@@ -74,7 +98,7 @@
   window.addEventListener('appinstalled', function () {
     deferred = null;
     hide();
-    try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+    remember();
   });
   /* iOS Safari مابيديش beforeinstallprompt: بنقول الطريقة بس، من غير زرار وهمي */
   window.addEventListener('load', function () {

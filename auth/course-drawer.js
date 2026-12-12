@@ -482,11 +482,21 @@
     pick.addEventListener('click', openPicker);
 
     var acts = el('div', 'drama-acts');
-    var bell = el('button', 'drama-icon-btn');
-    bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v3.2c0 .6-.2 1.2-.6 1.7L5 15h14l-1.4-2.1c-.4-.5-.6-1.1-.6-1.7V8a5 5 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.6 18a2.4 2.4 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-    bell.type = 'button';
-    bell.setAttribute('aria-label', 'الإشعارات');
-    bell.addEventListener('click', function () { toast('مفيش إشعارات جديدة'); });
+    /* كان هنا جرس «الإشعارات» بيعمل توست «مفيش إشعارات جديدة» وبس: زرار ميّت.
+       بقى زر الوضع الليلي، بنفس المكان وبنفس المقاس. الحالة بتتحفظ في site_look
+       (نفس مفتاح الرف) فبتفضل بعد الريفريش وبين الصفحات. */
+    var theme = el('button', 'drama-icon-btn');
+    theme.type = 'button';
+    theme.id = 'courseThemeBtn';
+    theme.setAttribute('aria-label', 'الوضع الليلي');
+    theme.setAttribute('aria-pressed', 'false');
+    theme.addEventListener('click', function () {
+      if (window.StudyHome && window.StudyHome.toggleDark) { window.StudyHome.toggleDark(); return; }
+      var on = !(document.body.classList.contains('dk') || document.body.classList.contains('dark-mode'));
+      document.body.classList.toggle('dk', on);
+      document.body.classList.toggle('dark-mode', on);
+      try { var v = JSON.parse(localStorage.getItem('site_look') || '{}') || {}; v.dark = on; localStorage.setItem('site_look', JSON.stringify(v)); } catch (e) {}
+    });
     var av = el('button', 'drama-avatar');
     av.type = 'button';
     av.setAttribute('aria-label', 'الحساب');
@@ -496,7 +506,13 @@
     av.appendChild(ini);
     av.appendChild(el('span', 'dot'));
     av.addEventListener('click', function () { open(); });
-    acts.appendChild(av); acts.appendChild(bell);
+    acts.appendChild(av); acts.appendChild(theme);
+    /* subject-home.js بيتحمّل بعد الملف ده، فبنلوّن الأيقونة أول ما يبقى جاهز */
+    (function paintThemeSoon(n) {
+      if (window.StudyHome && window.StudyHome.paintTheme) { window.StudyHome.paintTheme(); return; }
+      if (n > 20) return;
+      setTimeout(function () { paintThemeSoon(n + 1); }, 250);
+    })(0);
 
     /* التنقل بالسحب بس: مفيش أزرار تقليب تحت. العداد بيفضل في الهيدر */
     var nav = el('div', 'drama-pagenav');
@@ -2086,7 +2102,19 @@
 
     /* back to the book from a sub-section (the lab, the sound board, the rules) */
     var backRow = nav('\u{1F4D6} \u0627\u0644\u0643\u062a\u0627\u0628', {
-      act: function () { openSection('book'); close(); }
+      /* لو الكتاب لسه ما اتحمّلش (إطار مؤجّل على شبكة بطيئة) الضغط على سكشن
+         جوه الإطار بيرجع false ويفضل الطالب مكانه. دلوقتي بيفتح الكتاب نفسه. */
+      act: function () {
+        if (!openSection('book')) {
+          if (window.StudyHome && window.StudyHome.openBook) window.StudyHome.openBook();
+          else {
+            document.body.classList.remove('sh-home-on');
+            if (window.go) window.go('book');
+            else if (typeof openLegacy === 'function') openLegacy();
+          }
+        }
+        close();
+      }
     });
     backRow.id = 'row-book';
     read.appendChild(backRow);

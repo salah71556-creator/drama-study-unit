@@ -1317,7 +1317,7 @@ function setLang(l){S.lang=l;saveSettings();applyLang();}
 /* ===== SETTINGS ===== */
 function openSettings(){closeWordPopover();$("#setModal").classList.add("on");markSettings();}
 function closeSettings(){$("#setModal").classList.remove("on");}
-function setTheme(t){S.theme=t;document.body.classList.toggle("dk",t==="dark");saveSettings();markSettings();}
+function setTheme(t){S.theme=t;document.body.classList.toggle("dk",t==="dark");try{var q=JSON.parse(localStorage.getItem("site_look")||"{}")||{};q.dark=(t==="dark");localStorage.setItem("site_look",JSON.stringify(q));}catch(e){}saveSettings();markSettings();}
 function setFont(f){S.font=f;document.body.classList.remove("fs-sm","fs-md","fs-lg");document.body.classList.add("fs-"+f);saveSettings();markSettings();if(activeWordEl)positionWordPopover();}
 function setAccent(a){S.accent=a;saveSettings();markSettings();}
 function setMotion(m){S.motion=m;document.body.classList.toggle("no-motion",m==="off");saveSettings();markSettings();}
