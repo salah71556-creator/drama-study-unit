@@ -1187,7 +1187,6 @@
       panel.hidden = true;
 
       subBtn.hidden = false;
-      subBtn.classList.add('on');
       subBtn.addEventListener('click', function () {
         var show = panel.hidden;
         panel.hidden = !show;
