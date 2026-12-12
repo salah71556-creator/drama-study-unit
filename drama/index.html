@@ -68,6 +68,19 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .nav button.on{color:var(--gd)}
 .nav button.on .ico{opacity:1}
 
+/* the contents list is the subject's hub: every section carries the way back to it */
+.backlist{display:flex;margin:0 0 12px}
+.backlist-btn{display:inline-flex;align-items:center;gap:6px;background:var(--pp);border:1px solid var(--bd);color:var(--mu);
+border-radius:999px;padding:8px 14px;font:800 12.5px inherit;cursor:pointer;box-shadow:var(--sh)}
+.backlist-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.backlist-btn:active{transform:scale(.97)}
+/* the doctor's book fills the screen only while the book tab is open; the app's own
+   panels (home, summary, questions, review) live under it */
+body[data-dtab="home"] #bkLiveBook,body[data-dtab="summary"] #bkLiveBook,
+body[data-dtab="questions"] #bkLiveBook,body[data-dtab="review"] #bkLiveBook{display:none!important}
+body[data-dtab="home"] #bkDock,body[data-dtab="summary"] #bkDock,
+body[data-dtab="questions"] #bkDock,body[data-dtab="review"] #bkDock{display:none!important}
+
 .subtabs{display:flex;gap:6px;background:var(--pp);border:1px solid var(--bd);border-radius:13px;padding:5px;margin-bottom:14px;box-shadow:var(--sh)}
 .subtab{flex:1;min-height:40px;border:none;border-radius:9px;background:transparent;color:var(--mu);font:800 13px inherit;cursor:pointer}
 .subtab.on{background:var(--nv);color:#dfb84c}
@@ -150,17 +163,8 @@ body[data-dtab="book"] #wrap{padding-left:0;padding-right:0}
 font:700 11.5px inherit;color:var(--mu)}
 .bk-page-foot .pg-tag{background:var(--gs);color:var(--gd);border:1px solid rgba(184,137,30,.3);border-radius:999px;padding:2px 10px;font-weight:800}
 
-/* ADOBE-STYLE FLOATING PAGE SCRUBBER & INDICATOR (RIGHT SIDE) */
-.adobe-scrub{position:fixed;top:58px;bottom:70px;right:4px;left:auto;width:36px;z-index:85;pointer-events:none;opacity:0;transition:opacity .25s ease}
-.adobe-scrub.show,.adobe-scrub.dragging{opacity:1}
-.adobe-thumb{position:absolute;right:2px;left:auto;top:0;width:32px;height:42px;border-radius:12px;background:rgba(19,34,56,.88);
-border:1.5px solid var(--gd);box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-pointer-events:auto;touch-action:none;cursor:grab;user-select:none}
-.adobe-thumb:active,.adobe-scrub.dragging .adobe-thumb{cursor:grabbing;background:var(--nv);transform:scale(1.06)}
-.adobe-thumb i{display:block;width:14px;height:2px;border-radius:2px;background:var(--gd)}
-.adobe-badge{position:absolute;right:42px;left:auto;top:50%;transform:translateY(-50%);background:rgba(19,34,56,.92);color:#fbf8f1;
-border:1px solid rgba(223,184,76,.55);border-radius:10px;padding:5px 11px;font:800 12.5px/1.2 inherit;white-space:nowrap;
-box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none}
+/* the floating page scrubber is gone: the book is the doctor's own file in a frame,
+   and this page no longer holds the pages it would have scrubbed */
 
 .w{cursor:pointer;border-radius:3px;padding:0 1px;transition:background .15s,color .15s,box-shadow .15s}
 .w:active{background:var(--gs)}
@@ -417,6 +421,7 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
   <div class="pg">
 
     <section class="panel on" id="p-home">
+      <div class="backlist" data-no-word="1"><button type="button" class="backlist-btn" onclick="openSubjectContents()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-en="Subject contents">محتويات المادة</span></button></div>
       <div class="hero">
         <h1 data-en="Drama and Its Forms" data-content-id="home-hero-title">الدراما وأشكالها</h1>
         <p data-en="Complete syllabus — interactive study" data-content-id="home-hero-sub">المقرر كامل — مذاكرة تفاعلية</p>
@@ -443,15 +448,10 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     <section class="panel" id="p-book">
 <div id="bookWrap"></div>
       <div class="pz" data-no-word="1"><button type="button" onclick="bookZoom(1)" aria-label="تكبير">+</button><button type="button" onclick="bookZoom(-1)" aria-label="تصغير">&minus;</button></div>
-      <div class="adobe-scrub" id="adobeScrub" data-no-word="1">
-        <div class="adobe-thumb" id="adobeThumb" role="slider" aria-label="التنقل السريع بين الصفحات" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
-          <i></i><i></i><i></i>
-          <div class="adobe-badge" id="adobeBadge"><bdi dir="ltr">1</bdi></div>
-        </div>
-      </div>
     </section>
 
     <section class="panel" id="p-summary">
+      <div class="backlist" data-no-word="1"><button type="button" class="backlist-btn" onclick="openSubjectContents()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-en="Subject contents">محتويات المادة</span></button></div>
       <div class="subtabs" data-no-word="1">
         <button type="button" class="subtab on" data-sub="sum" onclick="setSub('summary','sum')"><span data-en="Summary">الملخص</span></button>
         <button type="button" class="subtab" data-sub="def" onclick="setSub('summary','def')"><span data-en="Definitions">التعريفات</span></button>
@@ -461,17 +461,17 @@ body.focus-mode #fmBtn{display:block;bottom:auto;top:10px;left:10px;z-index:4000
     </section>
 
     <section class="panel" id="p-questions">
+      <div class="backlist" data-no-word="1"><button type="button" class="backlist-btn" onclick="openSubjectContents()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-en="Subject contents">محتويات المادة</span></button></div>
       <div class="subtabs" data-no-word="1">
-        <button type="button" class="subtab on" data-sub="lecture" onclick="setSub('questions','lecture')"><span data-en="Quizzes">اختبارات</span></button>
-        <button type="button" class="subtab" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span></button>
+        <button type="button" class="subtab on" data-sub="book" onclick="setSub('questions','book')"><span data-en="Book questions">أسئلة الكتاب</span></button>
         <button type="button" class="subtab" data-sub="train" onclick="setSub('questions','train')"><span data-en="Practice">تدريب</span></button>
       </div>
-      <div class="subpanel on" id="qp-lecture"><div class="empty" data-content-id="questions-lecture-empty"><span class="ar-only">جاري تحميل الكويزات…</span><span class="en-only en-lbl">Loading the quizzes…</span></div></div>
-      <div class="subpanel" id="qp-book"></div>
+      <div class="subpanel on" id="qp-book"></div>
       <div class="subpanel" id="qp-train"></div>
     </section>
 
     <section class="panel" id="p-review">
+      <div class="backlist" data-no-word="1"><button type="button" class="backlist-btn" onclick="openSubjectContents()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-en="Subject contents">محتويات المادة</span></button></div>
       <div class="deck-top">
         <span class="deck-count" id="deckCount" role="progressbar" aria-label="التقدم"><span class="mbar"><i></i></span></span>
         <button type="button" class="reveal" onclick="resetDeckOrder()"><span class="ar-only">الصعبة الأول</span><span class="en-only en-lbl">Hard first</span></button>
@@ -1039,21 +1039,6 @@ function renderQuestions(){}
 var qSub={};
 function ensureQSub(sub){
  if(qSub[sub])return;qSub[sub]=true;
- if(sub==="lecture"){
-  var c0=$("#qp-lecture");
-  var byQ={};
-  QUIZ_QUESTIONS.forEach(function(q){ (byQ[q.quiz]=byQ[q.quiz]||[]).push(q); });
-  c0.innerHTML="";
-  Object.keys(byQ).sort(function(a,b){return Number(a)-Number(b);}).forEach(function(k){
-   var head=document.createElement("div");
-   head.className="qgroup"; head.setAttribute("data-no-word","1");
-   head.textContent="اختبار "+k+" — "+String(byQ[k][0].sec||"").replace(/^Quiz\s*\d+\s*—\s*/,"")+" ("+byQ[k].length+" سؤال)";
-   c0.appendChild(head);
-   var box=document.createElement("div"); box.className="qgroup-body";
-   c0.appendChild(box);
-   fillList(box, byQ[k], function(q,i){ return qCard(q,i,"quiz"+k); }, function(el){ postRender(el); });
-  });
- }
  if(sub==="book"){
   var c=$("#qp-book");
   if(BOOK_QUESTIONS.length){fillList(c,BOOK_QUESTIONS,function(q,i){return qCard(q,i,"book");});}
@@ -1067,7 +1052,7 @@ function ensureQSub(sub){
    loadPart("train").then(function(ok){if(ok&&TRAIN_QUESTIONS.length)fillList(ct,TRAIN_QUESTIONS,function(q,i){return qCard(q,i,"train");});else ct.innerHTML=retryBox("setSub('questions','train')","مش قادر أجيب اختبر نفسك.");});}
  }
 }
-/* the questions tab opens on المحاضرة, so its quiz list must build when the tab opens */
+/* the questions tab opens on أسئلة الكتاب, so that bank must build when the tab opens */
 (function(){
  var og=window.go;
  if(typeof og==="function"&&!og.__quizWrapped){
@@ -1075,14 +1060,14 @@ function ensureQSub(sub){
    var r=og.apply(this,arguments);
    if(t==="questions"){
     try{
-     ensureQSub("lecture");
+     ensureQSub("book");
      /* the panel must always have one visible subpanel; a fast tap during load
         could otherwise land on a blank screen */
      var pq=document.getElementById("p-questions");
      if(pq&&!pq.querySelector(".subpanel.on")){
-      var lp=document.getElementById("qp-lecture");
+      var lp=document.getElementById("qp-book");
       if(lp)lp.classList.add("on");
-      var ls=pq.querySelector('.subtab[data-sub="lecture"]');
+      var ls=pq.querySelector('.subtab[data-sub="book"]');
       if(ls)ls.classList.add("on");
      }
     }catch(e){}
@@ -1215,7 +1200,7 @@ function setSub(panel,sub){
  ensureTab(panel);
  if(panel==="questions")ensureQSub(sub);
  if(panel==="summary"&&sub==="def"&&!defsDone){defsDone=true;renderDefs();}
- var map={summary:{sum:"#sp-sum",def:"#sp-def"},questions:{lecture:"#qp-lecture",book:"#qp-book",train:"#qp-train"}};
+ var map={summary:{sum:"#sp-sum",def:"#sp-def"},questions:{book:"#qp-book",train:"#qp-train"}};
  $all("#p-"+panel+" .subtab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-sub")===sub);});
  $all("#p-"+panel+" .subpanel").forEach(function(p){p.classList.remove("on");});
  var target=$(map[panel][sub]);
@@ -1224,7 +1209,43 @@ function setSub(panel,sub){
 }
 function setQTab(s){go("questions");setSub("questions",s);}
 function openReviewTab(){go("review");}
-function gotoBook(p){S.page=(PAGEMAP[p]!=null?PAGEMAP[p]:Math.min(p,BOOK_PAGES.length-1));saveProgress();go("book");}
+/* the book is the doctor's own file in a frame now: a page link has to reach it */
+function liveBookFrame(){return document.getElementById("bkLiveBook");}
+function liveBookDoc(){
+ var f=liveBookFrame();
+ try{return f?(f.contentDocument||(f.contentWindow&&f.contentWindow.document)):null;}catch(e){return null;}
+}
+/* the book's own select lists pages in the reading view and questions elsewhere */
+function liveBookView(d){
+ var sel=d&&d.getElementById("pageSelect");
+ if(!sel||sel.options.length<2)return "book";
+ return /^\s*\d/.test(sel.options[0].textContent||"")?"book":"questions";
+}
+function liveBookToBookView(d){
+ for(var i=0;i<3;i++){
+  if(liveBookView(d)==="book")return true;
+  var b=d.getElementById("questionsBtn")||d.getElementById("quizzesBtn");
+  if(!b)return false;
+  b.click();
+ }
+ return liveBookView(d)==="book";
+}
+function jumpLiveBookPage(idx){
+ var d=liveBookDoc();
+ if(!d||!liveBookToBookView(d))return false;
+ var inp=d.getElementById("pageInput"),btn=d.getElementById("pageGoBtn");
+ if(!inp||!btn)return false;
+ inp.value=String(idx+1);
+ inp.dispatchEvent(new Event("input",{bubbles:true}));
+ inp.dispatchEvent(new Event("change",{bubbles:true}));
+ btn.click();
+ return true;
+}
+function gotoBook(p){
+ go("book");
+ if(liveBookFrame()){setTimeout(function(){jumpLiveBookPage(p);},140);return;}
+ S.page=(PAGEMAP[p]!=null?PAGEMAP[p]:Math.min(p,BOOK_PAGES.length-1));saveProgress();go("book");
+}
 function resumeReading(){go("book");}
 
 function updatePill(){
@@ -1241,13 +1262,37 @@ function updatePill(){
  }
 }
 function barPct(n,tot){if(!n||!tot)return 0;return Math.min(100,Math.max(4,Math.round(Math.sqrt(n/tot)*100)));}
+/* the pages live in the doctor's book file now, so reading progress is read from it */
+function liveBookPageNo(){
+ var d=liveBookDoc();
+ var sel=d&&d.getElementById("pageSelect");
+ if(sel&&liveBookView(d)==="book")return sel.selectedIndex+1;
+ try{var j=JSON.parse(localStorage.getItem("drama_syllabus_with_4quizzes_v1")||"null");if(j&&typeof j.page==="number")return j.page+1;}catch(e){}
+ return 0;
+}
+function liveBookPages(){
+ var d=liveBookDoc();
+ var sel=d&&d.getElementById("pageSelect");
+ if(sel&&liveBookView(d)==="book")return sel.options.length;
+ return 0;
+}
 function updateHome(){
- var tot=BOOK_PAGES.length||1,read=S.pagesRead.length;
+ var tot=BOOK_PAGES.length,read=S.pagesRead.length;
+ if(!tot){var lp=liveBookPageNo(),lt=liveBookPages();if(lp&&lt){tot=lt;read=lp;}}
+ tot=tot||1;
  var known=0;for(var k in S.cards){if(S.cards[k]==="easy")known++;}
  var a=$("#hProgBar"),b=$("#hCardBar");
  if(a)a.style.width=barPct(read,tot)+"%";
  if(b)b.style.width=barPct(known,DECK.length||1)+"%";
 }
+/* the home panel reads the book's own page when it opens */
+(function(){
+ var og=window.go;
+ if(typeof og==="function"&&!og.__homeProg){
+  var w=function(t){var r=og.apply(this,arguments);if(t==="home"){try{updateHome();}catch(e){}}return r;};
+  w.__homeProg=true;window.go=w;
+ }
+})();
 
 /* ===== LANGUAGE ===== */
 function applyLang(full){
@@ -2349,43 +2394,7 @@ $("#wrap").addEventListener("scroll",function(){
  requestAnimationFrame(function(){ scrollFrame=false; syncActiveBookPageOnScroll(); });
 },{passive:true});
 
-(function initAdobeThumbDrag(){
- var sc=$("#adobeScrub"),thumb=$("#adobeThumb"),scroller=$("#wrap");
- if(!sc||!thumb||!scroller)return;
- function scrubToClientY(clientY){
-  var rect=sc.getBoundingClientRect();
-  var thumbH=thumb.offsetHeight||42;
-  var trackH=Math.max(1,rect.height-thumbH);
-  var y=Math.max(0,Math.min(trackH,clientY-rect.top-thumbH/2));
-  thumb.style.top=Math.round(y)+"px";
-  var ratio=y/trackH;
-  var maxScroll=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
-  scroller.scrollTop=ratio*maxScroll;
- }
- thumb.addEventListener("pointerdown",function(e){
-  e.preventDefault();
-  e.stopPropagation();
-  isScrubDragging=true;
-  sc.classList.add("show","dragging");
-  clearTimeout(scrubHideTimer);
-  if(thumb.setPointerCapture)try{thumb.setPointerCapture(e.pointerId);}catch(err){}
-  scrubToClientY(e.clientY);
- });
- thumb.addEventListener("pointermove",function(e){
-  if(!isScrubDragging)return;
-  e.preventDefault();
-  scrubToClientY(e.clientY);
- });
- function endDrag(e){
-  if(!isScrubDragging)return;
-  isScrubDragging=false;
-  sc.classList.remove("dragging");
-  if(thumb.releasePointerCapture&&e&&e.pointerId!=null)try{thumb.releasePointerCapture(e.pointerId);}catch(err){}
-  showAdobeScrubber();
- }
- thumb.addEventListener("pointerup",endDrag);
- thumb.addEventListener("pointercancel",endDrag);
-})();
+/* the scrubber this bound to is gone with the frame-based book */
 
 /* the practice and definitions tables load when their tab is opened, not before:
    they are 125 KB and most reading sessions never touch them */
@@ -2873,6 +2882,7 @@ body.dk #asstView,body.dark-mode #asstView{background:#101824;color:#ebe5d8}
   "use strict";
   var SUBJECT="drama";
   var ITEMS=[
+    {k:"الرئيسية", t:"الرئيسية",       s:"نظرة سريعة على اللي ذاكرته",     n:"home",  p:"p-home", go:function(){go("home");}},
     {k:"الكتاب",   t:"الكتاب",        s:"يكمّل من آخر صفحة وقفت عندها", n:"pages",  go:function(){go("book");}},
     {k:"الملخص",   t:"الملخص",        s:"ملخص كل وحدة",                 n:"summary",p:"p-summary",go:function(){go("summary");}},
     {k:"الأسئلة",  t:"بنك الأسئلة",   s:"أسئلة الوحدات كلها",           n:"questions",p:"p-questions",go:function(){go("questions");}},
