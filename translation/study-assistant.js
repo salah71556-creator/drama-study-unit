@@ -472,8 +472,18 @@
     try {
       var d = JSON.parse(raw);
       if (!d || !d.words) return { words: [] };
-      /* بيانات قديمة كانت بتبدأ من 0: بنرفعها لسلم 1..7 */
-      d.words.forEach(function (w) { w.box = vClampBox((w.box || 0) + 1); });
+      /* الكود القديم كان بيزوّد درجة كل كلمة +1 مع كل فتحة للصفحة، فالدرجة
+         كانت بتطلع لوحدها من غير إجابة. مرة واحدة بس: بنرجّع الدرجة لآخر
+         حاجة اتعملت فعلاً في hist، والكلمة اللي معندهاش تاريخ درجتها 1. */
+      if (!d.mig || d.mig < 2) {
+        d.words.forEach(function (w) {
+          var h = (w.hist && w.hist.length) ? w.hist[w.hist.length - 1] : null;
+          w.box = vClampBox(h && h.to ? h.to : 1);
+        });
+        d.mig = 2;
+        vSave(d);
+      }
+      d.words.forEach(function (w) { w.box = vClampBox(w.box); });
       return d;
     } catch (e) { return { words: [] }; }
   }
@@ -726,37 +736,57 @@
     }, false);
   }
 
-  /* ===== seed a subject's words from its own file, once, only if the group is still empty ===== */
-  function vSeed() {
-    if (!subject) return Promise.resolve();
-    var flag = "salah-vocab-seeded-" + subject;
-    try { if (localStorage.getItem(flag) === "1") return Promise.resolve(); } catch (e) {}
+  /* ===== seed each subject's group from its own file, once, only if that group is still empty ===== */
+  function vSeedOne(id) {
+    var flag = "salah-vocab-seeded-" + id;
+    try { if (localStorage.getItem(flag) === "1") return Promise.resolve(0); } catch (e) {}
     var d = vLoad();
-    var mine = d.words.filter(function (w) { return w.group === subject; });
-    if (mine.length) { try { localStorage.setItem(flag, "1"); } catch (e) {} return Promise.resolve(); }
-    return fetch("../books/pages/" + subject + "/words.json", { cache: "force-cache" })
+    if (d.words.some(function (w) { return w.group === id; })) {
+      try { localStorage.setItem(flag, "1"); } catch (e) {}
+      return Promise.resolve(0);
+    }
+    return fetch("../books/pages/" + id + "/words.json", { cache: "force-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (!j || !j.words || !j.words.length) return;
+        if (!j || !j.words || !j.words.length) return 0;
         var dd = vLoad();
         var have = {};
         dd.words.forEach(function (w) { have[(w.group || "") + "|" + String(w.en).toLowerCase()] = 1; });
         var added = 0;
         j.words.forEach(function (w) {
-          var key = subject + "|" + String(w.en).toLowerCase();
+          var key = id + "|" + String(w.en).toLowerCase();
           if (have[key]) return;
           dd.words.push({
             id: "w" + Date.now() + Math.floor(Math.random() * 100000) + added,
-            en: w.en, ar: w.ar || "", ex: w.ex || "", group: subject,
+            en: w.en, ar: w.ar || "", ex: w.ex || "", group: id,
             page: (typeof w.page === "number") ? w.page : null,
-            box: 0, correct: 0, wrong: 0, last: 0, next: 0
+            box: 1, correct: 0, wrong: 0, last: 0, next: 0
           });
           have[key] = 1; added++;
         });
         if (added) vSave(dd);
         try { localStorage.setItem(flag, "1"); } catch (e) {}
+        return added;
       })
-      .catch(function () {});
+      .catch(function () { return 0; });
+  }
+  /* المكتبة بتعرض السبعة كلهم، فبنملا كل مجموعة من ملف مادتها: مادة الصفحة
+     اللي هو واقف عليها الأول (عشان يبان فورًا)، وبعدها الباقي ورا بعضه. */
+  function vSeed() {
+    if (!subject) return Promise.resolve();
+    return vSeedOne(subject).then(function () {
+      var rest = VGROUPS.map(function (g) { return g.id; }).filter(function (id) { return id !== subject; });
+      var i = 0;
+      function next() {
+        if (i >= rest.length) return;
+        var id = rest[i++];
+        return vSeedOne(id).then(function (n) {
+          if (n && vocEl && vocEl.classList.contains("on")) vPaint();
+          return next();
+        });
+      }
+      return next();
+    });
   }
 
   /* ---------- شيت التعديل (إضافة/تعديل/حذف) ---------- */
@@ -1039,7 +1069,7 @@
     d.words.push({
       id: "w" + Date.now() + Math.floor(Math.random() * 1000),
       en: word, ar: "", ex: ctx || "", group: g, page: page || null,
-      box: 0, correct: 0, wrong: 0, last: 0, next: 0
+      box: 1, correct: 0, wrong: 0, last: 0, next: 0
     });
     vSave(d);
     return "ok";
