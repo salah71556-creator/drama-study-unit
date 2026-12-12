@@ -666,13 +666,16 @@
           return;
         }
         list.forEach(function (b) {
-          var row = nav(b.title || '\u0643\u062a\u0627\u0628', {
+          /* the title is its own block: full width, two lines at most, so the
+             card keeps one shape whatever the title's length */
+          var row = nav('', {
             arrow: true,
             act: function () {
               close();
               location.href = new URL('../read/?id=' + encodeURIComponent(b.id), location.href).href;
             }
           });
+          row.insertBefore(el('span', 'bt', b.title || '\u0643\u062a\u0627\u0628'), row.firstChild);
           /* pages and weight on their own line, so a long title never pushes them into the link */
           var meta = [b.pages ? b.pages + ' \u0635\u0641\u062d\u0629' : '', b.size ? fmtSize(b.size) : '']
             .filter(Boolean).join(' \u00b7 ');
