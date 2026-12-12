@@ -1,12 +1,21 @@
 /* Study site: offline cache for the subject picker and its pages.
    Repeat visits are served from the cache. Updates reach the device by
    bumping VERSION here, which installs a new cache and drops the old one. */
-var VERSION="r226-gatebar";
+var VERSION="r227-shell";
 var CACHE="drama-"+VERSION;
 var DOC_MAX_AGE=5*60*1000; /* 5 minutes for anything still cached by age: a stale shelf is worse than a slow one */
-var FILES=["index.html","subjects.json","read/index.html","essay/index.html","books/live/drama.html","books/live/criticism.html","books/live/essay.html","books/live/listening.html","books/live/skills.html","books/live/translation.html","books/live/phonetics.html","ai-sheet.js","ai-sheet.css","study-audio.js","study-tap.js","drama/study-tools.js","drama/index-data.json","criticism/study-tools.js","criticism/index-data.json","phonetics/original-index.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","auth/firebase-config.js","auth/study-account.css","auth/study-account.js","auth/study-sync.js","auth/study-sync-core.js","auth/install.js","auth/install.css","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png"]; /* shell + account only: a subject page and its tables are cached when the student opens that subject, not on install (the three subject pages were ~697 KB of a first visit) */
+/* shell only: the page, the shelf data and the icons. Everything else (a subject
+   page, its tables, the reader's scripts) is cached the first time the student opens
+   it. Pre-caching the five book files alone was 5,191 KB raw (1,378 KB over the wire)
+   of background download on a first visit over mobile data the student never asked
+   for, and one missing file in addAll() made the whole install fail. */
+var FILES=["index.html","subjects.json","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png"];
 self.addEventListener("install",function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:"reload"});}));}).then(function(){return self.skipWaiting();}));
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(FILES.map(function(f){
+      return c.add(new Request(f,{cache:"reload"})).catch(function(){});
+    }));
+  }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("drama-")===0&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
