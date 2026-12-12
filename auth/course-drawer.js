@@ -2663,7 +2663,17 @@
     if (DRW) DRW.classList.remove('open');
     document.body.classList.remove('course-drawer-open');
   }
+  /* نقطة نداء واحدة لشاشة «مصادر المادة» من بره الدرج (شاشة المادة / صف «الوسائط»).
+     بتشتغل والدرج مقفول، وبتقفل الدرج لو كان مفتوح، وبترجّع true/false. */
+  window.openMediaSources = function (kind) {
+    try {
+      if (window.StudyDrawer && window.StudyDrawer.isOpen()) window.StudyDrawer.close();
+      openSources(kind || 'videos', null);
+      return !!document.getElementById('sourcesSheet');
+    } catch (e) { return false; }
+  };
   window.StudyDrawer = { open: open, close: close, isOpen: function () { return !!(DRW && DRW.classList.contains('open')); },
+    openMediaSources: function (kind) { return window.openMediaSources(kind); },
     /* بناء الدرج من غير فتحه: شاشة المادة بتقرا قايمة الوحدات منه بدل ما تنزّل الكتاب */
     ensure: function () { try { if (!DRW || !BD) build(); } catch (e) {} return !!DRW; },
     /* صفوف الوحدات من إعداد المادة نفسه (CONFIG): فوري، من غير أي شبكة
