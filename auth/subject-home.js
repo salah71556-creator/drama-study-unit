@@ -321,8 +321,13 @@
     b.type = 'button';
     var note = el('span', 'sh-dlall-n', '');
     box.appendChild(b); box.appendChild(note);
-    var host = document.getElementById('p-home');
-    if (host) host.appendChild(box);
+    /* مكانه بعد الكروت على طول: ده أهم زر في الشاشة بالنسبة لصلاح */
+    var grid = document.querySelector('#p-home .sh-grid');
+    if (grid && grid.parentNode) grid.parentNode.insertBefore(box, grid.nextSibling);
+    else {
+      var host = document.getElementById('p-home');
+      if (host) host.appendChild(box);
+    }
     var list = null;
     mediaList(sub).then(function (l) { list = l; });
     b.addEventListener('click', function () {
