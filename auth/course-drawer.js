@@ -463,10 +463,8 @@
     var wrap = el('div', 'drama-bar');
     wrap.id = 'courseBar';
 
-    var menu = el('button', 'drama-icon-btn drama-menu-btn', '\u22EE');
-    menu.type = 'button';
-    menu.setAttribute('aria-label', 'القائمة');
-    menu.addEventListener('click', function () { open(); });
+    /* the ⋮ did exactly what the account circle beside it does, so it is gone:
+       the circle opens the drawer and everything the menu held lives there */
 
     var pick = el('button', 'drama-picker');
     pick.type = 'button';
@@ -489,7 +487,7 @@
     av.appendChild(ini);
     av.appendChild(el('span', 'dot'));
     av.addEventListener('click', function () { open(); });
-    acts.appendChild(bell); acts.appendChild(av);
+    acts.appendChild(av); acts.appendChild(bell);
 
     /* the book's own pager lives inside the frame and its bar is hidden, so the
        bar carries a plain ‹ page › of its own and drives that pager */
@@ -512,7 +510,8 @@
       else if (t === prev) turnTo(info.cur - 1);
     });
 
-    wrap.appendChild(menu); wrap.appendChild(pick); wrap.appendChild(nav); wrap.appendChild(acts);
+    /* in RTL the first child is the rightmost: account + bell right, page arrows left */
+    wrap.appendChild(acts); wrap.appendChild(pick); wrap.appendChild(nav);
     h.appendChild(wrap);
 
     setInterval(paintPage, 700);
@@ -822,19 +821,16 @@
       .then(function (j) {
         var list = (j && j.videos) || [];
         body.innerHTML = '';
-        if (!list.length) {
-          body.appendChild(el('div', 'books-note', '\u0645\u0641\u064a\u0634 \u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0644\u0644\u0645\u0627\u062f\u0629 \u062f\u064a \u0644\u0633\u0647.'));
-          return;
-        }
+        var box = body.parentNode;
+        if (!list.length) { if (box) box.style.display = 'none'; return; }   /* no videos, no section */
+        if (box) box.style.display = '';
         list.forEach(function (v) {
-          var row = el('button', 'video-row');
-          row.type = 'button';
-          row.appendChild(el('span', 'v-name', v.title || '\u0641\u064a\u062f\u064a\u0648'));
-          row.appendChild(el('span', 'v-meta', fmtDur(v.duration) + ' \u00b7 ' + fmtSize(v.size)));
+          var label = '\u25B6\uFE0F ' + (v.title || '\u0641\u064a\u062f\u064a\u0648');
+          var row = nav(label, { arrow: false, badge: fmtDur(v.duration), act: function () { openPlayer(v); } });
+          row.classList.add('video-item');
           var state = el('span', 'v-state', '');
           row.appendChild(state);
           stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
-          row.addEventListener('click', function () { openPlayer(v); });
           body.appendChild(row);
         });
       })
@@ -1001,7 +997,7 @@
     /* the subject's videos: small MP4s, playable here and downloadable for offline */
     var vbox = el('div', 'drawer-section');
     vbox.id = 'videosSection';
-    vbox.appendChild(el('div', 'section-label', '\u{1F3AC} \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a'));
+    vbox.appendChild(el('div', 'section-label', '\u{1F3AC} \u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0627\u0644\u0645\u0627\u062f\u0629'));
     var vbody = el('div', 'videos-body');
     vbody.appendChild(el('div', 'books-note', '\u0628\u0646\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a\u2026'));
     vbox.appendChild(vbody);

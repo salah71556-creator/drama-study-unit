@@ -177,3 +177,8 @@ body.dark-mode .course-drawer .nav-item,body.dark-mode .course-drawer .setting-r
 body.dark-mode .course-drawer .drawer-header{background:#0c1728}
 body.dark-mode .setting-row .font-controls button{background:#182740;border-color:#24344d;color:#e8e2d4}
 body.dark-mode .books-note{color:#8f9aa8}
+
+/* the video rows follow the drawer's own rhythm */
+.course-drawer .video-item .badge-count{direction:ltr;unicode-bidi:isolate}
+.course-drawer .video-item .v-state{margin-inline-start:6px;font:800 10.5px/1 inherit;color:#2e7d52}
+.course-drawer .video-item .v-state:empty{display:none}
