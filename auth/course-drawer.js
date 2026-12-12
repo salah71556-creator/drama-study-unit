@@ -816,9 +816,14 @@
   function fillVideos(body) {
     var name = SUBJECT_AR[subjectId()];
     if (!name) { if (body.parentNode) body.parentNode.style.display = 'none'; return; }
-    fetch(BOOKS_API + '/videos?subject=' + encodeURIComponent(name), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
+    Promise.all([
+      fetch(BOOKS_API + '/videos?subject=' + encodeURIComponent(name), { cache: 'no-store' })
+        .then(function (r) { return r.json(); }).catch(function () { return { videos: [] }; }),
+      fetch(BOOKS_API + '/slides?subject=' + encodeURIComponent(name), { cache: 'no-store' })
+        .then(function (r) { return r.json(); }).catch(function () { return { slides: [] }; })
+    ])
+      .then(function (both) {
+        var j = both[0] || {}, slides = (both[1] && both[1].slides) || [];
         var list = (j && j.videos) || [];
         body.innerHTML = '';
         var box = body.parentNode;
@@ -832,12 +837,68 @@
           row.appendChild(state);
           stored(v.id).then(function (yes) { state.textContent = yes ? '\u2713 \u0645\u062a\u062e\u0632\u0646' : ''; state.className = 'v-state' + (yes ? ' on' : ''); });
           body.appendChild(row);
+
+          /* the slides that belong to this section, right under its video */
+          var mine = slides.filter(function (sl) {
+            var a = String(sl.section || '').trim(), b = String(v.section || '').trim();
+            return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0);
+          });
+          mine.forEach(function (sl) {
+            var srow = nav('\u{1F4D1} ' + (sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'), {
+              arrow: true,
+              badge: fmtSize(sl.size),
+              act: function () { openSlides(sl); }
+            });
+            srow.classList.add('slide-item');
+            body.appendChild(srow);
+          });
         });
       })
       .catch(function () {
         body.innerHTML = '';
         body.appendChild(el('div', 'books-note', '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u062f\u0644\u0648\u0642\u062a\u064a.'));
       });
+  }
+
+  /* slides: the file on the worker, shown in an overlay over the site */
+  function openSlides(sl) {
+    var old = document.getElementById('slideSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var wrap = el('div', 'video-sheet slide-sheet');
+    wrap.id = 'slideSheet';
+    wrap.setAttribute('dir', 'rtl');
+    var hd = el('div', 'plan-hd');
+    hd.appendChild(el('b', '', sl.title || sl.section || '\u0633\u0644\u0627\u064a\u062f\u0632'));
+    var x = el('button', 'plan-x', '\u2715');
+    x.type = 'button';
+    x.addEventListener('click', function () { wrap.remove(); });
+    hd.appendChild(x);
+    wrap.appendChild(hd);
+
+    var url = BOOKS_API + '/slides/' + sl.id;
+    var isPdf = !sl.ext || /pdf/i.test(sl.ext);
+    var box = el('div', 'slide-box');
+    if (isPdf) {
+      var fr = document.createElement('iframe');
+      fr.src = url;
+      fr.className = 'slide-frame';
+      fr.title = sl.title || '\u0633\u0644\u0627\u064a\u062f\u0632';
+      box.appendChild(fr);
+    } else {
+      var img = document.createElement('img');
+      img.src = url; img.alt = ''; img.className = 'slide-img';
+      box.appendChild(img);
+    }
+    wrap.appendChild(box);
+
+    var bar = el('div', 'video-bar');
+    var open = document.createElement('a');
+    open.className = 'plan-open';
+    open.href = url; open.target = '_blank'; open.rel = 'noopener';
+    open.textContent = '\u2B06\uFE0F \u0627\u0641\u062a\u062d \u0628\u0631\u0627\u0647';
+    bar.appendChild(open);
+    wrap.appendChild(bar);
+    document.body.appendChild(wrap);
   }
 
   function openPlayer(v) {
