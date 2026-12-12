@@ -730,6 +730,14 @@
     if (pref === null) pref = themePref();
     if (pref !== null) applyDark(pref, false);
     paintThemeBtn();
+    /* الصفحة نفسها ممكن تطبّق وضعها بعدينا (كل مادة بتحفظ إعدادها): بنعيد
+       رسم الأيقونة مع أي تغيير في كلاسات الـbody، وإلا الزر بيفضل بنص غلط */
+    try {
+      if (window.MutationObserver) {
+        new MutationObserver(function () { paintThemeBtn(); })
+          .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { bootTheme(); mount(); });
   else { bootTheme(); mount(); }
