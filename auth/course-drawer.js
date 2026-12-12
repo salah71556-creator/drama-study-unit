@@ -137,8 +137,8 @@
       picker: 'toc',
       sections: [
         { title: '📚 مقرر الترجمة (المعتمد)', rows: [
-          { label: '🌐 أولاً: خطاب السادات في الكنيست ونصوص الترجمة ا', arrow: true, page: 0 },
-          { label: '🌐 ثانياً: محاضرة يوم 24 نوفمبر 2026 (المفاهيم ال', arrow: true, page: 2 }
+          { label: '🌐 أولاً: خطاب السادات في الكنيست ونصوص الترجمة العملية', arrow: true, page: 0 },
+          { label: '🌐 ثانياً: محاضرة يوم 24 نوفمبر 2026 (المفاهيم الأساسية)', arrow: true, page: 2 }
         ] },
         { title: '📝 المذاكرة والتقييم', rows: [
           { label: '❓ أسئلة المنهج', click: 'questionsBtn' }
@@ -318,6 +318,16 @@
   function turnTo(n) {
     var d = pagerDoc();
     if (!d || n < 0) return;
+    var info = pageInfo();
+    if (info && info.total && n >= info.total) {
+      var num = document.getElementById('coursePageNum');
+      if (num) {
+        var was = num.textContent;
+        num.textContent = '\u0622\u062e\u0631 \u0635\u0641\u062d\u0629';
+        setTimeout(function () { num.textContent = was; }, 1400);
+      }
+      return;
+    }
     var pick = d.querySelector('#pageComboMenu .page-combo-item[data-val="' + n + '"]');
     if (pick) { pick.click(); setTimeout(paintPage, 90); return; }
     var drop = d.getElementById('pageDropBtn');
@@ -364,6 +374,38 @@
     var on = d.querySelector('#langMenu .menu-item.active');
     return { dark: dark, lang: on ? on.getAttribute('data-lang') : 'ar-only' };
   }
+  /* the three reading controls, and the state they show */
+  function toggleDark(row) {
+    clickIn('themeBtn') || clickIn('themeToggle');
+    setTimeout(function () { paintReading(row); }, 120);
+  }
+  function cycleLang(row) {
+    var order = ['ar-only', 'bilingual', 'en-only'];
+    var cur = bookState().lang || 'ar-only';
+    var next = order[(order.indexOf(cur) + 1) % order.length];
+    if (!setLang(next)) {
+      var btn = book() && book().getElementById('langBtn');
+      if (btn) btn.click();
+    }
+    setTimeout(function () { paintReading(row); }, 160);
+  }
+  function paintReading(row) {
+    var st = bookState();
+    var d = document.getElementById('row-dark');
+    if (d) d.setAttribute('aria-checked', st.dark ? 'true' : 'false'), d.classList.toggle('on', !!st.dark);
+    var l = document.getElementById('row-lang');
+    if (l) {
+      var names = { 'ar-only': '\u0639\u0631\u0628\u064a \u0641\u0642\u0637', 'bilingual': '\u062b\u0646\u0627\u0626\u064a', 'en-only': 'English' };
+      l.innerHTML = labelHtml('\u{1F310} \u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0636 \u2014 ' + (names[st.lang] || names['ar-only']));
+    }
+    var b = document.getElementById('row-book');
+    if (b) b.hidden = !hasSections();
+  }
+  function hasSections() {
+    var d = book();
+    return !!(d && d.querySelector('[data-sec]'));
+  }
+
   function accountRow(word) {
     var rows = document.querySelectorAll('#sideDrawer .drawer-item');
     for (var i = 0; i < rows.length; i++) if (rows[i].textContent.indexOf(word) >= 0) { rows[i].click(); return true; }
@@ -559,9 +601,17 @@
   }
 
   /* ── the panel ──────────────────────────────────────────────────────── */
+  /* «ص 11 – 12» flips in an RTL line, so a range is isolated as LTR */
+  function labelHtml(text) {
+    var esc = String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc.replace(/(\d+\s*[\u2013\u2014-]\s*\d+)/g, '<bdi dir="ltr">$1</bdi>');
+  }
+
   function nav(label, opts) {
     opts = opts || {};
-    var b = el('button', 'nav-item' + (opts.muted ? ' muted' : ''), label);
+    var b = el('button', 'nav-item' + (opts.muted ? ' muted' : ''));
+    b.innerHTML = labelHtml(label);
     b.type = 'button';
     if (opts.arrow) b.appendChild(el('span', 'arrow', '\u203A'));
     if (opts.badge) b.appendChild(el('span', 'badge-count', opts.badge));
@@ -900,6 +950,46 @@
         DRW.appendChild(box);
       });
     }
+
+    /* the book's own reading controls live behind a bar we hide, so the drawer
+       carries them: dark mode, the language of the display, and the font size */
+    var read = el('div', 'drawer-section');
+    read.id = 'readingSection';
+    read.appendChild(el('div', 'section-label', '\u2699\uFE0F \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629'));
+
+    var darkRow = nav('\u{1F319} \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a', {
+      act: function () { toggleDark(darkRow); }
+    });
+    darkRow.id = 'row-dark';
+    read.appendChild(darkRow);
+
+    var langRow = nav('\u{1F310} \u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0636', {
+      act: function () { cycleLang(langRow); }
+    });
+    langRow.id = 'row-lang';
+    read.appendChild(langRow);
+
+    var fontBox = el('div', 'setting-row');
+    fontBox.appendChild(el('span', '', 'Aa \u062d\u062c\u0645 \u0627\u0644\u062e\u0637'));
+    var fc = el('div', 'font-controls');
+    var dec = el('button', '', '-'); dec.type = 'button';
+    dec.setAttribute('aria-label', '\u062a\u0635\u063a\u064a\u0631 \u0627\u0644\u062e\u0637');
+    dec.addEventListener('click', function () { clickIn('fontDecBtn') || clickIn('fontDownBtn'); });
+    var inc = el('button', '', '+'); inc.type = 'button';
+    inc.setAttribute('aria-label', '\u062a\u0643\u0628\u064a\u0631 \u0627\u0644\u062e\u0637');
+    inc.addEventListener('click', function () { clickIn('fontIncBtn') || clickIn('fontUpBtn'); });
+    fc.appendChild(dec); fc.appendChild(inc);
+    fontBox.appendChild(fc);
+    read.appendChild(fontBox);
+
+    /* back to the book from a sub-section (the lab, the sound board, the rules) */
+    var backRow = nav('\u{1F4D6} \u0627\u0644\u0643\u062a\u0627\u0628', {
+      act: function () { openSection('book'); close(); }
+    });
+    backRow.id = 'row-book';
+    read.appendChild(backRow);
+    DRW.appendChild(read);
+    paintReading();
 
     /* the subject's videos: small MP4s, playable here and downloadable for offline */
     var vbox = el('div', 'drawer-section');

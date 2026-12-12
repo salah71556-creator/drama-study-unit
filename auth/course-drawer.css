@@ -159,3 +159,11 @@ body.course-drawer-open .back-shelves-fab{opacity:0 !important;pointer-events:no
   .drama-avatar,.drama-icon-btn{width:38px;height:38px;min-width:38px}
   .back-shelves-fab{bottom:10px;right:8px;width:40px;height:40px}
 }
+
+/* the reading rows: dark mode shows its state, the font pair sits in one line */
+#row-dark.on{color:#b8891e}
+#row-dark.on::after{content:"✓";margin-inline-start:auto;font-weight:800;color:#2e7d52}
+.setting-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f0e9db;font:700 13px/1.4 inherit;color:#1d2733}
+.setting-row .font-controls{margin-inline-start:auto;display:flex;gap:6px}
+.setting-row .font-controls button{width:40px;height:40px;border-radius:11px;border:1px solid #e6ddcb;background:#fbf7ef;color:#132238;font:800 15px/1 inherit;cursor:pointer}
+.setting-row .font-controls button:active{background:#f2ece0}
