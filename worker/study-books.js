@@ -26,6 +26,7 @@
    GET    /videos              video list, ?subject=<name> filters it
    POST   /videos              multipart: file, subject, title, section, duration
    GET    /videos/<id>         the mp4, byte ranges passed through
+   DELETE /videos/<id>
    POST   /tmp/<key>?n=<i>     a scratch part, for a file too big for one request
    GET    /tmp/<key>?parts=<n> the scratch parts joined
    DELETE /tmp/<key>?parts=<n>
@@ -277,6 +278,17 @@ export default {
       const vm = path.match(/^\/videos\/([a-f0-9]{8,40})$/);
       if (vm && request.method === "GET") {
         return await serveFile(env, request, origin, "v", vm[1]);
+      }
+
+      if (vm && request.method === "DELETE") {
+        if (!keyOk(request, env)) return json({ ok: false, error: "forbidden" }, 403, origin);
+        const id = vm[1];
+        await env.BOOKS.delete("v:" + id);
+        const list = await readIndex(env, "vindex");
+        const left = list.filter((v) => v.id !== id);
+        await writeIndex(env, left, "vindex");
+        await removeFile(env, "videos/files/" + id + ".mp4", id);
+        return json({ ok: true, removed: list.length - left.length }, 200, origin);
       }
 
       const m = path.match(/^\/books\/([a-f0-9]{8,40})(\/cover)?$/);
